@@ -47,7 +47,7 @@ public class LoginManager : MonoBehaviour
 
         if (PlayerPrefs.HasKey("GuestCustomId"))
         {
-            StartCoroutine(PlayfabManager.instance.OnSignIn(5f));
+            // StartCoroutine(PlayfabManager.instance.OnSignIn(5f));
             loginWithEmailButton.gameObject.SetActive(false);
             loginButton.gameObject.SetActive(false);
             loadingBar.SetActive(true);
@@ -73,7 +73,7 @@ public class LoginManager : MonoBehaviour
             loginWithEmailButton.gameObject.SetActive(false);
             loginButton.gameObject.SetActive(false);
             loadingBar.SetActive(true);
-            PlayfabManager.instance.HandleLoginButtonClicked();
+            // PlayfabManager.instance.HandleLoginButtonClicked();
         }
         else if (_type == LoginType.Email.ToString())
         {
@@ -94,7 +94,7 @@ public class LoginManager : MonoBehaviour
             return;
         }
 
-        PlayfabManager.instance.LoginWithEmail(email, password);
+        // PlayfabManager.instance.LoginWithEmail(email, password);
     }
 
     public void OnLoginSuccess()
@@ -115,7 +115,7 @@ public class LoginManager : MonoBehaviour
             return;
         }
 
-        PlayfabManager.instance.RegisterUser(username, email, password);
+        // PlayfabManager.instance.RegisterUser(username, email, password);
     }
 
     public void OpenForgotPasswordPanel()
@@ -138,7 +138,7 @@ public class LoginManager : MonoBehaviour
             return;
         }
 
-        PlayfabManager.instance.ResetPassword(email);
+        // PlayfabManager.instance.ResetPassword(email);
     }
 
     public void LoginTab()

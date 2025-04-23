@@ -51,6 +51,7 @@ public class MenuSelect : MonoBehaviour
         }
     }
 
+    public GameObject newGamePanel;
     public GfxManager gfxManager;
 
     public CinemachineVirtualCamera[] virtualCameras;
@@ -107,6 +108,11 @@ public class MenuSelect : MonoBehaviour
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }
+
+    public void LoadZDomain()
+    {
+        SceneManager.LoadScene("ZDomain");
+    }                               
 
     public void Quit()
     {
