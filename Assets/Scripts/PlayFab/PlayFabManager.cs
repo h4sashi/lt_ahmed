@@ -10,6 +10,9 @@ public class PlayFabManager : MonoBehaviour
 
     private const string DefaultPassword = "DefaultPass123!";
 
+    public string ProfilePictureUrl { get; private set; }
+    public event Action<string> OnProfilePictureUpdated;
+
     /// <summary>
     /// Fired whenever the PlayFab display name is set or updated.
     /// </summary>
@@ -37,48 +40,60 @@ public class PlayFabManager : MonoBehaviour
     public void LoginWithGooglePlayfab(string email, string fullName)
     {
         // Derive a simple "surname" to use as display name
-        var parts   = fullName.Split(' ');
+        var parts = fullName.Split(' ');
         var surname = parts.Length > 1 ? parts[^1] : fullName;
 
-        var loginReq = new LoginWithEmailAddressRequest {
-            Email                 = email,
-            Password              = DefaultPassword,
-            InfoRequestParameters = new GetPlayerCombinedInfoRequestParams {
+        var loginReq = new LoginWithEmailAddressRequest
+        {
+            Email = email,
+            Password = DefaultPassword,
+            InfoRequestParameters = new GetPlayerCombinedInfoRequestParams
+            {
                 GetUserAccountInfo = true
             }
         };
 
         PlayFabClientAPI.LoginWithEmailAddress(loginReq,
-            loginResult => {
+            loginResult =>
+            {
                 Debug.Log($"[PlayFab] Login succeeded for {email}");
                 // Update the display name, then load scene
                 UpdateDisplayNameAndContinue(surname, () => OnPlayfabLoggedIn(loginResult.PlayFabId));
             },
-            loginError => {
+            loginError =>
+            {
                 Debug.LogWarning($"[PlayFab] Login failed ({loginError.ErrorMessage}), registering…");
                 RegisterGoogleUser(email, surname);
             }
         );
     }
+    public void SetProfilePicture(string pictureUrl)
+    {
+        ProfilePictureUrl = pictureUrl;
+        OnProfilePictureUpdated?.Invoke(pictureUrl);
+    }
 
     private void RegisterGoogleUser(string email, string surname)
     {
-        var regReq = new RegisterPlayFabUserRequest {
-            Email                       = email,
-            Password                    = DefaultPassword,
-            Username                    = surname,
+        var regReq = new RegisterPlayFabUserRequest
+        {
+            Email = email,
+            Password = DefaultPassword,
+            Username = surname,
             RequireBothUsernameAndEmail = false
         };
 
         PlayFabClientAPI.RegisterPlayFabUser(regReq,
-            regResult => {
+            regResult =>
+            {
                 Debug.Log($"[PlayFab] Registration succeeded for {email}");
                 // Immediately fire the event and load scene
                 Username = surname;
                 OnDisplayNameUpdated?.Invoke(Username);
                 LoginWithGooglePlayfab(email, surname);
             },
-            regError => {
+            regError =>
+            {
                 Debug.LogError($"[PlayFab] Registration failed: {regError.GenerateErrorReport()}");
             }
         );
@@ -89,18 +104,21 @@ public class PlayFabManager : MonoBehaviour
     /// </summary>
     private void UpdateDisplayNameAndContinue(string displayName, Action onComplete)
     {
-        var updReq = new UpdateUserTitleDisplayNameRequest {
+        var updReq = new UpdateUserTitleDisplayNameRequest
+        {
             DisplayName = displayName
         };
 
         PlayFabClientAPI.UpdateUserTitleDisplayName(updReq,
-            updResult => {
+            updResult =>
+            {
                 Debug.Log($"[PlayFab] Display name updated to {displayName}");
                 Username = displayName;
                 OnDisplayNameUpdated?.Invoke(Username);
                 onComplete?.Invoke();
             },
-            updError => {
+            updError =>
+            {
                 Debug.LogError($"[PlayFab] Failed to update display name: {updError.GenerateErrorReport()}");
                 // Even on failure, proceed
                 Username = displayName;

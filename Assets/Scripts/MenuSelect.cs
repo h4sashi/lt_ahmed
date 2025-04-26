@@ -51,7 +51,8 @@ public class MenuSelect : MonoBehaviour
         }
     }
 
-    public GameObject newGamePanel;
+    public Button playButton;
+    // public GameObject newGamePanel;
     public GfxManager gfxManager;
 
     public CinemachineVirtualCamera[] virtualCameras;
@@ -63,7 +64,6 @@ public class MenuSelect : MonoBehaviour
     private float minSwipeDistance = 50f; // Minimum distance to be considered a swipe
 
     private SettingsManager settingsManager;
-    public Button saveButton;
 
     [Header("Character Select Functionality")]
     public UnityEvent _triggerSelect;
@@ -99,10 +99,10 @@ public class MenuSelect : MonoBehaviour
         Debug.Log("Data deleted");
     }
 
-    void Update()
-    {
-        HandleSwipe();
-    }
+    // void Update()
+    // {
+    //     // HandleSwipe();
+    // }
 
     public void Play()
     {
@@ -112,7 +112,7 @@ public class MenuSelect : MonoBehaviour
     public void LoadZDomain()
     {
         SceneManager.LoadScene("ZDomain");
-    }                               
+    }
 
     public void Quit()
     {
@@ -213,6 +213,33 @@ public class MenuSelect : MonoBehaviour
         {
             virtualCameras[i].gameObject.SetActive(i == currentIndex);
             canvasGO[i].gameObject.SetActive(i == currentIndex);
+            if (currentIndex == 0)
+            {
+                playButton.onClick.RemoveAllListeners();
+                playButton.onClick.AddListener(Play);
+            }
+            else if (currentIndex == 1)
+            {
+                playButton.onClick.RemoveAllListeners();
+                playButton.onClick.AddListener(LoadZDomain);
+            }
+            else if (currentIndex == 2)
+            {
+                playButton.onClick.RemoveAllListeners();
+                playButton.onClick.AddListener(TriggerMissionSelect);
+            }
+            else if (currentIndex == 3)
+            {
+                playButton.onClick.RemoveAllListeners();
+                playButton.onClick.AddListener(TriggerCharacterSelect);
+            }
+            else if (currentIndex == 4)
+            {
+                playButton.onClick.RemoveAllListeners();
+                playButton.onClick.AddListener(TriggerShopSelect);
+            }
+
+
         }
     }
 
@@ -228,31 +255,31 @@ public class MenuSelect : MonoBehaviour
         }
     }
 
-    void HandleSwipe()
-    {
-        if (Input.touchCount > 0)
-        {
-            Touch touch = Input.GetTouch(0);
-            if (touch.phase == TouchPhase.Began)
-            {
-                startTouchPosition = touch.position;
-            }
-            else if (touch.phase == TouchPhase.Ended)
-            {
-                endTouchPosition = touch.position;
-                DetectSwipe();
-            }
-        }
-        else if (Input.GetMouseButtonDown(0))
-        {
-            startTouchPosition = Input.mousePosition;
-        }
-        else if (Input.GetMouseButtonUp(0))
-        {
-            endTouchPosition = (Vector2)Input.mousePosition;
-            DetectSwipe();
-        }
-    }
+    // void HandleSwipe()
+    // {
+    //     if (Input.touchCount > 0)
+    //     {
+    //         Touch touch = Input.GetTouch(0);
+    //         if (touch.phase == TouchPhase.Began)
+    //         {
+    //             startTouchPosition = touch.position;
+    //         }
+    //         else if (touch.phase == TouchPhase.Ended)
+    //         {
+    //             endTouchPosition = touch.position;
+    //             DetectSwipe();
+    //         }
+    //     }
+    //     else if (Input.GetMouseButtonDown(0))
+    //     {
+    //         startTouchPosition = Input.mousePosition;
+    //     }
+    //     else if (Input.GetMouseButtonUp(0))
+    //     {
+    //         endTouchPosition = (Vector2)Input.mousePosition;
+    //         DetectSwipe();
+    //     }
+    // }
 
     void DetectSwipe()
     {

@@ -8,7 +8,9 @@ public class GoogleUserProfile
     public string id;
     public string email;
     public string name;
+    public string picture; // <-- profile picture URL
 }
+
 
 public class GoogleLogin : MonoBehaviour
 {
@@ -58,9 +60,11 @@ public class GoogleLogin : MonoBehaviour
                 loadingBar.SetActive(true);
                 signInWithGoogleButton.SetActive(false);
                 userProfile = JsonUtility.FromJson<GoogleUserProfile>(request.downloadHandler.text);
-                Debug.Log($"User Profile: {userProfile.name}, {userProfile.email}");
+                Debug.Log($"User Profile: {userProfile.name}, {userProfile.email}, {userProfile.picture}");
+
 
                 // Initiate PlayFab login using Google credentials.
+                PlayFabManager.Instance.SetProfilePicture(userProfile.picture);
                 PlayFabManager.Instance.LoginWithGooglePlayfab(userProfile.email, userProfile.name);
                 break;
             }
