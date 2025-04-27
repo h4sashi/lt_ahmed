@@ -111,7 +111,7 @@ public class MenuSelect : MonoBehaviour
 
     public void LoadZDomain()
     {
-        SceneManager.LoadScene("ZDomain");
+        SceneManager.LoadScene("ZDOMAINMENU");
     }
 
     public void Quit()
