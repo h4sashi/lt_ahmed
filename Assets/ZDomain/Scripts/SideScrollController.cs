@@ -7,7 +7,7 @@ enum AnimState
     isFiring,
 }
 
-[RequireComponent(typeof(CapsuleCollider))]
+[RequireComponent(typeof(CapsuleCollider), typeof(ZPlayerHealth))]
 [RequireComponent(typeof(Animator), typeof(ZDetector), typeof(ZWeapon))]
 public class SideScrollController : MonoBehaviour
 {

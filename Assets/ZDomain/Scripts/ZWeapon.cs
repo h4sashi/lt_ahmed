@@ -5,8 +5,6 @@ using System.Collections;
 
 public class ZWeapon : MonoBehaviour
 {
-
-
     [System.Serializable]
     public class Weapon
     {
@@ -16,202 +14,184 @@ public class ZWeapon : MonoBehaviour
         public int damage = 10;
         public int maxAmmo = 10;
         public float reloadTime = 2f;
-        public TextMeshProUGUI reloadText;  // Reload UI text specific to each weapon.
-        public Image icon;                  // UI Icon for the weapon (typically used for rifles).
-        public float range = 10f;           // Effective range for this weapon.
+        public TextMeshProUGUI reloadText;
+        public Image icon;
+        public float range = 10f;
 
-        public Button weaponButton;
+        [HideInInspector] public Button weaponButton;
+        [HideInInspector] public int currentAmmo;
+        [HideInInspector] public bool isReloading;
     }
 
     [Header("Weapons")]
     public Weapon pistol;
-    public Weapon[] rifles; // Multiple rifle types.
+    public Weapon[] rifles;
 
     [Header("Detector Reference")]
-    [Tooltip("Reference to the ZDetector component (should be on the player) that will update its detection range.")]
     private ZDetector rangeDetector;
 
     private Weapon currentWeapon;
     private Weapon lastSelectedRifle;
-
-    private int currentAmmo;
-    private bool isReloading;
-
     public int RifleIndex = 0;
-
-
 
     void Start()
     {
         rangeDetector = GetComponent<ZDetector>();
-        // Set a default weapon. For example, default to the first rifle (if available).
+
+        // Cache button references and initialize ammo
+        if (pistol != null)
+        {
+            pistol.weaponButton = pistol.weaponButton; // assign via inspector
+            pistol.currentAmmo = pistol.maxAmmo;
+            pistol.isReloading = false;
+        }
+
         if (rifles != null && rifles.Length > 0)
         {
-            EquipWeapon(rifles[RifleIndex]);
+            foreach (var r in rifles)
+            {
+                r.weaponButton = r.weaponButton; // assign via inspector
+                r.currentAmmo = r.maxAmmo;
+                r.isReloading = false;
+            }
+
+            // Set the lastSelectedRifle to the default rifle (first one in array)
+            lastSelectedRifle = rifles[RifleIndex];
+            UpdateRifleIcons(); // This ensures the icon is visible at game start
         }
 
+        // Default to pistol on start
         EquipWeapon(pistol);
+
     }
 
-    /// <summary>
-    /// Equips the given weapon. It cancels any ongoing reload,
-    /// resets ammo, updates the projectile pool, UI icons, and the detection range.
-    /// </summary>
     public void EquipWeapon(Weapon newWeapon)
     {
-        // Cancel any ongoing reloads and reset state.
-        StopAllCoroutines();
-        isReloading = false;
-        HideAllReloadTexts();
+        // Stop any reload coroutine on previous weapon
+        if (currentWeapon != null && currentWeapon.isReloading)
+            StopCoroutine("ReloadCoroutine");
 
         currentWeapon = newWeapon;
-        currentAmmo = currentWeapon.maxAmmo;
 
-        // If newWeapon is a rifle, remember it
+        // Remember last rifle if equipping a rifle
         if (System.Array.Exists(rifles, rifle => rifle == newWeapon))
-        {
             lastSelectedRifle = newWeapon;
-        }
 
-        // Update the projectile prefab in your pool manager.
+        // Update projectile prefab
         if (ProjectilePoolManager.Instance != null)
-        {
             ProjectilePoolManager.Instance.ChangeProjectilePrefab(currentWeapon.projectilePrefab);
-        }
 
+        // Clear reload UI
         if (currentWeapon.reloadText != null)
             currentWeapon.reloadText.text = "";
 
-        // Update UI icons for rifles.
+        // Update rifle icons
         UpdateRifleIcons();
 
-        // Update the detection range in ZDetector to reflect the weapon's range.
+        // Update detection range
         if (rangeDetector != null)
-        {
             rangeDetector.detectionRadius = currentWeapon.range;
-        }
 
-        Debug.Log("Equipped weapon: " + currentWeapon.weaponName + " with range: " + currentWeapon.range);
+        // Refresh button states
+        UpdateWeaponButtons();
+
+        Debug.Log($"Equipped weapon: {currentWeapon.weaponName} (Ammo: {currentWeapon.currentAmmo}/{currentWeapon.maxAmmo})");
     }
 
-    /// <summary>
-    /// Equips the pistol.
-    /// </summary>
-    public void EquipPistol() => EquipWeapon(pistol);
-
-    /// <summary>
-    /// Equips a rifle based on its index in the rifles array.
-    /// </summary>
+    public void EquipPistol()
+    {
+        Debug.Log("Equipping pistol");
+        EquipWeapon(pistol);
+    }
     public void EquipRifle(int index)
     {
+        Debug.Log($"Equipping rifle at index: {index}");
         if (rifles != null && index >= 0 && index < rifles.Length)
-        {
             EquipWeapon(rifles[index]);
-        }
         else
-        {
             Debug.LogWarning("Invalid rifle index selected.");
-        }
     }
+    public void _EquipRifile() => EquipRifle(RifleIndex);
 
-    public void _EquipRifile()
-    {
-        EquipRifle(RifleIndex);
-    }
-    /// <summary>
-    /// Updates the UI icons so that only the active rifle's icon is enabled.
-    /// If the current weapon is not a rifle, all rifle icons are disabled.
-    /// </summary>
     private void UpdateRifleIcons()
     {
         if (rifles == null) return;
-
         foreach (var rifle in rifles)
         {
             if (rifle.icon != null)
             {
-                // Stay visible if rifle is active OR it was the last selected
-                bool isActive = (currentWeapon == rifle || lastSelectedRifle == rifle);
+                // Show icon if it's either the current weapon or the last selected rifle
+                bool isActive = (rifle == lastSelectedRifle);
                 rifle.icon.enabled = isActive;
             }
         }
+
     }
 
-
-    /// <summary>
-    /// Returns the current weapon's fire rate.
-    /// </summary>
     public float GetFireRate() => currentWeapon != null ? currentWeapon.fireRate : 0.5f;
-
-    /// <summary>
-    /// Returns the current weapon's damage.
-    /// </summary>
     public int GetDamage() => currentWeapon != null ? currentWeapon.damage : 10;
+    public bool CanShoot() => currentWeapon != null && !currentWeapon.isReloading && currentWeapon.currentAmmo > 0;
 
-    /// <summary>
-    /// Checks whether the current weapon can shoot (not reloading and has ammo).
-    /// </summary>
-    public bool CanShoot() => !isReloading && currentAmmo > 0;
-
-    /// <summary>
-    /// Consumes one ammo when a shot is fired; triggers reload if ammo reaches zero.
-    /// </summary>
     public void ConsumeAmmo()
     {
         if (CanShoot())
         {
-            currentAmmo--;
-            if (currentAmmo <= 0)
+            currentWeapon.currentAmmo--;
+            if (currentWeapon.currentAmmo <= 0)
             {
-                Debug.Log("Ammo depleted. Starting reload for " + currentWeapon.weaponName);
-                StartCoroutine(Reload());
+                Debug.Log($"Ammo depleted. Starting reload for {currentWeapon.weaponName}");
+                StartCoroutine(ReloadCoroutine(currentWeapon));
             }
         }
     }
 
-    /// <summary>
-    /// Handles the reload process, displaying a countdown on the reloadText.
-    /// </summary>
-    private IEnumerator Reload()
+    private IEnumerator ReloadCoroutine(Weapon wpn)
     {
-
-        isReloading = true;
-        // currentWeapon.weaponButton.interactable = false;
-        float reloadDuration = currentWeapon.reloadTime;
+        wpn.isReloading = true;
+        float duration = wpn.reloadTime;
         float timer = 0f;
 
-        while (timer < reloadDuration)
+        // Update buttons when reload starts
+        UpdateWeaponButtons();
+
+        while (timer < duration)
         {
             timer += Time.deltaTime;
-            if (currentWeapon.reloadText != null)
-                currentWeapon.reloadText.text = $"{Mathf.Ceil(reloadDuration - timer)}";
+            if (wpn.reloadText != null)
+                wpn.reloadText.text = $"{Mathf.Ceil(duration - timer)}";
             yield return null;
         }
 
-        currentAmmo = currentWeapon.maxAmmo;
-        isReloading = false;
-        //  currentWeapon.weaponButton.interactable = true;
+        wpn.currentAmmo = wpn.maxAmmo;
+        wpn.isReloading = false;
 
-        if (currentWeapon.reloadText != null)
-            currentWeapon.reloadText.text = "";
+        if (wpn.reloadText != null)
+            wpn.reloadText.text = "";
 
-        Debug.Log("Reload complete for " + currentWeapon.weaponName);
+        // Refresh buttons after reload
+        UpdateWeaponButtons();
+
+        Debug.Log($"Reload complete for {wpn.weaponName}");
     }
 
-    /// <summary>
-    /// Hides the reload texts for all weapons.
-    /// </summary>
-    private void HideAllReloadTexts()
+    private void UpdateWeaponButtons()
     {
-        if (pistol != null && pistol.reloadText != null)
-            pistol.reloadText.text = "";
+        // Pistol button
+        if (pistol != null && pistol.weaponButton != null)
+            pistol.weaponButton.interactable = !pistol.isReloading && pistol.currentAmmo > 0;
+
+        // Rifle buttons
         if (rifles != null)
         {
-            foreach (var rifle in rifles)
+            foreach (var r in rifles)
             {
-                if (rifle.reloadText != null)
-                    rifle.reloadText.text = "";
+                if (r.weaponButton != null)
+                    r.weaponButton.interactable = !r.isReloading && r.currentAmmo > 0;
             }
         }
+
+        // Ensure current weapon's button is disabled if reloading
+        if (currentWeapon != null && currentWeapon.weaponButton != null)
+            currentWeapon.weaponButton.interactable = !currentWeapon.isReloading;
     }
 }

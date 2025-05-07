@@ -59,7 +59,7 @@ public class ZCashManager : MonoBehaviour
     }
     public void UpdateCashText()
     {
-        textMeshProUGUI.text = cashAmount.ToString();
+        textMeshProUGUI.text = cashAmount.ToString()+"ZCT";
         //Save cash amount to PlayerPrefs
         PlayerPrefs.SetInt("CashAmount", cashAmount);
         PlayerPrefs.Save();

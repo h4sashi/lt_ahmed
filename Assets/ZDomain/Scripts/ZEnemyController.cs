@@ -12,7 +12,9 @@ public class ZEnemyController : MonoBehaviour
     private Animator animator;
     private bool isDead = false;
 
-//    public ZCollectibleSpawner collectibleSpawner;
+    public ZEnemyPunch zEnemyPunch;
+
+    //    public ZCollectibleSpawner collectibleSpawner;
 
     void Start()
     {
@@ -46,6 +48,21 @@ public class ZEnemyController : MonoBehaviour
         }
     }
 
+#region Animation State 
+    //Animation State
+    public void EnablePunch()
+    {
+        zEnemyPunch.EnablePunchCollider();
+    }
+
+    public void DisablePunch()
+    {
+        zEnemyPunch.DisablePunchCollider();
+    }
+
+#endregion
+
+
     public void Die()
     {
         if (isDead) return;
@@ -57,7 +74,7 @@ public class ZEnemyController : MonoBehaviour
         this.enabled = false;
     }
 
-    void SetAnimState(int state)
+    public void SetAnimState(int state)
     {
         if (animator != null)
             animator.SetFloat("Blend", state);

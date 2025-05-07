@@ -64,7 +64,7 @@ public class ZPauseManager : MonoBehaviour
 
     public void MainMenu()
     {
-        Application.Quit();
+        SceneManager.LoadScene("ZDOMAINMENU");
     }
 
     public void RestartGame()

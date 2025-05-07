@@ -13,7 +13,7 @@ public class ZCollectibles : MonoBehaviour
     [Header("Homing Settings")]
     public float homingSpeed = 5f;         // how fast it flies to the player
     public float collectDistance = 0.5f;   // when to actually collect
-
+    public GameObject floatingText;
     private Vector3 startPosition;
     private bool isHoming = false;
     public Transform homingTarget;
@@ -69,6 +69,9 @@ public class ZCollectibles : MonoBehaviour
     private void Collect()
     {
         ZCashManager.Instance.AddCash(4);
+        var go = Instantiate(floatingText, transform.position, Quaternion.identity);
+        go.GetComponent<TextMesh>().text = "+" + 4;
+
         Destroy(gameObject);
     }
 
