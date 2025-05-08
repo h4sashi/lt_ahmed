@@ -16691,15 +16691,15 @@ RectTransform:
   m_GameObject: {fileID: 548129414}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: -1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1963078968}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 10, y: 13}
-  m_SizeDelta: {x: 202.8884, y: 193.2426}
+  m_AnchoredPosition: {x: 6.2, y: 7.7}
+  m_SizeDelta: {x: 112.83, y: 89.5534}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &548129416
 MonoBehaviour:
@@ -16736,7 +16736,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 73026a52b38ed47db901941d4dd9c7c7, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d91cdc1eb69f842b08fd550024024a06, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -29436,7 +29436,6 @@ GameObject:
   m_Component:
   - component: {fileID: 892924489}
   - component: {fileID: 892924488}
-  - component: {fileID: 892924490}
   m_Layer: 0
   m_Name: Web3 Manager
   m_TagString: Untagged
@@ -29473,20 +29472,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &892924490
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 892924487}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ac6f77af6b52845aea50ad46667c171d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  rpcEndpoint: https://api.devnet.solana.com
-  merchantPublicKey: FScsYChomLrKYsMrpsi1RZJXtnqQKnVqywFJZAxCyc2G
 --- !u!1 &896064824
 GameObject:
   m_ObjectHideFlags: 0
@@ -32612,7 +32597,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: BENELLI .45
+  m_text: AK 47
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 60d190a4fccf949acb0fcce78cb70bfe, type: 2}
   m_sharedMaterial: {fileID: 1122058049211040626, guid: 60d190a4fccf949acb0fcce78cb70bfe,
@@ -32640,10 +32625,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 15.85
-  m_fontSizeBase: 36
+  m_fontSize: 16.3
+  m_fontSizeBase: 16.3
   m_fontWeight: 400
-  m_enableAutoSizing: 1
+  m_enableAutoSizing: 0
   m_fontSizeMin: 11
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -35536,7 +35521,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: FLAMETHROWER
+  m_text: BENELLI .45
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 60d190a4fccf949acb0fcce78cb70bfe, type: 2}
   m_sharedMaterial: {fileID: 1122058049211040626, guid: 60d190a4fccf949acb0fcce78cb70bfe,
@@ -35564,7 +35549,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 11.2
+  m_fontSize: 15.95
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -36605,6 +36590,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1222475761}
+  - component: {fileID: 1222475762}
   m_Layer: 5
   m_Name: BuyContainer
   m_TagString: Untagged
@@ -36633,6 +36619,14 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -38}
   m_SizeDelta: {x: 125.98, y: 28.0032}
   m_Pivot: {x: 0.5, y: 0}
+--- !u!222 &1222475762
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1222475760}
+  m_CullTransparentMesh: 1
 --- !u!1 &1225661617
 GameObject:
   m_ObjectHideFlags: 0
@@ -37722,6 +37716,113 @@ Transform:
   - {fileID: 545027982}
   m_Father: {fileID: 545460387}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1303115899
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1303115901}
+  - component: {fileID: 1303115900}
+  m_Layer: 0
+  m_Name: ZShop Manager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1303115900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1303115899}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0eacfc813d8cf43f2b57632d34e284b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  currentCash: 10000
+  CharacterItems:
+  - button: {fileID: 22764221}
+    itemName: LT AHMED
+    price: 0
+    statusText: {fileID: 1806747130}
+    isPurchased: 0
+    isEquipped: 0
+  - button: {fileID: 103703006}
+    itemName: KAMSI
+    price: 1
+    statusText: {fileID: 1418162751}
+    isPurchased: 0
+    isEquipped: 0
+  - button: {fileID: 2056441237}
+    itemName: LOLA
+    price: 2
+    statusText: {fileID: 1230333125}
+    isPurchased: 0
+    isEquipped: 0
+  - button: {fileID: 1244778909}
+    itemName: KALAYA
+    price: 3
+    statusText: {fileID: 2115505456}
+    isPurchased: 0
+    isEquipped: 0
+  - button: {fileID: 569008686}
+    itemName: OMA
+    price: 4
+    statusText: {fileID: 1860291576}
+    isPurchased: 0
+    isEquipped: 0
+  WeaponItems:
+  - button: {fileID: 274862116}
+    itemName: GLOCK
+    price: 0
+    statusText: {fileID: 1972341120}
+    isPurchased: 0
+    isEquipped: 0
+  - button: {fileID: 118393230}
+    itemName: BENELLI .45
+    price: 1
+    statusText: {fileID: 1902674658}
+    isPurchased: 0
+    isEquipped: 0
+  - button: {fileID: 1963078969}
+    itemName: MAC-10 SMG
+    price: 2
+    statusText: {fileID: 110766962}
+    isPurchased: 0
+    isEquipped: 0
+  - button: {fileID: 10964146}
+    itemName: AK 47
+    price: 3
+    statusText: {fileID: 851992707}
+    isPurchased: 0
+    isEquipped: 0
+  - button: {fileID: 2078103628}
+    itemName: GATLING GUN
+    price: 4
+    statusText: {fileID: 1908059377}
+    isPurchased: 0
+    isEquipped: 0
+--- !u!4 &1303115901
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1303115899}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1303944574
 GameObject:
   m_ObjectHideFlags: 0
@@ -38451,8 +38552,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -12.8, y: 19.5}
-  m_SizeDelta: {x: 206.6978, y: 206.6976}
+  m_AnchoredPosition: {x: -0.00039864, y: 12.583}
+  m_SizeDelta: {x: 111.22, y: 118.22}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1339208011
 MonoBehaviour:
@@ -38461,13 +38562,13 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1339208009}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
-  m_EffectDistance: {x: 2.62, y: 0.86}
+  m_EffectDistance: {x: 1.5, y: 0.4}
   m_UseGraphicAlpha: 1
 --- !u!114 &1339208012
 MonoBehaviour:
@@ -38489,7 +38590,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: af64d821cf6004f19a961dc9436f16cc, type: 3}
+  m_Sprite: {fileID: 21300000, guid: a92ac1a65c78e4fceb71a265531107c1, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -38542,8 +38643,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -4.1, y: 8.3}
-  m_SizeDelta: {x: 224.4806, y: 214.9963}
+  m_AnchoredPosition: {x: 1, y: 11.2603}
+  m_SizeDelta: {x: 110.42, y: 100.8141}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1339363459
 MonoBehaviour:
@@ -38580,7 +38681,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d4a23755169cc4abe8e5358c11035310, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 902c0d0e02ed448cdbf342a774e72890, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -39580,7 +39681,6 @@ GameObject:
   - component: {fileID: 1386954628}
   - component: {fileID: 1386954627}
   - component: {fileID: 1386954629}
-  - component: {fileID: 1386954630}
   m_Layer: 0
   m_Name: ZDomainManager
   m_TagString: Untagged
@@ -39628,19 +39728,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   userTagText: {fileID: 1830872303}
---- !u!114 &1386954630
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1386954626}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0eacfc813d8cf43f2b57632d34e284b6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  tokenService: {fileID: 892924488}
 --- !u!1 &1389943609
 GameObject:
   m_ObjectHideFlags: 0
@@ -45675,7 +45762,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 8.5}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1678556681
@@ -45691,7 +45778,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
-  m_EffectDistance: {x: 2.62, y: 0.86}
+  m_EffectDistance: {x: 1.5, y: 0.3}
   m_UseGraphicAlpha: 1
 --- !u!114 &1678556682
 MonoBehaviour:
@@ -45713,7 +45800,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: fcf48615695d14fdab77030943722381, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 18fe3f795000843c085ba08927654a14, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -48162,7 +48249,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: M16
+  m_text: GATLING GUN
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 60d190a4fccf949acb0fcce78cb70bfe, type: 2}
   m_sharedMaterial: {fileID: 1122058049211040626, guid: 60d190a4fccf949acb0fcce78cb70bfe,
@@ -48190,7 +48277,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 25.15
+  m_fontSize: 14.05
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -49154,10 +49241,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 25.15
-  m_fontSizeBase: 36
+  m_fontSize: 16.16
+  m_fontSizeBase: 16.16
   m_fontWeight: 400
-  m_enableAutoSizing: 1
+  m_enableAutoSizing: 0
   m_fontSizeMin: 11
   m_fontSizeMax: 72
   m_fontStyle: 0
@@ -50501,8 +50588,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -9.2, y: 14.5}
-  m_SizeDelta: {x: 172.9067, y: 201.0153}
+  m_AnchoredPosition: {x: -0.000002861023, y: 3.8811}
+  m_SizeDelta: {x: 100.2831, y: 90.6517}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1906563065
 MonoBehaviour:
@@ -50511,13 +50598,13 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1906563063}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
-  m_EffectDistance: {x: 2.62, y: 0.86}
+  m_EffectDistance: {x: 1.5, y: 0.5}
   m_UseGraphicAlpha: 1
 --- !u!114 &1906563066
 MonoBehaviour:
@@ -50539,7 +50626,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: d4b36242a975b4b6c86ef46a1510e70a, type: 3}
+  m_Sprite: {fileID: 21300000, guid: cefe2831450a640b9867d145da2d8293, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -57568,7 +57655,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: RUSSIAN SMG
+  m_text: MAC-10 SMG
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 60d190a4fccf949acb0fcce78cb70bfe, type: 2}
   m_sharedMaterial: {fileID: 1122058049211040626, guid: 60d190a4fccf949acb0fcce78cb70bfe,
@@ -57596,7 +57683,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 13.6
+  m_fontSize: 15.2
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -61534,3 +61621,4 @@ SceneRoots:
   - {fileID: 1933003539}
   - {fileID: 1386954628}
   - {fileID: 892924489}
+  - {fileID: 1303115901}
