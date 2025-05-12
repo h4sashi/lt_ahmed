@@ -68,7 +68,8 @@ public class ZCollectibles : MonoBehaviour
 
     private void Collect()
     {
-        ZCashManager.Instance.AddCash(4);
+        ZCashManager cashManager = FindObjectOfType<ZCashManager>();
+        cashManager.AddCash(4);
         var go = Instantiate(floatingText, transform.position, Quaternion.identity);
         go.GetComponent<TextMesh>().text = "+" + 4;
 

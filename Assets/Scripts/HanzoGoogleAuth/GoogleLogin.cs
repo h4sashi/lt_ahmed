@@ -26,6 +26,7 @@ public class GoogleLogin : MonoBehaviour
 
 
     public GoogleUserProfile userProfile;
+    
 
     public void LoginWithGoogle()
     {

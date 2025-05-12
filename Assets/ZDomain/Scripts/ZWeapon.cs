@@ -16,7 +16,7 @@ public class ZWeapon : MonoBehaviour
         public float reloadTime = 2f;
         public TextMeshProUGUI reloadText;
         public Image icon;
-        public float range = 10f; 
+        public float range = 10f;
 
         [HideInInspector] public Button weaponButton;
         [HideInInspector] public int currentAmmo;
@@ -79,21 +79,20 @@ public class ZWeapon : MonoBehaviour
         if (string.IsNullOrEmpty(savedName))
             return;
 
-        // Try rifles first
+        // Check rifles
         for (int i = 0; i < rifles.Length; i++)
         {
             if (rifles[i].weaponName == savedName)
             {
+                RifleIndex = i; // Ensure index is updated
                 EquipRifle(i);
                 return;
             }
         }
 
-        // Optionally, support saved pistol
+        // Check pistol if needed
         if (pistol.weaponName == savedName)
-        {
             EquipPistol();
-        }
     }
 
     public void EquipWeapon(Weapon newWeapon)
@@ -124,20 +123,23 @@ public class ZWeapon : MonoBehaviour
         UpdateRifleIcons();
         UpdateWeaponButtons();
 
-        Debug.Log($"Equipped weapon: {currentWeapon.weaponName} (Ammo: {currentWeapon.currentAmmo}/{currentWeapon.maxAmmo})");
+        // Debug.Log($"Equipped weapon: {currentWeapon.weaponName} (Ammo: {currentWeapon.currentAmmo}/{currentWeapon.maxAmmo})");
     }
 
     public void EquipPistol()
     {
-        Debug.Log("Equipping pistol");
+        // Debug.Log("Equipping pistol");
         EquipWeapon(pistol);
     }
 
     public void EquipRifle(int index)
     {
-        Debug.Log($"Equipping rifle at index: {index}");
+        // Debug.Log($"Equipping rifle at index: {index}");
         if (rifles != null && index >= 0 && index < rifles.Length)
+        {
+            RifleIndex = index; // Update the current rifle index
             EquipWeapon(rifles[index]);
+        }
         else
             Debug.LogWarning("Invalid rifle index selected.");
     }
@@ -158,8 +160,8 @@ public class ZWeapon : MonoBehaviour
     }
 
     public float GetFireRate() => currentWeapon != null ? currentWeapon.fireRate : 0.5f;
-    public int GetDamage()      => currentWeapon != null ? currentWeapon.damage : 10;
-    public bool CanShoot()      => currentWeapon != null && !currentWeapon.isReloading && currentWeapon.currentAmmo > 0;
+    public int GetDamage() => currentWeapon != null ? currentWeapon.damage : 10;
+    public bool CanShoot() => currentWeapon != null && !currentWeapon.isReloading && currentWeapon.currentAmmo > 0;
 
     public void ConsumeAmmo()
     {
@@ -168,7 +170,7 @@ public class ZWeapon : MonoBehaviour
             currentWeapon.currentAmmo--;
             if (currentWeapon.currentAmmo <= 0)
             {
-                Debug.Log($"Ammo depleted. Starting reload for {currentWeapon.weaponName}");
+                // Debug.Log($"Ammo depleted. Starting reload for {currentWeapon.weaponName}");
                 StartCoroutine(ReloadCoroutine(currentWeapon));
             }
         }
@@ -198,7 +200,7 @@ public class ZWeapon : MonoBehaviour
             wpn.reloadText.text = "";
 
         UpdateWeaponButtons();
-        Debug.Log($"Reload complete for {wpn.weaponName}");
+        // Debug.Log($"Reload complete for {wpn.weaponName}");
     }
 
     private void UpdateWeaponButtons()

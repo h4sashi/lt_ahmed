@@ -15,8 +15,8 @@ public class ZDetector : MonoBehaviour
     public int segmentCount = 64;
     public float ringYOffset = 0.01f;
 
-    public List<Transform> detectedEnemies;
-    public List<Transform> detectedCollectibles;
+    public List<Transform> detectedEnemies = new List<Transform>();
+    public List<Transform> detectedCollectibles = new List<Transform>();
 
     private LineRenderer ringRenderer;
 
@@ -27,6 +27,9 @@ public class ZDetector : MonoBehaviour
 
     void FixedUpdate()
     {
+        // Clean up destroyed or dead references before detection
+        RemoveDeadEnemies();
+
         DetectEnemies();
         DetectCollectibles();
         DrawDetectionRing();
@@ -34,11 +37,15 @@ public class ZDetector : MonoBehaviour
 
     void DetectEnemies()
     {
+        if (transform == null) return;
+
         List<Transform> currentDetected = new List<Transform>();
         Collider[] hits = Physics.OverlapSphere(transform.position, detectionRadius, enemyLayer);
 
         foreach (Collider hit in hits)
         {
+            if (hit == null || hit.transform == null) continue;
+
             Transform enemyTrans = hit.transform;
             currentDetected.Add(enemyTrans);
 
@@ -47,8 +54,7 @@ public class ZDetector : MonoBehaviour
                 detectedEnemies.Add(enemyTrans);
             }
 
-            ZEnemyHealth enemyHealth = hit.GetComponent<ZEnemyHealth>();
-            if (enemyHealth != null && enemyHealth.healthCanvas != null)
+            if (hit.TryGetComponent<ZEnemyHealth>(out var enemyHealth) && enemyHealth.healthCanvas != null)
             {
                 enemyHealth.healthCanvas.SetActive(true); // Enable when in range
             }
@@ -60,8 +66,7 @@ public class ZDetector : MonoBehaviour
             Transform enemy = detectedEnemies[i];
             if (enemy == null || !currentDetected.Contains(enemy))
             {
-                ZEnemyHealth enemyHealth = enemy?.GetComponent<ZEnemyHealth>();
-                if (enemyHealth != null && enemyHealth.healthCanvas != null)
+                if (enemy != null && enemy.TryGetComponent<ZEnemyHealth>(out var enemyHealth) && enemyHealth.healthCanvas != null)
                 {
                     enemyHealth.healthCanvas.SetActive(false); // Disable when out of range
                 }
@@ -70,15 +75,12 @@ public class ZDetector : MonoBehaviour
         }
     }
 
-
-
     // Remove any enemies that are no longer in the scene or dead
     void RemoveDeadEnemies()
     {
-        detectedEnemies.RemoveAll(enemy => enemy == null || enemy.GetComponent<ZEnemyHealth>().IsDead);
+        detectedEnemies.RemoveAll(enemy => enemy == null ||
+                                          (enemy.TryGetComponent<ZEnemyHealth>(out var eh) && eh.IsDead));
     }
-
-
 
     void SetupRing()
     {
@@ -93,6 +95,7 @@ public class ZDetector : MonoBehaviour
 
     void DrawDetectionRing()
     {
+        if (ringRenderer == null) return;
         float angleStep = 360f / segmentCount;
         for (int i = 0; i < segmentCount; i++)
         {
@@ -109,15 +112,6 @@ public class ZDetector : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, detectionRadius);
     }
 
-    // Add this method to remove a dead enemy from the list
-    public void RemoveDeadEnemy(Transform deadEnemy)
-    {
-        if (detectedEnemies.Contains(deadEnemy))
-        {
-            detectedEnemies.Remove(deadEnemy);
-        }
-    }
-
     #region Collectible Detection & Homing
     void DetectCollectibles()
     {
@@ -127,13 +121,14 @@ public class ZDetector : MonoBehaviour
         Collider[] hits = Physics.OverlapSphere(transform.position, detectionRadius, collectibleLayer);
         foreach (var hit in hits)
         {
+            if (hit == null || hit.transform == null) continue;
+
             var t = hit.transform;
             if (detectedCollectibles.Contains(t))
                 continue;
 
             // start homing
-            var collectible = t.GetComponent<ZCollectibles>();
-            if (collectible != null)
+            if (t.TryGetComponent<ZCollectibles>(out var collectible))
             {
                 collectible.StartHoming(player);
                 detectedCollectibles.Add(t);
@@ -141,4 +136,13 @@ public class ZDetector : MonoBehaviour
         }
     }
     #endregion
+
+    // Add this method to remove a dead enemy from the list externally
+    public void RemoveDeadEnemy(Transform deadEnemy)
+    {
+        if (detectedEnemies.Contains(deadEnemy))
+        {
+            detectedEnemies.Remove(deadEnemy);
+        }
+    }
 }

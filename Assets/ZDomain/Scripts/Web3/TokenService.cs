@@ -75,6 +75,51 @@ public class TokenService : MonoBehaviour
         }
     }
 
+    // Add to TokenService.cs
+    public void AddUserTokens(string username, int amount, Action<bool> onResult)
+    {
+        StartCoroutine(AddTokensCoroutine(username, amount, onResult));
+    }
+
+    private IEnumerator AddTokensCoroutine(string username, int amount, Action<bool> callback)
+    {
+        string url = $"{projectUrl}/functions/v1/add-user-tokens";
+        string body = JsonUtility.ToJson(new AddTokenRequest
+        {
+            username = username,
+            amount = amount
+        });
+
+        using UnityWebRequest req = new UnityWebRequest(url, "POST");
+        byte[] bodyRaw = Encoding.UTF8.GetBytes(body);
+        req.uploadHandler = new UploadHandlerRaw(bodyRaw);
+        req.downloadHandler = new DownloadHandlerBuffer();
+        req.SetRequestHeader("Content-Type", "application/json");
+        req.SetRequestHeader("Authorization", $"Bearer {gameSecret}");
+
+        yield return req.SendWebRequest();
+
+        if (req.result == UnityWebRequest.Result.Success)
+        {
+            Debug.Log($"Added {amount} tokens to {username}'s account.");
+            callback?.Invoke(true);
+            
+        }
+        else
+        {
+            Debug.LogError($"AddUserTokens failed: {req.error}");
+            callback?.Invoke(false);
+        }
+    }
+
+    // Add to internal models
+    [Serializable]
+    private class AddTokenRequest
+    {
+        public string username;
+        public int amount;
+    }
+
     // Internal Models
     [Serializable]
     private class TokenRequest { public string username; }

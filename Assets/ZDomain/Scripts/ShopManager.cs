@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,18 +8,25 @@ using UnityEngine.UI;
 [Serializable]
 public class ShopItem
 {
+    public string itemId;              // Unique identifier, e.g. "char_knight" or numeric "0"
     public Button button;
     public string itemName;
     public int price;
     public TextMeshProUGUI statusText;
+
     [HideInInspector] public bool isPurchased;
     [HideInInspector] public bool isEquipped;
 }
 
 public class ShopManager : MonoBehaviour
 {
-    public int currentCash;
     private TextMeshProUGUI cashText;
+    private TokenService tokenService;
+    private string username;
+    private int currentBalance;
+
+    // Keep track of purchased ids from server
+    private List<string> purchasedIds = new List<string>();
 
     [Header("Character Items")]
     public ShopItem[] CharacterItems;
@@ -26,47 +34,81 @@ public class ShopManager : MonoBehaviour
     [Header("Weapon Items")]
     public ShopItem[] WeaponItems;
 
-    private TokenService tokenService;
+    private const string DefaultCharacterId = "0";
+    private const string DefaultWeaponId = "5";
 
-    private Dictionary<Button, Color> characterBtnOriginalColors = new Dictionary<Button, Color>();
-    private Dictionary<Button, Color> weaponBtnOriginalColors = new Dictionary<Button, Color>();
+    private void Awake()
+    {
+        tokenService = FindObjectOfType<TokenService>();
+        if (tokenService == null)
+            Debug.LogError("TokenService not found in scene.");
+
+        if (PlayFabManager.Instance != null)
+            username = PlayFabManager.Instance.UserTag;
+        else
+            username = string.Empty;
+    }
+
 
     void Start()
     {
         cashText = GameObject.Find("TokenText").GetComponent<TextMeshProUGUI>();
-        UpdateCashUI();
-
-        foreach (var item in CharacterItems)
-            InitItem(item, OnCharacterItemClicked, characterBtnOriginalColors, "Character");
-
-        foreach (var item in WeaponItems)
-            InitItem(item, OnWeaponItemClicked, weaponBtnOriginalColors, "Weapon");
-
-        // Equip the first character item by default
-        if (CharacterItems.Length > 0)
-        {
-            var firstCharacter = CharacterItems[0];
-            firstCharacter.price = 0; // Ensure it's free
-            firstCharacter.isPurchased = true;
-            OnCharacterItemClicked(firstCharacter);
-        }
-
-        // Equip the first weapon item by default
-        if (WeaponItems.Length > 0)
-        {
-            var firstWeapon = WeaponItems[0];
-            firstWeapon.price = 0; // Ensure it's free
-            firstWeapon.isPurchased = true;
-            OnWeaponItemClicked(firstWeapon);
-        }
+        LoadBalanceAndInitialize();
     }
 
+    private void LoadBalanceAndInitialize()
+    {
+        if (string.IsNullOrEmpty(username))
+        {
+            Debug.LogError("Username (UserTag) not set. Cannot fetch balance.");
+            return;
+        }
 
-    private void InitItem(ShopItem item, Action<ShopItem> onClickCallback, Dictionary<Button, Color> colorCache, string itemType)
+        tokenService.GetBalance(username, balance =>
+        {
+            currentBalance = balance;
+            UpdateCashUI();
+
+            PlayFabManager.Instance.GetPurchasedItems(ids =>
+            {
+                purchasedIds = new List<string>(ids);
+                // Ensure free defaults by item ID
+                if (!purchasedIds.Contains(DefaultCharacterId))
+                    purchasedIds.Add(DefaultCharacterId);
+                if (!purchasedIds.Contains(DefaultWeaponId))
+                    purchasedIds.Add(DefaultWeaponId);
+
+                InitializeItems();
+            });
+        });
+    }
+
+    private void InitializeItems()
+    {
+        var charColorCache = new Dictionary<Button, Color>();
+        var weapColorCache = new Dictionary<Button, Color>();
+
+        foreach (var item in CharacterItems)
+            InitItem(item, OnCharacterItemClicked, charColorCache);
+
+        foreach (var item in WeaponItems)
+            InitItem(item, OnWeaponItemClicked, weapColorCache);
+
+        // Auto-equip defaults by ID lookup
+        var defaultChar = CharacterItems.FirstOrDefault(i => i.itemId == DefaultCharacterId && i.isPurchased);
+        if (defaultChar != null)
+            Equip(defaultChar, CharacterItems);
+
+        var defaultWeap = WeaponItems.FirstOrDefault(i => i.itemId == DefaultWeaponId && i.isPurchased);
+        if (defaultWeap != null)
+            Equip(defaultWeap, WeaponItems);
+    }
+
+    private void InitItem(ShopItem item, Action<ShopItem> onClickCallback, Dictionary<Button, Color> colorCache)
     {
         if (item.button == null)
         {
-            Debug.LogWarning($"{itemType} item '{item.itemName}' missing Button reference.");
+            Debug.LogWarning($"Item '{item.itemName}' missing Button reference.");
             return;
         }
 
@@ -74,64 +116,76 @@ public class ShopManager : MonoBehaviour
         if (img != null)
             colorCache[item.button] = img.color;
 
-        if (item.statusText != null)
-            item.statusText.text = item.price + " ZT";
-        else
-            Debug.LogWarning($"{itemType} item '{item.itemName}' missing StatusText reference.");
-
-        item.isPurchased = false;
+        item.isPurchased = purchasedIds.Contains(item.itemId) || item.price == 0;
         item.isEquipped = false;
+
+        item.statusText.text = item.isPurchased ? "Available" : FormatPrice(item.price);
+
+        item.button.onClick.RemoveAllListeners();
         item.button.onClick.AddListener(() => onClickCallback(item));
     }
+
+    private string FormatPrice(int price) => price + " ZT";
 
     private void UpdateCashUI()
     {
         if (cashText != null)
-            cashText.text = currentCash + " ZT";
+            cashText.text = currentBalance + " ZT";
     }
 
     private void OnCharacterItemClicked(ShopItem selected)
     {
         if (!selected.isPurchased)
-            Purchase(selected);
-
-        Equip(selected, CharacterItems, characterBtnOriginalColors);
-        Debug.Log($"Character {selected.itemName} equipped.");
-
-        // Persist selection across scenes
-        PlayerPrefs.SetString("SelectedCharacterName", selected.itemName);
-        PlayerPrefs.SetInt("SelectedCharacterPrice", selected.price);
-        PlayerPrefs.Save();
+            TryPurchase(selected, () => Equip(selected, CharacterItems));
+        else
+            Equip(selected, CharacterItems);
     }
 
     private void OnWeaponItemClicked(ShopItem selected)
     {
         if (!selected.isPurchased)
-            Purchase(selected);
-
-        Equip(selected, WeaponItems, weaponBtnOriginalColors);
-        Debug.Log($"Weapon {selected.itemName} equipped.");
-
-        PlayerPrefs.SetString("SelectedWeaponName", selected.itemName);
-        PlayerPrefs.SetInt("SelectedWeaponPrice", selected.price);
-        PlayerPrefs.Save();
+            TryPurchase(selected, () => Equip(selected, WeaponItems));
+        else
+            Equip(selected, WeaponItems);
     }
 
-    private void Purchase(ShopItem item)
+    private void TryPurchase(ShopItem item, Action onSuccess)
     {
-        if (currentCash < item.price)
+        if (currentBalance < item.price)
         {
-            Debug.Log($"Not enough cash to buy {item.itemName}.");
+            Debug.Log($"Not enough tokens to buy {item.itemName}.");
             return;
         }
 
-        currentCash -= item.price;
-        item.isPurchased = true;
-        UpdateCashUI();
-        Debug.Log($"Purchased {item.itemName} for {item.price} ZT.");
+        tokenService.Spend(username, item.price, (success, remaining) =>
+        {
+            if (success)
+            {
+                currentBalance = remaining;
+                UpdateCashUI();
+                item.isPurchased = true;
+                SyncPurchaseList();
+                Debug.Log($"Purchased {item.itemName} for {item.price} ZT.");
+                onSuccess?.Invoke();
+            }
+            else
+                Debug.LogError("Token spending failed.");
+        });
     }
 
-    private void Equip(ShopItem selected, ShopItem[] items, Dictionary<Button, Color> colorCache)
+    private void SyncPurchaseList()
+    {
+        purchasedIds = CharacterItems.Concat(WeaponItems)
+                                      .Where(i => i.isPurchased)
+                                      .Select(i => i.itemId)
+                                      .ToList();
+        PlayFabManager.Instance.SavePurchasedItems(purchasedIds, () =>
+        {
+            Debug.Log("[Shop] Purchase list synced with PlayFab");
+        });
+    }
+
+    private void Equip(ShopItem selected, ShopItem[] items)
     {
         foreach (var item in items)
         {
@@ -141,23 +195,41 @@ public class ShopManager : MonoBehaviour
             if (item == selected && item.isPurchased)
             {
                 item.isEquipped = true;
-                if (item.statusText != null) item.statusText.text = "Equipped";
-                img.color = colorCache[item.button];
+                item.statusText.text = "Equipped";
+                img.color = Color.white;
+                PlayerPrefs.SetString($"Selected{item.itemName}Id", item.itemId);
+                img.color = Color.white;
+                // Save for ZCharacterSelector
+                if (items == CharacterItems)
+                    PlayerPrefs.SetString("SelectedCharacterName", item.itemName);
+                else if (items == WeaponItems)
+                    PlayerPrefs.SetString("SelectedWeaponName", item.itemName);
             }
             else
             {
                 item.isEquipped = false;
-                if (item.statusText != null)
-                    item.statusText.text = item.isPurchased ? "Available" : item.price + " ZT";
+                item.statusText.text = item.isPurchased ? "Available" : FormatPrice(item.price);
                 img.color = Color.black;
             }
         }
+        PlayerPrefs.Save();
+
     }
 
-    // Existing TokenService integration (leave untouched)
-    public void GetBalance() { tokenService.GetBalance("dorcas", OnBalanceReceived); }
-    public void TrySpend() { tokenService.Spend("dorcas", 2, OnSpendComplete); }
-    void OnBalanceReceived(int balance) { Debug.Log("dorcas's Balance:" + balance); }
-    void OnSpendComplete(bool success, int remaining)
-    { if (success) Debug.Log($"Spend successful. Remaining tokens: {remaining}"); else Debug.Log("Spend failed."); }
+
+    public void ReloadPurchases(Action onComplete = null)
+    {
+        PlayFabManager.Instance.GetPurchasedItems(ids =>
+        {
+            purchasedIds = new List<string>(ids);
+            if (!purchasedIds.Contains(DefaultCharacterId))
+                purchasedIds.Add(DefaultCharacterId);
+            if (!purchasedIds.Contains(DefaultWeaponId))
+                purchasedIds.Add(DefaultWeaponId);
+
+            UpdateCashUI();
+            InitializeItems();
+            onComplete?.Invoke();
+        });
+    }
 }

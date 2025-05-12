@@ -6183,7 +6183,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 0ZCT
+  m_text: 0ZT
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 60d190a4fccf949acb0fcce78cb70bfe, type: 2}
   m_sharedMaterial: {fileID: 1122058049211040626, guid: 60d190a4fccf949acb0fcce78cb70bfe,
@@ -42263,6 +42263,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pistol:
+    weaponId: 
     weaponName: Glock
     projectilePrefab: {fileID: 4646363035788399472, guid: 88ac6dc975844473990927464fc4cf78,
       type: 3}
@@ -42277,7 +42278,8 @@ MonoBehaviour:
     currentAmmo: 0
     isReloading: 0
   rifles:
-  - weaponName: ICA19 SILVERBALLER
+  - weaponId: 5
+    weaponName: ICA19 SILVERBALLER
     projectilePrefab: {fileID: 7416096241783648589, guid: 9ca74c0cdf4eb400d854cee10aa8bb78,
       type: 3}
     fireRate: 0.2
@@ -42290,7 +42292,8 @@ MonoBehaviour:
     weaponButton: {fileID: 103664424}
     currentAmmo: 0
     isReloading: 0
-  - weaponName: BENELLI .45
+  - weaponId: 6
+    weaponName: BENELLI .45
     projectilePrefab: {fileID: 4646363035788399472, guid: 88ac6dc975844473990927464fc4cf78,
       type: 3}
     fireRate: 0.4
@@ -42303,7 +42306,8 @@ MonoBehaviour:
     weaponButton: {fileID: 103664424}
     currentAmmo: 0
     isReloading: 0
-  - weaponName: MAC-10 SMG
+  - weaponId: 7
+    weaponName: MAC-10 SMG
     projectilePrefab: {fileID: 7416260108239500912, guid: 78ff900c8e6af411d909bd908970fa8f,
       type: 3}
     fireRate: 0.25
@@ -42316,7 +42320,8 @@ MonoBehaviour:
     weaponButton: {fileID: 103664424}
     currentAmmo: 0
     isReloading: 0
-  - weaponName: AK 47
+  - weaponId: 8
+    weaponName: AK 47
     projectilePrefab: {fileID: 7764436289347171769, guid: acdcfc88f267342119dac5d3927072da,
       type: 3}
     fireRate: 0.2
@@ -42329,7 +42334,8 @@ MonoBehaviour:
     weaponButton: {fileID: 103664424}
     currentAmmo: 0
     isReloading: 0
-  - weaponName: GATLING GUN
+  - weaponId: 9
+    weaponName: GATLING GUN
     projectilePrefab: {fileID: 7416096241783648589, guid: 9ca74c0cdf4eb400d854cee10aa8bb78,
       type: 3}
     fireRate: 0.2
@@ -42389,7 +42395,7 @@ MonoBehaviour:
     - {fileID: 8230813183572716065}
     - {fileID: 1003759589497018348}
     - {fileID: 1003759589497018348}
-  - itemName: KALAYA
+  - itemName: ALAERE
     characterObjects:
     - {fileID: 7581593448275146904}
     - {fileID: 295069720873435792}

@@ -5,6 +5,7 @@ using PlayFab.ClientModels;
 using UnityEngine.SceneManagement;
 using TMPro;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 public class PlayFabManager : MonoBehaviour
 {
@@ -14,8 +15,9 @@ public class PlayFabManager : MonoBehaviour
 
     public string ProfilePictureUrl { get; private set; }
     public event Action<string> OnProfilePictureUpdated;
+    private string _playfabID;
 
-   
+
 
     /// <summary>
     /// Fired whenever the PlayFab display name is set or updated.
@@ -31,6 +33,8 @@ public class PlayFabManager : MonoBehaviour
 
     private void Awake()
     {
+        PlayerPrefs.DeleteAll(); // For testing only, remove in production
+        
         // Singleton setup
         if (Instance == null)
         {
@@ -40,7 +44,23 @@ public class PlayFabManager : MonoBehaviour
         else Destroy(gameObject);
     }
 
-    
+    private void OnEnable() {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+    private void OnDisable() {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        // Check if the scene is the one you want to load
+        if (scene.name == "ZDOMAINMENU")
+        {
+            // Call your method here
+            // LoadPurchases(_playfabID);
+        }
+    }
+
+
 
     /// <summary>
     /// Call this once you've got the Google email & full name.
@@ -231,15 +251,69 @@ public class PlayFabManager : MonoBehaviour
         });
     }
 
-
-
-
-
     private void OnPlayfabLoggedIn(string playFabId)
     {
         Debug.Log($"[PlayFab] PlayFabId = {playFabId}. Loading Game_Menu…");
+        _playfabID = playFabId;
         SceneManager.LoadScene("Game_Menu");
     }
+
+    /// <summary>
+    /// Purchase and Save Item System
+    /// </summary>
+
+    public void SavePurchasedItems(List<string> itemIds, Action onComplete = null)
+    {
+        var json = JsonConvert.SerializeObject(itemIds);
+        var req = new UpdateUserDataRequest
+        {
+            Data = new Dictionary<string, string> {
+            { "PurchasedItems", json }
+        }
+        };
+        PlayFabClientAPI.UpdateUserData(req,
+            result =>
+            {
+                Debug.Log("[PlayFab] Saved PurchasedItems.");
+                onComplete?.Invoke();
+            },
+            error => Debug.LogError($"[PlayFab] Failed to save purchases: {error.GenerateErrorReport()}")
+        );
+    }
+
+    public void GetPurchasedItems(Action<List<string>> onSuccess)
+    {
+        PlayFabClientAPI.GetUserData(new GetUserDataRequest(),
+            result =>
+            {
+                if (result.Data != null && result.Data.ContainsKey("PurchasedItems"))
+                {
+                    var json = result.Data["PurchasedItems"].Value;
+                    var list = JsonConvert.DeserializeObject<List<string>>(json);
+                    onSuccess?.Invoke(list);
+                }
+                else onSuccess?.Invoke(new List<string>());
+            },
+            error =>
+            {
+                Debug.LogError($"[PlayFab] Failed to get purchases: {error.GenerateErrorReport()}");
+                onSuccess?.Invoke(new List<string>());
+            }
+        );
+    }
+    // private void LoadPurchases(string playFabId)
+    // {
+
+    //     Debug.Log($"[PlayFab] PlayFabId = {playFabId}. Loading data…");
+    //     ShopManager shopManager = FindObjectOfType<ShopManager>();
+
+    //    shopManager.LoadPlayerPurchases(() =>
+    //     {
+    //         // Now that purchases are loaded, you can safely show the menu
+    //         Debug.Log("[PlayFab] Purchases loaded. Showing menu...");
+    //     });
+    // }
+
 
 
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -249,6 +323,9 @@ public class PlayFabManager : MonoBehaviour
     ///  <summary>
     /// Section for Playfab API virtual currency calls
     /// </summary>
+
+    //Dont remove or touch the comment section below
+
 
     // public void GetVirtualCurrency()
     // {
@@ -267,5 +344,7 @@ public class PlayFabManager : MonoBehaviour
     // {
     //     Debug.LogError($"[PlayFab] Error: {error.GenerateErrorReport()}");
     // }
+
+    //////////////////////////////////////////////////////////
 
 }

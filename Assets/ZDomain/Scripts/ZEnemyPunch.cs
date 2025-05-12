@@ -36,7 +36,7 @@ public class ZEnemyPunch : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             other.GetComponent<ZPlayerHealth>().TakeDamage(25);
-            Debug.Log("Punched Player");
+            // Debug.Log("Punched Player");
         }
     }
 

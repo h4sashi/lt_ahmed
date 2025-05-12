@@ -8,43 +8,6 @@ public class ZCashManager : MonoBehaviour
     public TextMeshProUGUI textMeshProUGUI;
     public int cashAmount = 0;
 
-    //Make This ZCashManager a Singleton
-    public static ZCashManager Instance { get; private set; }
-
-    void Awake()
-    {
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
-    }
-
-    private void OnEnable()
-    {
-        // if scene is not ZDomain, destroy this object
-        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "ZDomain")
-        {
-            Destroy(gameObject);
-        }
-    }
-
-    // Start is called before the first frame update
-    void Start()
-    {
-        // Load cash amount from PlayerPrefs
-        if (PlayerPrefs.HasKey("CashAmount"))
-        {
-            cashAmount = PlayerPrefs.GetInt("CashAmount");
-        }
-        UpdateCashText();
-    }
-
-
     // Update is called once per frame
 
     public void AddCash(int amount)
@@ -59,10 +22,8 @@ public class ZCashManager : MonoBehaviour
     }
     public void UpdateCashText()
     {
-        textMeshProUGUI.text = cashAmount.ToString()+"ZCT";
-        //Save cash amount to PlayerPrefs
-        PlayerPrefs.SetInt("CashAmount", cashAmount);
-        PlayerPrefs.Save();
+        textMeshProUGUI.text = cashAmount.ToString() + "ZT";
+
     }
     public void ResetCash()
     {
@@ -73,5 +34,6 @@ public class ZCashManager : MonoBehaviour
     {
         return cashAmount;
     }
+
 
 }
