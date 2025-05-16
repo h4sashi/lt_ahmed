@@ -1,0 +1,76 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 10%;
+    --foreground: 0 0% 98%;
+
+    --card: 0 0% 15%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 0 0% 15%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 142 67% 43%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 142 30% 30%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 0 0% 20%;
+    --muted-foreground: 0 0% 70%;
+
+    --accent: 142 67% 43%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 142 30% 40%;
+    --input: 142 30% 40%;
+    --ring: 142 67% 43%;
+
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-sixpath-dark text-foreground font-rajdhani;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-rajdhani font-bold;
+  }
+}
+
+@layer utilities {
+  .font-rajdhani {
+    font-family: 'Rajdhani', sans-serif;
+  }
+  
+  .green-gradient {
+    background: linear-gradient(135deg, #25b95a 0%, #1a8e43 100%);
+  }
+  
+  .green-glow {
+    box-shadow: 0 0 10px rgba(37, 185, 90, 0.5);
+  }
+  
+  .sixpath-button {
+    @apply green-gradient text-white font-bold px-4 py-2 rounded-md uppercase tracking-wider border border-sixpath-green-light green-glow transition-all hover:brightness-110 active:brightness-90;
+  }
+  
+  .sixpath-input {
+    @apply bg-sixpath-dark-light border border-sixpath-green text-white rounded-md px-3 py-2 focus:outline-none focus:ring-1 focus:ring-sixpath-green;
+  }
+}
