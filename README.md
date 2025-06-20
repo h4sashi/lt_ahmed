@@ -1,0 +1,39 @@
+# 🎮 Lt. Ahmed
+
+> A stealth-action mobile game by [Six Path Studios](https://studio.gameverse.africa), inspired by real-world security operations and challenges in Nigeria.
+
+![Lt. Ahmed Cover Art]([link-to-screenshot-or-art](https://img.itch.zone/aW1hZ2UvMjY3Njk4NS8xNTk1OTcyNC5wbmc=/original/ofFIAG.png))
+
+## 📱 About the Game
+
+**Lt. Ahmed** is a 3D, mobile-first stealth-action game built with **Unity**. The player takes on the role of Lieutenant Ahmed, a military operative sent on high-risk missions ranging from militant camp infiltrations to hostage rescues, inspired by real socio-political conflicts across the Nigerian landscape.
+
+> 🧠 Built to entertain and educate, while exploring themes of courage, national duty, and resilience.
+
+---
+
+## 🚀 Features
+
+- 🔫 Tactical stealth gameplay
+- 🎯 Realistic AI enemy patrol systems
+- 🕶️ Equipment & inventory system (night vision, silenced pistols, grenades)
+- 📱 Mobile-optimized controls and interface
+- 🎧 Dynamic sound design using **FMOD**
+- 🌍 Real-world Nigerian setting and lore
+- 🔐 Progressive mission unlocks and save system
+- 🔄 Frequent post-launch content updates
+
+---
+
+## 🧱 Tech Stack
+
+- **Engine:** Unity (URP)
+- **3D Modeling:** Blender, Mixamo (custom animations)
+- **Audio:** FMOD Studio
+- **UI/UX:** Unity UI Toolkit
+- **Version Control:** Git + Unity Collaborate
+
+---
+
+## 📂 Project Structure
+
