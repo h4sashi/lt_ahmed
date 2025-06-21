@@ -27,8 +27,8 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         fpsStyle = new GUIStyle();
-        fpsStyle.fontSize = 45;
-        fpsStyle.fontStyle = FontStyle.Bold;
+        fpsStyle.fontSize = 60;
+        fpsStyle.fontStyle = FontStyle.Italic;
         fpsStyle.normal.textColor = Color.white;
 
         Time.timeScale = 1f;
