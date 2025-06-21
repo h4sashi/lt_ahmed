@@ -15,26 +15,40 @@ public class GameManager : MonoBehaviour
 
     public int totalCash;
     float dt = 0.0f;
+    GUIStyle fpsStyle;
 
+
+    private void OnGUI()
+    {
+        GUILayout.Label("FPS: " + (1.0f / Time.deltaTime).ToString("F2"), fpsStyle);
+
+    }
 
     private void Start()
     {
+        fpsStyle = new GUIStyle();
+        fpsStyle.fontSize = 45;
+        fpsStyle.fontStyle = FontStyle.Bold;
+        fpsStyle.normal.textColor = Color.white;
+
         Time.timeScale = 1f;
         Application.targetFrameRate = targetFrame;
+
+
     }
 
     private void Update()
     {
 
-        if (fpsText == null)
-        {
-            return;
-        }
-        else
-        {
-            dt += (Time.unscaledDeltaTime - dt) * 0.1f;
-            fpsText.text = (1.0f / dt).ToString("F1") + "FPS";
-        }
+        // if (fpsText == null)
+        // {
+        //     return;
+        // }
+        // else
+        // {
+        //     dt += (Time.unscaledDeltaTime - dt) * 0.1f;
+        //     fpsText.text = (1.0f / dt).ToString("F1") + "FPS";
+        // }
     }
     // Start is called before the first frame update
     public void Restart()

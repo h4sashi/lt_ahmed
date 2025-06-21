@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -8,27 +7,27 @@ public class FieldOfView : MonoBehaviour
     [SerializeField] private NPCController npc;
     private bool detectPlayer = false;
 
-
-    public float viewRadius;
+    [Header("FOV Settings")]
+    public float viewRadius = 5f;
     [Range(0, 360)]
-    public float viewAngle;
+    public float viewAngle = 90f;
 
+    [Header("Mesh Settings")]
+    [Range(0.1f, 20f)]
+    public float MeshResolution = 1f;
+    public int edgeResolveIterations = 4;
+    public float edgeDstThreshold = 0.5f;
+
+    [Header("References")]
     public LayerMask targetMask;
     public LayerMask obstacleMask;
-
-    [HideInInspector]
-    public List<Transform> visibleTargets = new List<Transform>();
-
-    public float MeshResolution;
-    public int edgeResolveIterations;
-    public float edgeDstThreshold;
-
     public MeshFilter fovMesh;
-    Mesh viewMesh;
 
-
-    // Define a dictionary to store the original color of each target
-    private Dictionary<Transform, Color> originalColors = new Dictionary<Transform, Color>();
+    private Mesh viewMesh;
+    [SerializeField]public List<Transform> visibleTargets = new List<Transform>();
+    private List<Vector3> viewPoints = new List<Vector3>(256); // pre-allocated for reuse
+    private Vector3[] vertices;
+    private int[] triangles;
 
     private void Awake()
     {
@@ -37,12 +36,14 @@ public class FieldOfView : MonoBehaviour
 
     private void Start()
     {
-        viewMesh = new Mesh();
-        viewMesh.name = "Field of View";
+        viewMesh = new Mesh
+        {
+            name = "View Mesh"
+        };
         fovMesh.mesh = viewMesh;
 
-        //StartCoroutine("FindTargetsWithDelay", .2f);
-        StartCoroutine("FindPlayerWithDelay", .2f);
+        StartCoroutine(FindPlayerWithDelay(0.2f));
+        StartCoroutine(CleanupMemory());
     }
 
     private void LateUpdate()
@@ -50,65 +51,63 @@ public class FieldOfView : MonoBehaviour
         DrawFieldOfView();
     }
 
-
     void DrawFieldOfView()
     {
+        viewPoints.Clear();
+
         int stepCount = Mathf.RoundToInt(viewAngle * MeshResolution);
+        stepCount = Mathf.Clamp(stepCount, 1, 1024); // Prevent overflows
         float stepAngleSize = viewAngle / stepCount;
-        List<Vector3> viewPoints = new List<Vector3>();
+
         ViewCastInfo oldViewCast = new ViewCastInfo();
 
-
-        for (int i = 0; i < stepCount; i++)
+        for (int i = 0; i <= stepCount; i++)
         {
             float angle = transform.eulerAngles.y - viewAngle / 2 + stepAngleSize * i;
             ViewCastInfo newViewCast = ViewCast(angle);
 
             if (i > 0)
             {
-                bool edgeDstThresholdExceeded = Mathf.Abs(oldViewCast.dst - newViewCast.dst) > edgeDstThreshold;
+                bool thresholdExceeded = Mathf.Abs(oldViewCast.dst - newViewCast.dst) > edgeDstThreshold;
 
-                if (oldViewCast.hit != newViewCast.hit || (oldViewCast.hit && newViewCast.hit && edgeDstThresholdExceeded))
+                if (oldViewCast.hit != newViewCast.hit || (oldViewCast.hit && newViewCast.hit && thresholdExceeded))
                 {
                     EdgeInfo edge = FindEdge(oldViewCast, newViewCast);
-                    if (edge.pointA != Vector3.zero)
-                    {
-                        viewPoints.Add(edge.pointA);
-                    }
-                    if (edge.pointB != Vector3.zero)
-                    {
-                        viewPoints.Add(edge.pointB);
-                    }
+                    if (edge.pointA != Vector3.zero) viewPoints.Add(edge.pointA);
+                    if (edge.pointB != Vector3.zero) viewPoints.Add(edge.pointB);
                 }
             }
+
             viewPoints.Add(newViewCast.point);
             oldViewCast = newViewCast;
         }
-        int
-         vertexCount = viewPoints.Count + 1;
-        Vector3[] vertices = new Vector3[vertexCount];
-        int[] triangles = new int[(vertexCount - 2) * 3];
+
+        int vertexCount = viewPoints.Count + 1;
+        int triangleCount = (vertexCount - 2) * 3;
+
+        if (vertices == null || vertices.Length != vertexCount)
+            vertices = new Vector3[vertexCount];
+
+        if (triangles == null || triangles.Length != triangleCount)
+            triangles = new int[triangleCount];
 
         vertices[0] = Vector3.zero;
-        for (int i = 0; i < vertexCount - 1; i++)
+        for (int i = 0; i < viewPoints.Count; i++)
         {
             vertices[i + 1] = transform.InverseTransformPoint(viewPoints[i]);
+        }
 
-            if (i < vertexCount - 2)
-            {
-                triangles[i * 3] = 0;
-                triangles[i * 3 + 1] = i + 1;
-                triangles[i * 3 + 2] = i + 2;
-            }
-
+        for (int i = 0; i < vertexCount - 2; i++)
+        {
+            triangles[i * 3] = 0;
+            triangles[i * 3 + 1] = i + 1;
+            triangles[i * 3 + 2] = i + 2;
         }
 
         viewMesh.Clear();
         viewMesh.vertices = vertices;
         viewMesh.triangles = triangles;
         viewMesh.RecalculateNormals();
-
-
     }
 
     EdgeInfo FindEdge(ViewCastInfo minViewCast, ViewCastInfo maxViewCast)
@@ -123,9 +122,9 @@ public class FieldOfView : MonoBehaviour
             float angle = (minAngle + maxAngle) / 2;
             ViewCastInfo newViewCast = ViewCast(angle);
 
-            bool edgeDstThresholdExceeded = Mathf.Abs(minViewCast.dst - maxViewCast.dst) > edgeDstThreshold;
+            bool thresholdExceeded = Mathf.Abs(minViewCast.dst - maxViewCast.dst) > edgeDstThreshold;
 
-            if (newViewCast.hit == minViewCast.hit && !edgeDstThresholdExceeded)
+            if (newViewCast.hit == minViewCast.hit && !thresholdExceeded)
             {
                 minAngle = angle;
                 minPoint = newViewCast.point;
@@ -136,6 +135,7 @@ public class FieldOfView : MonoBehaviour
                 maxPoint = newViewCast.point;
             }
         }
+
         return new EdgeInfo(minPoint, maxPoint);
     }
 
@@ -148,19 +148,71 @@ public class FieldOfView : MonoBehaviour
         {
             return new ViewCastInfo(true, hit.point, hit.distance, globalAngle);
         }
-        else
-        {
-            return new ViewCastInfo(false, transform.position + dir * viewRadius, viewRadius, globalAngle);
-        }
+
+        return new ViewCastInfo(false, transform.position + dir * viewRadius, viewRadius, globalAngle);
     }
 
     public Vector3 DirFromAngle(float angleInDegrees, bool angleIsGlobal)
+
     {
         if (!angleIsGlobal)
         {
             angleInDegrees += transform.eulerAngles.y;
         }
         return new Vector3(Mathf.Sin(angleInDegrees * Mathf.Deg2Rad), 0, Mathf.Cos(angleInDegrees * Mathf.Deg2Rad));
+    }
+
+    void ChangeFovMeshColor(Color color)
+    {
+        MeshRenderer renderer = fovMesh.GetComponent<MeshRenderer>();
+        if (renderer != null)
+        {
+            color.a = 0.1f;
+            renderer.material.color = color;
+        }
+    }
+
+    void FindPlayer()
+    {
+        Collider[] targetsInViewRadius = Physics.OverlapSphere(transform.position, viewRadius, targetMask);
+        foreach (var target in targetsInViewRadius)
+        {
+            if (target.gameObject.layer == LayerMask.NameToLayer("Player"))
+            {
+                Vector3 dirToTarget = (target.transform.position - transform.position).normalized;
+                if (Vector3.Angle(transform.forward, dirToTarget) < viewAngle / 2f)
+                {
+                    float dstToTarget = Vector3.Distance(transform.position, target.transform.position);
+                    if (!Physics.Raycast(transform.position, dirToTarget, dstToTarget, obstacleMask))
+                    {
+                        detectPlayer = true;
+                        ChangeFovMeshColor(Color.red);
+                        npc.DetectedPlayer(detectPlayer);
+                        return;
+                    }
+                }
+            }
+        }
+
+        detectPlayer = false;
+        ChangeFovMeshColor(Color.white);
+        npc.DetectedPlayer(detectPlayer);
+    }
+
+    IEnumerator FindPlayerWithDelay(float delay)
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(delay);
+            FindPlayer();
+        }
+    }
+
+    IEnumerator CleanupMemory()
+    {
+        yield return null;
+        Resources.UnloadUnusedAssets();
+        System.GC.Collect();
     }
 
     public struct ViewCastInfo
@@ -188,61 +240,6 @@ public class FieldOfView : MonoBehaviour
         {
             pointA = _pointA;
             pointB = _pointB;
-        }
-    }
-
-    void FindPlayer()
-    {
-        // Check if player is within view radius
-        Collider[] targetsInViewRadius = Physics.OverlapSphere(transform.position, viewRadius, targetMask);
-
-        foreach (Collider targetCollider in targetsInViewRadius)
-        {
-            // Check if the collider's game object is on the target layer
-            if (targetCollider.gameObject.layer == LayerMask.NameToLayer("Player"))
-            {
-                Vector3 dirToTarget = (targetCollider.transform.position - transform.position).normalized;
-                if (Vector3.Angle(transform.forward, dirToTarget) < viewAngle / 2)
-                {
-                    float dstToTarget = Vector3.Distance(transform.position, targetCollider.transform.position);
-
-                    if (!Physics.Raycast(transform.position, dirToTarget, dstToTarget, obstacleMask))
-                    {
-                        // Change material color of fovMesh to red
-                        ChangeFovMeshColor(Color.red);
-                        detectPlayer = true;
-                        npc.DetectedPlayer(detectPlayer);
-                        
-                        return;
-                    }
-                }
-            }
-        }
-
-        // If player is not found, change fovMesh color back to default
-        detectPlayer = !true;
-        npc.DetectedPlayer(detectPlayer);
-        ChangeFovMeshColor(Color.white);
-
-    }
-
-
-    IEnumerator FindPlayerWithDelay(float delay)
-    {
-        while (true)
-        {
-            yield return new WaitForSeconds(delay);
-            FindPlayer();
-        }
-    }
-
-    void ChangeFovMeshColor(Color color)
-    {
-        MeshRenderer meshRenderer = fovMesh.GetComponent<MeshRenderer>();
-        if (meshRenderer != null)
-        {
-            color.a = 0.1f;
-            meshRenderer.material.color = color;
         }
     }
 }
