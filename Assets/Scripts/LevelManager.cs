@@ -14,7 +14,7 @@ public class LevelManager : MonoBehaviour
         int currentLevelIndex = SceneManager.GetActiveScene().buildIndex;
         MarkLevelAsCompleted(currentLevelIndex);
 
-        Debug.Log("Mission is saved as complete for Menu System");
+        // Debug.Log("Mission is saved as complete for Menu System");
 
         // Additional logic for completing the level (e.g., show completion screen)
     }
@@ -23,7 +23,7 @@ public class LevelManager : MonoBehaviour
     {
         PlayerPrefs.SetInt("Level_" + levelIndex, 1); // 1 indicates completed
         PlayerPrefs.Save(); // Save changes to PlayerPrefs
-        Debug.Log("Level " + levelIndex + " marked as completed."); // Debug log
+        // Debug.Log("Level " + levelIndex + " marked as completed."); // Debug log
     }
 
 }

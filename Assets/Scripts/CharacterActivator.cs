@@ -21,7 +21,7 @@ public class CharacterActivator : MonoBehaviour
             // Enable the saved character and its extra items
             EnableCharacter(savedIndex);
 
-            Debug.Log($"Loaded and activated character at index: {savedIndex}");
+            // Debug.Log($"Loaded and activated character at index: {savedIndex}");
         }
         else
         {

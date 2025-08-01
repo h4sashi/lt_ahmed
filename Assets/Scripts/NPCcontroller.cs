@@ -280,7 +280,7 @@ public class NPCController : MonoBehaviour, IHear
         minimapIcon.color = aliveColor;
         weapon.StopShooting();
 
-        Debug.Log("Returned Patrol by " + name);
+        // Debug.Log("Returned Patrol by " + name);
         enemyState = EnemyState.Patrol;
         isChasing = false;
 
@@ -290,7 +290,7 @@ public class NPCController : MonoBehaviour, IHear
 
         navMeshAgent.speed = patrolSpeed;
 
-        Debug.Log("Returning to patrol");
+        // Debug.Log("Returning to patrol");
 
         // Calculate the index of the previous waypoint
         int previousWaypointIndex = currentWaypointIndex - 1;
@@ -315,7 +315,7 @@ public class NPCController : MonoBehaviour, IHear
         animator.SetFloat(BLENDSTATE, 0f);
         navMeshAgent.isStopped = true;
         alertIcon.SetActive(true);
-        Debug.Log("Alerting");
+        // Debug.Log("Alerting");
     }
 
     void StartChasing()
@@ -326,7 +326,7 @@ public class NPCController : MonoBehaviour, IHear
         enemyState = EnemyState.Chase;
         isChasing = true;
 
-        Debug.Log("Chasing");
+        // Debug.Log("Chasing");
     }
 
     void ChaseTarget()
@@ -433,7 +433,7 @@ public class NPCController : MonoBehaviour, IHear
         detectPlayer = _detectPlayer;
         if (detectPlayer)
         {
-            Debug.Log(name + " Detected Player");
+            // Debug.Log(name + " Detected Player");
 
         }
         else
@@ -502,10 +502,10 @@ public class NPCController : MonoBehaviour, IHear
     {
         if (sound.soundType == Sound.SoundType.Interesting)
         {
-            Debug.Log(name + " has detected sound");
+            // Debug.Log(name + " has detected sound");
             heardSomething = true;
             enemyState = EnemyState.SoundDetected;
-            Debug.Log("Switched to Sound Detection state");
+            // Debug.Log("Switched to Sound Detection state");
 
             //     // If the NPC can't see the player, move towards the sound position
             MoveToSound(sound.pos);
@@ -562,7 +562,7 @@ public class NPCController : MonoBehaviour, IHear
             // Check if it's taking too long to reach the sound position
             if (Time.time - startTime > 8f)
             {
-                Debug.Log("Taking too long to reach sound position. Reverting back to patrol.");
+                // Debug.Log("Taking too long to reach sound position. Reverting back to patrol.");
                 AssignPatrolStateToOthers();
                 animator.SetFloat(BLENDSTATE, 0f); // Switch the animator state to idle
                 moveToSoundCoroutine = null;

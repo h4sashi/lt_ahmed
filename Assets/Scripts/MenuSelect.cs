@@ -20,7 +20,7 @@ public class MenuSelect : MonoBehaviour
         {
 
             gfxSettings = GameObject.FindObjectOfType<GfxSettings>();
-            Debug.Log("GFX Assigned");
+            // Debug.Log("GFX Assigned");
 
         }
 
@@ -99,10 +99,10 @@ public class MenuSelect : MonoBehaviour
         Debug.Log("Data deleted");
     }
 
-    // void Update()
-    // {
-    //     // HandleSwipe();
-    // }
+    void Update()
+    {
+        HandleSwipe();
+    }
 
     public void Play()
     {
@@ -255,31 +255,31 @@ public class MenuSelect : MonoBehaviour
         }
     }
 
-    // void HandleSwipe()
-    // {
-    //     if (Input.touchCount > 0)
-    //     {
-    //         Touch touch = Input.GetTouch(0);
-    //         if (touch.phase == TouchPhase.Began)
-    //         {
-    //             startTouchPosition = touch.position;
-    //         }
-    //         else if (touch.phase == TouchPhase.Ended)
-    //         {
-    //             endTouchPosition = touch.position;
-    //             DetectSwipe();
-    //         }
-    //     }
-    //     else if (Input.GetMouseButtonDown(0))
-    //     {
-    //         startTouchPosition = Input.mousePosition;
-    //     }
-    //     else if (Input.GetMouseButtonUp(0))
-    //     {
-    //         endTouchPosition = (Vector2)Input.mousePosition;
-    //         DetectSwipe();
-    //     }
-    // }
+    void HandleSwipe()
+    {
+        if (Input.touchCount > 0)
+        {
+            Touch touch = Input.GetTouch(0);
+            if (touch.phase == TouchPhase.Began)
+            {
+                startTouchPosition = touch.position;
+            }
+            else if (touch.phase == TouchPhase.Ended)
+            {
+                endTouchPosition = touch.position;
+                DetectSwipe();
+            }
+        }
+        else if (Input.GetMouseButtonDown(0))
+        {
+            startTouchPosition = Input.mousePosition;
+        }
+        else if (Input.GetMouseButtonUp(0))
+        {
+            endTouchPosition = (Vector2)Input.mousePosition;
+            DetectSwipe();
+        }
+    }
 
     void DetectSwipe()
     {

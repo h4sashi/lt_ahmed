@@ -12,6 +12,8 @@ public class DialogueManager : MonoBehaviour
     public TextMeshProUGUI dialogueText;
     private Queue<string> sentences;
 
+    public float typingSpeed = 50f;
+
     public UnityEvent dialogueOnEnd;
 
 
@@ -29,7 +31,7 @@ public class DialogueManager : MonoBehaviour
 
         foreach (string sentence in dialogue.sentences)
         {
-            sentences.Enqueue(sentence);
+            sentences.Enqueue(sentence.ToUpper());
         }
 
         DisplayNextSentence();
@@ -51,9 +53,11 @@ public class DialogueManager : MonoBehaviour
     IEnumerator TypeSentence(string sentence)
     {
         dialogueText.text ="";
-        foreach (char letter in sentence.ToCharArray()){
+        float interval = 1f / typingSpeed;
+        foreach (char letter in sentence.ToCharArray())
+        {
             dialogueText.text += letter;
-            yield return null;
+            yield return new WaitForSeconds(interval);
         }
     }
 

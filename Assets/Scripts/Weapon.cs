@@ -21,7 +21,7 @@ public class Weapon : MonoBehaviour
 
         // Draw a line from the weapon's origin to the target's position
         Debug.DrawLine(origin.position, target.position, Color.red, 1.0f);
-        Debug.Log("Shooting distance = " + distance);
+        // Debug.Log("Shooting distance = " + distance);
         // Play the muzzle flash effects
         foreach (var p in muzzleFlash)
         {

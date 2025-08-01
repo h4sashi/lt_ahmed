@@ -21,7 +21,7 @@ public class WeaponActivator : MonoBehaviour
             // Enable the saved weapon
             EnableWeapon(savedIndex);
 
-            Debug.Log($"Loaded and activated weapon at index: {savedIndex}");
+            // Debug.Log($"Loaded and activated weapon at index: {savedIndex}");
         }
         else
         {

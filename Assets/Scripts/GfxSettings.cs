@@ -52,7 +52,7 @@ namespace Hanzo.Gfx
             {
                 case 0:
                     QualitySettings.SetQualityLevel(0); // Optional: If using Unity's quality settings
-                    GraphicsSettings.renderPipelineAsset = lowQualityAsset;
+                    GraphicsSettings.defaultRenderPipeline = lowQualityAsset;
                     QualitySettings.globalTextureMipmapLimit = 2; // Set texture resolution to 512
                     Application.targetFrameRate = 30;
                     // Debug.Log("Graphics Quality: Low (512 Texture)");
@@ -60,7 +60,7 @@ namespace Hanzo.Gfx
                     break;
                 case 1:
                     QualitySettings.SetQualityLevel(1); // Optional: If using Unity's quality settings
-                    GraphicsSettings.renderPipelineAsset = mediumQualityAsset;
+                    GraphicsSettings.defaultRenderPipeline = mediumQualityAsset;
                     QualitySettings.globalTextureMipmapLimit = 1; // Set texture resolution to 1024
                     // QualitySettings.globalTextureMipmapLimit = 2; // Set texture resolution to 512
                     Application.targetFrameRate = 60;
@@ -69,7 +69,7 @@ namespace Hanzo.Gfx
                     break;
                 case 2:
                     QualitySettings.SetQualityLevel(2); // Optional: If using Unity's quality settings
-                    GraphicsSettings.renderPipelineAsset = highQualityAsset;
+                    GraphicsSettings.defaultRenderPipeline = highQualityAsset;
                     // QualitySettings.globalTextureMipmapLimit = 0; // Set texture resolution to 4096
                     QualitySettings.globalTextureMipmapLimit = 1; // Set texture resolution to 2048 (2K)
                     Application.targetFrameRate = 60;

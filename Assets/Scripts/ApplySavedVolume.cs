@@ -17,7 +17,7 @@ public class ApplySavedVolume : MonoBehaviour
         {
             // Set up the button listener
             toggleVolumeButton.onClick.AddListener(ToggleVolume);
-            Debug.Log("Sound Button is assigned");
+            // Debug.Log("Sound Button is assigned");
         }
         else
         {

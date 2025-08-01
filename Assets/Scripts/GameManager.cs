@@ -20,7 +20,7 @@ public class GameManager : MonoBehaviour
 
     private void OnGUI()
     {
-        GUILayout.Label("FPS: " + (1.0f / Time.deltaTime).ToString("F2"), fpsStyle);
+        // GUILayout.Label("FPS: " + (1.0f / Time.deltaTime).ToString("F2"), fpsStyle);
 
     }
 
