@@ -123,7 +123,7 @@ public class PauseScript : MonoBehaviour
     public void MainMenu()
     {
         SceneManager.LoadScene("Game_Menu");
-        AdsManager.Instance.LoadInterstitial();
+        // AdsManager.Instance.LoadInterstitial();
     }
 
 }

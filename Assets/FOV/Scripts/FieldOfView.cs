@@ -17,6 +17,8 @@ public class FieldOfView : MonoBehaviour
     public float MeshResolution = 1f;
     public int edgeResolveIterations = 4;
     public float edgeDstThreshold = 0.5f;
+    [Min(0.01f)]
+    public float outlineWidth = 0.12f;
 
     [Header("References")]
     public LayerMask targetMask;
@@ -26,8 +28,10 @@ public class FieldOfView : MonoBehaviour
     private Mesh viewMesh;
     [SerializeField]public List<Transform> visibleTargets = new List<Transform>();
     private List<Vector3> viewPoints = new List<Vector3>(256); // pre-allocated for reuse
-    private Vector3[] vertices;
-    private int[] triangles;
+    private readonly List<Vector3> outlinePoints = new List<Vector3>(258);
+    private Vector3[] outlineVertices;
+    private Vector3[] outlineNormals;
+    private int[] outlineTriangles;
 
     private void Awake()
     {
@@ -82,32 +86,71 @@ public class FieldOfView : MonoBehaviour
             oldViewCast = newViewCast;
         }
 
-        int vertexCount = viewPoints.Count + 1;
-        int triangleCount = (vertexCount - 2) * 3;
-
-        if (vertices == null || vertices.Length != vertexCount)
-            vertices = new Vector3[vertexCount];
-
-        if (triangles == null || triangles.Length != triangleCount)
-            triangles = new int[triangleCount];
-
-        vertices[0] = Vector3.zero;
-        for (int i = 0; i < viewPoints.Count; i++)
+        if (viewPoints.Count < 2)
         {
-            vertices[i + 1] = transform.InverseTransformPoint(viewPoints[i]);
+            viewMesh.Clear();
+            return;
         }
 
-        for (int i = 0; i < vertexCount - 2; i++)
+        outlinePoints.Clear();
+        outlinePoints.Add(transform.position);
+        outlinePoints.AddRange(viewPoints);
+        outlinePoints.Add(transform.position);
+
+        int pointCount = outlinePoints.Count;
+        int vertexCount = pointCount * 2;
+        int segmentCount = pointCount - 1;
+        int triangleIndexCount = segmentCount * 6;
+
+        if (outlineVertices == null || outlineVertices.Length != vertexCount)
+            outlineVertices = new Vector3[vertexCount];
+        if (outlineNormals == null || outlineNormals.Length != vertexCount)
+            outlineNormals = new Vector3[vertexCount];
+        if (outlineTriangles == null || outlineTriangles.Length != triangleIndexCount)
+            outlineTriangles = new int[triangleIndexCount];
+
+        float halfWidth = Mathf.Max(0.005f, outlineWidth) * 0.5f;
+        for (int i = 0; i < pointCount; i++)
         {
-            triangles[i * 3] = 0;
-            triangles[i * 3 + 1] = i + 1;
-            triangles[i * 3 + 2] = i + 2;
+            Vector3 previous = outlinePoints[Mathf.Max(0, i - 1)];
+            Vector3 next = outlinePoints[Mathf.Min(pointCount - 1, i + 1)];
+            Vector3 previousDirection = (outlinePoints[i] - previous).normalized;
+            Vector3 nextDirection = (next - outlinePoints[i]).normalized;
+
+            Vector3 previousNormal = new Vector3(-previousDirection.z, 0f, previousDirection.x);
+            Vector3 nextNormal = new Vector3(-nextDirection.z, 0f, nextDirection.x);
+            Vector3 miter = (previousNormal + nextNormal).normalized;
+
+            if (miter.sqrMagnitude < 0.001f)
+                miter = nextNormal.sqrMagnitude > 0f ? nextNormal : previousNormal;
+
+            float miterScale = halfWidth / Mathf.Max(0.25f, Mathf.Abs(Vector3.Dot(miter, nextNormal)));
+            Vector3 offset = miter * Mathf.Min(miterScale, halfWidth * 4f);
+            Vector3 localPoint = transform.InverseTransformPoint(outlinePoints[i]);
+
+            outlineVertices[i * 2] = localPoint + transform.InverseTransformVector(offset);
+            outlineVertices[i * 2 + 1] = localPoint - transform.InverseTransformVector(offset);
+            outlineNormals[i * 2] = Vector3.up;
+            outlineNormals[i * 2 + 1] = Vector3.up;
+
+            if (i < segmentCount)
+            {
+                int vertex = i * 2;
+                int triangle = i * 6;
+                outlineTriangles[triangle] = vertex;
+                outlineTriangles[triangle + 1] = vertex + 2;
+                outlineTriangles[triangle + 2] = vertex + 1;
+                outlineTriangles[triangle + 3] = vertex + 1;
+                outlineTriangles[triangle + 4] = vertex + 2;
+                outlineTriangles[triangle + 5] = vertex + 3;
+            }
         }
 
         viewMesh.Clear();
-        viewMesh.vertices = vertices;
-        viewMesh.triangles = triangles;
-        viewMesh.RecalculateNormals();
+        viewMesh.vertices = outlineVertices;
+        viewMesh.normals = outlineNormals;
+        viewMesh.triangles = outlineTriangles;
+        viewMesh.RecalculateBounds();
     }
 
     EdgeInfo FindEdge(ViewCastInfo minViewCast, ViewCastInfo maxViewCast)
@@ -167,8 +210,15 @@ public class FieldOfView : MonoBehaviour
         MeshRenderer renderer = fovMesh.GetComponent<MeshRenderer>();
         if (renderer != null)
         {
-            color.a = 0.1f;
-            renderer.material.color = color;
+            Material material = renderer.material;
+            color.a = 1f;
+            material.color = color;
+
+            if (material.HasProperty("_EmissionColor"))
+            {
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", color * 1.5f);
+            }
         }
     }
 
@@ -186,7 +236,7 @@ public class FieldOfView : MonoBehaviour
                     if (!Physics.Raycast(transform.position, dirToTarget, dstToTarget, obstacleMask))
                     {
                         detectPlayer = true;
-                        ChangeFovMeshColor(Color.red);
+                        ChangeFovMeshColor(new Color(1f, 0.12f, 0.04f));
                         npc.DetectedPlayer(detectPlayer);
                         return;
                     }
@@ -195,7 +245,7 @@ public class FieldOfView : MonoBehaviour
         }
 
         detectPlayer = false;
-        ChangeFovMeshColor(Color.white);
+        ChangeFovMeshColor(new Color(0.35f, 0.9f, 1f));
         npc.DetectedPlayer(detectPlayer);
     }
 

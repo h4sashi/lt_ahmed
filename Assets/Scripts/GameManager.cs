@@ -53,7 +53,7 @@ public class GameManager : MonoBehaviour
     // Start is called before the first frame update
     public void Restart()
     {
-        AdsManager.Instance.ShowInterstitial();
+        // AdsManager.Instance.ShowInterstitial();
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
@@ -79,7 +79,7 @@ public class GameManager : MonoBehaviour
     {
         GameObject.Find("cashAmountText").GetComponent<TextMeshProUGUI>().text = totalCash.ToString();
         missionCompleteCanvas.GetComponent<Animator>().SetBool("isOpen", true);
-        AdsManager.Instance.ShowInterstitial();
+        // AdsManager.Instance.ShowInterstitial();
 
     }
 
