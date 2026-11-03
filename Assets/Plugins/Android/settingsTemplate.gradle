@@ -18,15 +18,6 @@ dependencyResolutionManagement {
         mavenCentral()
 // Android Resolver Repos Start
         def unityProjectPath = $/file:///**DIR_UNITYPROJECT**/$.replace("\\", "/")
-        maven {
-            url "https://repo.maven.apache.org/maven2" // Assets/Editor/OverrideDependencies.xml:6
-        }
-        maven {
-            url "https://android-sdk.is.com/" // Assets/IronSource/Editor/IronSourceSDKDependencies.xml:9, Assets/IronSource/Editor/ISUnityAdsAdapterDependencies.xml:8
-        }
-        maven {
-            url "https://maven.google.com/" // Assets/IronSource/Editor/IronSourceSDKDependencies.xml:17, Assets/IronSource/Editor/IronSourceSDKDependencies.xml:25, Assets/IronSource/Editor/ISUnityAdsAdapterDependencies.xml:15
-        }
         mavenLocal()
 // Android Resolver Repos End
         flatDir {

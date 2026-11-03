@@ -51,6 +51,13 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
+        if (isDead)
+            return;
+        PlayerScript player = GetComponent<PlayerScript>();
+        // Once a melee execution starts, the attacker must finish it alive.
+        if (player != null && player.IsAttacking)
+            return;
+
         health -= amount;
         healthBhv.Amount -= amount;
 

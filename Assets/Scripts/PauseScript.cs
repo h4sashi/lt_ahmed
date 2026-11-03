@@ -59,6 +59,7 @@ public class PauseScript : MonoBehaviour
     IEnumerator StartPause(float t)
     {
         PlayerScript playerScript = FindObjectOfType<PlayerScript>();
+        playerScript.SetCombatPaused(true);
         playerScript.enabled = false;
         playerScript.GetComponent<NavMeshAgent>().enabled = false;
 
@@ -104,6 +105,8 @@ public class PauseScript : MonoBehaviour
             enemy.GetComponent<NPCController>().enabled = true;
             enemy.GetComponent<TriggerSound>().enabled = true;
         }
+
+        playerScript.SetCombatPaused(false);
 
         yield return new WaitForSecondsRealtime(t);
 

@@ -111,6 +111,11 @@ public class RampageAbility : MonoBehaviour
     {
         foreach (var enemy in Enemies)
         {
+            if (enemy == null)
+                continue;
+            NPCController npc = enemy.GetComponent<NPCController>();
+            if (npc != null && (npc.isDead || npc.IsBeingExecuted))
+                continue;
             NavMeshAgent agent = enemy.GetComponent<NavMeshAgent>();
             agent.speed = enemy.GetComponent<NPCController>().initialPatrolSpeed;
             agent.acceleration = enemy.GetComponent<NPCController>().initialAcceleration;
@@ -124,6 +129,11 @@ public class RampageAbility : MonoBehaviour
         
         foreach (var enemy in Enemies)
         {
+            if (enemy == null)
+                continue;
+            NPCController npc = enemy.GetComponent<NPCController>();
+            if (npc != null && (npc.isDead || npc.IsBeingExecuted))
+                continue;
             NavMeshAgent agent = enemy.GetComponent<NavMeshAgent>();
             agent.speed = modSpeed;
             agent.acceleration = modAcceleration;

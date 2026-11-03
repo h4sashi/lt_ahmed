@@ -71,6 +71,9 @@ public class NPCController : MonoBehaviour, IHear
 
     [HideInInspector] public bool heardSomething = false;
     [HideInInspector] public bool isDead;
+    public bool IsBeingExecuted { get; private set; }
+    private bool deathHandled;
+    private bool resumeAfterExecution;
     public GameObject deathCanvas;
 
     public bool isFiring = false;
@@ -107,6 +110,7 @@ public class NPCController : MonoBehaviour, IHear
 
         target = GameObject.FindGameObjectWithTag("Player").transform;
 
+        waypoints = waypoints == null ? new Waypoint[0] : waypoints.Where(waypoint => waypoint != null).ToArray();
         if (waypoints.Length > 0)
         {
             SetNextWaypointIndex();
@@ -114,7 +118,9 @@ public class NPCController : MonoBehaviour, IHear
         }
         else
         {
-            Debug.LogError("No waypoints assigned to NPCController script on " + gameObject.name);
+            // A stationary enemy is still a valid detection and takedown target.
+            enemyState = EnemyState.Idle;
+            animator.SetFloat(BLENDSTATE, 0f);
         }
 
         allNPCs = FindObjectsOfType<NPCController>().Where(npc => npc != this).ToList();
@@ -125,40 +131,58 @@ public class NPCController : MonoBehaviour, IHear
     // Update is called once per frame
     void Update()
     {
+        if (isDead)
+        {
+            Die();
+            return;
+        }
+        if (IsBeingExecuted)
+            return;
+        if (!navMeshAgent.enabled || !navMeshAgent.isOnNavMesh)
+            return;
+        if (resumeAfterExecution)
+        {
+            resumeAfterExecution = false;
+            if (waypoints.Length > 0)
+                ReturnToPatrol();
+        }
 
         // Check if the NPC is in the SoundDetected state
         if (enemyState != EnemyState.SoundDetected)
         {
             #region Locomotion
-            if (!isIdling && !currentWaypoint.IsOccupied())
+            if (currentWaypoint != null)
             {
-                currentWaypoint.Occupy(gameObject);
-            }
-            else if (!isIdling && currentWaypoint.IsOccupied() && currentWaypoint.GetVisitingNPC() != gameObject)
-            {
-                // Find another unoccupied waypoint
-                FindUnoccupiedWaypoint();
-            }
-
-
-            if (navMeshAgent.enabled && !navMeshAgent.pathPending && navMeshAgent.remainingDistance <= navMeshAgent.stoppingDistance)
-            {
-                if (!isIdling)
+                if (!isIdling && !currentWaypoint.IsOccupied())
                 {
-                    animator.SetFloat(BLENDSTATE, 0f);
-                    isIdling = true;
-                    idleTimer = 0f;
+                    currentWaypoint.Occupy(gameObject);
                 }
-                else
+                else if (!isIdling && currentWaypoint.IsOccupied() && currentWaypoint.GetVisitingNPC() != gameObject)
                 {
-                    idleTimer += Time.deltaTime;
-                    if (idleTimer >= currentWaypoint.idleDuration)
+                    // Find another unoccupied waypoint
+                    FindUnoccupiedWaypoint();
+                }
+
+
+                if (navMeshAgent.enabled && !navMeshAgent.pathPending && navMeshAgent.remainingDistance <= navMeshAgent.stoppingDistance)
+                {
+                    if (!isIdling)
                     {
-                        isIdling = false;
-                        // Release the current waypoint
-                        currentWaypoint.Release();
-                        SetNextWaypointIndex();
-                        SelectedState();
+                        animator.SetFloat(BLENDSTATE, 0f);
+                        isIdling = true;
+                        idleTimer = 0f;
+                    }
+                    else
+                    {
+                        idleTimer += Time.deltaTime;
+                        if (idleTimer >= currentWaypoint.idleDuration)
+                        {
+                            isIdling = false;
+                            // Release the current waypoint
+                            currentWaypoint.Release();
+                            SetNextWaypointIndex();
+                            SelectedState();
+                        }
                     }
                 }
             }
@@ -267,16 +291,13 @@ public class NPCController : MonoBehaviour, IHear
             }
         }
 
-        if (isDead == true)
-        {
-            Die();
-        }
-
     }
 
 
     void ReturnToPatrol()
     {
+        if (isDead || IsBeingExecuted || !isActiveAndEnabled)
+            return;
         minimapIcon.color = aliveColor;
         weapon.StopShooting();
 
@@ -361,7 +382,16 @@ public class NPCController : MonoBehaviour, IHear
 
     public void PatrolToDestination()
     {
+        if (isDead || IsBeingExecuted)
+            return;
         weapon.StopShooting();
+        if (waypoints == null || waypoints.Length == 0)
+        {
+            currentWaypoint = null;
+            enemyState = EnemyState.Idle;
+            animator.SetFloat(BLENDSTATE, 0f);
+            return;
+        }
 
         currentWaypoint = waypoints[currentWaypointIndex];
         navMeshAgent.SetDestination(currentWaypoint.transform.position);
@@ -430,6 +460,8 @@ public class NPCController : MonoBehaviour, IHear
 
     public void DetectedPlayer(bool _detectPlayer)
     {
+        if (isDead || IsBeingExecuted)
+            return;
         detectPlayer = _detectPlayer;
         if (detectPlayer)
         {
@@ -500,6 +532,8 @@ public class NPCController : MonoBehaviour, IHear
     // Implement RespondToSound method from IHear interface
     public void RespondToSound(Sound sound)
     {
+        if (isDead || IsBeingExecuted || !isActiveAndEnabled)
+            return;
         if (sound.soundType == Sound.SoundType.Interesting)
         {
             // Debug.Log(name + " has detected sound");
@@ -588,6 +622,94 @@ public class NPCController : MonoBehaviour, IHear
     {
         StartCoroutine(DisableScript(.9f));
     }
+
+    // Both melee variants reserve the victim so AI and another attack cannot take control.
+    public bool TryBeginExecution()
+    {
+        if (isDead || IsBeingExecuted || !isActiveAndEnabled)
+            return false;
+
+        navMeshAgent = GetComponent<NavMeshAgent>();
+        animator = GetComponent<Animator>();
+        weapon = GetComponent<Weapon>();
+        if (animator == null || !animator.isActiveAndEnabled)
+            return false;
+
+        IsBeingExecuted = true;
+        StopAllCoroutines();
+        isFiring = false;
+        isAlerting = false;
+        isChasing = false;
+        if (weapon != null)
+            weapon.StopShooting();
+        if (navMeshAgent.enabled && navMeshAgent.isOnNavMesh)
+        {
+            navMeshAgent.ResetPath();
+            navMeshAgent.isStopped = true;
+            navMeshAgent.velocity = Vector3.zero;
+        }
+        animator.SetFloat(BLENDSTATE, 0f);
+        return true;
+    }
+
+    public void CancelExecution()
+    {
+        if (!IsBeingExecuted || isDead)
+            return;
+
+        IsBeingExecuted = false;
+        // Resume AI on its next update; cancellation can also run during scene teardown.
+        resumeAfterExecution = true;
+        if (animator.isActiveAndEnabled)
+            animator.Play("Locomotion", 0, 0f);
+        if (navMeshAgent.enabled && navMeshAgent.isOnNavMesh)
+        {
+            navMeshAgent.isStopped = false;
+        }
+    }
+
+    public bool CompleteExecution(bool preserveVictimPose)
+    {
+        if (isDead || !IsBeingExecuted)
+            return false;
+
+        isDead = true;
+        IsBeingExecuted = false;
+        StopAllCoroutines();
+        if (weapon != null)
+            weapon.StopShooting();
+
+        if (preserveVictimPose)
+        {
+            // Keep the fallen pose; playing Death here would replay a second death animation.
+            animator.Play("Base Layer.Ninja_Sneak_Attack_BreakNeck_Victim", 0, 1f);
+            animator.Update(0f);
+            animator.speed = 0f;
+        }
+        else
+        {
+            // Death must advance even when the victim's renderers are culled.
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            animator.Play("Death", 0, 0f);
+            animator.Update(0f);
+        }
+
+        navMeshAgent.enabled = false;
+        foreach (Collider hitbox in GetComponentsInChildren<Collider>())
+            hitbox.enabled = false;
+        if (fovMesh != null)
+            fovMesh.SetActive(false);
+        if (alertIcon != null)
+            alertIcon.SetActive(false);
+        if (chaseTargetIcon != null)
+            chaseTargetIcon.SetActive(false);
+        if (alertDurationText != null)
+            alertDurationText.text = "";
+
+        Die();
+        enabled = false;
+        return true;
+    }
     IEnumerator DisableScript(float t)
     {
 
@@ -597,17 +719,23 @@ public class NPCController : MonoBehaviour, IHear
 
     void Die()
     {
+        if (deathHandled)
+            return;
+        deathHandled = true;
 
-        GetComponent<Die>().enabled = true;
-        deathCanvas.SetActive(false);
+        Die death = GetComponent<Die>();
+        if (death != null)
+            death.enabled = true;
+        if (deathCanvas != null)
+            deathCanvas.SetActive(false);
 
         this.tag = "Untagged";
         // Call Waypoint script to release if occupied
         if (currentWaypoint != null)
         {
             currentWaypoint.OnNPCDeath(this);
-            StartCoroutine(DisableEnemy(7f));
         }
+        StartCoroutine(DisableEnemy(7f));
     }
 
     IEnumerator DisableEnemy(float t)
@@ -618,7 +746,13 @@ public class NPCController : MonoBehaviour, IHear
 
     public void ShowStabText()
     {
-        textDamageManager.Add(damageTexts[Random.Range(0, damageTexts.Length)], damageTextPos, "default");
+        ShowExecutionText(false);
+    }
+
+    public void ShowExecutionText(bool breakNeck)
+    {
+        if (textDamageManager != null && damageTextPos != null)
+            textDamageManager.Add(breakNeck ? "Crack!" : damageTexts[Random.Range(0, damageTexts.Length)], damageTextPos, "default");
     }
 
 
