@@ -1,0 +1,56 @@
+using System;
+using UnityEngine;
+
+public enum TakedownCameraAngle { Automatic, Standard, Elevated }
+
+[Serializable]
+public class PairedTakedown
+{
+    public const string ActiveParameter = "Takedown";
+    public const string SelectionParameter = "TakedownId";
+
+    public string displayName;
+    [Tooltip("Unique positive Animator selector shared by this pair. Use Sync Takedown Animator Transitions on the Player after adding entries.")]
+    [Min(0)] public int animatorId;
+    [Tooltip("Include this type in random selection. Enable only this entry to always use this takedown.")]
+    public bool enabled = true;
+    [Tooltip("Matching Player state: a short name on Base Layer, or a full Animator state path.")]
+    public string attackerState;
+    [Tooltip("Matching enemy state: a short name on Base Layer, or a full Animator state path.")]
+    public string victimState;
+    public bool overrideAlignment;
+    [Tooltip("Optional attacker position relative to the victim, in world metres.")]
+    public Vector3 attackerOffset = new Vector3(0f, 0f, -0.7f);
+    [Tooltip("Optional sound played through the Player's Takedown Sfx AudioSource.")]
+    public AudioClip sound;
+    public string hitText = "Takedown!";
+    [Tooltip("Automatic gives Head Stomp an elevated view and other takedowns the standard view. Override this for individual types.")]
+    public TakedownCameraAngle cameraAngle;
+
+    public string AttackerStatePath => StatePath(attackerState);
+    public string VictimStatePath => StatePath(victimState);
+    public bool UseElevatedCamera => cameraAngle == TakedownCameraAngle.Elevated ||
+        (cameraAngle == TakedownCameraAngle.Automatic &&
+            AttackerStatePath.EndsWith(".Paired_H2H_Stealth_GrabFlipHeadStomp_Att", StringComparison.Ordinal));
+
+    public static void SetAnimatorSelection(Animator animator, bool active, int selection = 0)
+    {
+        if (animator == null)
+            return;
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.name == SelectionParameter && parameter.type == AnimatorControllerParameterType.Int)
+                animator.SetInteger(SelectionParameter, selection);
+            else if (parameter.name == ActiveParameter && parameter.type == AnimatorControllerParameterType.Bool)
+                animator.SetBool(ActiveParameter, active);
+        }
+    }
+
+    static string StatePath(string state)
+    {
+        if (string.IsNullOrWhiteSpace(state))
+            return "";
+        state = state.Trim();
+        return state.Contains(".") ? state : "Base Layer." + state;
+    }
+}

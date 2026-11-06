@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(Animator))]
@@ -9,10 +11,8 @@ public class PlayerScript : MonoBehaviour
     const string BLEND = "Action";
     const string STAB = "Stab";
     const string RUN = "Run";
-    const string TAKEDOWN = "Takedown";
     const string STAB_STATE = "Base Layer.Stabbing";
-    const string ATTACKER_STATE = "Base Layer.Ninja_Sneak_Attack_BreakNeck_Attacker";
-    const string VICTIM_STATE = "Base Layer.Ninja_Sneak_Attack_BreakNeck_Victim";
+    static readonly float[] rearApproachAngles = { 0f, 0.4f, -0.4f, 0.75f, -0.75f, 0.95f, -0.95f };
 
     NavMeshAgent agent;
     [SerializeField] float stoppingDistance = 1.2f;
@@ -43,6 +43,7 @@ public class PlayerScript : MonoBehaviour
     NPCController activeEnemy;
     Animator victimAnimator;
     bool playingTakedown;
+    int activeAttackerState, activeVictimState;
     bool playerRootMotion, victimRootMotion;
     float victimAnimationSpeed;
     float takedownSpeedRatio = 1f;
@@ -53,9 +54,40 @@ public class PlayerScript : MonoBehaviour
 
     public float stabAnimationDuration = 2f;
 
-    [Header("Optional Break Neck Takedown")]
-    [Tooltip("Use the paired break-neck animations instead of stab/death. Missing animation states fall back to stabbing.")]
-    public bool enableBreakNeckTakedown = false;
+    [Header("Paired Takedowns")]
+    [FormerlySerializedAs("enableBreakNeckTakedown")]
+    [Tooltip("Master switch for paired takedowns. Each list entry also has its own Enabled toggle. No usable pair falls back to stabbing.")]
+    public bool enablePairedTakedowns = false;
+    public List<PairedTakedown> takedowns = new List<PairedTakedown> {
+        new PairedTakedown {
+            displayName = "Knife Grab Flip Stab",
+            animatorId = 1,
+            attackerState = "Paired_Knife_Stealth_GrabFlipStab_Att",
+            victimState = "Paired_Knife_Stealth_GrabFlipStab_Vic",
+            hitText = "Stab!"
+        },
+        new PairedTakedown {
+            displayName = "Hand To Hand Grab Flip Head Stomp",
+            animatorId = 2,
+            attackerState = "Paired_H2H_Stealth_GrabFlipHeadStomp_Att",
+            victimState = "Paired_H2H_Stealth_GrabFlipHeadStomp_Vic",
+            hitText = "Stomp!"
+        },
+        new PairedTakedown {
+            displayName = "Hand To Hand Reverse DDT",
+            animatorId = 3,
+            attackerState = "Paired_H2H_Stealth_ReverseDDT_Att",
+            victimState = "Paired_H2H_Stealth_ReverseDDT_Vic",
+            hitText = "Reverse DDT!"
+        },
+        new PairedTakedown {
+            displayName = "Knife Spin Stab",
+            animatorId = 4,
+            attackerState = "Paired_Knife_Stealth_SpinStab_Att",
+            victimState = "Paired_Knife_Stealth_SpinStab_Vic",
+            hitText = "Spin Stab!"
+        }
+    };
     [Tooltip("Extra reach beyond the actors' navigation radii. Both melee variants use the same rear range.")]
     [SerializeField, Min(0f)] float meleeContactTolerance = 0.35f;
     [Tooltip("Width of the attack cone behind the enemy, in degrees.")]
@@ -65,6 +97,10 @@ public class PlayerScript : MonoBehaviour
     [Tooltip("Attacker position relative to the victim's facing direction, in world metres. Negative Z is behind the victim.")]
     [SerializeField] Vector3 takedownOffset = new Vector3(0f, 0f, -0.7f);
     [SerializeField] AudioSource takedownSfx;
+
+    [Header("Takedown Cinematic")]
+    [SerializeField] bool enableTakedownCamera = true;
+    [SerializeField] TakedownCamera takedownCamera;
 
     [SerializeField] private TriggerSound _npc;
     [SerializeField] AudioSource stabSfx;
@@ -76,6 +112,12 @@ public class PlayerScript : MonoBehaviour
         defaultSpeed = agent.speed;
         angularSpeed = agent.angularSpeed;
         acceleration = agent.acceleration;
+        if (enableTakedownCamera && takedownCamera == null)
+        {
+            takedownCamera = GetComponent<TakedownCamera>();
+            if (takedownCamera == null)
+                takedownCamera = gameObject.AddComponent<TakedownCamera>();
+        }
     }
 
     void Start()
@@ -198,12 +240,15 @@ public class PlayerScript : MonoBehaviour
             if (TryBeginRearAttack(enemy))
                 break;
 
-            float rearDistance = Mathf.Max(stoppingDistance, CombinedNavigationRadius(enemy) + 0.1f);
-            Vector3 targetPosition = enemy.transform.position - enemy.transform.forward * rearDistance;
-            NavMeshHit approach;
-            NavMeshQueryFilter filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
-            if (NavMesh.SamplePosition(targetPosition, out approach, maxAttackHeightDifference + 0.25f, filter))
-                agent.SetDestination(approach.position);
+            Vector3 approach;
+            if (TryFindRearApproach(enemy, out approach))
+            {
+                // UI actions such as camera zoom can stop the agent while this chase is active.
+                agent.isStopped = false;
+                agent.SetDestination(approach);
+            }
+            else
+                agent.ResetPath();
 
             yield return null;
         }
@@ -221,6 +266,58 @@ public class PlayerScript : MonoBehaviour
         NavMeshAgent victimAgent = enemy.GetComponent<NavMeshAgent>();
         return agent.radius * Mathf.Max(Mathf.Abs(playerScale.x), Mathf.Abs(playerScale.z)) +
             victimAgent.radius * Mathf.Max(Mathf.Abs(victimScale.x), Mathf.Abs(victimScale.z));
+    }
+
+    bool TryFindRearApproach(NPCController enemy, out Vector3 position)
+    {
+        position = transform.position;
+        var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+        NavMeshHit victimGround;
+        if (!TryGetVictimGround(enemy, filter, out victimGround))
+            return false;
+
+        float radius = CombinedNavigationRadius(enemy);
+        float reach = Mathf.Min(killDistance, Mathf.Max(stoppingDistance, radius) + meleeContactTolerance);
+        float rearDistance = Mathf.Min(Mathf.Max(stoppingDistance, radius + 0.1f), reach - 0.05f);
+        if (rearDistance <= 0f)
+            return false;
+        Vector3 forward = Vector3.ProjectOnPlane(enemy.transform.forward, Vector3.up).normalized;
+        float rearLimit = -Mathf.Cos(rearAttackAngle * 0.5f * Mathf.Deg2Rad);
+        var path = new NavMeshPath();
+        foreach (float angle in rearApproachAngles)
+        {
+            Vector3 rear = Quaternion.AngleAxis(angle * rearAttackAngle * 0.5f, Vector3.up) * -forward;
+            Vector3 target = victimGround.position + rear * rearDistance;
+            NavMeshHit approach, obstruction;
+            // A broad sample can land on the far side of furniture, outside melee reach.
+            if (!NavMesh.SamplePosition(target, out approach, 0.35f, filter))
+                continue;
+            Vector3 toPlayer = Vector3.ProjectOnPlane(approach.position - enemy.transform.position, Vector3.up);
+            if (toPlayer.sqrMagnitude < 0.001f || toPlayer.magnitude > reach ||
+                Vector3.Dot(forward, toPlayer.normalized) > rearLimit ||
+                Mathf.Abs(approach.position.y - victimGround.position.y) > maxAttackHeightDifference ||
+                NavMesh.Raycast(approach.position, victimGround.position, out obstruction, filter) ||
+                !agent.CalculatePath(approach.position, path) || path.status != NavMeshPathStatus.PathComplete)
+                continue;
+            position = approach.position;
+            return true;
+        }
+        return false;
+    }
+
+    bool TryGetVictimGround(NPCController enemy, NavMeshQueryFilter filter, out NavMeshHit ground)
+    {
+        if (!NavMesh.SamplePosition(enemy.transform.position, out ground, maxAttackHeightDifference + 0.25f, filter))
+            return false;
+
+        // Agents can stand exactly on a baked boundary. Raycasting to that edge
+        // can report an obstruction from the walkable side due to float precision.
+        NavMeshHit edge, inset, insetEdge;
+        if (NavMesh.FindClosestEdge(ground.position, out edge, filter) && edge.distance < 0.04f &&
+            NavMesh.SamplePosition(edge.position + edge.normal * 0.04f, out inset, 0.02f, filter) &&
+            NavMesh.FindClosestEdge(inset.position, out insetEdge, filter) && insetEdge.distance > 0.02f)
+            ground = inset;
+        return true;
     }
 
     public bool TryBeginRearAttack(NPCController enemy)
@@ -246,18 +343,50 @@ public class PlayerScript : MonoBehaviour
 
         NavMeshHit victimGround, obstruction;
         NavMeshQueryFilter filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
-        if (!NavMesh.SamplePosition(enemy.transform.position, out victimGround, maxAttackHeightDifference + 0.25f, filter) ||
+        if (!TryGetVictimGround(enemy, filter, out victimGround) ||
             agent.Raycast(victimGround.position, out obstruction))
             return false;
 
         return BeginAttack(enemy, victimGround.position);
     }
 
-    bool CanUseTakedown(NPCController enemy)
+    bool TrySelectTakedown(NPCController enemy, Vector3 victimGroundPosition,
+        out PairedTakedown selected, out Vector3 alignedPosition)
     {
+        selected = null;
+        alignedPosition = transform.position;
+        if (!enablePairedTakedowns || takedowns == null)
+            return false;
         Animator other = enemy.GetComponent<Animator>();
-        return enableBreakNeckTakedown && animator.HasState(0, Animator.StringToHash(ATTACKER_STATE)) &&
-            other != null && other.isActiveAndEnabled && other.HasState(0, Animator.StringToHash(VICTIM_STATE));
+        if (other == null || !other.isActiveAndEnabled)
+            return false;
+
+        int eligibleCount = 0;
+        NavMeshQueryFilter filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+        foreach (PairedTakedown option in takedowns)
+        {
+            if (option == null || !option.enabled || string.IsNullOrEmpty(option.AttackerStatePath) ||
+                string.IsNullOrEmpty(option.VictimStatePath) ||
+                !animator.HasState(0, Animator.StringToHash(option.AttackerStatePath)) ||
+                !other.HasState(0, Animator.StringToHash(option.VictimStatePath)))
+                continue;
+
+            Vector3 offset = option.overrideAlignment ? option.attackerOffset : takedownOffset;
+            Vector3 desiredPosition = enemy.transform.position + enemy.transform.rotation * offset;
+            desiredPosition.y = victimGroundPosition.y + offset.y;
+            NavMeshHit positionHit, obstruction;
+            if (!NavMesh.SamplePosition(desiredPosition, out positionHit, 0.25f, filter) ||
+                agent.Raycast(positionHit.position, out obstruction))
+                continue;
+
+            // Reservoir sampling gives every enabled, supported, reachable pair equal probability.
+            if (Random.Range(0, ++eligibleCount) == 0)
+            {
+                selected = option;
+                alignedPosition = positionHit.position + Vector3.up * agent.baseOffset * Mathf.Abs(transform.lossyScale.y);
+            }
+        }
+        return selected != null;
     }
 
     bool BeginAttack(NPCController enemy, Vector3 victimGroundPosition)
@@ -265,20 +394,9 @@ public class PlayerScript : MonoBehaviour
         if (IsAttacking || enemy == null)
             return false;
 
-        bool useTakedown = CanUseTakedown(enemy);
-        Vector3 alignedPosition = transform.position;
-        if (useTakedown)
-        {
-            Vector3 desiredPosition = enemy.transform.position + enemy.transform.rotation * takedownOffset;
-            desiredPosition.y = victimGroundPosition.y + takedownOffset.y;
-            NavMeshHit positionHit, obstruction;
-            NavMeshQueryFilter filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
-            // Do not align across a wall or move the attacker off the walkable surface.
-            useTakedown = NavMesh.SamplePosition(desiredPosition, out positionHit, 0.25f, filter) &&
-                !agent.Raycast(positionHit.position, out obstruction);
-            if (useTakedown)
-                alignedPosition = positionHit.position + Vector3.up * agent.baseOffset * Mathf.Abs(transform.lossyScale.y);
-        }
+        PairedTakedown selected;
+        Vector3 alignedPosition;
+        bool useTakedown = TrySelectTakedown(enemy, victimGroundPosition, out selected, out alignedPosition);
 
         if (!enemy.TryBeginExecution())
             return false;
@@ -301,6 +419,9 @@ public class PlayerScript : MonoBehaviour
 
         if (useTakedown)
         {
+            // Freeze the chosen pair for this attack, even if the list is edited during playback.
+            activeAttackerState = Animator.StringToHash(selected.AttackerStatePath);
+            activeVictimState = Animator.StringToHash(selected.VictimStatePath);
             transform.rotation = enemy.transform.rotation;
             victimAnimator = enemy.GetComponent<Animator>();
             victimRootMotion = victimAnimator.applyRootMotion;
@@ -310,11 +431,11 @@ public class PlayerScript : MonoBehaviour
             animator.applyRootMotion = victimAnimator.applyRootMotion = false;
             animator.cullingMode = victimAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             victimAnimator.updateMode = animator.updateMode;
-            animator.SetBool(TAKEDOWN, true);
-            victimAnimator.SetBool(TAKEDOWN, true);
+            PairedTakedown.SetAnimatorSelection(animator, true, selected.animatorId);
+            PairedTakedown.SetAnimatorSelection(victimAnimator, true, selected.animatorId);
             // Explicitly enter both states at time zero in the same frame.
-            animator.Play(ATTACKER_STATE, 0, 0f);
-            victimAnimator.Play(VICTIM_STATE, 0, 0f);
+            animator.Play(activeAttackerState, 0, 0f);
+            victimAnimator.Play(activeVictimState, 0, 0f);
             animator.Update(0f);
             victimAnimator.Update(0f);
             // Cache clip durations before pausing can make a state's reported length infinite.
@@ -323,9 +444,20 @@ public class PlayerScript : MonoBehaviour
             takedownSpeedRatio = attackerClips.Length > 0 && victimClips.Length > 0
                 ? victimClips[0].clip.length / Mathf.Max(attackerClips[0].clip.length, 0.001f)
                 : 1f;
+            AnimatorStateInfo attackerState = animator.GetCurrentAnimatorStateInfo(0);
+            AnimatorStateInfo victimState = victimAnimator.GetCurrentAnimatorStateInfo(0);
+            takedownSpeedRatio *= Mathf.Max(0.001f, attackerState.speed * attackerState.speedMultiplier) /
+                Mathf.Max(0.001f, victimState.speed * victimState.speedMultiplier);
             SynchronizeTakedownSpeed();
+            if (enableTakedownCamera && takedownCamera != null)
+                takedownCamera.Begin(animator, victimAnimator, selected.UseElevatedCamera);
             if (takedownSfx != null)
-                takedownSfx.Play();
+            {
+                if (selected.sound != null)
+                    takedownSfx.PlayOneShot(selected.sound);
+                else
+                    takedownSfx.Play();
+            }
         }
         else
         {
@@ -337,7 +469,7 @@ public class PlayerScript : MonoBehaviour
             animator.Update(0f);
         }
 
-        attackRoutine = StartCoroutine(CompleteAttack(useTakedown));
+        attackRoutine = StartCoroutine(CompleteAttack(useTakedown, useTakedown ? selected.hitText : null));
         return true;
     }
 
@@ -352,7 +484,7 @@ public class PlayerScript : MonoBehaviour
         victimAnimator.speed = animator.speed * takedownSpeedRatio;
     }
 
-    IEnumerator CompleteAttack(bool useTakedown)
+    IEnumerator CompleteAttack(bool useTakedown, string hitText)
     {
         bool animationCompleted = !useTakedown;
         if (useTakedown)
@@ -368,7 +500,7 @@ public class PlayerScript : MonoBehaviour
                     break;
                 AnimatorStateInfo attackerState = animator.GetCurrentAnimatorStateInfo(0);
                 AnimatorStateInfo victimState = victimAnimator.GetCurrentAnimatorStateInfo(0);
-                if (!attackerState.IsName(ATTACKER_STATE) || !victimState.IsName(VICTIM_STATE))
+                if (attackerState.fullPathHash != activeAttackerState || victimState.fullPathHash != activeVictimState)
                     break;
                 if (attackerState.normalizedTime >= 1f && victimState.normalizedTime >= 1f)
                 {
@@ -390,8 +522,9 @@ public class PlayerScript : MonoBehaviour
         }
 
         NPCController enemy = activeEnemy;
+        int completedVictimState = activeVictimState;
         RestoreAttackSettings();
-        bool killed = animationCompleted && enemy != null && enemy.gameObject.activeInHierarchy && enemy.CompleteExecution(useTakedown);
+        bool killed = animationCompleted && enemy != null && enemy.gameObject.activeInHierarchy && enemy.CompleteExecution(useTakedown, completedVictimState);
         if (!killed && enemy != null)
             enemy.CancelExecution();
         activeEnemy = null;
@@ -400,7 +533,7 @@ public class PlayerScript : MonoBehaviour
 
         if (killed)
         {
-            enemy.ShowExecutionText(useTakedown);
+            enemy.ShowExecutionText(useTakedown, hitText);
             TriggerSound sound = enemy.GetComponent<TriggerSound>();
             if (sound != null)
                 sound.PlaySound();
@@ -412,20 +545,22 @@ public class PlayerScript : MonoBehaviour
 
     void RestoreAttackSettings()
     {
+        if (takedownCamera != null)
+            takedownCamera.End();
         if (!IsAttacking)
             return;
         animator.applyRootMotion = playerRootMotion;
         animator.cullingMode = playerCulling;
         if (!playingTakedown)
             return;
-        animator.SetBool(TAKEDOWN, false);
+        PairedTakedown.SetAnimatorSelection(animator, false);
         if (victimAnimator != null)
         {
             victimAnimator.applyRootMotion = victimRootMotion;
             victimAnimator.cullingMode = victimCulling;
             victimAnimator.updateMode = victimUpdateMode;
             victimAnimator.speed = victimAnimationSpeed;
-            victimAnimator.SetBool(TAKEDOWN, false);
+            PairedTakedown.SetAnimatorSelection(victimAnimator, false);
         }
         victimAnimator = null;
         playingTakedown = false;
@@ -433,6 +568,7 @@ public class PlayerScript : MonoBehaviour
 
     void ResetAttack()
     {
+        activeAttackerState = activeVictimState = 0;
         IsAttacking = false;
         if (animator != null)
         {
@@ -473,6 +609,8 @@ public class PlayerScript : MonoBehaviour
         if (combatPaused == paused)
             return;
         combatPaused = paused;
+        if (takedownCamera != null)
+            takedownCamera.SetPaused(paused);
         if (animator == null)
             return;
         if (paused)
@@ -526,8 +664,10 @@ public class PlayerScript : MonoBehaviour
     {
         if (agent.velocity != Vector3.zero)
         {
-            Vector3 dir = (agent.steeringTarget - transform.position).normalized;
-            Quaternion lookRotation = Quaternion.LookRotation(new Vector3(dir.x, 0, dir.z));
+            Vector3 dir = Vector3.ProjectOnPlane(agent.steeringTarget - transform.position, Vector3.up);
+            if (dir.sqrMagnitude < 0.0001f)
+                return;
+            Quaternion lookRotation = Quaternion.LookRotation(dir);
             transform.rotation = Quaternion.Slerp(transform.rotation, lookRotation, Time.deltaTime * lookRotationSpeed);
         }
     }

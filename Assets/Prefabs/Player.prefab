@@ -28100,6 +28100,53 @@ MonoBehaviour:
   killDistance: 10
   distanceToKill: 0
   stabAnimationDuration: 1
+  enablePairedTakedowns: 0
+  takedowns:
+  - displayName: Knife Grab Flip Stab
+    animatorId: 1
+    enabled: 1
+    attackerState: Paired_Knife_Stealth_GrabFlipStab_Att
+    victimState: Paired_Knife_Stealth_GrabFlipStab_Vic
+    overrideAlignment: 0
+    attackerOffset: {x: 0, y: 0, z: -0.7}
+    sound: {fileID: 0}
+    hitText: Stab!
+  - displayName: Hand To Hand Grab Flip Head Stomp
+    animatorId: 2
+    enabled: 1
+    attackerState: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+    victimState: Paired_H2H_Stealth_GrabFlipHeadStomp_Vic
+    overrideAlignment: 0
+    attackerOffset: {x: 0, y: 0, z: -0.7}
+    sound: {fileID: 0}
+    hitText: Stomp!
+  - displayName: Hand To Hand Reverse DDT
+    animatorId: 3
+    enabled: 1
+    attackerState: Paired_H2H_Stealth_ReverseDDT_Att
+    victimState: Paired_H2H_Stealth_ReverseDDT_Vic
+    overrideAlignment: 0
+    attackerOffset: {x: 0, y: 0, z: -0.7}
+    sound: {fileID: 0}
+    hitText: Reverse DDT!
+    cameraAngle: 0
+  - displayName: Knife Spin Stab
+    animatorId: 4
+    enabled: 1
+    attackerState: Paired_Knife_Stealth_SpinStab_Att
+    victimState: Paired_Knife_Stealth_SpinStab_Vic
+    overrideAlignment: 0
+    attackerOffset: {x: 0, y: 0, z: -0.7}
+    sound: {fileID: 0}
+    hitText: Spin Stab!
+    cameraAngle: 0
+  meleeContactTolerance: 0.35
+  rearAttackAngle: 120
+  maxAttackHeightDifference: 1.5
+  takedownOffset: {x: 0, y: 0, z: -0.7}
+  takedownSfx: {fileID: 0}
+  enableTakedownCamera: 1
+  takedownCamera: {fileID: 0}
   _npc: {fileID: 0}
   stabSfx: {fileID: 2031443885}
 --- !u!136 &174006500960998983

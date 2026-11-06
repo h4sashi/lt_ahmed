@@ -74,6 +74,7 @@ public class NPCController : MonoBehaviour, IHear
     public bool IsBeingExecuted { get; private set; }
     private bool deathHandled;
     private bool resumeAfterExecution;
+    private bool fovWasActiveBeforeExecution;
     public GameObject deathCanvas;
 
     public bool isFiring = false;
@@ -636,6 +637,11 @@ public class NPCController : MonoBehaviour, IHear
             return false;
 
         IsBeingExecuted = true;
+        if (fovMesh != null)
+        {
+            fovWasActiveBeforeExecution = fovMesh.activeSelf;
+            fovMesh.SetActive(false);
+        }
         StopAllCoroutines();
         isFiring = false;
         isAlerting = false;
@@ -658,8 +664,11 @@ public class NPCController : MonoBehaviour, IHear
             return;
 
         IsBeingExecuted = false;
+        if (fovMesh != null)
+            fovMesh.SetActive(fovWasActiveBeforeExecution);
         // Resume AI on its next update; cancellation can also run during scene teardown.
         resumeAfterExecution = true;
+        PairedTakedown.SetAnimatorSelection(animator, false);
         if (animator.isActiveAndEnabled)
             animator.Play("Locomotion", 0, 0f);
         if (navMeshAgent.enabled && navMeshAgent.isOnNavMesh)
@@ -668,13 +677,14 @@ public class NPCController : MonoBehaviour, IHear
         }
     }
 
-    public bool CompleteExecution(bool preserveVictimPose)
+    public bool CompleteExecution(bool preserveVictimPose, int victimState = 0)
     {
         if (isDead || !IsBeingExecuted)
             return false;
 
         isDead = true;
         IsBeingExecuted = false;
+        PairedTakedown.SetAnimatorSelection(animator, false);
         StopAllCoroutines();
         if (weapon != null)
             weapon.StopShooting();
@@ -682,7 +692,7 @@ public class NPCController : MonoBehaviour, IHear
         if (preserveVictimPose)
         {
             // Keep the fallen pose; playing Death here would replay a second death animation.
-            animator.Play("Base Layer.Ninja_Sneak_Attack_BreakNeck_Victim", 0, 1f);
+            animator.Play(victimState != 0 ? victimState : animator.GetCurrentAnimatorStateInfo(0).fullPathHash, 0, 1f);
             animator.Update(0f);
             animator.speed = 0f;
         }
@@ -749,10 +759,11 @@ public class NPCController : MonoBehaviour, IHear
         ShowExecutionText(false);
     }
 
-    public void ShowExecutionText(bool breakNeck)
+    public void ShowExecutionText(bool pairedTakedown, string hitText = null)
     {
         if (textDamageManager != null && damageTextPos != null)
-            textDamageManager.Add(breakNeck ? "Crack!" : damageTexts[Random.Range(0, damageTexts.Length)], damageTextPos, "default");
+            textDamageManager.Add(pairedTakedown ? (string.IsNullOrWhiteSpace(hitText) ? "Takedown!" : hitText) :
+                damageTexts[Random.Range(0, damageTexts.Length)], damageTextPos, "default");
     }
 
 

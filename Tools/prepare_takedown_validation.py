@@ -24,7 +24,7 @@ def prepare():
     manifest = {"dependencies": {f"com.unity.modules.{module}": "1.0.0" for module in modules}}
     (project / "Packages/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-    scripts = ("PlayerScript", "PlayerHealth", "NPCcontroller", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective")
+    scripts = ("PlayerScript", "PairedTakedown", "TakedownCamera", "PlayerHealth", "NPCcontroller", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective")
     for name in scripts:
         shutil.copy2(source_root / f"Assets/Scripts/{name}.cs", project / f"Assets/Scripts/{name}.cs")
     for name in ("Sound", "Sounds", "IHear"):
@@ -34,6 +34,21 @@ def prepare():
         if not source.is_file():
             raise SystemExit(f"Open the game in Unity once to generate {source}")
         shutil.copy2(source, project / "Assets/Plugins" / name)
+
+    # Compile the project's exact Cinemachine sources without optional rendering
+    # integrations: its game DLL references URP and postprocessing, absent here.
+    candidates = list((source_root / "Library/PackageCache").glob("com.unity.cinemachine@*/Runtime"))
+    if len(candidates) != 1:
+        raise SystemExit("Expected one cached Cinemachine package; open the game in Unity to resolve it.")
+    camera_runtime = project / "Assets/Plugins/CinemachineRuntime"
+    shutil.copytree(candidates[0], camera_runtime, dirs_exist_ok=True)
+    assembly = camera_runtime / "com.unity.cinemachine.asmdef"
+    definition = json.loads(assembly.read_text())
+    definition["references"] = []
+    assembly.write_text(json.dumps(definition, indent=2) + "\n")
+    for name in ("Cinemachine.dll", "Unity.Timeline.dll"):
+        for suffix in ("", ".meta"):
+            (project / "Assets/Plugins" / (name + suffix)).unlink(missing_ok=True)
 
     (project / "Assets/Scripts/GameManager.cs").write_text(
         "using UnityEngine; public class GameManager : MonoBehaviour { public GameObject topContainer, minimapCanvas; }\n"
@@ -57,6 +72,8 @@ def prepare():
             guid_paths[match[1]] = Path(str(meta)[:-5])
 
     pending = [source_root / f"Assets/Animation/{role}Anim.controller" for role in ("player", "enemy")]
+    pending.append(source_root / "Assets/PolygonMilitary/Models/Characters.fbx")
+    pending.append(source_root / "Assets/Scenes/PAPER TRAIL PROTOCOL/NavMesh-Office.asset")
     copied = set()
     while pending:
         source = pending.pop()
@@ -76,6 +93,7 @@ def prepare():
                 pending.append(dependency)
 
     shutil.copy2(source_root / "Tools/TakedownValidation.cs", project / "Assets/Editor/TakedownValidation.cs")
+    shutil.copy2(source_root / "Assets/Editor/PairedTakedownSetupEditor.cs", project / "Assets/Editor/PairedTakedownSetupEditor.cs")
     version = re.search(r"m_EditorVersion: (\S+)", (source_root / "ProjectSettings/ProjectVersion.txt").read_text())[1]
     unity = f"/Applications/Unity/Hub/Editor/{version}/Unity.app/Contents/MacOS/Unity"
     command = [unity, "-batchmode", "-nographics", "-projectPath", str(project),
