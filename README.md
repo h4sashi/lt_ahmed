@@ -35,5 +35,12 @@
 
 ---
 
+## 📖 Documentation
+
+- [Paired takedown setup and configuration](Tools/TAKEDOWNS.md) — enable takedowns, configure animations and camera angles, and add new types.
+- [Optional break-neck takedown and validation](Docs/BreakNeckTakedown.md) — configure the break-neck option and run scene checks or automated validation.
+
+---
+
 ## 📂 Project Structure
 
