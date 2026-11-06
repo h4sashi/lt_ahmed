@@ -12,7 +12,7 @@ using UnityEngine;
 // leave the editor holding an older state-machine graph and disconnected copies.
 public static class PairedTakedownGraphUpgrade
 {
-    const string CompletionPath = "Library/PairedTakedownGraphUpgrade-v4.txt";
+    const string CompletionPath = "Library/PairedTakedownGraphUpgrade-v6.txt";
 
     [InitializeOnLoadMethod]
     static void ScheduleUpgrade()
@@ -68,6 +68,7 @@ public static class PairedTakedownGraphUpgrade
         var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
         if (controller == null)
             throw new InvalidOperationException("Missing Animator controller: " + path);
+        EnsureBuiltInStates(controller, options, attacker);
         PairedTakedownSetupEditor.ConfigureController(controller, options, attacker);
         AssetDatabase.SaveAssetIfDirty(controller);
         // Confirm the saved graph, rather than merely the presence of subassets.
@@ -90,6 +91,33 @@ public static class PairedTakedownGraphUpgrade
                 throw new InvalidOperationException("Saved Player state is missing its return route: " + stateName);
             report.AppendLine(path + ": Any State -> " + stateName + " [Takedown=true, TakedownId=" + option.animatorId + "]" +
                 (attacker ? "; -> " + machine.defaultState.name + " [Takedown=false]" : "; holds final victim pose"));
+        }
+    }
+
+    // Built-in pairs can be installed directly from their matching imported clips.
+    // Preserve existing states, their identities, and any custom animation settings.
+    public static void EnsureBuiltInStates(AnimatorController controller, List<PairedTakedown> options, bool attacker)
+    {
+        AnimatorStateMachine machine = controller.layers[0].stateMachine;
+        string prefix = controller.layers[0].name + ".";
+        foreach (PairedTakedown option in options.Where(option => option != null))
+        {
+            string path = attacker ? option.AttackerStatePath : option.VictimStatePath;
+            if (!path.StartsWith(prefix, StringComparison.Ordinal))
+                continue;
+            string name = path.Substring(prefix.Length);
+            if (name.Contains(".") || machine.states.Any(child => child.state.name == name))
+                continue;
+            string folder = name.StartsWith("Paired_H2H_", StringComparison.Ordinal) ? "H2H_Stealth" : "Knife_Stealth";
+            string clipPath = "Assets/StealthFinishers_Knife_and_Hand/Animations/" + folder + "/" + name + ".FBX";
+            AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(clipPath).OfType<AnimationClip>().SingleOrDefault(candidate => candidate.name == name);
+            if (clip == null)
+                continue;
+            AnimatorState state = machine.AddState(name, new Vector3(1000, 100 + option.animatorId * 60, 0));
+            state.motion = clip;
+            EditorUtility.SetDirty(state);
+            EditorUtility.SetDirty(machine);
+            EditorUtility.SetDirty(controller);
         }
     }
 }

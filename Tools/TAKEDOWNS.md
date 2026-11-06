@@ -9,9 +9,10 @@ Paired takedowns are configured on the Player's PlayerScript component.
 The controller graph upgrade runs once inside Unity after the editor scripts
 compile. It connects the states actually visible in each controller, removes
 detached duplicate takedown objects, and saves/reimports both controllers through
-Unity's asset database. To run it again, use **Tools > Combat > Repair Paired
+Unity's asset database. Missing built-in states are created from the matching imported
+attacker/victim clips. To run it again, use **Tools > Combat > Repair Paired
 Takedown Controllers**. The verification report is saved under
-`Library/PairedTakedownGraphUpgrade-v4.txt`.
+`Library/PairedTakedownGraphUpgrade-v6.txt`.
 
 ## Configure takedowns
 
@@ -19,12 +20,24 @@ Takedown Controllers**. The verification report is saved under
 - Each entry in **Takedowns** has its own **Enabled** checkbox. Enable several for
   an equal random choice, or enable just one to use only that type.
 - Knife Grab Flip Stab (ID 1), Hand To Hand Grab Flip Head Stomp (ID 2),
-  Hand To Hand Reverse DDT (ID 3), and Knife Spin Stab (ID 4) are enabled in GHOSTS & GEARS and configured
-  on the Player prefab. Enemies use the matching victim state of the selected pair.
+  Hand To Hand Reverse DDT (ID 3), Knife Spin Stab (ID 4), and Hand To Hand Neck Break
+  (ID 5) are configured on the Player prefab and in GHOSTS & GEARS. Each entry's
+  Enabled checkbox controls selection. Enemies use the matching victim state of the selected pair.
   Reverse DDT pairs `Paired_H2H_Stealth_ReverseDDT_Att` with
   `Paired_H2H_Stealth_ReverseDDT_Vic`; both clips play once.
   Spin Stab pairs `Paired_Knife_Stealth_SpinStab_Att` on the Player with
   `Paired_Knife_Stealth_SpinStab_Vic` on the enemy; both clips play once.
+  Neck Break pairs `Paired_H2H_Stealth_NeckBreak_Att` on the Player with
+  `Paired_H2H_Stealth_NeckBreak_Vic` on the enemy; both clips play once and use
+  the standard cinematic view with Automatic camera angle.
+- Karate Chop KO (ID 6), Sleeper Choke (ID 7), and Knife Clavicle Stab Down
+  (ID 8) are also available on the Player prefab and enabled in GHOSTS & GEARS.
+  They pair the matching `_Att` and `_Vic` clips named
+  `Paired_H2H_Stealth_KarateChopKO`, `Paired_H2H_Stealth_SleeperChoke`, and
+  `Paired_Knife_Stealth_ClavicleStabDown`. All six clips play once. Sleeper Choke
+  uses the original full-length clips. Each option uses the standard cinematic
+  view with Automatic camera angle. ARCANE BREEZE and MEMO MELTDOWN keep their
+  existing single-type selections; enable the new entries there to include them.
 - **Camera Angle** defaults to Automatic: Head Stomp uses a higher, 38-degree
   downward view; Knife Grab Flip Stab retains its original camera angle. Select
   Standard or Elevated to override the view for an individual takedown. The

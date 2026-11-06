@@ -40,6 +40,7 @@ public class PlayerScript : MonoBehaviour
     public bool IsAttacking { get; private set; }
     Coroutine followRoutine;
     Coroutine attackRoutine;
+    TakedownSilhouettes takedownSilhouettes;
     NPCController activeEnemy;
     Animator victimAnimator;
     bool playingTakedown;
@@ -86,6 +87,34 @@ public class PlayerScript : MonoBehaviour
             attackerState = "Paired_Knife_Stealth_SpinStab_Att",
             victimState = "Paired_Knife_Stealth_SpinStab_Vic",
             hitText = "Spin Stab!"
+        },
+        new PairedTakedown {
+            displayName = "Hand To Hand Neck Break",
+            animatorId = 5,
+            attackerState = "Paired_H2H_Stealth_NeckBreak_Att",
+            victimState = "Paired_H2H_Stealth_NeckBreak_Vic",
+            hitText = "Neck Break!"
+        },
+        new PairedTakedown {
+            displayName = "Hand To Hand Karate Chop KO",
+            animatorId = 6,
+            attackerState = "Paired_H2H_Stealth_KarateChopKO_Att",
+            victimState = "Paired_H2H_Stealth_KarateChopKO_Vic",
+            hitText = "Karate Chop!"
+        },
+        new PairedTakedown {
+            displayName = "Hand To Hand Sleeper Choke",
+            animatorId = 7,
+            attackerState = "Paired_H2H_Stealth_SleeperChoke_Att",
+            victimState = "Paired_H2H_Stealth_SleeperChoke_Vic",
+            hitText = "Sleeper Choke!"
+        },
+        new PairedTakedown {
+            displayName = "Knife Clavicle Stab Down",
+            animatorId = 8,
+            attackerState = "Paired_Knife_Stealth_ClavicleStabDown_Att",
+            victimState = "Paired_Knife_Stealth_ClavicleStabDown_Vic",
+            hitText = "Clavicle Stab!"
         }
     };
     [Tooltip("Extra reach beyond the actors' navigation radii. Both melee variants use the same rear range.")]
@@ -403,6 +432,7 @@ public class PlayerScript : MonoBehaviour
 
         activeEnemy = enemy;
         IsAttacking = true;
+        takedownSilhouettes = new TakedownSilhouettes();
         if (useTakedown && !agent.Warp(alignedPosition))
             useTakedown = false;
         playingTakedown = useTakedown;
@@ -545,6 +575,8 @@ public class PlayerScript : MonoBehaviour
 
     void RestoreAttackSettings()
     {
+        takedownSilhouettes?.Dispose();
+        takedownSilhouettes = null;
         if (takedownCamera != null)
             takedownCamera.End();
         if (!IsAttacking)

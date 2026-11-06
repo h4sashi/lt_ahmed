@@ -20,11 +20,11 @@ def prepare():
         (project / directory).mkdir(parents=True, exist_ok=True)
 
     shutil.copy2(source_root / "ProjectSettings/ProjectVersion.txt", project / "ProjectSettings/ProjectVersion.txt")
-    modules = ("ai", "animation", "audio", "physics", "particlesystem", "ui", "imgui", "uielements")
+    modules = ("ai", "animation", "audio", "director", "physics", "particlesystem", "ui", "imgui", "uielements")
     manifest = {"dependencies": {f"com.unity.modules.{module}": "1.0.0" for module in modules}}
     (project / "Packages/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-    scripts = ("PlayerScript", "PairedTakedown", "TakedownCamera", "PlayerHealth", "NPCcontroller", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective")
+    scripts = ("PlayerScript", "PairedTakedown", "TakedownCamera", "TakedownSilhouettes", "PlayerHealth", "NPCcontroller", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective")
     for name in scripts:
         shutil.copy2(source_root / f"Assets/Scripts/{name}.cs", project / f"Assets/Scripts/{name}.cs")
     for name in ("Sound", "Sounds", "IHear"):
@@ -35,8 +35,21 @@ def prepare():
             raise SystemExit(f"Open the game in Unity once to generate {source}")
         shutil.copy2(source, project / "Assets/Plugins" / name)
 
+    # Use the real URP runtime types for silhouette feature/lifecycle checks.
+    # No render pipeline is activated across frames in this headless fixture.
+    assemblies = source_root / "Library/ScriptAssemblies"
+    for pattern in ("Unity.RenderPipeline*.dll", "Unity.Rendering.*.dll", "Unity.VisualEffectGraph.Runtime.dll", "Unity.Timeline.dll", "Unity.Burst.dll", "Unity.Collections.dll", "Unity.Mathematics.dll"):
+        for source in assemblies.glob(pattern):
+            if ".Editor" not in source.name:
+                shutil.copy2(source, project / "Assets/Plugins" / source.name)
+    for name in ("Unity.Burst.Unsafe.dll", "Unity.Collections.LowLevel.ILSupport.dll"):
+        candidates = list((source_root / "Library/PackageCache").rglob(name))
+        if len(candidates) != 1:
+            raise SystemExit(f"Expected one cached dependency: {name}")
+        shutil.copy2(candidates[0], project / "Assets/Plugins" / name)
+
     # Compile the project's exact Cinemachine sources without optional rendering
-    # integrations: its game DLL references URP and postprocessing, absent here.
+    # integrations; the fixture only exercises camera positioning and blending.
     candidates = list((source_root / "Library/PackageCache").glob("com.unity.cinemachine@*/Runtime"))
     if len(candidates) != 1:
         raise SystemExit("Expected one cached Cinemachine package; open the game in Unity to resolve it.")
@@ -46,7 +59,7 @@ def prepare():
     definition = json.loads(assembly.read_text())
     definition["references"] = []
     assembly.write_text(json.dumps(definition, indent=2) + "\n")
-    for name in ("Cinemachine.dll", "Unity.Timeline.dll"):
+    for name in ("Cinemachine.dll",):
         for suffix in ("", ".meta"):
             (project / "Assets/Plugins" / (name + suffix)).unlink(missing_ok=True)
 
@@ -94,6 +107,7 @@ def prepare():
 
     shutil.copy2(source_root / "Tools/TakedownValidation.cs", project / "Assets/Editor/TakedownValidation.cs")
     shutil.copy2(source_root / "Assets/Editor/PairedTakedownSetupEditor.cs", project / "Assets/Editor/PairedTakedownSetupEditor.cs")
+    shutil.copy2(source_root / "Assets/Editor/PairedTakedownGraphUpgrade.cs", project / "Assets/Editor/PairedTakedownGraphUpgrade.cs")
     version = re.search(r"m_EditorVersion: (\S+)", (source_root / "ProjectSettings/ProjectVersion.txt").read_text())[1]
     unity = f"/Applications/Unity/Hub/Editor/{version}/Unity.app/Contents/MacOS/Unity"
     command = [unity, "-batchmode", "-nographics", "-projectPath", str(project),

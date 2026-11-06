@@ -10,10 +10,23 @@ using UnityEngine.AI;
 using UnityEngine.Events;
 using TMPro;
 using Cinemachine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using Object = UnityEngine.Object;
+
+// Feature storage only: these checks run without shader resources or a GPU renderer.
+public sealed class TakedownValidationRendererData : ScriptableRendererData
+{
+    protected override ScriptableRenderer Create() => null;
+}
 
 public static class TakedownValidation
 {
+    static readonly string[] pairs = {
+        "Paired_Knife_Stealth_GrabFlipStab", "Paired_H2H_Stealth_GrabFlipHeadStomp",
+        "Paired_H2H_Stealth_ReverseDDT", "Paired_Knife_Stealth_SpinStab", "Paired_H2H_Stealth_NeckBreak",
+        "Paired_H2H_Stealth_KarateChopKO", "Paired_H2H_Stealth_SleeperChoke", "Paired_Knife_Stealth_ClavicleStabDown"
+    };
     static IEnumerator routine;
     static double deadline;
     static int checks;
@@ -25,6 +38,9 @@ public static class TakedownValidation
     static Camera outputCamera;
     static CinemachineBrain cameraBrain;
     static CinemachineVirtualCamera gameplayCamera, pauseCamera;
+    static UniversalRenderPipelineAsset silhouettePipeline;
+    static TakedownValidationRendererData silhouetteRenderer;
+    static RenderObjects playerHidden, enemyHidden, playerVisible, enemyVisible, hostageHidden;
     static readonly List<GameObject> objects = new List<GameObject>();
     static AnimatorControllerParameter Param(string name, AnimatorControllerParameterType type) => new AnimatorControllerParameter { name = name, type = type };
     static void Check(bool condition, string message)
@@ -61,7 +77,6 @@ public static class TakedownValidation
             var machine = controller.layers[0].stateMachine;
             Check(controller.parameters.Any(parameter => parameter.name == "TakedownId" && parameter.type == AnimatorControllerParameterType.Int),
                 role + " saved controller declares its integer selector");
-            string[] pairs = { "Paired_Knife_Stealth_GrabFlipStab", "Paired_H2H_Stealth_GrabFlipHeadStomp", "Paired_H2H_Stealth_ReverseDDT", "Paired_Knife_Stealth_SpinStab" };
             for (int id = 1; id <= pairs.Length; id++)
             {
                 string suffix = role == "player" ? "_Att" : "_Vic";
@@ -168,12 +183,60 @@ public static class TakedownValidation
     static void CheckNoTimeout(double timeout) { if (EditorApplication.timeSinceStartup > timeout) throw new Exception("Attack did not finish"); }
     static void StartAttack()
     {
-        if (!player.TryBeginRearAttack(enemy))
-            throw new Exception("A reachable rear attack was rejected");
+        // Make the real feature assets discoverable during BeginAttack without
+        // activating URP rendering in the headless animation fixture.
+        RenderPipelineAsset previous = GraphicsSettings.defaultRenderPipeline;
+        try
+        {
+            GraphicsSettings.defaultRenderPipeline = silhouettePipeline;
+            if (!player.TryBeginRearAttack(enemy))
+                throw new Exception("A reachable rear attack was rejected");
+            Check(!playerHidden.isActive && !enemyHidden.isActive,
+                "Committed attacks disable both player and enemy see-through passes");
+            Check(playerVisible.isActive && enemyVisible.isActive && hostageHidden.isActive,
+                "Normal actor rendering and unrelated hostage passes stay enabled");
+        }
+        finally { GraphicsSettings.defaultRenderPipeline = previous; }
     }
+    static RenderObjects Feature(string name)
+    {
+        var feature = ScriptableObject.CreateInstance<RenderObjects>();
+        feature.name = name;
+        feature.SetActive(true);
+        silhouetteRenderer.rendererFeatures.Add(feature);
+        return feature;
+    }
+    static void ValidateSilhouetteScopes()
+    {
+        silhouettePipeline = ScriptableObject.CreateInstance<UniversalRenderPipelineAsset>();
+        silhouetteRenderer = ScriptableObject.CreateInstance<TakedownValidationRendererData>();
+        Set(silhouettePipeline, "m_RendererDataList", new ScriptableRendererData[] { silhouetteRenderer });
+        playerHidden = Feature("PlayerHidden"); enemyHidden = Feature("EnemyHidden");
+        playerVisible = Feature("PlayerVisible"); enemyVisible = Feature("EnemyVisible");
+        hostageHidden = Feature("HostageHidden");
+        RenderPipelineAsset previous = GraphicsSettings.defaultRenderPipeline;
+        try
+        {
+            GraphicsSettings.defaultRenderPipeline = silhouettePipeline;
+            enemyHidden.SetActive(false);
+            var first = new TakedownSilhouettes();
+            var second = new TakedownSilhouettes();
+            first.Dispose();
+            Check(!playerHidden.isActive && !enemyHidden.isActive,
+                "Overlapping executions keep both overlays suppressed until the last one ends");
+            second.Dispose(); second.Dispose();
+            Check(playerHidden.isActive && !enemyHidden.isActive,
+                "Cleanup restores original enabled/disabled states and tolerates repeated release");
+            enemyHidden.SetActive(true);
+        }
+        finally { GraphicsSettings.defaultRenderPipeline = previous; }
+    }
+    static void CheckSilhouettesRestored() => Check(playerHidden.isActive && enemyHidden.isActive,
+        "Ending or cancelling an attack restores both silhouette passes");
     static IEnumerator Tests()
     {
         yield return null;
+        ValidateSilhouetteScopes();
         var settings = NavMesh.GetSettingsByID(0);
         var sources = new List<NavMeshBuildSource> { new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = new Vector3(30, 0.2f, 30), transform = Matrix4x4.TRS(new Vector3(0,-0.1f,0), Quaternion.identity, Vector3.one), area = 0 } };
         var data = NavMeshBuilder.BuildNavMeshData(settings, sources, new Bounds(Vector3.zero, new Vector3(40, 10, 40)), Vector3.zero, Quaternion.identity);
@@ -253,6 +316,48 @@ public static class TakedownValidation
         graphPlayer.Update(0.2f); graphPlayer.Update(0.2f);
         Check(graphPlayer.GetCurrentAnimatorStateInfo(0).IsName("Idle"),
             "Spin Stab returns the Player to Idle when its active flag clears");
+        PairedTakedown.SetAnimatorSelection(graphPlayer, true, 5);
+        PairedTakedown.SetAnimatorSelection(graphVictim, true, 5);
+        graphPlayer.Update(0.001f); graphVictim.Update(0.001f);
+        graphPlayer.Update(0.001f); graphVictim.Update(0.001f);
+        Check(graphPlayer.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Paired_H2H_Stealth_NeckBreak_Att") &&
+            graphVictim.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Paired_H2H_Stealth_NeckBreak_Vic"),
+            "Selector 5 enters the saved Neck Break pair using parameters alone");
+        graphPlayer.Update(0.2f); graphVictim.Update(0.2f);
+        graphProgress = graphPlayer.GetCurrentAnimatorStateInfo(0).normalizedTime;
+        graphPlayer.Update(0.2f); graphVictim.Update(0.2f);
+        Check(graphPlayer.GetCurrentAnimatorStateInfo(0).normalizedTime > graphProgress &&
+            graphPlayer.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Paired_H2H_Stealth_NeckBreak_Att") &&
+            graphVictim.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Paired_H2H_Stealth_NeckBreak_Vic"),
+            "Neck Break advances without restarting or switching to another pair");
+        PairedTakedown.SetAnimatorSelection(graphPlayer, false);
+        PairedTakedown.SetAnimatorSelection(graphVictim, false);
+        graphPlayer.Update(0.2f); graphPlayer.Update(0.2f);
+        Check(graphPlayer.GetCurrentAnimatorStateInfo(0).IsName("Idle"),
+            "Neck Break returns the Player to Idle when its active flag clears");
+        for (int id = 6; id <= pairs.Length; id++)
+        {
+            string pair = pairs[id - 1];
+            PairedTakedown.SetAnimatorSelection(graphPlayer, true, id);
+            PairedTakedown.SetAnimatorSelection(graphVictim, true, id);
+            graphPlayer.Update(0.001f); graphVictim.Update(0.001f);
+            graphPlayer.Update(0.001f); graphVictim.Update(0.001f);
+            Check(graphPlayer.GetCurrentAnimatorStateInfo(0).IsName("Base Layer." + pair + "_Att") &&
+                graphVictim.GetCurrentAnimatorStateInfo(0).IsName("Base Layer." + pair + "_Vic"),
+                "Selector " + id + " enters its saved pair using parameters alone: " + pair);
+            graphPlayer.Update(0.2f); graphVictim.Update(0.2f);
+            graphProgress = graphPlayer.GetCurrentAnimatorStateInfo(0).normalizedTime;
+            graphPlayer.Update(0.2f); graphVictim.Update(0.2f);
+            Check(graphPlayer.GetCurrentAnimatorStateInfo(0).normalizedTime > graphProgress &&
+                graphPlayer.GetCurrentAnimatorStateInfo(0).IsName("Base Layer." + pair + "_Att") &&
+                graphVictim.GetCurrentAnimatorStateInfo(0).IsName("Base Layer." + pair + "_Vic"),
+                "Saved pair advances without restarting or switching: " + pair);
+            PairedTakedown.SetAnimatorSelection(graphPlayer, false);
+            PairedTakedown.SetAnimatorSelection(graphVictim, false);
+            graphPlayer.Update(0.2f); graphPlayer.Update(0.2f);
+            Check(graphPlayer.GetCurrentAnimatorStateInfo(0).IsName("Idle"),
+                "Saved pair returns the Player to Idle when its active flag clears: " + pair);
+        }
         Cleanup();
         // Match the scene's scaled actors and different root heights, rather than testing only coincident roots.
         Setup(true); yield return null; yield return null;
@@ -306,9 +411,11 @@ public static class TakedownValidation
         double pausedUntil = EditorApplication.timeSinceStartup + 0.2;
         while (EditorApplication.timeSinceStartup < pausedUntil) yield return null;
         Check(!enemy.isDead && player.IsAttacking && Mathf.Abs(player.GetComponent<Animator>().GetCurrentAnimatorStateInfo(0).normalizedTime - t) < 0.001f, "Pause freezes the takedown and defers death/score");
+        Check(!playerHidden.isActive && !enemyHidden.isActive, "Pause keeps both silhouette passes suppressed");
         Time.timeScale = 8;
         var wait = UntilComplete(); while (wait.MoveNext()) yield return null;
         Check(enemy.isDead && !enemy.IsBeingExecuted && !enemy.enabled, "Completed takedown commits death and disables AI");
+        CheckSilhouettesRestored();
         Check(missionCompletions == 1 && score.textScore.text == "1/1", "Exactly one score and mission completion");
         Check(VictimState("Paired_Knife_Stealth_GrabFlipStab_Vic") && enemy.GetComponent<Animator>().speed == 0, "Victim holds the fallen pose without replaying Death");
         Check(!enemy.GetComponent<NavMeshAgent>().enabled && !enemy.GetComponent<SphereCollider>().enabled && !enemy.fovMesh.activeSelf, "Death disables navigation, hitboxes, and FOV");
@@ -328,11 +435,13 @@ public static class TakedownValidation
         enemy.GetComponent<Animator>().Update(0f);
         Debug.Log("STAB RESULT dead=" + enemy.isDead + " deathState=" + VictimState("Death") + " score=" + score.textScore.text + " completions=" + missionCompletions);
         Check(enemy.isDead && VictimState("Death") && missionCompletions == 1, "Stab completes with original Death and one score");
+        CheckSilhouettesRestored();
         Cleanup();
 
         Setup(true); yield return null; yield return null;
         StartAttack();
         player.enabled = false;
+        CheckSilhouettesRestored();
         Check(!player.IsAttacking && !enemy.IsBeingExecuted && !enemy.isDead && missionCompletions == 0, "Disabling Player cancels execution without a kill");
         Check(!enemy.GetComponent<NavMeshAgent>().isStopped && enemy.GetComponent<Animator>().speed == 1, "Cancellation restores victim movement and animation speed");
         Check(!player.GetComponent<Animator>().GetBool("Takedown") && !enemy.GetComponent<Animator>().GetBool("Takedown"), "Cancellation clears both animator booleans");
@@ -346,6 +455,7 @@ public static class TakedownValidation
         enemy.gameObject.SetActive(false);
         yield return null; yield return null;
         Check(!player.IsAttacking && !enemy.IsBeingExecuted && missionCompletions == 0, "Removed target releases both participants without scoring");
+        CheckSilhouettesRestored();
         Cleanup();
 
         Setup(true); yield return null; yield return null;
@@ -369,6 +479,7 @@ public static class TakedownValidation
         double menuUntil = EditorApplication.timeSinceStartup + 0.3;
         while (EditorApplication.timeSinceStartup < menuUntil) yield return null;
         Check(player.IsAttacking && enemy.IsBeingExecuted && !enemy.isDead && missionCompletions == 0, "Pause-menu disable sequence preserves the execution without scoring during its camera transition");
+        Check(!playerHidden.isActive && !enemyHidden.isActive, "Pause-menu disable sequence keeps both overlays off");
         player.enabled = true;
         player.GetComponent<NavMeshAgent>().enabled = true;
         enemy.GetComponent<NavMeshAgent>().enabled = true;
@@ -511,7 +622,7 @@ public static class TakedownValidation
 
 
         // Each per-type checkbox must select only its matching attacker/victim pair.
-        for (int optionIndex = 0; optionIndex < 4; optionIndex++)
+        for (int optionIndex = 0; optionIndex < pairs.Length; optionIndex++)
         {
             Setup(true); SetupCameras(); yield return null; yield return null;
             for (int index = 0; index < player.takedowns.Count; index++)
@@ -562,14 +673,16 @@ public static class TakedownValidation
 
         Setup(true); yield return null; yield return null;
         foreach (PairedTakedown option in player.takedowns) option.enabled = true;
+        int validOptionCount = player.takedowns.Count;
         player.takedowns.Add(null);
         player.takedowns.Add(new PairedTakedown { displayName = "Missing victim", attackerState = player.takedowns[0].attackerState, victimState = "MissingVictim" });
         player.takedowns.Add(new PairedTakedown { displayName = "Missing attacker", attackerState = "MissingAttacker", victimState = player.takedowns[0].victimState });
         player.takedowns.Add(new PairedTakedown { displayName = "Empty entry" });
         UnityEngine.Random.State savedRandom = UnityEngine.Random.state;
         UnityEngine.Random.InitState(928);
-        int[] selections = new int[4];
-        for (int attempt = 0; attempt < 40; attempt++)
+        int[] selections = new int[validOptionCount];
+        int selectionAttempts = validOptionCount * 10;
+        for (int attempt = 0; attempt < selectionAttempts; attempt++)
         {
             StartAttack();
             int selectedIndex = player.takedowns.FindIndex(option => option != null &&
@@ -581,10 +694,10 @@ public static class TakedownValidation
             player.enabled = false; player.enabled = true;
         }
         UnityEngine.Random.state = savedRandom;
-        Check(selections.All(count => count > 0) && selections.Sum() == 40,
-            "Random selection uses all four enabled types with matching victims and ignores incomplete entries");
+        Check(selections.All(count => count > 0) && selections.Sum() == selectionAttempts,
+            "Random selection uses every enabled type with matching victims and ignores incomplete entries");
         Check(!enemy.isDead && !enemy.IsBeingExecuted && missionCompletions == 0, "Cancelled randomized takedowns never award kills");
-        foreach (PairedTakedown option in player.takedowns.Take(4)) option.enabled = false;
+        foreach (PairedTakedown option in player.takedowns.Take(validOptionCount)) option.enabled = false;
         StartAttack();
         Check(player.GetComponent<Animator>().GetBool("Stab") && !player.GetComponent<Animator>().GetBool("Takedown"),
             "All per-type toggles disabled, with invalid entries remaining, safely falls back to stabbing");
