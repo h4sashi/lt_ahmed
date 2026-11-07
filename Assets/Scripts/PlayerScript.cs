@@ -480,7 +480,7 @@ public class PlayerScript : MonoBehaviour
                 Mathf.Max(0.001f, victimState.speed * victimState.speedMultiplier);
             SynchronizeTakedownSpeed();
             if (enableTakedownCamera && takedownCamera != null)
-                takedownCamera.Begin(animator, victimAnimator, selected.UseElevatedCamera);
+                takedownCamera.Begin(animator, victimAnimator, selected.ResolvedCameraAngle);
             if (takedownSfx != null)
             {
                 if (selected.sound != null)

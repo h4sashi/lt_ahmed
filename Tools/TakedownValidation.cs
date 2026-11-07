@@ -614,6 +614,12 @@ public static class TakedownValidation
         Check(!shot.IsActive && ReferenceEquals(cameraBrain.ActiveVirtualCamera, gameplayCamera) && !player.IsAttacking, "Removing the target restores the gameplay camera");
         Cleanup();
 
+        var gameplayViews = GameplayCameraViewTests();
+        while (gameplayViews.MoveNext()) yield return null;
+
+        var confinedViews = ConfinedCameraTests();
+        while (confinedViews.MoveNext()) yield return null;
+
         Setup(false); SetupCameras(); yield return null; yield return null;
         StartAttack(); cameraBrain.ManualUpdate();
         Check(!player.GetComponent<TakedownCamera>().IsActive && ReferenceEquals(cameraBrain.ActiveVirtualCamera, gameplayCamera), "Original stabbing keeps its gameplay camera");
@@ -855,8 +861,320 @@ public static class TakedownValidation
         cameraBrain.ManualUpdate();
     }
 
+    static IEnumerator GameplayCameraViewTests()
+    {
+        Check((int)TakedownCameraAngle.Automatic == 0 && (int)TakedownCameraAngle.Standard == 1 &&
+            (int)TakedownCameraAngle.Elevated == 2,
+            "New camera choices preserve the serialized values of existing views");
+        foreach (var configuration in new[] {
+            (angle: TakedownCameraAngle.PlayerTop, orthographic: false),
+            (angle: TakedownCameraAngle.PlayerFront, orthographic: false),
+            (angle: TakedownCameraAngle.PlayerTop, orthographic: true)
+        })
+        {
+            Setup(true); SetupCameras(true);
+            Quaternion rotation = Quaternion.Euler(configuration.orthographic ? 90f : 57f, 123f, 0f);
+            gameplayCamera.transform.SetPositionAndRotation(new Vector3(0, 1, -0.35f) + rotation * Vector3.back * 18f, rotation);
+            gameplayCamera.m_Lens.FieldOfView = 57f;
+            gameplayCamera.m_Lens.ModeOverride = configuration.orthographic
+                ? LensSettings.OverrideModes.Orthographic : LensSettings.OverrideModes.Perspective;
+            gameplayCamera.m_Lens.OrthographicSize = 10f;
+            player.takedowns[0].cameraAngle = configuration.angle;
+            yield return null; yield return null;
+            cameraBrain.ManualUpdate();
+            CameraState original = gameplayCamera.State;
+            Vector3 originalPosition = gameplayCamera.transform.position;
+            Quaternion originalRotation = gameplayCamera.transform.rotation;
+            StartAttack();
+            var shot = player.GetComponent<TakedownCamera>();
+            var personal = shot.VirtualCamera;
+            var bounds = (Bounds)Call(shot, "ActorBounds");
+            Check(shot.ActiveAngle == configuration.angle && shot.IsActive,
+                "The selected takedown uses its gameplay-based camera choice: " + configuration.angle);
+            Check(Mathf.Abs(personal.m_Lens.FieldOfView - original.Lens.FieldOfView) < 0.001f &&
+                personal.m_Lens.Orthographic == configuration.orthographic,
+                "Gameplay-based views copy the active gameplay lens and projection");
+            if (configuration.angle == TakedownCameraAngle.PlayerTop)
+            {
+                Check(Quaternion.Angle(personal.transform.rotation, original.FinalOrientation) < 0.01f,
+                    "Player Top preserves the gameplay heading and tilt, including straight-down views");
+                Check(Mathf.Abs(Vector3.Distance(personal.transform.position, bounds.center) -
+                    Vector3.Distance(original.FinalPosition, bounds.center) * 0.85f) < 0.01f,
+                    "Player Top brings the gameplay view 15 percent closer");
+                if (configuration.orthographic)
+                    Check(Mathf.Abs(personal.m_Lens.OrthographicSize - 8.5f) < 0.01f,
+                        "Orthographic Player Top also applies the modest zoom to the lens");
+            }
+            else
+            {
+                Vector3 front = Vector3.ProjectOnPlane(personal.transform.position - bounds.center, Vector3.up).normalized;
+                Check(Vector3.Dot(front, player.transform.forward) > 0.999f && Mathf.Abs(CameraDownAngle(shot) - 10f) < 0.01f,
+                    "Player Front faces both actors from ahead with a gentle downward angle");
+            }
+            double deadline = EditorApplication.timeSinceStartup + 0.4;
+            while (EditorApplication.timeSinceStartup < deadline) yield return null;
+            cameraBrain.ManualUpdate();
+            Check(ActorsInFrame(), "Gameplay-based view frames both animated actors: " + configuration.angle);
+            outputCamera.aspect = 9f / 16f;
+            Call(shot, "UpdateShot", true);
+            yield return null;
+            cameraBrain.ManualUpdate();
+            Check(ActorsInFrame(), "Gameplay-based view also frames both actors in portrait: " + configuration.angle);
+            player.SetCombatPaused(true); player.enabled = false;
+            Check(!shot.IsActive, "Pausing suspends the selected gameplay-based camera view");
+            player.enabled = true; player.SetCombatPaused(false);
+            Check(shot.IsActive && shot.VirtualCamera == personal && shot.ActiveAngle == configuration.angle,
+                "Resume keeps the same camera and gameplay-based angle");
+            // The live attack retains its selected view even when the next attack's option changes.
+            player.takedowns[0].cameraAngle = TakedownCameraAngle.Standard;
+            yield return null;
+            Check(shot.ActiveAngle == configuration.angle, "An in-flight shot retains its camera choice after list edits");
+            Check(gameplayCamera.transform.position == originalPosition && gameplayCamera.transform.rotation == originalRotation &&
+                gameplayCamera.m_Lens.FieldOfView == 57f && gameplayCamera.m_Lens.OrthographicSize == 10f,
+                "Takedown views preserve the gameplay camera's transform and lens settings");
+            // Re-entering while the Brain still owns the takedown must read the gameplay camera.
+            shot.Begin(player.GetComponent<Animator>(), enemy.GetComponent<Animator>(), TakedownCameraAngle.PlayerFront);
+            cameraBrain.ManualUpdate();
+            shot.Begin(player.GetComponent<Animator>(), enemy.GetComponent<Animator>(), TakedownCameraAngle.PlayerTop);
+            Check(Quaternion.Angle(shot.VirtualCamera.transform.rotation, original.FinalOrientation) < 0.01f &&
+                shot.VirtualCamera == personal && shot.VirtualCamera.m_Lens.FieldOfView == 57f,
+                "Switching front to top reuses the personal camera and captures the gameplay view");
+            shot.Begin(player.GetComponent<Animator>(), enemy.GetComponent<Animator>(), TakedownCameraAngle.Standard);
+            Check(!personal.m_Lens.Orthographic && Mathf.Abs(personal.m_Lens.FieldOfView - 42f) < 0.01f &&
+                Mathf.Abs(CameraDownAngle(shot) - 13.276f) < 0.1f,
+                "Returning to Standard resets copied lens and viewing angle settings");
+            Time.timeScale = 8;
+            var wait = UntilComplete(); while (wait.MoveNext()) yield return null;
+            cameraBrain.ManualUpdate();
+            Check(!shot.IsActive && ReferenceEquals(cameraBrain.ActiveVirtualCamera, gameplayCamera) && enemy.isDead,
+                "The gameplay-based takedown finishes and returns camera control to gameplay");
+            Cleanup();
+        }
+    }
+
     static float CameraDownAngle(TakedownCamera shot) =>
         Mathf.Asin(Mathf.Clamp(-shot.VirtualCamera.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+
+    static BoxCollider CameraObstacle(string name, Vector3 position, Vector3 size)
+    {
+        var obstacle = New(name);
+        obstacle.transform.position = position;
+        var collider = obstacle.AddComponent<BoxCollider>();
+        collider.size = size;
+        return collider;
+    }
+
+    static bool ActorsUnobstructed(bool report = false)
+    {
+        foreach (Animator actor in new[] { player.GetComponent<Animator>(), enemy.GetComponent<Animator>() })
+            foreach (HumanBodyBones bone in new[] { HumanBodyBones.Head, HumanBodyBones.Hips,
+                HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot })
+            {
+                Vector3 target = actor.GetBoneTransform(bone).position;
+                Vector3 ray = target - outputCamera.transform.position;
+                foreach (RaycastHit hit in Physics.RaycastAll(outputCamera.transform.position, ray.normalized,
+                    Mathf.Max(0, ray.magnitude - 0.04f), ~0, QueryTriggerInteraction.Ignore))
+                    if (!hit.collider.transform.IsChildOf(player.transform) && !hit.collider.transform.IsChildOf(enemy.transform))
+                    {
+                        if (report)
+                            Debug.Log("Occluded " + actor.name + " / " + bone + " by " + hit.collider.name +
+                                "; output camera=" + outputCamera.transform.position + "; virtual camera=" +
+                                player.GetComponent<TakedownCamera>().VirtualCamera.transform.position);
+                        return false;
+                    }
+            }
+        return true;
+    }
+
+    static bool CameraOutsideObstacles(Vector3 position)
+    {
+        return !Physics.OverlapSphere(position, 0.17f, ~0, QueryTriggerInteraction.Ignore).Any(collider =>
+            !collider.transform.IsChildOf(player.transform) && !collider.transform.IsChildOf(enemy.transform));
+    }
+
+    static Bounds SampleComboEnvelope(TakedownCamera shot)
+    {
+        Animator attacker = player.GetComponent<Animator>(), victim = enemy.GetComponent<Animator>();
+        int attackerState = attacker.GetCurrentAnimatorStateInfo(0).fullPathHash;
+        int victimState = victim.GetCurrentAnimatorStateInfo(0).fullPathHash;
+        Bounds envelope = (Bounds)Call(shot, "ActorBounds");
+        // Test geometry must leave physical room for the actual animation. Walls
+        // around only the initial choke pose can put later hands through concrete,
+        // making a complete unobstructed view physically impossible.
+        for (int sample = 0; sample <= 30; sample++)
+        {
+            attacker.Play(attackerState, 0, sample / 30f);
+            victim.Play(victimState, 0, sample / 30f);
+            attacker.Update(0f); victim.Update(0f);
+            Bounds pose = (Bounds)Call(shot, "ActorBounds");
+            envelope.Encapsulate(pose.min); envelope.Encapsulate(pose.max);
+        }
+        attacker.Play(attackerState, 0, 0f); victim.Play(victimState, 0, 0f);
+        attacker.Update(0f); victim.Update(0f);
+        return envelope;
+    }
+
+    static IEnumerator ConfinedCameraTests()
+    {
+        foreach (float aspect in new[] { 16f / 9f, 9f / 16f })
+            foreach (float pitch in new[] { 13.276f, 38f, 75f })
+            {
+                Quaternion rotation = Quaternion.Euler(pitch, 109f, 0f);
+                Bounds bounds = new Bounds(Vector3.zero, new Vector3(2f, 3f, 1.4f));
+                float distance = TakedownCameraPlacement.RequiredDistance(bounds, rotation, 42f, aspect, 0.05f);
+                Vector3 position = bounds.center - rotation * Vector3.forward * distance;
+                bool allInside = true;
+                for (int index = 0; index < 8; index++)
+                {
+                    Vector3 corner = bounds.center + Vector3.Scale(bounds.extents, new Vector3(
+                        (index & 1) == 0 ? -1 : 1, (index & 2) == 0 ? -1 : 1, (index & 4) == 0 ? -1 : 1));
+                    Vector3 projected = Quaternion.Inverse(rotation) * (corner - position);
+                    float halfHeight = projected.z * Mathf.Tan(21f * Mathf.Deg2Rad);
+                    allInside &= projected.z >= 0.05f && Mathf.Abs(projected.y) <= halfHeight + 0.001f &&
+                        Mathf.Abs(projected.x) <= halfHeight * aspect + 0.001f;
+                }
+                Check(allInside, "Framing calculation contains every bounds corner at pitch " + pitch + " and aspect " + aspect);
+            }
+
+        foreach (var configuration in new[] {
+            (angle: TakedownCameraAngle.Standard, aspect: 16f / 9f, room: false),
+            (angle: TakedownCameraAngle.Elevated, aspect: 16f / 9f, room: false),
+            (angle: TakedownCameraAngle.Standard, aspect: 9f / 16f, room: false),
+            (angle: TakedownCameraAngle.Elevated, aspect: 9f / 16f, room: false),
+            (angle: TakedownCameraAngle.Standard, aspect: 16f / 9f, room: true),
+            (angle: TakedownCameraAngle.Elevated, aspect: 16f / 9f, room: true)
+        })
+        {
+            Setup(true); SetupCameras(true); yield return null; yield return null;
+            foreach (PairedTakedown option in player.takedowns) option.enabled = false;
+            player.takedowns[6].enabled = true; // The full-length choke leaves time to observe the shot.
+            player.takedowns[6].cameraAngle = configuration.angle;
+            outputCamera.aspect = configuration.aspect;
+            StartAttack();
+            var shot = player.GetComponent<TakedownCamera>();
+            var bounds = SampleComboEnvelope(shot);
+            player.enabled = false;
+            float halfWidth = bounds.extents.x + (configuration.room ? 0.7f : 0.4f);
+            float halfLength = bounds.extents.z + (configuration.room ? 1.5f : 6f);
+            float ceiling = bounds.max.y + (configuration.room ? 0.9f : 0.5f);
+            float floor = Mathf.Min(0f, bounds.min.y) - 0.2f;
+            float height = ceiling - floor;
+            float centerY = (floor + ceiling) * 0.5f;
+            CameraObstacle("Left corridor wall", new Vector3(bounds.center.x - halfWidth - 0.1f, centerY, bounds.center.z),
+                new Vector3(0.2f, height, halfLength * 2 + 0.4f));
+            CameraObstacle("Right corridor wall", new Vector3(bounds.center.x + halfWidth + 0.1f, centerY, bounds.center.z),
+                new Vector3(0.2f, height, halfLength * 2 + 0.4f));
+            CameraObstacle("Low ceiling", new Vector3(bounds.center.x, ceiling + 0.1f, bounds.center.z),
+                new Vector3(halfWidth * 2 + 0.4f, 0.2f, halfLength * 2 + 0.4f));
+            CameraObstacle("Floor", new Vector3(bounds.center.x, floor - 0.1f, bounds.center.z),
+                new Vector3(halfWidth * 2 + 0.4f, 0.2f, halfLength * 2 + 0.4f));
+            if (configuration.room)
+            {
+                CameraObstacle("Room front wall", new Vector3(bounds.center.x, centerY, bounds.center.z + halfLength + 0.1f),
+                    new Vector3(halfWidth * 2, height, 0.2f));
+                CameraObstacle("Room back wall", new Vector3(bounds.center.x, centerY, bounds.center.z - halfLength - 0.1f),
+                    new Vector3(halfWidth * 2, height, 0.2f));
+            }
+            Physics.SyncTransforms();
+            player.enabled = true;
+            StartAttack();
+            cameraBrain.ManualUpdate();
+            Check(shot.IsActive && shot.IsConfined, "A confined " + configuration.angle + " shot selects a viable alternate view");
+            Check(CameraOutsideObstacles(shot.VirtualCamera.transform.position), "Confined camera and near-plane clearance stay outside walls and ceilings");
+            Check(ActorsInFrame() && ActorsUnobstructed(), "Confined view frames and reveals both actors at aspect " + configuration.aspect);
+            Check(cameraBrain.ActiveBlend == null || cameraBrain.ActiveBlend.IsComplete,
+                "Entry cuts directly to the safe shot when a blend would cross a room wall or ceiling");
+            Check(cameraBrain.m_DefaultBlend.m_Time == 2f, "Obstacle-safe entry preserves the normal gameplay blend settings");
+
+            // First observe the actual animation, then hold its pose to expose camera jitter.
+            for (int frame = 0; frame < 12; frame++) yield return null;
+            var attackerAnimator = player.GetComponent<Animator>();
+            var victimAnimator = enemy.GetComponent<Animator>();
+            float speed = attackerAnimator.speed;
+            float victimSpeed = victimAnimator.speed;
+            attackerAnimator.speed = victimAnimator.speed = 0f;
+            for (int frame = 0; frame < 12; frame++) yield return null;
+            cameraBrain.ManualUpdate();
+            Check(shot.IsActive && ActorsInFrame() && ActorsUnobstructed(), "Confined view retains the animated pair as the pose changes");
+            Vector3 stablePosition = shot.VirtualCamera.transform.position;
+            Quaternion stableRotation = shot.VirtualCamera.transform.rotation;
+            float stableFov = shot.VirtualCamera.m_Lens.FieldOfView;
+            float maximumMotion = 0f, maximumRotation = 0f, maximumZoom = 0f;
+            for (int frame = 0; frame < 12; frame++)
+            {
+                yield return null;
+                maximumMotion = Mathf.Max(maximumMotion, Vector3.Distance(stablePosition, shot.VirtualCamera.transform.position));
+                maximumRotation = Mathf.Max(maximumRotation, Quaternion.Angle(stableRotation, shot.VirtualCamera.transform.rotation));
+                maximumZoom = Mathf.Max(maximumZoom, Mathf.Abs(stableFov - shot.VirtualCamera.m_Lens.FieldOfView));
+            }
+            Check(maximumMotion < 0.05f && maximumRotation < 1f && maximumZoom < 0.1f,
+                "Holding a pose in confined space does not fidget, swap sides, or pump the zoom");
+
+            // A new physical obstruction must trigger one safe relocation, without
+            // interpolating through its solid interior or changing the selected animation.
+            CameraObstacle("New obstruction at the current camera", shot.VirtualCamera.transform.position, Vector3.one * 0.5f);
+            Physics.SyncTransforms();
+            for (int frame = 0; frame < 12; frame++) yield return null;
+            cameraBrain.ManualUpdate();
+            Check(shot.IsActive && CameraOutsideObstacles(shot.VirtualCamera.transform.position) &&
+                ActorsInFrame() && ActorsUnobstructed(), "A newly blocked camera relocates to another clear, fully framed shot");
+            Check(player.IsAttacking && enemy.IsBeingExecuted && !playerHidden.isActive && !enemyHidden.isActive,
+                "Camera replanning preserves the execution and keeps both silhouettes disabled");
+            attackerAnimator.speed = speed;
+            victimAnimator.speed = victimSpeed;
+            Time.timeScale = 8;
+            bool stayedActive = true, stayedFramed = true, stayedVisible = true, stayedClear = true;
+            double animationDeadline = EditorApplication.timeSinceStartup + 8;
+            while (player.IsAttacking)
+            {
+                CheckNoTimeout(animationDeadline);
+                stayedActive &= shot.IsActive;
+                cameraBrain.ManualUpdate();
+                stayedFramed &= ActorsInFrame();
+                bool visible = ActorsUnobstructed();
+                if (!visible && stayedVisible)
+                    ActorsUnobstructed(true);
+                stayedVisible &= visible;
+                stayedClear &= CameraOutsideObstacles(shot.VirtualCamera.transform.position);
+                yield return null;
+            }
+            Check(stayedActive && stayedFramed && stayedVisible && stayedClear,
+                "The remaining confined combo stays cinematic, framed, visible, and clear of geometry: " +
+                configuration.angle + "; active=" + stayedActive + ", framed=" + stayedFramed +
+                ", visible=" + stayedVisible + ", clear=" + stayedClear);
+            cameraBrain.ManualUpdate();
+            Check(enemy.isDead && missionCompletions == 1 && !shot.IsActive &&
+                ReferenceEquals(cameraBrain.ActiveVirtualCamera, gameplayCamera),
+                "Confined takedown completes once and restores the gameplay camera");
+            Cleanup();
+        }
+
+        Setup(true); SetupCameras(); yield return null; yield return null;
+        CameraObstacle("No physically available cinematic space", new Vector3(0, 1, 0), Vector3.one * 12f);
+        Physics.SyncTransforms();
+        StartAttack(); cameraBrain.ManualUpdate();
+        Check(!player.GetComponent<TakedownCamera>().IsActive && player.IsAttacking && enemy.IsBeingExecuted &&
+            ReferenceEquals(cameraBrain.ActiveVirtualCamera, gameplayCamera),
+            "When no full-body view can fit, gameplay retains control instead of forcing a camera into solid geometry");
+        Time.timeScale = 8;
+        var fallbackWait = UntilComplete(); while (fallbackWait.MoveNext()) yield return null;
+        Check(enemy.isDead && missionCompletions == 1, "An unavailable cinematic view never cancels or duplicates the takedown");
+        Cleanup();
+
+        Setup(true); SetupCameras(); yield return null; yield return null;
+        StartAttack();
+        var resumedShot = player.GetComponent<TakedownCamera>();
+        player.SetCombatPaused(true);
+        CameraObstacle("Space becomes unavailable while paused", new Vector3(0, 1, 0), Vector3.one * 12f);
+        Physics.SyncTransforms();
+        player.SetCombatPaused(false); cameraBrain.ManualUpdate();
+        Check(!resumedShot.IsActive && !resumedShot.VirtualCamera.gameObject.activeSelf && player.IsAttacking,
+            "Resuming into unavailable space keeps the unsafe cinematic disabled without cancelling the attack");
+        Time.timeScale = 8;
+        fallbackWait = UntilComplete(); while (fallbackWait.MoveNext()) yield return null;
+        Check(enemy.isDead && missionCompletions == 1, "A camera fallback after pause still completes the original attack once");
+        Cleanup();
+    }
 
     static bool ActorsInFrame()
     {

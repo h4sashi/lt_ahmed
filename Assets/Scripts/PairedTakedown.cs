@@ -1,7 +1,14 @@
 using System;
 using UnityEngine;
 
-public enum TakedownCameraAngle { Automatic, Standard, Elevated }
+public enum TakedownCameraAngle
+{
+    Automatic = 0,
+    Standard = 1,
+    Elevated = 2,
+    [InspectorName("Player Top (Zoomed)")] PlayerTop = 3,
+    [InspectorName("Player Front")] PlayerFront = 4
+}
 
 [Serializable]
 public class PairedTakedown
@@ -24,14 +31,16 @@ public class PairedTakedown
     [Tooltip("Optional sound played through the Player's Takedown Sfx AudioSource.")]
     public AudioClip sound;
     public string hitText = "Takedown!";
-    [Tooltip("Automatic gives Head Stomp an elevated view and other takedowns the standard view. Override this for individual types.")]
+    [Tooltip("Automatic gives Head Stomp an elevated view and other takedowns the standard view. Player Top copies the gameplay view with a small zoom; Player Front faces the actors from ahead.")]
     public TakedownCameraAngle cameraAngle;
 
     public string AttackerStatePath => StatePath(attackerState);
     public string VictimStatePath => StatePath(victimState);
-    public bool UseElevatedCamera => cameraAngle == TakedownCameraAngle.Elevated ||
-        (cameraAngle == TakedownCameraAngle.Automatic &&
-            AttackerStatePath.EndsWith(".Paired_H2H_Stealth_GrabFlipHeadStomp_Att", StringComparison.Ordinal));
+    public TakedownCameraAngle ResolvedCameraAngle => cameraAngle != TakedownCameraAngle.Automatic
+        ? cameraAngle
+        : AttackerStatePath.EndsWith(".Paired_H2H_Stealth_GrabFlipHeadStomp_Att", StringComparison.Ordinal)
+            ? TakedownCameraAngle.Elevated : TakedownCameraAngle.Standard;
+    public bool UseElevatedCamera => ResolvedCameraAngle == TakedownCameraAngle.Elevated;
 
     public static void SetAnimatorSelection(Animator animator, bool active, int selection = 0)
     {

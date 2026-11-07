@@ -42,6 +42,17 @@ Takedown Controllers**. The verification report is saved under
   downward view; Knife Grab Flip Stab retains its original camera angle. Select
   Standard or Elevated to override the view for an individual takedown. The
   TakedownCamera component's Elevated View Angle controls the elevated pitch.
+- **Player Top (Zoomed)** copies the active gameplay camera's heading, downward
+  tilt, and lens, recenters on both actors, and brings the view 15% closer. Adjust
+  **Player Top Distance Scale** on TakedownCamera to change this zoom. The camera
+  pulls back when necessary to keep both bodies in frame. Orthographic gameplay
+  views also receive the corresponding lens zoom.
+- **Player Front** uses the gameplay lens while looking toward both actors from
+  ahead of the Player. **Player Front View Angle** controls its downward pitch
+  (10 degrees by default). It automatically fits both actors in the view.
+  Both new choices track the animation, avoid obstacles, suspend during pause,
+  and return to the live gameplay camera afterwards. Choose them per takedown
+  under **Player → PlayerScript → Takedowns → Camera Angle**.
 
 ## Add a takedown type
 
@@ -73,6 +84,28 @@ excluded. If no pair is usable, the original stab/death runs. The chosen pair
 remains fixed until completion or cancellation, including across pause/resume.
 Both clips start together, playback accounts for clip length and state speed,
 and the victim holds that pair's final pose. All pairs use the cinematic camera.
+
+### Confined spaces
+
+Standard and Elevated check the complete pair's framing volume against the lens,
+screen aspect, walls, furniture, and ceilings. If the preferred side cannot fit,
+the camera checks other directions and heights and widens the lens only as needed
+(up to **Maximum Confined Field Of View**, 95 degrees by default). Body visibility
+is checked at the head, hips, hands, and feet of both characters.
+
+The shot reserves room for animation, retains the occupied framing envelope as
+the victim falls, and stops its orbit near obstructions. A working angle is held;
+another angle is selected only when that view becomes obstructed. Small transient
+changes to the proposed placement use **Obstruction Hold Time** while the current
+view remains clear; an obscured body triggers immediate replanning. Alternate
+views also favor separation between the two actors in the image. Camera
+clearance also applies to transitions: a blocked entry path cuts directly to the
+safe shot instead of blending through the wall. These checks use obstacle colliders
+on **Obstruction Layers** and ignore the two actors and trigger volumes.
+
+If solid geometry leaves no clear full-body view within the allowed lens range,
+the takedown continues using the existing gameplay camera. It never forces the
+cinematic camera into a wall or interrupts the attack to obtain a shot.
 
 ## Related documentation
 
