@@ -65,6 +65,38 @@ public static class TakedownValidation
         EditorApplication.isPlaying = true;
     }
 
+    public static void RunCameraRegression()
+    {
+        Run();
+        routine = CameraRegressions();
+    }
+
+    static IEnumerator CameraRegressions()
+    {
+        yield return null;
+        ValidateSilhouetteScopes();
+        SetupNavigation();
+        var grounded = GroundedCameraTests();
+        while (grounded.MoveNext()) yield return null;
+        var motion = CinematicMotionTests();
+        while (motion.MoveNext()) yield return null;
+        var eventVolumes = EventVolumeCameraTests();
+        while (eventVolumes.MoveNext()) yield return null;
+        var overhead = OverheadFallbackTests();
+        while (overhead.MoveNext()) yield return null;
+        var confined = ConfinedCameraTests();
+        while (confined.MoveNext()) yield return null;
+        NavMesh.RemoveAllNavMeshData();
+    }
+
+    static void SetupNavigation()
+    {
+        var settings = NavMesh.GetSettingsByID(0);
+        var sources = new List<NavMeshBuildSource> { new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = new Vector3(30, 0.2f, 30), transform = Matrix4x4.TRS(new Vector3(0,-0.1f,0), Quaternion.identity, Vector3.one), area = 0 } };
+        var data = NavMeshBuilder.BuildNavMeshData(settings, sources, new Bounds(Vector3.zero, new Vector3(40, 10, 40)), Vector3.zero, Quaternion.identity);
+        NavMesh.AddNavMeshData(data);
+    }
+
     static void ValidateSavedGraphs()
     {
         // Inspect only states actually registered in the graph. Detached YAML
@@ -237,10 +269,7 @@ public static class TakedownValidation
     {
         yield return null;
         ValidateSilhouetteScopes();
-        var settings = NavMesh.GetSettingsByID(0);
-        var sources = new List<NavMeshBuildSource> { new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, size = new Vector3(30, 0.2f, 30), transform = Matrix4x4.TRS(new Vector3(0,-0.1f,0), Quaternion.identity, Vector3.one), area = 0 } };
-        var data = NavMeshBuilder.BuildNavMeshData(settings, sources, new Bounds(Vector3.zero, new Vector3(40, 10, 40)), Vector3.zero, Quaternion.identity);
-        NavMesh.AddNavMeshData(data);
+        SetupNavigation();
         // Exercise the saved graphs using parameters alone, without Animator.Play.
         Setup(true, noWaypoints: true); yield return null; yield return null;
         var graphPlayer = player.GetComponent<Animator>();
@@ -551,6 +580,15 @@ public static class TakedownValidation
         }
 
 
+        var groundedViews = GroundedCameraTests();
+        while (groundedViews.MoveNext()) yield return null;
+        var cinematicMotion = CinematicMotionTests();
+        while (cinematicMotion.MoveNext()) yield return null;
+        var eventVolumeViews = EventVolumeCameraTests();
+        while (eventVolumeViews.MoveNext()) yield return null;
+        var overheadViews = OverheadFallbackTests();
+        while (overheadViews.MoveNext()) yield return null;
+
         Setup(true); SetupCameras(true); yield return null; yield return null;
         Vector3 gameplayPosition = gameplayCamera.transform.position;
         StartAttack();
@@ -833,6 +871,221 @@ public static class TakedownValidation
         machine.AddState(idle); machine.AddState("Stabbing"); machine.AddState("Death");
         var state = machine.AddState(paired); state.motion = clip; state.speed = speed;
         return controller;
+    }
+
+    static IEnumerator GroundedCameraTests()
+    {
+        foreach (float scale in new[] { 1f, 1.8f })
+        for (int optionIndex = 0; optionIndex < pairs.Length; optionIndex++)
+        {
+            Setup(true); SetupCameras(); yield return null; yield return null;
+            player.transform.localScale = enemy.transform.localScale = Vector3.one * scale;
+            foreach (var actor in new[] { player.gameObject, enemy.gameObject })
+            {
+                var agent = actor.GetComponent<NavMeshAgent>();
+                agent.baseOffset = -0.13f;
+                agent.Warp(new Vector3(actor.transform.position.x, 0, actor.transform.position.z));
+            }
+            CameraObstacle("Solid walkable floor", new Vector3(0, -0.1f, 0), new Vector3(30, 0.2f, 30));
+            Physics.SyncTransforms();
+            foreach (PairedTakedown option in player.takedowns) option.enabled = false;
+            player.takedowns[optionIndex].enabled = true;
+            StartAttack(); cameraBrain.ManualUpdate();
+            var shot = player.GetComponent<TakedownCamera>();
+            Check(shot.IsActive && CameraDownAngle(shot) < 45f,
+                "A real floor retains a grounded " + pairs[optionIndex] + " opening at scale " + scale);
+            var attacker = player.GetComponent<Animator>();
+            var victim = enemy.GetComponent<Animator>();
+            int attackerState = attacker.GetCurrentAnimatorStateInfo(0).fullPathHash;
+            int victimState = victim.GetCurrentAnimatorStateInfo(0).fullPathHash;
+            for (int sample = 1; sample < 30; sample++)
+            {
+                attacker.Play(attackerState, 0, sample / 30f);
+                victim.Play(victimState, 0, sample / 30f);
+                attacker.Update(0f); victim.Update(0f);
+                Call(shot, "UpdateShot", true);
+                if (!shot.IsActive || CameraDownAngle(shot) >= 50f)
+                    foreach (var actor in new[] { attacker, victim })
+                        foreach (var bone in new[] { HumanBodyBones.Head, HumanBodyBones.Hips, HumanBodyBones.LeftHand,
+                            HumanBodyBones.RightHand, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot })
+                            Debug.Log("Grounded failure active=" + shot.IsActive + "; pitch=" + CameraDownAngle(shot) +
+                                "; " + actor.name + " " + bone + "=" + actor.GetBoneTransform(bone).position.ToString("F3"));
+                Check(shot.IsActive && CameraDownAngle(shot) < 50f,
+                    "Solid-floor cinematic stays grounded: " + pairs[optionIndex] + "; scale=" + scale + "; progress=" + sample + "/30");
+            }
+            Time.timeScale = 8;
+            var wait = UntilComplete(); while (wait.MoveNext()) yield return null;
+            Cleanup();
+        }
+    }
+
+    static IEnumerator CinematicMotionTests()
+    {
+        foreach (bool blockReturn in new[] { false, true })
+        {
+            Setup(true); SetupCameras(); yield return null; yield return null;
+            foreach (PairedTakedown option in player.takedowns) option.enabled = false;
+            player.takedowns[6].enabled = true;
+            var shot = player.GetComponent<TakedownCamera>();
+            Set(shot, "orbitDegrees", 0f);
+            StartAttack();
+            Bounds envelope = SampleComboEnvelope(shot);
+            Set(shot, "framingEnvelope", (Bounds)Call(shot, "CinematicBounds", envelope));
+            Set(shot, "focus", envelope.center);
+            var attacker = player.GetComponent<Animator>();
+            var victim = enemy.GetComponent<Animator>();
+            int attackerState = attacker.GetCurrentAnimatorStateInfo(0).fullPathHash;
+            int victimState = victim.GetCurrentAnimatorStateInfo(0).fullPathHash;
+            var distances = new List<float>();
+            foreach (float progress in new[] { 0.01f, 0.45f, 0.99f })
+            {
+                attacker.Play(attackerState, 0, progress); victim.Play(victimState, 0, progress);
+                attacker.Update(0f); victim.Update(0f);
+                Call(shot, "UpdateShot", true);
+                distances.Add(Vector3.Distance(shot.VirtualCamera.transform.position, envelope.center));
+                Check(shot.IsActive && !shot.IsConfined && CameraOutsideObstacles(shot.VirtualCamera.transform.position),
+                    "Open-space cinematic remains active and clear through its dolly at progress " + progress);
+            }
+            Check(distances[0] > distances[1] * 1.12f && distances[2] > distances[1] * 1.08f,
+                "The cinematic visibly pushes in, then pulls back while retaining the full animation envelope");
+            attacker.Play(attackerState, 0, 0.45f); victim.Play(victimState, 0, 0.45f);
+            attacker.Update(0f); victim.Update(0f);
+            attacker.speed = victim.speed = 0f;
+            Call(shot, "UpdateShot", true);
+            double settle = EditorApplication.timeSinceStartup + 0.35;
+            while (EditorApplication.timeSinceStartup < settle) yield return null;
+            cameraBrain.ManualUpdate();
+            Check(ActorsInFrame() && Vector3.Distance(outputCamera.transform.position, gameplayCamera.transform.position) > 5f,
+                "The rendered camera leaves the overhead gameplay view and frames the pair");
+            if (blockReturn)
+            {
+                CameraObstacle("Wall across the return blend", Vector3.Lerp(outputCamera.transform.position,
+                    gameplayCamera.State.FinalPosition, 0.5f), Vector3.one);
+                Physics.SyncTransforms();
+            }
+            shot.End(); cameraBrain.ManualUpdate();
+            Check(ReferenceEquals(cameraBrain.ActiveVirtualCamera, gameplayCamera), "Ending the cinematic selects the live gameplay camera");
+            Check(blockReturn ? cameraBrain.ActiveBlend == null || cameraBrain.ActiveBlend.IsComplete :
+                cameraBrain.ActiveBlend != null && Mathf.Abs(cameraBrain.ActiveBlend.Duration - 0.4f) < 0.001f,
+                blockReturn ? "An obstructed return cuts safely instead of traversing a wall" :
+                "An open return smoothly blends out over the configured duration");
+            attacker.speed = victim.speed = 1f;
+            Time.timeScale = 8;
+            var wait = UntilComplete(); while (wait.MoveNext()) yield return null;
+            Cleanup();
+        }
+    }
+
+    static IEnumerator EventVolumeCameraTests()
+    {
+        Setup(true); SetupCameras(); yield return null; yield return null;
+        var volumeObject = New("Aortic warehouse camera and lighting event volume");
+        volumeObject.transform.position = new Vector3(0, 10, 0);
+        var volume = volumeObject.AddComponent<BoxCollider>(); volume.size = new Vector3(76, 23, 61);
+        var trigger = volumeObject.AddComponent<TriggerEvent>();
+        var renderer = volumeObject.AddComponent<MeshRenderer>(); renderer.enabled = false;
+        Physics.SyncTransforms();
+        var geometry = new TakedownCameraPlacement(player.transform, enemy.transform, new Transform[0], ~0, 0.18f, 0.05f);
+        Check(geometry.CanMove(new Vector3(0, 2, 0), new Vector3(1, 2, 0)),
+            "An invisible solid event volume does not occupy the warehouse camera space");
+        renderer.enabled = true;
+        Check(!geometry.CanMove(new Vector3(0, 2, 0), new Vector3(1, 2, 0)),
+            "Visible geometry with TriggerEvent still obstructs the camera, including after a renderer becomes visible");
+        renderer.enabled = false;
+        var invisibleWall = CameraObstacle("Separate invisible wall collision", new Vector3(0.5f, 2, 0), new Vector3(0.2f, 1, 1));
+        Physics.SyncTransforms();
+        Check(!geometry.CanMove(new Vector3(0, 2, 0), new Vector3(1, 2, 0)),
+            "An ordinary wall collider remains solid even without a renderer");
+        invisibleWall.enabled = false;
+        Physics.SyncTransforms();
+        StartAttack(); cameraBrain.ManualUpdate();
+        var shot = player.GetComponent<TakedownCamera>();
+        Check(shot.IsActive && ReferenceEquals(cameraBrain.ActiveVirtualCamera, shot.VirtualCamera),
+            "A takedown inside a building-sized solid event box selects the cinematic camera");
+        Check(volume.enabled && !volume.isTrigger && trigger.enabled && !renderer.enabled,
+            "Camera filtering preserves the event volume's collider, renderer, and gameplay event settings");
+        Time.timeScale = 8;
+        var wait = UntilComplete(); while (wait.MoveNext()) yield return null;
+        cameraBrain.ManualUpdate();
+        Check(enemy.isDead && missionCompletions == 1 && !shot.IsActive &&
+            ReferenceEquals(cameraBrain.ActiveVirtualCamera, gameplayCamera),
+            "An execution in a solid event volume completes once and returns to gameplay");
+        Cleanup();
+    }
+
+    static IEnumerator OverheadFallbackTests()
+    {
+        foreach (bool blockedAtStart in new[] { false, true })
+        foreach (float aspect in new[] { 16f / 9f, 9f / 16f })
+        {
+            Setup(true); SetupCameras(); yield return null; yield return null;
+            outputCamera.aspect = aspect;
+            foreach (var option in player.takedowns) option.enabled = false;
+            player.takedowns[6].enabled = true;
+            StartAttack();
+            var shot = player.GetComponent<TakedownCamera>();
+            var attacker = player.GetComponent<Animator>();
+            var victim = enemy.GetComponent<Animator>();
+            var envelope = SampleComboEnvelope(shot);
+            attacker.speed = victim.speed = 0;
+            Check(shot.IsActive && !shot.IsOverheadFallback && CameraDownAngle(shot) < 45f,
+                "A clear opening retains its grounded cinematic before an obstruction");
+            double settle = EditorApplication.timeSinceStartup + 0.3;
+            while (EditorApplication.timeSinceStartup < settle) yield return null;
+            if (blockedAtStart) { player.enabled = false; player.enabled = true; }
+            float floor = Mathf.Min(envelope.min.y, 0f) - 0.25f;
+            float wallTop = envelope.max.y + 4f;
+            float halfX = envelope.extents.x + 0.5f, halfZ = envelope.extents.z + 0.5f;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                CameraObstacle("Side wall around the animation", new Vector3(envelope.center.x + side * (halfX + 0.1f),
+                    (floor + wallTop) * 0.5f, envelope.center.z), new Vector3(0.2f, wallTop - floor, halfZ * 2 + 0.4f));
+                CameraObstacle("End wall around the animation", new Vector3(envelope.center.x,
+                    (floor + wallTop) * 0.5f, envelope.center.z + side * (halfZ + 0.1f)),
+                    new Vector3(halfX * 2 + 0.4f, wallTop - floor, 0.2f));
+            }
+            CameraObstacle("Solid floor under the overhead shot", new Vector3(envelope.center.x, floor - 0.1f,
+                envelope.center.z), new Vector3(halfX * 2 + 0.4f, 0.2f, halfZ * 2 + 0.4f));
+            Physics.SyncTransforms();
+            if (blockedAtStart) StartAttack();
+            else Call(shot, "UpdateShot", false);
+            cameraBrain.ManualUpdate();
+            Check(shot.IsActive && shot.IsOverheadFallback && CameraDownAngle(shot) >= 70f,
+                blockedAtStart ? "An obstructed opening chooses an overhead cinematic" :
+                "A blocked grounded shot switches overhead during the same execution");
+            Check(CameraOutsideObstacles(shot.VirtualCamera.transform.position) && ActorsInFrame() && ActorsUnobstructed(),
+                "The overhead shot clears the floor and surrounding walls and reveals both actors");
+            Check(cameraBrain.ActiveBlend == null || cameraBrain.ActiveBlend.IsComplete,
+                "An overhead relocation does not blend through the surrounding walls");
+            player.SetCombatPaused(true); player.SetCombatPaused(false);
+            Check(shot.IsActive && shot.IsOverheadFallback, "Pause and resume preserve the overhead fallback");
+            Vector3 heldPosition = shot.VirtualCamera.transform.position;
+            Quaternion heldRotation = shot.VirtualCamera.transform.rotation;
+            for (int frame = 0; frame < 8; frame++) yield return null;
+            Check(Vector3.Distance(heldPosition, shot.VirtualCamera.transform.position) < 0.05f &&
+                Quaternion.Angle(heldRotation, shot.VirtualCamera.transform.rotation) < 1f,
+                "A held overhead pose remains stable without switching back to the blocked side");
+            attacker.speed = victim.speed = 1;
+            Time.timeScale = 8;
+            bool stayedOverhead = true;
+            var wait = UntilComplete();
+            while (wait.MoveNext()) { stayedOverhead &= shot.IsActive && shot.IsOverheadFallback; yield return null; }
+            Check(stayedOverhead, "The moving takedown retains a safe overhead view through completion");
+            cameraBrain.ManualUpdate();
+            Check(enemy.isDead && missionCompletions == 1 && !shot.IsActive && !shot.IsOverheadFallback &&
+                ReferenceEquals(cameraBrain.ActiveVirtualCamera, gameplayCamera),
+                "The overhead execution finishes once and restores the live gameplay camera");
+            Cleanup();
+        }
+
+        Setup(true); SetupCameras(); yield return null; yield return null;
+        var covered = new Bounds(new Vector3(0, 1, 0), new Vector3(2, 2, 2));
+        CameraObstacle("Roof immediately over the actor bounds", new Vector3(0, 2.35f, 0), new Vector3(20, 0.5f, 20));
+        Physics.SyncTransforms();
+        var placement = new TakedownCameraPlacement(player.transform, enemy.transform, new Transform[0], ~0, 0.18f, 0.05f);
+        Check(!placement.FindOverhead(covered, 42f, 95f, 16f / 9f, out _),
+            "The overhead fallback rejects a roof with insufficient physical lens clearance");
+        Cleanup();
     }
 
     static void SetupCameras(bool assignPersonalCamera = false)

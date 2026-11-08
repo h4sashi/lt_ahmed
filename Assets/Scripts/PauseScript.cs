@@ -27,8 +27,8 @@ public class PauseScript : MonoBehaviour
     void Start()
     {
         // Get the CinemachineBrain component and transition duration
-        cinemachineBrain = Camera.main.GetComponent<CinemachineBrain>();
-        transitionDuration = cinemachineBrain.m_DefaultBlend.m_Time;
+        cinemachineBrain = Camera.main != null ? Camera.main.GetComponent<CinemachineBrain>() : null;
+        transitionDuration = cinemachineBrain != null ? cinemachineBrain.m_DefaultBlend.m_Time : 0f;
         levelName.text = SceneManager.GetActiveScene().name;
     }
 

@@ -12,6 +12,10 @@ public class TakedownCamera : MonoBehaviour
     [SerializeField, Min(0f)] float blendInDuration = 0.25f;
     [SerializeField, Min(0f)] float blendOutDuration = 0.4f;
     [SerializeField, Range(0f, 30f)] float orbitDegrees = 10f;
+    [Tooltip("Extra opening distance. The camera eases inward over the first third of the animation.")]
+    [SerializeField, Range(0f, 0.5f)] float openingPullback = 0.2f;
+    [Tooltip("Extra distance restored during the final third before returning to gameplay.")]
+    [SerializeField, Range(0f, 0.5f)] float finishingPullback = 0.15f;
     [Tooltip("Downward viewing angle for takedowns that use the elevated camera, such as Head Stomp.")]
     [SerializeField, Range(20f, 65f)] float elevatedViewAngle = 38f;
     [Tooltip("Distance multiplier for Player Top. 0.85 brings the current gameplay view 15% closer, while keeping both actors in frame.")]
@@ -39,7 +43,9 @@ public class TakedownCamera : MonoBehaviour
     Animator attacker, victim;
     Transform[] bones;
     Camera outputCamera;
+    PlayerCameraOrbit directOrbit;
     CinemachineBrain brain;
+    ICinemachineCamera gameplayCamera;
     CinemachineBlenderSettings originalBlends, shotBlends;
     Quaternion facing;
     Quaternion gameplayRotation;
@@ -52,13 +58,15 @@ public class TakedownCamera : MonoBehaviour
     TakedownCameraPlacement placement;
     Bounds framingEnvelope;
     Vector3 heldDirection;
+    Quaternion heldRotation;
     float heldFieldOfView, orbitStartProgress, obstructionSince = -1f;
-    bool confined;
+    bool confined, overheadFallback;
 
     public bool IsActive => shooting && !paused && virtualCamera != null && virtualCamera.isActiveAndEnabled;
     public CinemachineVirtualCamera VirtualCamera => virtualCamera;
     public TakedownCameraAngle ActiveAngle => shotAngle;
     public bool IsConfined => confined;
+    public bool IsOverheadFallback => overheadFallback;
     bool UsesGameplayView => shotAngle == TakedownCameraAngle.PlayerTop || shotAngle == TakedownCameraAngle.PlayerFront;
 
     public void Begin(Animator attackerAnimator, Animator victimAnimator, bool elevatedAngle = false)
@@ -70,8 +78,16 @@ public class TakedownCamera : MonoBehaviour
         if (!isActiveAndEnabled || attackerAnimator == null || victimAnimator == null)
             return;
         outputCamera = Camera.main;
-        if (outputCamera == null || !outputCamera.TryGetComponent(out CinemachineBrain activeBrain) || !activeBrain.isActiveAndEnabled)
+        if (outputCamera == null || !outputCamera.TryGetComponent(out CinemachineBrain activeBrain))
             return;
+        directOrbit = outputCamera.GetComponent<PlayerCameraOrbit>();
+        if (directOrbit != null && !directOrbit.SuspendForCinematic(this))
+            directOrbit = null;
+        if (!activeBrain.isActiveAndEnabled)
+        {
+            End();
+            return;
+        }
 
         if (virtualCamera == null)
         {
@@ -121,7 +137,9 @@ public class TakedownCamera : MonoBehaviour
             }
             side = Vector3.Angle(initial.direction, preferred) <= Vector3.Angle(initial.direction, alternate) ? 1f : -1f;
             heldDirection = initial.direction;
+            heldRotation = initial.rotation;
             heldFieldOfView = initial.fieldOfView;
+            overheadFallback = initial.overhead;
             distance = initial.distance;
             confined = initial.fieldOfView > fieldOfView + 0.1f ||
                 Mathf.Min(Vector3.Angle(initial.direction, preferred), Vector3.Angle(initial.direction, alternate)) > 0.1f;
@@ -144,13 +162,23 @@ public class TakedownCamera : MonoBehaviour
         UpdateShot(true);
         if (!shooting)
             return;
-        ConfigureEntryBlend(placement != null && !placement.CanMove(outputCamera.transform.position, virtualCamera.transform.position));
+        // The brain was idle during direct gameplay: its cached virtual-camera pose is stale.
+        // Enter the solved shot directly instead of blending from that unrelated pose.
+        ConfigureEntryBlend(directOrbit != null || (placement != null && !placement.CanMove(outputCamera.transform.position, virtualCamera.transform.position)));
         virtualCamera.gameObject.SetActive(true);
         virtualCamera.PreviousStateIsValid = false;
     }
 
     public void End()
     {
+        float directReturnDuration = blendOutDuration;
+        if (directOrbit != null && placement != null && outputCamera != null &&
+            !placement.CanMove(outputCamera.transform.position, directOrbit.GameplayPosition))
+            directReturnDuration = 0f;
+        // A safe cinematic and a safe gameplay view can still have a wall between
+        // them. Do not blend the output camera through that wall on the way back.
+        if (shooting && placement != null && outputCamera != null && gameplayCamera != null && gameplayCamera.IsValid)
+            ConfigureExitBlend(!placement.CanMove(outputCamera.transform.position, gameplayCamera.State.FinalPosition));
         shooting = paused = false;
         if (virtualCamera != null)
             virtualCamera.gameObject.SetActive(false);
@@ -158,6 +186,12 @@ public class TakedownCamera : MonoBehaviour
         bones = null;
         placement = null;
         confined = false;
+        overheadFallback = false;
+        if (directOrbit != null)
+        {
+            directOrbit.ResumeFromCinematic(this, directReturnDuration);
+            directOrbit = null;
+        }
     }
 
     public void SetPaused(bool value)
@@ -221,18 +255,43 @@ public class TakedownCamera : MonoBehaviour
     void UpdateCinematicShot(Bounds animatedBounds, bool immediate)
     {
         Bounds padded = CinematicBounds(animatedBounds);
-        // Remember the occupied animation envelope instead of zooming in again
-        // as the victim bends or falls, which previously caused framing to breathe.
-        framingEnvelope.Encapsulate(padded.min);
-        framingEnvelope.Encapsulate(padded.max);
+        // Hold the grounded shot's occupied envelope to avoid zoom pumping.
+        // Overhead recovery follows the current bodies instead of empty space
+        // left behind by an earlier pose near a wall.
+        if (overheadFallback)
+            framingEnvelope = padded;
+        else
+        {
+            framingEnvelope.Encapsulate(padded.min);
+            framingEnvelope.Encapsulate(padded.max);
+        }
         float damping = immediate ? 1f : 1f - Mathf.Exp(-8f * Time.deltaTime);
         Vector3 nextFocus = Vector3.Lerp(focus, framingEnvelope.center, damping);
         Bounds framed = TakedownCameraPlacement.Recenter(framingEnvelope, nextFocus);
         float progress = Mathf.Clamp01(attacker.GetCurrentAnimatorStateInfo(0).normalizedTime - orbitStartProgress);
         Vector3 direction = confined ? heldDirection : ViewDirection(side, progress);
+        Quaternion solveRotation = overheadFallback ? heldRotation : Quaternion.LookRotation(-direction, Vector3.up);
         float maximum = Mathf.Max(fieldOfView, maximumConfinedFieldOfView);
-        bool found = placement.TryPlace(framed, direction, heldFieldOfView, maximum,
-            outputCamera.aspect, distance, out var candidate) && candidate.fullyVisible;
+        float dollyDistance = TakedownCameraPlacement.RequiredDistance(framed,
+            solveRotation, heldFieldOfView,
+            outputCamera.aspect, virtualCamera.m_Lens.NearClipPlane);
+        dollyDistance = confined ? Mathf.Max(distance, dollyDistance) : dollyDistance * DollyScale(progress);
+        bool found = placement.TryPlace(framed, direction, solveRotation, heldFieldOfView, maximum,
+            outputCamera.aspect, dollyDistance, out var candidate) && candidate.fullyVisible;
+        bool changedToOverhead = false;
+        bool blockedView = !immediate && !placement.ViewClear(virtualCamera.transform.position);
+        if ((!found || blockedView) && placement.FindOverhead(padded, fieldOfView, maximum, outputCamera.aspect, out var overhead))
+        {
+            // Frame the current pair when the historical motion envelope reaches
+            // a wall. Do not carry empty space from an earlier pose into a roof.
+            changedToOverhead = !overheadFallback;
+            overheadFallback = confined = true;
+            framingEnvelope = framed = padded;
+            nextFocus = padded.center;
+            candidate = overhead;
+            heldFieldOfView = candidate.fieldOfView;
+            found = true;
+        }
         if (!found && !confined)
         {
             // Stop the orbit first; retain the last good direction whenever it
@@ -240,7 +299,7 @@ public class TakedownCamera : MonoBehaviour
             confined = true;
             direction = heldDirection;
             found = placement.TryPlace(framed, direction, heldFieldOfView, maximum,
-                outputCamera.aspect, distance, out candidate) && candidate.fullyVisible;
+                outputCamera.aspect, 0f, out candidate) && candidate.fullyVisible;
         }
         if (!found)
         {
@@ -259,6 +318,7 @@ public class TakedownCamera : MonoBehaviour
             }
             confined = true;
         }
+        overheadFallback = candidate.overhead;
         obstructionSince = -1f;
         if (candidate.fieldOfView > fieldOfView + 0.1f)
             confined = true;
@@ -266,8 +326,8 @@ public class TakedownCamera : MonoBehaviour
         candidate.fieldOfView = heldFieldOfView;
         Vector3 target = candidate.position;
         Quaternion rotation = candidate.rotation;
-        bool cut = false;
-        if (!immediate)
+        bool cut = changedToOverhead;
+        if (!immediate && !changedToOverhead)
         {
             Vector3 blended = Vector3.Lerp(virtualCamera.transform.position, target, damping);
             Quaternion blendedRotation = Quaternion.Slerp(virtualCamera.transform.rotation, rotation, damping);
@@ -283,6 +343,7 @@ public class TakedownCamera : MonoBehaviour
         focus = nextFocus;
         distance = candidate.distance;
         heldDirection = candidate.direction;
+        heldRotation = candidate.rotation;
         virtualCamera.m_Lens.FieldOfView = heldFieldOfView;
         PublishPose(target, rotation);
         if (cut)
@@ -291,6 +352,13 @@ public class TakedownCamera : MonoBehaviour
             if (brain != null && ReferenceEquals(brain.ActiveVirtualCamera, virtualCamera) && brain.ActiveBlend != null)
                 brain.ActiveBlend = null;
         }
+    }
+
+    float DollyScale(float progress)
+    {
+        float approach = 1f - Mathf.SmoothStep(0f, 1f, progress / 0.32f);
+        float release = Mathf.SmoothStep(0f, 1f, (progress - 0.65f) / 0.35f);
+        return 1f + openingPullback * approach + finishingPullback * release;
     }
 
     void PublishPose(Vector3 position, Quaternion rotation)
@@ -320,6 +388,14 @@ public class TakedownCamera : MonoBehaviour
 
     void CaptureGameplayView(CinemachineBrain activeBrain)
     {
+        if (directOrbit != null)
+        {
+            gameplayRotation = outputCamera.transform.rotation;
+            gameplayPosition = outputCamera.transform.position;
+            gameplayLens = LensSettings.FromCamera(outputCamera);
+            gameplayCamera = null;
+            return;
+        }
         ICinemachineCamera source = activeBrain.ActiveVirtualCamera;
         // Re-entering a shot can happen before the Brain has blended back. Read
         // the live gameplay camera instead of copying our outgoing takedown view.
@@ -339,6 +415,7 @@ public class TakedownCamera : MonoBehaviour
         gameplayRotation = source != null ? source.State.FinalOrientation : outputCamera.transform.rotation;
         gameplayPosition = source != null ? source.State.FinalPosition : outputCamera.transform.position;
         gameplayLens = source != null ? source.State.Lens : LensSettings.FromCamera(outputCamera);
+        gameplayCamera = source;
     }
 
     float DesiredDistance(Bounds bounds, Vector3 direction)
@@ -454,6 +531,17 @@ public class TakedownCamera : MonoBehaviour
         entry.m_Blend = new CinemachineBlendDefinition(cut ? CinemachineBlendDefinition.Style.Cut :
             CinemachineBlendDefinition.Style.EaseInOut, cut ? 0f : blendInDuration);
         shotBlends.m_CustomBlends[index] = entry;
+    }
+
+    void ConfigureExitBlend(bool cut)
+    {
+        if (shotBlends == null)
+            return;
+        int index = shotBlends.m_CustomBlends.Length - 1;
+        var exit = shotBlends.m_CustomBlends[index];
+        exit.m_Blend = new CinemachineBlendDefinition(cut ? CinemachineBlendDefinition.Style.Cut :
+            CinemachineBlendDefinition.Style.EaseInOut, cut ? 0f : blendOutDuration);
+        shotBlends.m_CustomBlends[index] = exit;
     }
 
     void ReleaseBlends()

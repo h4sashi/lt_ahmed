@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using Cinemachine;
 using TMPro;
@@ -11,41 +9,97 @@ public class CameraZoom : MonoBehaviour
     public float initialZoom;
     public float secondZoom = 82f;
     public TextMeshProUGUI zoomValue;
+    [SerializeField] PlayerCameraOrbit directOrbit;
 
-    private int zoomState = 0; // Tracks current zoom state
+    [Header("Selection indicators")]
+    [SerializeField] private GameObject zoom1xActivator;
+    [SerializeField] private GameObject zoom2xActivator;
 
-    // Start is called before the first frame update
-    void Start()
+    private NavMeshAgent agent;
+    private PlayerScript player;
+    private bool isSecondZoom;
+    private bool initialized;
+
+    private void Start()
     {
-        initialZoom = cam.m_Lens.FieldOfView;
-        zoomValue.text = "X1";
+        Initialize();
     }
 
-    // Update is called once per frame
+    // Retained for the switchCameraButton's existing On Click event.
     public void ExecuteZoom()
     {
-        Debug.Log("Zoom button is pressed");
-        // transform.Translate(Vector3.zero);
-        GetComponent<NavMeshAgent>().isStopped = true;
-        GameObject lr = GetComponent<PlayerScript>().lineRenderer;
+        if (!Initialize())
+            return;
 
-        if (lr != null)
-            Destroy(lr);
+        if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
+            agent.isStopped = true;
 
-        // Check the current zoom state and update accordingly
-        switch (zoomState)
+        if (player != null && player.lineRenderer != null)
         {
-            case 0:
-                cam.m_Lens.FieldOfView = secondZoom;
-                zoomState = 1;
-                zoomValue.text = "x2";
-                break;
-
-            case 1:
-                cam.m_Lens.FieldOfView = initialZoom;
-                zoomState = 0;
-                zoomValue.text = "x1";
-                break;
+            Destroy(player.lineRenderer);
+            player.lineRenderer = null;
         }
+
+        isSecondZoom = !isSecondZoom;
+        float fieldOfView = isSecondZoom ? secondZoom : initialZoom;
+        if (directOrbit != null && directOrbit.UsesDirectControl)
+            directOrbit.FieldOfView = fieldOfView;
+        else if (cam != null)
+            cam.m_Lens.FieldOfView = fieldOfView;
+        RefreshSelection();
+    }
+
+    private bool Initialize()
+    {
+        if (initialized)
+            return cam != null || directOrbit != null;
+
+        if (directOrbit == null && Camera.main != null)
+            directOrbit = Camera.main.GetComponent<PlayerCameraOrbit>();
+        if (cam == null && directOrbit == null)
+            return false;
+
+        agent = GetComponent<NavMeshAgent>();
+        player = GetComponent<PlayerScript>();
+        initialZoom = directOrbit != null && directOrbit.UsesDirectControl
+            ? directOrbit.FieldOfView : (cam != null ? cam.m_Lens.FieldOfView : directOrbit.FieldOfView);
+
+        // Existing scenes already reference the 1x label. Resolve the new markers
+        // from their parent labels, including inactive markers and duplicate names.
+        if (zoomValue != null && zoomValue.transform.parent != null)
+        {
+            foreach (Transform child in zoomValue.transform.parent.GetComponentsInChildren<Transform>(true))
+            {
+                if (!child.name.EndsWith("_Activator", System.StringComparison.Ordinal))
+                    continue;
+
+                TextMeshProUGUI label = child.parent.GetComponent<TextMeshProUGUI>();
+                if (label == null)
+                    continue;
+
+                string text = label.text.Trim();
+                if (zoom1xActivator == null && text == "1x")
+                    zoom1xActivator = child.gameObject;
+                else if (zoom2xActivator == null && text == "2x")
+                    zoom2xActivator = child.gameObject;
+            }
+        }
+
+        initialized = true;
+        RefreshSelection();
+        return true;
+    }
+
+    private void RefreshSelection()
+    {
+        if (zoom1xActivator != null)
+            zoom1xActivator.SetActive(!isSecondZoom);
+        if (zoom2xActivator != null)
+            zoom2xActivator.SetActive(isSecondZoom);
+
+        // The redesigned button keeps both labels fixed. Older scenes still use
+        // a single changing label, so preserve that layout when no markers exist.
+        if (zoom1xActivator == null && zoom2xActivator == null && zoomValue != null)
+            zoomValue.text = isSecondZoom ? "2x" : "1x";
     }
 }

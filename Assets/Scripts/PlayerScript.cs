@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Serialization;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(NavMeshAgent))]
 [RequireComponent(typeof(Animator))]
@@ -23,6 +25,14 @@ public class PlayerScript : MonoBehaviour
     Animator animator;
 
     [Header("Movement")]
+    [Tooltip("Enable the original tap-to-move and enemy chase controls. Disable for camera-relative joystick movement.")]
+    public bool enableClickToMove = true;
+    [SerializeField] PlayerJoystick joystick;
+    [SerializeField] Transform movementCamera;
+    [SerializeField, Min(1f)] float joystickAcceleration = 30f;
+    Vector3 joystickVelocity;
+    bool previousClickToMove;
+    bool defaultUpdateRotation;
     [SerializeField] ParticleSystem clickEffect;
     [SerializeField] LayerMask clickableLayers;
     [SerializeField] LayerMask enemyLayer;
@@ -52,6 +62,24 @@ public class PlayerScript : MonoBehaviour
     AnimatorUpdateMode victimUpdateMode;
     bool combatPaused;
     float pausedAnimationSpeed;
+    bool takedownSelectionOpen;
+    bool stoppedBeforeSelection;
+    readonly List<RaycastResult> uiHits = new List<RaycastResult>();
+    Collider[] takedownHits = new Collider[32];
+    readonly HashSet<NPCController> takedownCandidates = new HashSet<NPCController>();
+    public int SelectedTakedownId { get; private set; }
+    public bool IsTakedownSelectionOpen => takedownSelectionOpen;
+    public bool CanAcceptGameplayInput => CanUseTakedownControls && !takedownSelectionOpen && Time.timeScale > 0f;
+    public bool CanStartCameraLook(Vector2 position) => !enableClickToMove && CanAcceptGameplayInput && !PointerIsOverUI(position);
+    public bool CanUseTakedownControls
+    {
+        get
+        {
+            PlayerHealth health = GetComponent<PlayerHealth>();
+            return isActiveAndEnabled && !combatPaused && !IsAttacking &&
+                (health == null || (!health.isDead && health.health > 0f));
+        }
+    }
 
     public float stabAnimationDuration = 2f;
 
@@ -121,6 +149,11 @@ public class PlayerScript : MonoBehaviour
     [SerializeField, Min(0f)] float meleeContactTolerance = 0.35f;
     [Tooltip("Width of the attack cone behind the enemy, in degrees.")]
     [SerializeField, Range(1f, 180f)] float rearAttackAngle = 120f;
+    [Header("Manual Takedown Entry")]
+    [Tooltip("Rear attack window for joystick controls. 160 accepts up to 80 degrees either side of directly behind.")]
+    [SerializeField, Range(1f, 179f)] float manualRearAttackAngle = 160f;
+    [Tooltip("Extra joystick reach directly behind the victim, in metres. Half this assistance is available at the rear cone's edges.")]
+    [SerializeField, Min(0f)] float manualTakedownExtraReach = 1.25f;
     [Tooltip("Allow different character root heights without attacking enemies on another floor.")]
     [SerializeField, Min(0f)] float maxAttackHeightDifference = 1.5f;
     [Tooltip("Attacker position relative to the victim's facing direction, in world metres. Negative Z is behind the victim.")]
@@ -141,6 +174,10 @@ public class PlayerScript : MonoBehaviour
         defaultSpeed = agent.speed;
         angularSpeed = agent.angularSpeed;
         acceleration = agent.acceleration;
+        defaultUpdateRotation = agent.updateRotation;
+        previousClickToMove = enableClickToMove;
+        if (!enableClickToMove)
+            agent.updateRotation = false;
         if (enableTakedownCamera && takedownCamera == null)
         {
             takedownCamera = GetComponent<TakedownCamera>();
@@ -156,13 +193,20 @@ public class PlayerScript : MonoBehaviour
 
     void Update()
     {
+        UpdateMovementMode();
         if (combatPaused)
             return;
+        if (!enableClickToMove)
+        {
+            UpdateJoystickMovement();
+            return;
+        }
         // Check for left mouse button or touch input
-        if (!IsAttacking && Time.timeScale > 0f && (Input.GetMouseButtonDown(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began)))
+        if (CanAcceptGameplayInput && (Input.GetMouseButtonDown(0) || (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began)))
         {
             Vector2 inputPosition = Input.GetMouseButtonDown(0) ? Input.mousePosition : Input.GetTouch(0).position;
-            ClickToMove(inputPosition);
+            if (!PointerIsOverUI(inputPosition))
+                ClickToMove(inputPosition);
         }
 
         if (!IsAttacking)
@@ -187,10 +231,160 @@ public class PlayerScript : MonoBehaviour
 
     }
 
+    void UpdateMovementMode()
+    {
+        if (previousClickToMove == enableClickToMove)
+            return;
+        previousClickToMove = enableClickToMove;
+        StopFollowing();
+        ResetJoystickInput();
+        agent.updateRotation = enableClickToMove && defaultUpdateRotation;
+        if (agent.enabled && agent.isOnNavMesh)
+        {
+            agent.ResetPath();
+            agent.velocity = Vector3.zero;
+            agent.isStopped = IsAttacking || takedownSelectionOpen || combatPaused;
+        }
+        if (lineRenderer != null)
+            Destroy(lineRenderer);
+    }
+
+    // Use the rendered camera, so controls stay relative to the view even during orbit smoothing.
+    Vector3 CameraRelativeDirection(Vector2 input)
+    {
+        Transform view = movementCamera != null ? movementCamera : (Camera.main != null ? Camera.main.transform : null);
+        Vector3 forward = view != null ? Vector3.ProjectOnPlane(view.forward, Vector3.up) : Vector3.forward;
+        if (forward.sqrMagnitude < 0.001f)
+            forward = view != null ? Vector3.ProjectOnPlane(view.up, Vector3.up) : Vector3.forward;
+        forward.Normalize();
+        return forward * input.y + Vector3.Cross(Vector3.up, forward) * input.x;
+    }
+
+    void UpdateJoystickMovement()
+    {
+        if (!CanAcceptGameplayInput || !agent.enabled || !agent.isOnNavMesh)
+        {
+            ResetJoystickInput();
+            return;
+        }
+        agent.updateRotation = false;
+        agent.speed = defaultSpeed;
+        // Move directly on the existing NavMesh; no click path or automatic enemy chase is involved.
+        if (agent.hasPath) agent.ResetPath();
+        agent.isStopped = true;
+        agent.velocity = Vector3.zero;
+        Vector2 input = joystick != null ? joystick.Value : Vector2.zero;
+        Vector3 direction = CameraRelativeDirection(input);
+        joystickVelocity = Vector3.MoveTowards(joystickVelocity, direction * defaultSpeed,
+            joystickAcceleration * Time.deltaTime);
+        Vector3 before = transform.position;
+        agent.Move(joystickVelocity * Time.deltaTime);
+        if (direction.sqrMagnitude > 0.001f)
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction),
+                1f - Mathf.Exp(-lookRotationSpeed * Time.deltaTime));
+        animator.SetBool(RUN, (transform.position - before).sqrMagnitude > 0.000001f);
+    }
+
+    void ResetJoystickInput()
+    {
+        joystickVelocity = Vector3.zero;
+        if (joystick != null) joystick.ResetInput();
+        if (!enableClickToMove && animator != null) animator.SetBool(RUN, false);
+    }
+
+    bool PointerIsOverUI(Vector2 position)
+    {
+        if (EventSystem.current == null)
+            return false;
+        uiHits.Clear();
+        EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = position }, uiHits);
+        foreach (RaycastResult hit in uiHits)
+            if (hit.module is GraphicRaycaster &&
+                (ExecuteEvents.GetEventHandler<IPointerDownHandler>(hit.gameObject) != null ||
+                 ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject) != null ||
+                 ExecuteEvents.GetEventHandler<IDragHandler>(hit.gameObject) != null))
+                return true;
+        return false;
+    }
+
+    public PairedTakedown GetAvailableTakedown(int animatorId)
+    {
+        if (!enablePairedTakedowns || takedowns == null || animator == null || animator.runtimeAnimatorController == null)
+            return null;
+        foreach (PairedTakedown option in takedowns)
+            if (option != null && option.enabled && option.animatorId == animatorId && animatorId > 0 &&
+                !string.IsNullOrEmpty(option.VictimStatePath) && !string.IsNullOrEmpty(option.AttackerStatePath) &&
+                animator.HasState(0, Animator.StringToHash(option.AttackerStatePath)))
+                return option;
+        return null;
+    }
+
+    public bool SelectTakedown(int animatorId)
+    {
+        if (GetAvailableTakedown(animatorId) == null || IsAttacking)
+            return false;
+        SelectedTakedownId = animatorId;
+        return true;
+    }
+
+    // Suspend the player's chase while choosing; the rest of the world keeps running.
+    public void SetTakedownSelectionOpen(bool open)
+    {
+        if (takedownSelectionOpen == open)
+            return;
+        takedownSelectionOpen = open;
+        if (open) ResetJoystickInput();
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh)
+            return;
+        if (open)
+        {
+            stoppedBeforeSelection = agent.isStopped;
+            agent.isStopped = true;
+        }
+        else if (!combatPaused && !IsAttacking && isActiveAndEnabled)
+            agent.isStopped = stoppedBeforeSelection;
+    }
+
+    public bool TryExecuteSelectedTakedown()
+    {
+        // Re-evaluate on the tap: an enemy may turn or move after the HUD last updated.
+        if (!TryGetSelectedTakedownTarget(out NPCController enemy) || !TryBeginRearAttack(enemy))
+            return false;
+        StopFollowing();
+        return true;
+    }
+
+    // Read-only availability query shared by the HUD and the manual attack button.
+    // Includes the selected animation's alignment so the glow cannot promise an unusable pair.
+    public bool TryGetSelectedTakedownTarget(out NPCController target)
+    {
+        target = null;
+        if (!CanAcceptGameplayInput || GetAvailableTakedown(SelectedTakedownId) == null ||
+            agent == null || !agent.enabled || !agent.isOnNavMesh || killDistance <= 0f)
+            return false;
+        int count;
+        while ((count = Physics.OverlapSphereNonAlloc(transform.position, killDistance, takedownHits,
+            Physics.AllLayers, QueryTriggerInteraction.Collide)) == takedownHits.Length)
+            System.Array.Resize(ref takedownHits, takedownHits.Length * 2);
+        takedownCandidates.Clear();
+        float nearest = float.PositiveInfinity;
+        for (int i = 0; i < count; i++)
+        {
+            NPCController enemy = takedownHits[i].GetComponentInParent<NPCController>();
+            if (enemy == null || !takedownCandidates.Add(enemy)) continue;
+            float distanceSquared = (enemy.transform.position - transform.position).sqrMagnitude;
+            if (distanceSquared >= nearest || !TryGetRearAttackGround(enemy, out Vector3 ground) ||
+                !TrySelectTakedown(enemy, ground, out _, out _, false)) continue;
+            nearest = distanceSquared;
+            target = enemy;
+        }
+        return target != null;
+    }
+
     void ClickToMove(Vector2 inputPosition)
     {
         // Both melee variants own input until completion or cancellation.
-        if (IsAttacking || !agent.enabled || !agent.isOnNavMesh || Camera.main == null)
+        if (!enableClickToMove || IsAttacking || !agent.enabled || !agent.isOnNavMesh || Camera.main == null)
             return;
 
         RaycastHit hit;
@@ -255,9 +449,9 @@ public class PlayerScript : MonoBehaviour
         if (agent.enabled && agent.isOnNavMesh)
             agent.isStopped = false;
 
-        while (enemy != null && enemy.gameObject.activeInHierarchy && !enemy.isDead && !enemy.IsBeingExecuted)
+        while (enableClickToMove && enemy != null && enemy.gameObject.activeInHierarchy && !enemy.isDead && !enemy.IsBeingExecuted)
         {
-            if (combatPaused)
+            if (combatPaused || takedownSelectionOpen)
             {
                 yield return null;
                 continue;
@@ -351,23 +545,43 @@ public class PlayerScript : MonoBehaviour
 
     public bool TryBeginRearAttack(NPCController enemy)
     {
-        if (!isActiveAndEnabled || combatPaused || IsAttacking || enemy == null ||
-            !enemy.isActiveAndEnabled || enemy.isDead || enemy.IsBeingExecuted ||
-            !agent.enabled || !agent.isOnNavMesh)
+        if (!TryGetRearAttackGround(enemy, out Vector3 ground))
             return false;
-        PlayerHealth health = GetComponent<PlayerHealth>();
-        if (health != null && (health.isDead || health.health <= 0f))
+        distanceToKill = Vector3.ProjectOnPlane(transform.position - enemy.transform.position, Vector3.up).magnitude;
+        return BeginAttack(enemy, ground);
+    }
+
+    bool TryGetRearAttackGround(NPCController enemy, out Vector3 ground)
+    {
+        ground = default;
+        if (!CanAcceptGameplayInput || enemy == null ||
+            !enemy.isActiveAndEnabled || enemy.isDead || enemy.IsBeingExecuted ||
+            agent == null || !agent.enabled || !agent.isOnNavMesh)
+            return false;
+        NavMeshAgent victimAgent = enemy.GetComponent<NavMeshAgent>();
+        if (victimAgent == null || !victimAgent.enabled || !victimAgent.isOnNavMesh)
             return false;
 
         Vector3 toPlayer = transform.position - enemy.transform.position;
         if (Mathf.Abs(toPlayer.y) > maxAttackHeightDifference)
             return false;
         toPlayer.y = 0f;
-        distanceToKill = toPlayer.magnitude;
-        float reach = Mathf.Min(killDistance, Mathf.Max(stoppingDistance, CombinedNavigationRadius(enemy)) + meleeContactTolerance);
+        float separation = toPlayer.magnitude;
+        float contactReach = Mathf.Max(stoppingDistance, CombinedNavigationRadius(enemy)) + meleeContactTolerance;
         Vector3 enemyForward = Vector3.ProjectOnPlane(enemy.transform.forward, Vector3.up).normalized;
-        if (distanceToKill > reach || distanceToKill < 0.001f ||
-            Vector3.Dot(enemyForward, toPlayer / distanceToKill) > -Mathf.Cos(rearAttackAngle * 0.5f * Mathf.Deg2Rad))
+        if (separation < 0.001f || enemyForward.sqrMagnitude < 0.001f)
+            return false;
+        float rearDot = Vector3.Dot(-enemyForward, toPlayer / separation);
+        float halfAngle = (enableClickToMove ? rearAttackAngle : manualRearAttackAngle) * 0.5f;
+        float rearLimit = Mathf.Cos(halfAngle * Mathf.Deg2Rad);
+        if (rearDot < rearLimit)
+            return false;
+        // Project the approach onto the enemy's rear axis. Assistance grows as
+        // the player gets more directly behind, and tap/glow use this exact window.
+        float rearAlignment = Mathf.InverseLerp(rearLimit, 1f, rearDot);
+        float assistance = enableClickToMove ? 0f : manualTakedownExtraReach * Mathf.Lerp(0.5f, 1f, rearAlignment);
+        float reach = Mathf.Min(killDistance, contactReach + assistance);
+        if (separation > reach)
             return false;
 
         NavMeshHit victimGround, obstruction;
@@ -376,11 +590,12 @@ public class PlayerScript : MonoBehaviour
             agent.Raycast(victimGround.position, out obstruction))
             return false;
 
-        return BeginAttack(enemy, victimGround.position);
+        ground = victimGround.position;
+        return true;
     }
 
     bool TrySelectTakedown(NPCController enemy, Vector3 victimGroundPosition,
-        out PairedTakedown selected, out Vector3 alignedPosition)
+        out PairedTakedown selected, out Vector3 alignedPosition, bool randomize = true)
     {
         selected = null;
         alignedPosition = transform.position;
@@ -395,6 +610,7 @@ public class PlayerScript : MonoBehaviour
         foreach (PairedTakedown option in takedowns)
         {
             if (option == null || !option.enabled || string.IsNullOrEmpty(option.AttackerStatePath) ||
+                (SelectedTakedownId > 0 && option.animatorId != SelectedTakedownId) ||
                 string.IsNullOrEmpty(option.VictimStatePath) ||
                 !animator.HasState(0, Animator.StringToHash(option.AttackerStatePath)) ||
                 !other.HasState(0, Animator.StringToHash(option.VictimStatePath)))
@@ -409,10 +625,11 @@ public class PlayerScript : MonoBehaviour
                 continue;
 
             // Reservoir sampling gives every enabled, supported, reachable pair equal probability.
-            if (Random.Range(0, ++eligibleCount) == 0)
+            if (!randomize || Random.Range(0, ++eligibleCount) == 0)
             {
                 selected = option;
                 alignedPosition = positionHit.position + Vector3.up * agent.baseOffset * Mathf.Abs(transform.lossyScale.y);
+                if (!randomize) return true;
             }
         }
         return selected != null;
@@ -427,14 +644,25 @@ public class PlayerScript : MonoBehaviour
         Vector3 alignedPosition;
         bool useTakedown = TrySelectTakedown(enemy, victimGroundPosition, out selected, out alignedPosition);
 
+        // An explicit wheel choice must never silently turn into a different attack.
+        if (SelectedTakedownId > 0 && !useTakedown)
+            return false;
+
         if (!enemy.TryBeginExecution())
             return false;
 
+        if (useTakedown && !agent.Warp(alignedPosition))
+        {
+            if (SelectedTakedownId > 0)
+            {
+                enemy.CancelExecution();
+                return false;
+            }
+            useTakedown = false;
+        }
         activeEnemy = enemy;
         IsAttacking = true;
         takedownSilhouettes = new TakedownSilhouettes();
-        if (useTakedown && !agent.Warp(alignedPosition))
-            useTakedown = false;
         playingTakedown = useTakedown;
         agent.ResetPath();
         agent.isStopped = true;
@@ -621,6 +849,7 @@ public class PlayerScript : MonoBehaviour
 
     void OnDisable()
     {
+        ResetJoystickInput();
         if (combatPaused)
             return;
         StopFollowing();
@@ -641,6 +870,7 @@ public class PlayerScript : MonoBehaviour
         if (combatPaused == paused)
             return;
         combatPaused = paused;
+        if (paused) ResetJoystickInput();
         if (takedownCamera != null)
             takedownCamera.SetPaused(paused);
         if (animator == null)

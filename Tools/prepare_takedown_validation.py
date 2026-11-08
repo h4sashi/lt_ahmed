@@ -24,7 +24,7 @@ def prepare():
     manifest = {"dependencies": {f"com.unity.modules.{module}": "1.0.0" for module in modules}}
     (project / "Packages/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-    scripts = ("PlayerScript", "PairedTakedown", "TakedownCamera", "TakedownCameraPlacement", "TakedownSilhouettes", "PlayerHealth", "NPCcontroller", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective")
+    scripts = ("PlayerScript", "PlayerJoystick", "PlayerCameraOrbit", "CameraZoom", "PauseScript", "PairedTakedown", "TakedownCamera", "TakedownCameraPlacement", "TakedownSilhouettes", "TriggerEvent", "PlayerHealth", "NPCcontroller", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective")
     for name in scripts:
         shutil.copy2(source_root / f"Assets/Scripts/{name}.cs", project / f"Assets/Scripts/{name}.cs")
     for name in ("Sound", "Sounds", "IHear"):
@@ -87,6 +87,13 @@ def prepare():
     pending = [source_root / f"Assets/Animation/{role}Anim.controller" for role in ("player", "enemy")]
     pending.append(source_root / "Assets/PolygonMilitary/Models/Characters.fbx")
     pending.append(source_root / "Assets/Scenes/PAPER TRAIL PROTOCOL/NavMesh-Office.asset")
+    fixture_path = source_root / "Tools/Fixtures/AorticArsenalCamera.json"
+    fixture = json.loads(fixture_path.read_text())
+    (project / "Assets/Fixtures").mkdir(exist_ok=True)
+    shutil.copy2(fixture_path, project / "Assets/Fixtures/AorticArsenal.json")
+    pending.extend(source_root / path for path in sorted({shape["mesh"] for shape in fixture["colliders"]
+                                                        if shape["mesh"].startswith("Assets/")}))
+    pending.append(source_root / "Assets/Scenes/AORTIC ARSENAL/NavMesh-Environment.asset")
     copied = set()
     while pending:
         source = pending.pop()
@@ -106,16 +113,23 @@ def prepare():
                 pending.append(dependency)
 
     shutil.copy2(source_root / "Tools/TakedownValidation.cs", project / "Assets/Editor/TakedownValidation.cs")
+    shutil.copy2(source_root / "Tools/AorticCameraValidation.cs", project / "Assets/Editor/AorticCameraValidation.cs")
     shutil.copy2(source_root / "Assets/Editor/PairedTakedownSetupEditor.cs", project / "Assets/Editor/PairedTakedownSetupEditor.cs")
     shutil.copy2(source_root / "Assets/Editor/PairedTakedownGraphUpgrade.cs", project / "Assets/Editor/PairedTakedownGraphUpgrade.cs")
     version = re.search(r"m_EditorVersion: (\S+)", (source_root / "ProjectSettings/ProjectVersion.txt").read_text())[1]
     unity = f"/Applications/Unity/Hub/Editor/{version}/Unity.app/Contents/MacOS/Unity"
     command = [unity, "-batchmode", "-nographics", "-projectPath", str(project),
                "-executeMethod", "TakedownValidation.Run", "-logFile", "/private/tmp/lt-ahmed-takedown-validation.log"]
-    print(f"Prepared {project} with {len(copied)} animation assets.")
+    print(f"Prepared {project} with {len(copied)} animation and collision assets.")
     print("Run the following command while this isolated project is closed:")
     print(shlex.join(command))
     print("Result: /private/tmp/lt-ahmed-takedown-result.txt")
+    scene_command = command.copy()
+    scene_command[scene_command.index("TakedownValidation.Run")] = "AorticCameraValidation.Run"
+    scene_command[-1] = "/private/tmp/lt-ahmed-aortic-camera.log"
+    print("Actual AORTIC ARSENAL collider regression:")
+    print(shlex.join(scene_command))
+    print("Result: /private/tmp/lt-ahmed-aortic-camera-result.txt")
 
 
 if __name__ == "__main__":

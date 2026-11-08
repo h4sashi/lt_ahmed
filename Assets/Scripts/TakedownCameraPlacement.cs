@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 // Geometric framing and obstacle queries shared by initial placement and replanning.
 // Query buffers are reused: an animated shot does not allocate physics result arrays.
@@ -10,15 +11,17 @@ public sealed class TakedownCameraPlacement
         public Quaternion rotation;
         public Vector3 position;
         public float distance, fieldOfView, visibility;
+        public bool overhead;
         public bool fullyVisible => visibility >= 0.999f;
     }
 
     readonly Transform attacker, victim;
     readonly Transform[] subjects;
     readonly int layers;
-    readonly float clearance, nearClip;
+    readonly float clearance, nearClip, surfaceContactTolerance;
     readonly RaycastHit[] hits = new RaycastHit[64];
     readonly Collider[] overlaps = new Collider[64];
+    readonly Dictionary<Collider, Renderer[]> eventVolumeRenderers = new Dictionary<Collider, Renderer[]>();
 
     public TakedownCameraPlacement(Transform attacker, Transform victim, Transform[] subjects,
         int layers, float clearance, float nearClip)
@@ -29,9 +32,34 @@ public sealed class TakedownCameraPlacement
         this.layers = layers;
         this.clearance = clearance;
         this.nearClip = nearClip;
+        surfaceContactTolerance = 0.22f * Mathf.Max(attacker.lossyScale.y, victim.lossyScale.y);
     }
 
-    bool IsActor(Transform target) => target.IsChildOf(attacker) || target.IsChildOf(victim);
+    bool IsActor(Transform target) => target != null &&
+        ((attacker != null && target.IsChildOf(attacker)) || (victim != null && target.IsChildOf(victim)));
+
+    bool IsObstruction(Collider collider)
+    {
+        if (collider == null)
+            return false;
+        if (IsActor(collider.transform))
+            return false;
+        if (!eventVolumeRenderers.TryGetValue(collider, out var renderers))
+        {
+            // Older levels use solid, invisible TriggerEvent boxes to switch
+            // cameras, lights, and enemy groups. Their entire building-sized
+            // interiors overlap a camera probe, although they contain no wall.
+            renderers = collider.TryGetComponent<TriggerEvent>(out _)
+                ? collider.GetComponentsInChildren<Renderer>(true) : null;
+            eventVolumeRenderers.Add(collider, renderers);
+        }
+        if (renderers == null)
+            return true;
+        foreach (Renderer renderer in renderers)
+            if (renderer != null && renderer.enabled && renderer.gameObject.activeInHierarchy)
+                return true;
+        return false;
+    }
 
     public bool CanMove(Vector3 from, Vector3 to)
     {
@@ -45,7 +73,7 @@ public sealed class TakedownCameraPlacement
         if (count == hits.Length)
             return false;
         for (int index = 0; index < count; index++)
-            if (!IsActor(hits[index].collider.transform))
+            if (IsObstruction(hits[index].collider))
                 return false;
         return PositionClear(to);
     }
@@ -56,7 +84,7 @@ public sealed class TakedownCameraPlacement
         if (count == overlaps.Length)
             return false;
         for (int index = 0; index < count; index++)
-            if (!IsActor(overlaps[index].transform))
+            if (IsObstruction(overlaps[index]))
                 return false;
         return true;
     }
@@ -69,7 +97,7 @@ public sealed class TakedownCameraPlacement
             return 0f;
         float result = desired;
         for (int index = 0; index < count; index++)
-            if (!IsActor(hits[index].collider.transform))
+            if (IsObstruction(hits[index].collider))
                 result = Mathf.Min(result, Mathf.Max(0f, hits[index].distance - 0.06f));
         return result;
     }
@@ -89,11 +117,24 @@ public sealed class TakedownCameraPlacement
                 Mathf.Max(0f, delta.magnitude - 0.04f), layers, QueryTriggerInteraction.Ignore);
             bool blocked = count == hits.Length;
             for (int index = 0; index < count && !blocked; index++)
-                blocked = !IsActor(hits[index].collider.transform);
+                blocked = IsObstruction(hits[index].collider) && !IsSurfaceContact(hits[index], subject.position);
             if (!blocked)
                 visible++;
         }
         return total == 0 ? 1f : (float)visible / total;
+    }
+
+    public bool ViewClear(Vector3 position) => PositionClear(position) && Visibility(position) >= 0.999f;
+
+    bool IsSurfaceContact(RaycastHit hit, Vector3 subject)
+    {
+        // Feet and falling hands can sit slightly below a floor because of rig
+        // proportions and NavMesh base offsets. A short contact at that endpoint
+        // is not a wall hiding the actor. Keep walls, ceilings, and distant floor
+        // intersections blocking; never ignore a whole environment collider.
+        Vector3 contact = hit.point - subject;
+        return hit.normal.y >= 0.65f && contact.y >= 0f && contact.y <= surfaceContactTolerance &&
+            new Vector2(contact.x, contact.z).sqrMagnitude <= surfaceContactTolerance * surfaceContactTolerance * 16f;
     }
 
     public static float RequiredDistance(Bounds bounds, Quaternion rotation, float fov, float aspect, float nearClip)
@@ -134,9 +175,15 @@ public sealed class TakedownCameraPlacement
 
     public bool TryPlace(Bounds bounds, Vector3 direction, float preferredFov, float maximumFov,
         float aspect, float minimumDistance, out Shot shot)
+        => TryPlace(bounds, direction, ViewRotation(direction), preferredFov, maximumFov, aspect, minimumDistance, out shot);
+
+    Quaternion ViewRotation(Vector3 direction) => Quaternion.LookRotation(-direction,
+        direction.y > 0.99f ? Vector3.ProjectOnPlane(victim.forward, Vector3.up).normalized : Vector3.up);
+
+    public bool TryPlace(Bounds bounds, Vector3 direction, Quaternion rotation, float preferredFov, float maximumFov,
+        float aspect, float minimumDistance, out Shot shot)
     {
         shot = default;
-        Quaternion rotation = Quaternion.LookRotation(-direction, Vector3.up);
         float desired = Mathf.Max(minimumDistance, RequiredDistance(bounds, rotation, preferredFov, aspect, nearClip));
         float available = FreeDistance(bounds.center, direction, desired);
         if (available < 0.6f)
@@ -149,9 +196,37 @@ public sealed class TakedownCameraPlacement
             return false;
         shot = new Shot {
             direction = direction, rotation = rotation, position = position,
-            distance = available, fieldOfView = Mathf.Min(maximumFov, fov), visibility = Visibility(position)
+            distance = available, fieldOfView = Mathf.Min(maximumFov, fov), visibility = Visibility(position),
+            overhead = direction.y >= Mathf.Sin(70f * Mathf.Deg2Rad)
         };
         return true;
+    }
+
+    public bool FindOverhead(Bounds bounds, float baseFov, float maximumFov, float aspect, out Shot best)
+    {
+        // First look straight down, below any roof. Rotate the screen heading
+        // when a long pair fits the available ceiling height better that way.
+        // Every candidate still needs physical lens clearance and body visibility.
+        Vector3 screenUp = Vector3.ProjectOnPlane(victim.forward, Vector3.up).normalized;
+        for (int heading = 0; heading < 4; heading++)
+        {
+            Quaternion rotation = Quaternion.LookRotation(Vector3.down,
+                Quaternion.AngleAxis(heading * 45f, Vector3.up) * screenUp);
+            if (TryPlace(bounds, Vector3.up, rotation, baseFov, maximumFov, aspect, 0f, out best) && best.fullyVisible)
+                return true;
+        }
+        // A small sideways offset can clear a beam directly above the pair.
+        for (int level = 0; level < 2; level++)
+            for (int heading = 0; heading < 8; heading++)
+            {
+                Vector3 direction = Quaternion.AngleAxis(heading * 45f, Vector3.up) *
+                    new Vector3(0f, Mathf.Sin((level == 0 ? 82f : 72f) * Mathf.Deg2Rad),
+                        Mathf.Cos((level == 0 ? 82f : 72f) * Mathf.Deg2Rad));
+                if (TryPlace(bounds, direction, baseFov, maximumFov, aspect, 0f, out best) && best.fullyVisible)
+                    return true;
+            }
+        best = default;
+        return false;
     }
 
     public bool PoseUsable(Vector3 position, Quaternion rotation, float fov, Bounds bounds, float aspect, float minimumVisibility = 0.999f)
@@ -194,6 +269,11 @@ public sealed class TakedownCameraPlacement
             }
         }
 
+        // When the requested low views are obstructed, prefer a clear overhead
+        // shot before searching for another low angle squeezed between props.
+        if (FindOverhead(bounds, baseFov, maximumFov, aspect, out best))
+            return true;
+
         float yaw = Mathf.Atan2(preferred.x, preferred.z) * Mathf.Rad2Deg;
         float requestedPitch = Mathf.Asin(Mathf.Clamp(preferred.y, -1f, 1f)) * Mathf.Rad2Deg;
         // Search around the pair, including higher views that clear desks/corners.
@@ -213,7 +293,8 @@ public sealed class TakedownCameraPlacement
                 float separation = pair.sqrMagnitude > 0.0001f
                     ? Vector3.ProjectOnPlane(pair.normalized, direction).magnitude : 1f;
                 float score = candidate.visibility * 100f + (candidate.fullyVisible ? 1000f : 0f) -
-                    deviation * 0.08f - (candidate.fieldOfView - baseFov) * 0.3f - (1f - separation) * 20f;
+                    deviation * 0.08f - (candidate.fieldOfView - baseFov) * 0.3f - (1f - separation) * 20f -
+                    Mathf.Max(0f, pitch - Mathf.Max(38f, requestedPitch)) * 1.5f;
                 if (score <= bestScore)
                     continue;
                 found = true;

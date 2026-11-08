@@ -83,6 +83,11 @@ public class CharacterSelector : MonoBehaviour
                     }
                 }
             }
+
+            LoadPurchasedCharacters();
+
+            purchasedCharacters[11] = true;
+            SavePurchasedCharacters();
         }
 
 
