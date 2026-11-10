@@ -11,9 +11,13 @@ public class PlayerCameraOrbit : MonoBehaviour
     [Tooltip("Other components that write to this Camera. Disabled only while direct orbit owns the view.")]
     [SerializeField] Behaviour[] cameraDriversToSuspend = System.Array.Empty<Behaviour>();
     [SerializeField, Min(1f)] float distance = 25.2f;
+    [Tooltip("Starting gameplay FOV and 1x zoom. Set to 0 to capture the Camera's FOV at startup. This setting is independent of Cinemachine intro/takedown lenses.")]
+    [SerializeField, Range(0f, 179f)] float initialFieldOfView;
     [SerializeField] float initialPitch = 50f;
     [SerializeField, Range(0f, 1f)] float lookAreaStart = 0.5f;
     [SerializeField] Vector2 sensitivity = new Vector2(240f, 120f);
+    [Tooltip("Maximum look angle from the movement control heading. The heading stays fixed during idle panning; character turns do not rotate the camera.")]
+    [SerializeField, Range(0f, 80f)] float yawLimit = 45f;
     [SerializeField] Vector2 pitchLimits = new Vector2(20f, 70f);
     [SerializeField, Min(1f)] float smoothing = 14f;
     [SerializeField] float focusHeight = 2.2f;
@@ -25,16 +29,28 @@ public class PlayerCameraOrbit : MonoBehaviour
     int? pointer;
     Vector2 lastPosition;
     float yaw, pitch, targetYaw, targetPitch, gameplayFieldOfView;
+    float cameraInitialFieldOfView, appliedInitialFieldOfView;
+    float yawVelocity, pitchVelocity;
     bool initialized, ownsCamera;
     Vector3 blendPosition;
-    Quaternion blendRotation;
     float blendFieldOfView, blendElapsed, blendDuration;
 
     public bool UsesDirectControl => isActiveAndEnabled && player != null && !player.enableClickToMove;
     public bool IsControlling => ownsCamera;
     public Vector3 GameplayPosition => player == null ? transform.position :
         player.transform.position + Vector3.up * focusHeight +
-        Quaternion.Euler(pitch, yaw, 0f) * Vector3.back * distance;
+        Quaternion.Euler(pitch, ClampYaw(yaw), 0f) * Vector3.back * distance;
+    float YawLimit => Mathf.Clamp(yawLimit, 0f, 80f);
+    float ClampYaw(float angle) => player.CameraReferenceYaw +
+        Mathf.Clamp(Mathf.DeltaAngle(player.CameraReferenceYaw, angle), -YawLimit, YawLimit);
+    public float InitialFieldOfView
+    {
+        get
+        {
+            EnsureCamera();
+            return initialFieldOfView > 0f ? Mathf.Clamp(initialFieldOfView, 1f, 179f) : cameraInitialFieldOfView;
+        }
+    }
     public float FieldOfView
     {
         get { EnsureCamera(); return gameplayFieldOfView; }
@@ -52,7 +68,19 @@ public class PlayerCameraOrbit : MonoBehaviour
     {
         if (output != null) return;
         output = GetComponent<Camera>();
-        gameplayFieldOfView = output.fieldOfView;
+        cameraInitialFieldOfView = output.fieldOfView;
+        gameplayFieldOfView = appliedInitialFieldOfView = InitialFieldOfView;
+    }
+
+    void RefreshInitialFieldOfView()
+    {
+        float value = InitialFieldOfView;
+        if (Mathf.Approximately(value, appliedInitialFieldOfView)) return;
+        // Live tuning of the starting lens must not replace a selected 2x lens
+        // or capture the temporary lens used by a cinematic.
+        if (Mathf.Approximately(gameplayFieldOfView, appliedInitialFieldOfView))
+            gameplayFieldOfView = value;
+        appliedInitialFieldOfView = value;
     }
 
     void Claim(float duration)
@@ -60,12 +88,15 @@ public class PlayerCameraOrbit : MonoBehaviour
         EnsureCamera();
         if (!initialized)
         {
-            yaw = targetYaw = transform.eulerAngles.y;
+            yaw = player.CameraReferenceYaw;
+            targetYaw = yaw;
             pitch = targetPitch = Mathf.Clamp(initialPitch, pitchLimits.x, pitchLimits.y);
             initialized = true;
         }
+        yaw = ClampYaw(yaw);
+        targetYaw = yaw;
+        yawVelocity = pitchVelocity = 0f;
         blendPosition = transform.position;
-        blendRotation = transform.rotation;
         blendFieldOfView = output.fieldOfView;
         blendElapsed = 0f;
         blendDuration = duration;
@@ -119,12 +150,23 @@ public class PlayerCameraOrbit : MonoBehaviour
         if (pointer != id) return;
         Vector2 delta = position - lastPosition;
         lastPosition = position;
-        targetYaw += delta.x / Mathf.Max(1, Screen.width) * sensitivity.x;
+        if (Mathf.Abs(delta.x) > .0001f)
+        {
+            // Store a world heading. Character turning must never add to a held look
+            // offset; only pointer motion changes the requested camera direction.
+            targetYaw = player.CameraReferenceYaw + Mathf.Clamp(
+                Mathf.DeltaAngle(player.CameraReferenceYaw, targetYaw) +
+                delta.x / Mathf.Max(1, Screen.width) * sensitivity.x, -YawLimit, YawLimit);
+        }
         targetPitch = Mathf.Clamp(targetPitch - delta.y / Mathf.Max(1, Screen.height) * sensitivity.y,
             pitchLimits.x, pitchLimits.y);
     }
 
-    void EndLook(int id) { if (pointer == id) pointer = null; }
+    void EndLook(int id)
+    {
+        if (pointer != id) return;
+        pointer = null;
+    }
 
     void Update()
     {
@@ -132,7 +174,7 @@ public class PlayerCameraOrbit : MonoBehaviour
         if (!CanLook()) { CancelLook(); return; }
         if (Input.touchCount > 0)
         {
-            if (pointer == -1) pointer = null;
+            if (pointer == -1) EndLook(-1);
             bool ownedTouchAlive = false;
             for (int i = 0; i < Input.touchCount; i++)
             {
@@ -140,14 +182,14 @@ public class PlayerCameraOrbit : MonoBehaviour
                 if (touch.phase == TouchPhase.Began) BeginLook(touch.fingerId, touch.position);
                 if (pointer != touch.fingerId) continue;
                 ownedTouchAlive = true;
+                if (touch.phase != TouchPhase.Canceled) DragLook(touch.fingerId, touch.position);
                 if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled) EndLook(touch.fingerId);
-                else DragLook(touch.fingerId, touch.position);
             }
-            if (!ownedTouchAlive) pointer = null;
+            if (!ownedTouchAlive && pointer.HasValue) EndLook(pointer.Value);
         }
         else
         {
-            if (pointer.HasValue && pointer != -1) pointer = null;
+            if (pointer.HasValue && pointer != -1) EndLook(pointer.Value);
             if (Input.GetMouseButtonDown(0)) BeginLook(-1, Input.mousePosition);
             if (Input.GetMouseButton(0)) DragLook(-1, Input.mousePosition);
             else EndLook(-1);
@@ -156,6 +198,7 @@ public class PlayerCameraOrbit : MonoBehaviour
 
     void UpdateOwnership()
     {
+        RefreshInitialFieldOfView();
         if (!ShouldControl)
         {
             if (ownsCamera) Release();
@@ -172,22 +215,46 @@ public class PlayerCameraOrbit : MonoBehaviour
         foreach (var entry in suspendedDrivers)
             if (entry.Key != null) entry.Key.enabled = false;
         if (!player.CanAcceptGameplayInput) CancelLook();
-        float blend = 1f - Mathf.Exp(-smoothing * Time.unscaledDeltaTime);
-        yaw = Mathf.Lerp(yaw, targetYaw, blend);
-        pitch = Mathf.Lerp(pitch, targetPitch, blend);
+        UpdateView(Time.unscaledDeltaTime);
+    }
+
+    void UpdateView(float deltaTime)
+    {
+        float smoothTime = 2f / Mathf.Max(1f, smoothing);
+        targetYaw = ClampYaw(targetYaw);
+        yaw = Mathf.SmoothDampAngle(yaw, targetYaw, ref yawVelocity, smoothTime, Mathf.Infinity, deltaTime);
+        float constrainedYaw = ClampYaw(yaw);
+        // Limit look lag relative to the control heading, never the character's reverse turn.
+        if (Mathf.Abs(Mathf.DeltaAngle(yaw, constrainedYaw)) > .001f) yawVelocity = 0f;
+        yaw = constrainedYaw;
+        pitch = Mathf.Clamp(Mathf.SmoothDamp(pitch, targetPitch, ref pitchVelocity, smoothTime,
+            Mathf.Infinity, deltaTime), pitchLimits.x, pitchLimits.y);
+        Vector3 focus = player.transform.position + Vector3.up * focusHeight;
         Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
-        Vector3 position = GameplayPosition;
-        blendElapsed += Time.unscaledDeltaTime;
+        // Translate with the player without changing the viewing axes. A lagged
+        // position aimed at the live player would steer the view during strafing.
+        Vector3 position = focus + rotation * Vector3.back * distance;
+        blendElapsed += deltaTime;
         float t = blendDuration <= 0f ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(blendElapsed / blendDuration));
-        transform.SetPositionAndRotation(Vector3.Lerp(blendPosition, position, t), Quaternion.Slerp(blendRotation, rotation, t));
+        // Constrain the rendered position too, including the return from a cinematic.
+        Vector3 offset = Vector3.Lerp(blendPosition, position, t) - focus;
+        float horizontal = new Vector2(offset.x, offset.z).magnitude;
+        float renderedYaw = ClampYaw(Mathf.Atan2(-offset.x, -offset.z) * Mathf.Rad2Deg);
+        float renderedPitch = Mathf.Clamp(Mathf.Atan2(offset.y, horizontal) * Mathf.Rad2Deg,
+            pitchLimits.x, pitchLimits.y);
+        rotation = Quaternion.Euler(renderedPitch, renderedYaw, 0f);
+        position = focus + rotation * Vector3.back * Mathf.Max(1f, offset.magnitude);
+        transform.SetPositionAndRotation(position, rotation);
         output.fieldOfView = Mathf.Lerp(blendFieldOfView, gameplayFieldOfView, t);
     }
 
     void CancelLook()
     {
-        pointer = null;
-        targetYaw = yaw;
+        if (pointer.HasValue) EndLook(pointer.Value);
+        if (player != null)
+            targetYaw = ClampYaw(yaw);
         targetPitch = pitch;
+        yawVelocity = pitchVelocity = 0f;
     }
     void OnDisable() { Release(); cinematicOwner = null; }
     void OnApplicationFocus(bool focused) { if (!focused) CancelLook(); }

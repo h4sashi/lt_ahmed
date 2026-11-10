@@ -1,7 +1,9 @@
 # Takedown skill wheel
 
-`KEYBOARD KAMIKAZE 1` has a `TakedownRadialWheel` component on `TakedownBtn`,
-referencing the existing Player and artwork in `Assets/Sprites/Ahmed/Radial_HUD`.
+All 28 scenes with uppercase filenames in `Assets/Scenes` have a
+`TakedownRadialWheel` component on `TakedownBtn`, referencing that scene's Player
+and artwork in `Assets/Sprites/Ahmed/Radial_HUD`. `KEYBOARD KAMIKAZE 1` is the
+reference layout; each destination retains its authored skill availability.
 
 - Tap TAKEDOWN to perform the selected skill on the nearest eligible enemy in
   rear melee range. If none qualifies, the button displays a positioning hint.

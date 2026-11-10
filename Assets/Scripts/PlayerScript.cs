@@ -31,6 +31,9 @@ public class PlayerScript : MonoBehaviour
     [SerializeField] Transform movementCamera;
     [SerializeField, Min(1f)] float joystickAcceleration = 30f;
     Vector3 joystickVelocity;
+    Quaternion joystickViewRotation;
+    Quaternion joystickFacingRotation;
+    bool joystickViewInitialized, joystickWasMoving;
     bool previousClickToMove;
     bool defaultUpdateRotation;
     [SerializeField] ParticleSystem clickEffect;
@@ -48,6 +51,10 @@ public class PlayerScript : MonoBehaviour
 
     bool isFollowingEnemy = false;
     public bool IsAttacking { get; private set; }
+    public Vector3 JoystickMoveDirection { get; private set; }
+    // The control heading stays fixed while looking at rest; body turns never steer the camera.
+    public float CameraReferenceYaw => joystickViewInitialized && !enableClickToMove
+        ? joystickViewRotation.eulerAngles.y : transform.eulerAngles.y;
     Coroutine followRoutine;
     Coroutine attackRoutine;
     TakedownSilhouettes takedownSilhouettes;
@@ -236,6 +243,7 @@ public class PlayerScript : MonoBehaviour
         if (previousClickToMove == enableClickToMove)
             return;
         previousClickToMove = enableClickToMove;
+        joystickViewInitialized = false;
         StopFollowing();
         ResetJoystickInput();
         agent.updateRotation = enableClickToMove && defaultUpdateRotation;
@@ -249,14 +257,19 @@ public class PlayerScript : MonoBehaviour
             Destroy(lineRenderer);
     }
 
-    // Use the rendered camera, so controls stay relative to the view even during orbit smoothing.
-    Vector3 CameraRelativeDirection(Vector2 input)
+    Vector3 CameraForward()
     {
         Transform view = movementCamera != null ? movementCamera : (Camera.main != null ? Camera.main.transform : null);
         Vector3 forward = view != null ? Vector3.ProjectOnPlane(view.forward, Vector3.up) : Vector3.forward;
         if (forward.sqrMagnitude < 0.001f)
             forward = view != null ? Vector3.ProjectOnPlane(view.up, Vector3.up) : Vector3.forward;
-        forward.Normalize();
+        return forward.normalized;
+    }
+
+    // Read the rendered view every frame, including during an uninterrupted stick hold.
+    Vector3 CameraRelativeDirection(Vector2 input)
+    {
+        Vector3 forward = CameraForward();
         return forward * input.y + Vector3.Cross(Vector3.up, forward) * input.x;
     }
 
@@ -275,19 +288,44 @@ public class PlayerScript : MonoBehaviour
         agent.velocity = Vector3.zero;
         Vector2 input = joystick != null ? joystick.Value : Vector2.zero;
         Vector3 direction = CameraRelativeDirection(input);
+        JoystickMoveDirection = direction;
         joystickVelocity = Vector3.MoveTowards(joystickVelocity, direction * defaultSpeed,
             joystickAcceleration * Time.deltaTime);
         Vector3 before = transform.position;
         agent.Move(joystickVelocity * Time.deltaTime);
-        if (direction.sqrMagnitude > 0.001f)
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction),
-                1f - Mathf.Exp(-lookRotationSpeed * Time.deltaTime));
+        Quaternion viewRotation = Quaternion.LookRotation(CameraForward());
+        float turnBlend = 1f - Mathf.Exp(-lookRotationSpeed * Time.deltaTime);
+        if (!joystickViewInitialized)
+        {
+            joystickViewRotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            joystickFacingRotation = transform.rotation;
+            joystickViewInitialized = true;
+        }
+        // Use the full analog travel direction for body facing, including diagonals.
+        // Keep the independent view heading so body turns cannot steer the camera.
+        bool moving = input.sqrMagnitude > .000001f;
+        if (moving)
+        {
+            joystickFacingRotation = Quaternion.LookRotation(direction);
+            // After an idle pan, align the character on the first movement frame.
+            // The camera keeps its chosen world heading throughout this turn.
+            bool alignAfterLook = !joystickWasMoving && Quaternion.Angle(joystickViewRotation, viewRotation) > .1f;
+            joystickViewRotation = alignAfterLook ? viewRotation :
+                Quaternion.Slerp(joystickViewRotation, viewRotation, turnBlend);
+            if (alignAfterLook) transform.rotation = joystickFacingRotation;
+        }
+        // Finish a movement-requested turn after release, but idle panning cannot
+        // select a new body facing or advance the horizontal camera limit.
+        transform.rotation = Quaternion.Slerp(transform.rotation, joystickFacingRotation, turnBlend);
+        joystickWasMoving = moving;
         animator.SetBool(RUN, (transform.position - before).sqrMagnitude > 0.000001f);
     }
 
     void ResetJoystickInput()
     {
         joystickVelocity = Vector3.zero;
+        joystickWasMoving = false;
+        JoystickMoveDirection = Vector3.zero;
         if (joystick != null) joystick.ResetInput();
         if (!enableClickToMove && animator != null) animator.SetBool(RUN, false);
     }

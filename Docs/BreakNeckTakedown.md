@@ -1,17 +1,28 @@
-# Optional break-neck takedown
+# Paired takedowns and cinematic camera
 
-Select **Player → Player Script → Optional Break Neck Takedown → Enable Break Neck Takedown**.
+Select **Player → Player Script → Paired Takedowns → Enable Paired Takedowns**.
+See [TakedownSceneSetup.md](TakedownSceneSetup.md) for the current per-scene camera
+prerequisites and validation.
 
-- **On:** clicking an enemy approaches from behind, then plays `Ninja_Sneak_Attack_BreakNeck_Attacker` and `Ninja_Sneak_Attack_BreakNeck_Victim` together.
+- **On:** the selected or randomly chosen enabled pair plays its matching attacker
+  and victim clips together. Joystick controls require a manual TAKEDOWN tap;
+  legacy click-to-move controls approach the target from behind.
 - **Off:** the existing `Stab` / `Death` flow runs with `stabAnimationDuration`.
 
-In both cases the **Player attacks and the enemy dies**. The Player enters `Ninja_Sneak_Attack_BreakNeck_Attacker` or `Stabbing`, then returns to `Idle`. The targeted enemy enters `Ninja_Sneak_Attack_BreakNeck_Victim` or `Death`. The takedown has no transition to the Player's Death state. PlayerHealth ignores incoming damage while a committed melee attack is running; ordinary damage resumes afterwards.
+In both cases the **Player attacks and the enemy dies**. The Player enters the
+chosen paired attacker state or `Stabbing`, then returns to `Idle`. The enemy
+enters the matching victim state or `Death`. The takedown has no transition to
+the Player's Death state. PlayerHealth ignores incoming damage while a committed
+melee attack is running; ordinary damage resumes afterwards.
 
 During paired takedowns and the original stab attack, `TakedownSilhouettes` temporarily disables the `PlayerHidden` and `EnemyHidden` URP Render Objects features across the configured graphics qualities. Both characters retain their normal materials and depth shading, with no see-through color overlay. The previous feature states return on completion, cancellation, target removal, or Player destruction. Pausing keeps the overlays suppressed until the attack resumes and ends.
 
 Both variants begin when the Player is inside the rear attack cone and within horizontal melee range of the enemy. Range accounts for the actors' scaled navigation radii plus `Melee Contact Tolerance`, and is capped by `killDistance`. It does not require reaching an exact point behind a moving enemy. `Max Attack Height Difference` allows character roots at different heights while excluding separate floors. Enemies without waypoints can remain stationary and still be executed. Clicking a child hitbox resolves its parent NPCController.
 
-The option is enabled on Player in `Assets/Scenes/GHOSTS & GEARS.unity`. Other scenes default to off. It can also be changed at runtime through `PlayerScript.enableBreakNeckTakedown`; a change takes effect on the next attack.
+The master option is enabled in all 29 gameplay scenes in `Assets/Scenes`.
+Individual entries retain their scene selections. It can also be changed at
+runtime through `PlayerScript.enablePairedTakedowns`; a change takes effect on
+the next attack.
 
 `Takedown Offset` sets the attacker's position relative to the victim's facing direction, in metres. Negative Z places the attacker behind the victim. The default is `(0, 0, -0.7)`; adjust this for different character proportions. `Takedown Sfx` accepts an optional AudioSource. The existing enemy death sound/noise notification still runs once on completion.
 

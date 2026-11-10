@@ -31,6 +31,8 @@ public class CameraZoom : MonoBehaviour
         if (!Initialize())
             return;
 
+        RefreshInitialZoom();
+
         if (agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh)
             agent.isStopped = true;
 
@@ -62,7 +64,7 @@ public class CameraZoom : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         player = GetComponent<PlayerScript>();
         initialZoom = directOrbit != null && directOrbit.UsesDirectControl
-            ? directOrbit.FieldOfView : (cam != null ? cam.m_Lens.FieldOfView : directOrbit.FieldOfView);
+            ? directOrbit.InitialFieldOfView : (cam != null ? cam.m_Lens.FieldOfView : directOrbit.FieldOfView);
 
         // Existing scenes already reference the 1x label. Resolve the new markers
         // from their parent labels, including inactive markers and duplicate names.
@@ -88,6 +90,20 @@ public class CameraZoom : MonoBehaviour
         initialized = true;
         RefreshSelection();
         return true;
+    }
+
+    private void Update() => RefreshInitialZoom();
+
+    private void RefreshInitialZoom()
+    {
+        if (!initialized || directOrbit == null || !directOrbit.UsesDirectControl)
+            return;
+        float value = directOrbit.InitialFieldOfView;
+        if (Mathf.Approximately(initialZoom, value))
+            return;
+        initialZoom = value;
+        if (!isSecondZoom)
+            directOrbit.FieldOfView = value;
     }
 
     private void RefreshSelection()

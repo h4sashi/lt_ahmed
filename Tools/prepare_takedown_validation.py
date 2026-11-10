@@ -24,7 +24,7 @@ def prepare():
     manifest = {"dependencies": {f"com.unity.modules.{module}": "1.0.0" for module in modules}}
     (project / "Packages/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-    scripts = ("PlayerScript", "PlayerJoystick", "PlayerCameraOrbit", "CameraZoom", "PauseScript", "PairedTakedown", "TakedownCamera", "TakedownCameraPlacement", "TakedownSilhouettes", "TriggerEvent", "PlayerHealth", "NPCcontroller", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective")
+    scripts = ("PlayerScript", "PlayerJoystick", "PlayerCameraOrbit", "CameraZoom", "PauseScript", "PairedTakedown", "TakedownCamera", "TakedownCameraPlacement", "TakedownSilhouettes", "TriggerEvent", "PlayerHealth", "NPCcontroller", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective", "ObjectivePresentation")
     for name in scripts:
         shutil.copy2(source_root / f"Assets/Scripts/{name}.cs", project / f"Assets/Scripts/{name}.cs")
     for name in ("Sound", "Sounds", "IHear"):

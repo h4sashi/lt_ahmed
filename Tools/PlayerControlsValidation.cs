@@ -14,7 +14,7 @@ using UnityEngine.UI;
 using Object = UnityEngine.Object;
 using Cinemachine;
 
-// Real NavMesh movement, uGUI pointer events, Cinemachine orbit and combat integration.
+// Real NavMesh movement, uGUI pointer events, rear camera constraints and combat integration.
 public static class PlayerControlsValidation
 {
     const string Result = "/private/tmp/lt-ahmed-controls-result.txt";
@@ -35,10 +35,29 @@ public static class PlayerControlsValidation
     {
         Application.logMessageReceived += (message, stack, type) => { if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) error = message + "\n" + stack; };
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        ValidateEditModeLens();
         EditorSettings.enterPlayModeOptionsEnabled = true;
         EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;
         deadline = EditorApplication.timeSinceStartup + 120;
         routines.Push(Tests()); EditorApplication.update += Tick; EditorApplication.isPlaying = true;
+    }
+    static void ValidateEditModeLens()
+    {
+        var view = new GameObject("Edit mode output", typeof(Camera), typeof(CinemachineBrain));
+        var orbit = view.AddComponent<PlayerCameraOrbit>();
+        var settings = new SerializedObject(orbit);
+        settings.FindProperty("initialFieldOfView").floatValue = 87f;
+        settings.ApplyModifiedPropertiesWithoutUndo();
+        var rig = new GameObject("Edit mode intro", typeof(CinemachineVirtualCamera));
+        rig.GetComponent<CinemachineVirtualCamera>().m_Lens.FieldOfView = 70f;
+        view.GetComponent<CinemachineBrain>().ManualUpdate();
+        settings.Update();
+        Check(Mathf.Abs(view.GetComponent<Camera>().fieldOfView - 70f) < .01f,
+            "Real Cinemachine Brain reproduces Main Camera FOV overwrite outside Play mode");
+        Check(Mathf.Abs(settings.FindProperty("initialFieldOfView").floatValue - 87f) < .01f &&
+            Mathf.Abs(orbit.InitialFieldOfView - 87f) < .01f,
+            "Authored initial gameplay FOV survives Edit mode Cinemachine lens updates");
+        Object.DestroyImmediate(rig); Object.DestroyImmediate(view);
     }
     static void Tick()
     {
@@ -65,9 +84,206 @@ public static class PlayerControlsValidation
         float until = Time.time + seconds;
         while (Time.time < until) yield return null;
     }
+    static bool IsWithinViewLimits(PlayerCameraOrbit orbit)
+    {
+        Vector3 focus = player.transform.position + Vector3.up * 2.2f;
+        Vector3 offset = orbit.transform.position - focus;
+        Vector3 horizontal = Vector3.ProjectOnPlane(offset, Vector3.up);
+        Vector3 controlForward = Quaternion.Euler(0f, player.CameraReferenceYaw, 0f) * Vector3.forward;
+        float angle = Vector3.Angle(-controlForward, horizontal);
+        float pitch = Mathf.Atan2(offset.y, horizontal.magnitude) * Mathf.Rad2Deg;
+        return angle <= 45.01f && pitch >= 19.99f && pitch <= 70.01f &&
+            Vector3.Dot(orbit.transform.forward, -offset.normalized) > .999f;
+    }
+    static void SetControlHeading(float yaw)
+    {
+        player.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        Set(player, "joystickViewRotation", player.transform.rotation);
+        Set(player, "joystickFacingRotation", player.transform.rotation);
+        Set(player, "joystickWasMoving", false);
+        Set(player, "joystickViewInitialized", true);
+    }
+    static IEnumerator CameraMovementCases(PlayerJoystick stick, PointerEventData pointer, Vector2 centre,
+        PlayerCameraOrbit orbit, NavMeshAgent nav)
+    {
+        Vector2[] directions = { Vector2.up, Vector2.right, Vector2.down, Vector2.left,
+            new Vector2(1, 1).normalized, new Vector2(1, -1).normalized,
+            new Vector2(-1, -1).normalized, new Vector2(-1, 1).normalized };
+        foreach (float pan in new[] { -40f, 40f })
+        for (int index = 0; index < directions.Length; index++)
+        {
+            Call(player, "ResetJoystickInput");
+            nav.Warp(new Vector3(0, 0, -5)); SetControlHeading(350f);
+            Set(orbit, "yaw", 350f); Set(orbit, "yawVelocity", 0f);
+            Set(orbit, "targetYaw", 350f + pan);
+            orbit.transform.rotation = Quaternion.Euler(50f, 350f, 0f);
+            Set(orbit, "targetPitch", index % 2 == 0 ? 20f : 70f);
+            orbit.FieldOfView = index % 2 == 0 ? 62f : 73f;
+            yield return Wait(.7f);
+            Vector2 input = directions[index];
+            Vector3 forward = Vector3.ProjectOnPlane(orbit.transform.forward, Vector3.up).normalized;
+            Quaternion viewRotation = orbit.transform.rotation;
+            Vector3 expected = forward * input.y + Vector3.Cross(Vector3.up, forward) * input.x;
+            pointer.position = centre + input * 200; stick.OnPointerDown(pointer);
+            yield return Wait(.2f);
+            Vector3 start = player.transform.position;
+            bool stable = true;
+            float until = Time.time + .7f;
+            while (Time.time < until)
+            {
+                stable &= IsWithinViewLimits(orbit) && Vector3.Dot(player.JoystickMoveDirection.normalized, expected) > .999f &&
+                    Quaternion.Angle(viewRotation, orbit.transform.rotation) < .1f;
+                yield return null;
+            }
+            Vector3 displacement = player.transform.position - start;
+            Check(stable && displacement.magnitude > .5f && Vector3.Dot(displacement.normalized, expected) > .999f &&
+                Vector3.Dot(player.transform.forward, expected) > .995f,
+                "Pan " + pan + ", stick " + input + ": moves and faces correctly without turning the camera");
+        }
+        Call(player, "ResetJoystickInput");
+        orbit.FieldOfView = 73f;
+        yield return Wait(.2f);
+    }
+    static IEnumerator BackwardFacingCases(PlayerJoystick stick, PointerEventData pointer, Vector2 centre,
+        Vector2 lookStart, PlayerCameraOrbit orbit, NavMeshAgent nav)
+    {
+        Call(player, "ResetJoystickInput");
+        nav.Warp(new Vector3(0, 0, -5)); SetControlHeading(350f);
+        Set(orbit, "yaw", 350f); Set(orbit, "targetYaw", 350f); Set(orbit, "yawVelocity", 0f);
+        orbit.transform.rotation = Quaternion.Euler(50f, 350f, 0f);
+        yield return Wait(.6f);
+        Quaternion initialView = orbit.transform.rotation;
+        Vector3 forward = Vector3.ProjectOnPlane(orbit.transform.forward, Vector3.up).normalized;
+        Vector3 start = player.transform.position;
+        pointer.position = centre + Vector2.down * 200; stick.OnPointerDown(pointer);
+        yield return Wait(.08f); // A short press must finish turning even after release.
+        stick.OnPointerUp(pointer);
+        bool steadyView = true;
+        float until = Time.time + .9f;
+        while (Time.time < until)
+        {
+            steadyView &= Quaternion.Angle(initialView, orbit.transform.rotation) < .1f;
+            yield return null;
+        }
+        Check(steadyView && Vector3.Dot(player.transform.forward, -forward) > .999f &&
+            Vector3.Dot(player.transform.position - start, -forward) > .01f,
+            "Tapping down turns the character backward, retains that facing at rest, and never rotates the camera");
+        start = player.transform.position;
+        yield return Wait(.2f);
+        Check(Vector3.Distance(start, player.transform.position) < .01f,
+            "Retaining backward facing after release does not continue movement");
+        player.enabled = false; yield return null; player.enabled = true;
+        yield return Wait(.6f);
+        Check(Quaternion.Angle(initialView, orbit.transform.rotation) < .1f &&
+            Vector3.Dot(player.transform.forward, -forward) > .999f,
+            "Re-enabling a backward-facing player preserves the camera heading");
+        Quaternion backwardFacing = player.transform.rotation;
+        Check((bool)Call(orbit, "BeginLook", 42, lookStart), "A backward-facing idle player can look around");
+        Call(orbit, "DragLook", 42, lookStart - Vector2.right * Screen.width * .1f);
+        Call(orbit, "EndLook", 42);
+        yield return Wait(.8f);
+        Check(Quaternion.Angle(backwardFacing, player.transform.rotation) < .1f &&
+            Quaternion.Angle(initialView, orbit.transform.rotation) > 20f,
+            "Idle panning also leaves a backward-facing character unchanged");
+        Quaternion reverseView = orbit.transform.rotation;
+        Vector3 reverseForward = Vector3.ProjectOnPlane(orbit.transform.forward, Vector3.up).normalized;
+        pointer.position = centre + Vector2.down * 200; stick.OnPointerDown(pointer);
+        Call(player, "UpdateJoystickMovement");
+        Check(Vector3.Dot(player.transform.forward, -reverseForward) > .9999f &&
+            Quaternion.Angle(reverseView, orbit.transform.rotation) < .01f,
+            "Starting backward after an idle pan aligns reverse facing without turning the camera");
+        forward = reverseForward;
+        Check((bool)Call(orbit, "BeginLook", 42, lookStart), "Manual pan starts while moving backward");
+        Call(orbit, "DragLook", 42, lookStart + Vector2.right * Screen.width * .15f);
+        Call(orbit, "EndLook", 42);
+        yield return Wait(.8f);
+        Vector3 pannedForward = Vector3.ProjectOnPlane(orbit.transform.forward, Vector3.up).normalized;
+        start = player.transform.position; yield return Wait(.25f);
+        Vector3 moved = player.transform.position - start;
+        Check(Vector3.Angle(forward, pannedForward) > 30f && moved.magnitude > .3f &&
+            Vector3.Dot(moved.normalized, -pannedForward) > .999f &&
+            Vector3.Dot(player.transform.forward, -pannedForward) > .999f,
+            "Only a manual pan changes the heading while reverse movement and facing follow the new view");
+        Quaternion pannedView = orbit.transform.rotation;
+        pointer.position = centre + Vector2.up * 200; stick.OnDrag(pointer);
+        yield return Wait(.9f);
+        Check(Quaternion.Angle(pannedView, orbit.transform.rotation) < .1f &&
+            Vector3.Dot(player.transform.forward, pannedForward) > .999f,
+            "Changing from down to up turns the character forward without turning the camera");
+        pointer.position = centre + Vector2.down * 7f; stick.OnDrag(pointer);
+        Check(stick.Value.y < 0f && stick.Value.y > -.1f, "A light backward push remains outside the joystick dead zone");
+        yield return Wait(.9f);
+        Check(Quaternion.Angle(pannedView, orbit.transform.rotation) < .1f &&
+            Vector3.Dot(player.transform.forward, -pannedForward) > .999f,
+            "A light backward push turns the character just like a full-strength push");
+        pointer.position = centre + Vector2.right * 200; stick.OnDrag(pointer);
+        yield return Wait(.9f);
+        Check(Quaternion.Angle(pannedView, orbit.transform.rotation) < .1f &&
+            Vector3.Dot(player.transform.forward, Vector3.Cross(Vector3.up, pannedForward)) > .999f,
+            "Right input after a backward turn faces right without rotating the camera");
+        stick.OnPointerUp(pointer); yield return Wait(.3f);
+    }
+    static IEnumerator AnalogFacingCases(PlayerJoystick stick, PointerEventData pointer, Vector2 centre,
+        PlayerCameraOrbit orbit, NavMeshAgent nav)
+    {
+        Call(player, "ResetJoystickInput");
+        nav.Warp(new Vector3(0, 0, -5)); SetControlHeading(350f);
+        Set(orbit, "yaw", 350f); Set(orbit, "targetYaw", 350f); Set(orbit, "yawVelocity", 0f);
+        orbit.transform.rotation = Quaternion.Euler(50f, 350f, 0f);
+        yield return Wait(.6f);
+        Quaternion view = orbit.transform.rotation;
+        Vector3 forward = Vector3.ProjectOnPlane(orbit.transform.forward, Vector3.up).normalized;
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        pointer.position = centre + Vector2.up * 200; stick.OnPointerDown(pointer);
+        yield return Wait(.2f);
+        foreach (Vector2 input in new[] { Vector2.left, new Vector2(-1f, -.4f).normalized,
+            new Vector2(.3f, -1f).normalized, Vector2.right, new Vector2(-.4f, 1f).normalized })
+        {
+            // Change direction without lifting the stick. Non-45-degree inputs must
+            // retain their exact angles rather than selecting a discrete facing.
+            Quaternion before = player.transform.rotation;
+            Vector3 expected = forward * input.y + right * input.x;
+            pointer.position = centre + input * 200; stick.OnDrag(pointer);
+            Call(player, "UpdateJoystickMovement");
+            float remaining = Quaternion.Angle(player.transform.rotation, Quaternion.LookRotation(expected));
+            Check(Quaternion.Angle(before, player.transform.rotation) > .01f && remaining > 1f,
+                "Held joystick " + input + ": body begins turning smoothly rather than snapping");
+            bool steadyView = true;
+            float until = Time.time + .9f;
+            while (Time.time < until)
+            {
+                steadyView &= Quaternion.Angle(view, orbit.transform.rotation) < .1f;
+                yield return null;
+            }
+            Check(steadyView && Vector3.Dot(player.transform.forward, expected) > .999f &&
+                Vector3.Dot(player.JoystickMoveDirection.normalized, expected) > .999f,
+                "Held joystick " + input + ": facing matches the exact analog direction without camera rotation");
+        }
+        stick.OnPointerUp(pointer); yield return Wait(.3f);
+        Quaternion finalFacing = player.transform.rotation;
+        yield return Wait(.3f);
+        Check(Quaternion.Angle(finalFacing, player.transform.rotation) < .1f &&
+            Quaternion.Angle(view, orbit.transform.rotation) < .1f,
+            "Releasing a diagonal keeps that body facing and the camera heading");
+    }
     static IEnumerator Tests()
     {
         yield return null;
+        var authoredView = new GameObject("Authored gameplay lens");
+        authoredView.SetActive(false);
+        var authoredOutput = authoredView.AddComponent<Camera>();
+        authoredOutput.fieldOfView = 60f;
+        var authoredOrbit = authoredView.AddComponent<PlayerCameraOrbit>();
+        var authoredSettings = new SerializedObject(authoredOrbit);
+        authoredSettings.FindProperty("initialFieldOfView").floatValue = 87f;
+        authoredSettings.ApplyModifiedPropertiesWithoutUndo();
+        // A Brain may preview an intro lens before the player claims the camera.
+        authoredOutput.fieldOfView = 70f;
+        authoredView.SetActive(true);
+        Check(Mathf.Abs(authoredOrbit.InitialFieldOfView - 87f) < .01f &&
+            Mathf.Abs(authoredOrbit.FieldOfView - 87f) < .01f,
+            "Serialized initial gameplay FOV above 70 survives a different intro camera lens at startup");
+        Object.DestroyImmediate(authoredView);
         Fixture("SetupNavigation"); Fixture("Setup", true, false, false);
         player = (PlayerScript)typeof(TakedownValidation).GetField("player", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
         enemy = (NPCController)typeof(TakedownValidation).GetField("enemy", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
@@ -118,7 +334,7 @@ public static class PlayerControlsValidation
         Check(player.transform.position.x > start.x + .5f && Mathf.Abs(player.transform.position.z - start.z) < .15f,
             "Holding up actually moves the agent along a camera rotated ninety degrees");
         Check(animator.GetBool("Run"), "Actual joystick movement drives the Run animation");
-        Check(Vector3.Dot(player.transform.forward, Vector3.right) > .9f, "Player turns smoothly toward movement");
+        Check(Vector3.Dot(player.transform.forward, Vector3.right) > .9f, "Player turns smoothly toward the viewing direction");
         Vector3 diagonal = (Vector3)Call(player, "CameraRelativeDirection", new Vector2(.7071068f, .7071068f));
         Check(Mathf.Abs(diagonal.magnitude - 1) < .001f, "Diagonal movement does not gain speed");
         stick.OnPointerUp(pointer);
@@ -159,9 +375,40 @@ public static class PlayerControlsValidation
         Check(Mathf.Abs(offset.magnitude - 25.2f) < .01f &&
             Vector3.Dot(viewObject.transform.forward, -offset.normalized) > .999f,
             "Main Camera follows and aims directly at the player focus");
-        player.transform.rotation = Quaternion.Euler(0, 230, 0); yield return Wait(.1f);
-        Check(Vector3.Distance(offset, viewObject.transform.position - (player.transform.position + Vector3.up * 2.2f)) < .01f,
-            "Turning the player does not spin the Main Camera");
+        float beforeBodyTurn = orbit.transform.eulerAngles.y;
+        player.transform.rotation = Quaternion.Euler(0, 230, 0);
+        Call(orbit, "UpdateView", 1f / 60f);
+        Check(IsWithinViewLimits(orbit) && Mathf.Abs(Mathf.DeltaAngle(beforeBodyTurn, orbit.transform.eulerAngles.y)) < .1f,
+            "A sudden character turn cannot rotate the camera");
+        yield return Wait(.8f);
+        Check(Vector3.Dot(player.transform.forward, Vector3.ProjectOnPlane(viewObject.transform.forward, Vector3.up).normalized) > .999f,
+            "After an external turn the player realigns with the constrained view");
+        Set(orbit, "targetYaw", 0f);
+        SetControlHeading(350f);
+        for (int i = 0; i < 120; i++) Call(orbit, "UpdateView", 1f / 60f);
+        bool stableWrap = true;
+        for (int i = 0; i < 80; i++)
+        {
+            float beforeYaw = viewObject.transform.eulerAngles.y;
+            SetControlHeading(350f + i * .5f);
+            Call(orbit, "UpdateView", 1f / 60f);
+            stableWrap &= IsWithinViewLimits(orbit) && Mathf.Abs(Mathf.DeltaAngle(beforeYaw, viewObject.transform.eulerAngles.y)) < 1f;
+        }
+        Check(stableWrap, "Control-heading limits handle wraparound without a camera snap");
+        float[] rates = { 30f, 60f, 120f };
+        float lowest = float.PositiveInfinity, highest = float.NegativeInfinity;
+        foreach (float rate in rates)
+        {
+            SetControlHeading(0f);
+            Set(orbit, "yaw", 0f); Set(orbit, "yawVelocity", 0f); Set(orbit, "targetYaw", 30f);
+            for (int frame = 0; frame < (int)(rate * .5f); frame++) Call(orbit, "UpdateView", 1f / rate);
+            lowest = Mathf.Min(lowest, viewObject.transform.eulerAngles.y);
+            highest = Mathf.Max(highest, viewObject.transform.eulerAngles.y);
+        }
+        Check(highest - lowest < .1f && lowest > 29f,
+            "Camera damping settles consistently at 30, 60 and 120 frames per second");
+        Set(orbit, "targetYaw", 0f);
+        for (int i = 0; i < 120; i++) Call(orbit, "UpdateView", 1f / 60f);
         Vector2 right = new Vector2(Screen.width * .75f, Screen.height * .5f);
         Check(!(bool)Call(orbit, "BeginLook", 20, new Vector2(Screen.width * .3f, Screen.height * .2f)), "Left half cannot start camera look");
         Check((bool)Call(orbit, "BeginLook", 20, right), "Right half starts camera look");
@@ -171,8 +418,19 @@ public static class PlayerControlsValidation
         Call(orbit, "EndLook", 21);
         Check(!(bool)Call(orbit, "BeginLook", 22, right), "Unowned release cannot steal the camera gesture");
         Call(orbit, "DragLook", 20, right + new Vector2(Screen.width / 4f, -Screen.height * 3f));
-        Check(Mathf.Abs(Get<float>(orbit, "targetYaw") - oldYaw - 60f) < .01f && Get<float>(orbit, "targetPitch") == 70,
-            "Camera drag has resolution-independent yaw and clamped pitch");
+        Check(Get<float>(orbit, "targetYaw") == 45f && Get<float>(orbit, "targetPitch") == 70,
+            "Camera drag clamps horizontal look to the rear arc and vertical look to the pitch range");
+        Vector2 farRight = right + new Vector2(Screen.width * 20f, Screen.height * 20f);
+        Call(orbit, "DragLook", 20, farRight);
+        Check(Get<float>(orbit, "targetYaw") == 45f && Get<float>(orbit, "targetPitch") == 20f,
+            "Repeated full-width swipes cannot wind the camera around the player");
+        Call(orbit, "DragLook", 20, farRight - Vector2.right * Screen.width * .01f);
+        Check(Mathf.Abs(Get<float>(orbit, "targetYaw") - 42.6f) < .01f,
+            "Reversing a swipe responds immediately after reaching the yaw limit");
+        Call(orbit, "DragLook", 20, right - new Vector2(Screen.width * 20f, Screen.height * 20f));
+        Call(orbit, "UpdateView", .2f);
+        Check(Get<float>(orbit, "targetYaw") == -45f && Get<float>(orbit, "targetPitch") == 70f && IsWithinViewLimits(orbit),
+            "The opposite yaw limit and a long frame still keep the rendered view behind the player");
         Call(orbit, "EndLook", 20);
         var zoom = player.gameObject.AddComponent<CameraZoom>(); zoom.secondZoom = 73;
         yield return null; zoom.ExecuteZoom(); yield return Wait(.2f);
@@ -181,7 +439,103 @@ public static class PlayerControlsValidation
             "Zoom button changes Main Camera FOV while orbiting without a virtual camera");
         zoom.ExecuteZoom(); yield return null;
         Check(Mathf.Abs(output.fieldOfView - 62) < .01f, "Zoom restores the Main Camera's initial FOV");
+        Set(orbit, "initialFieldOfView", 87f);
+        yield return Wait(.2f);
+        Check(Mathf.Abs(output.fieldOfView - 87f) < .01f && Mathf.Abs(zoom.initialZoom - 87f) < .01f,
+            "Editing Initial Field Of View live updates the 1x lens and zoom preset above 70");
+        zoom.ExecuteZoom(); yield return null;
+        Set(orbit, "initialFieldOfView", 91f);
+        yield return Wait(.2f);
+        Check(Mathf.Abs(output.fieldOfView - 73f) < .01f && Mathf.Abs(zoom.initialZoom - 91f) < .01f,
+            "Editing the starting lens while 2x is selected keeps the active 2x view");
+        zoom.ExecuteZoom(); yield return null;
+        Check(Mathf.Abs(output.fieldOfView - 91f) < .01f,
+            "Returning to 1x uses the newly authored starting lens");
+        Set(orbit, "initialFieldOfView", 0f);
+        yield return Wait(.2f);
+        Check(Mathf.Abs(output.fieldOfView - 62f) < .01f && Mathf.Abs(zoom.initialZoom - 62f) < .01f,
+            "Zero restores the captured starting Camera FOV for existing scenes");
         zoom.ExecuteZoom();
+        // A held forward stick must follow the rendered view throughout a pan and its
+        // damping tail, without requiring a release or another joystick drag event.
+        nav.Warp(new Vector3(0, 0, -5)); SetControlHeading(0f);
+        Set(orbit, "yaw", 0f); Set(orbit, "targetYaw", 0f); Set(orbit, "yawVelocity", 0f);
+        viewObject.transform.rotation = Quaternion.Euler(50, 0, 0);
+        yield return Wait(.8f);
+        pointer.position = centre + Vector2.up * 200; stick.OnPointerDown(pointer);
+        yield return Wait(.2f);
+        foreach (float pan in new[] { -1f, 1f })
+        {
+            Vector3 beforePan = Vector3.ProjectOnPlane(viewObject.transform.forward, Vector3.up).normalized;
+            Check((bool)Call(orbit, "BeginLook", 20, right), "A second finger can pan while forward is held");
+            Call(orbit, "DragLook", 20, right + Vector2.right * Screen.width * .15f * pan);
+            float requested = Get<float>(orbit, "targetYaw");
+            Call(orbit, "DragLook", 20, right + Vector2.right * Screen.width * .15f * pan);
+            Check(Mathf.Abs(Mathf.DeltaAngle(requested, Get<float>(orbit, "targetYaw"))) < .001f,
+                "A stationary look pointer does not add rotation");
+            Call(orbit, "EndLook", 20);
+            bool liveAxes = true, rear = true, smooth = true;
+            float previousYaw = viewObject.transform.eulerAngles.y;
+            float until = Time.time + .8f;
+            while (Time.time < until)
+            {
+                Vector3 currentForward = Vector3.ProjectOnPlane(viewObject.transform.forward, Vector3.up).normalized;
+                liveAxes &= Vector3.Dot((Vector3)Call(player, "CameraRelativeDirection", stick.Value), currentForward) > .9999f;
+                rear &= IsWithinViewLimits(orbit);
+                float step = Mathf.DeltaAngle(previousYaw, viewObject.transform.eulerAngles.y);
+                smooth &= step * pan > -.01f && Mathf.Abs(step) < 15f;
+                previousYaw = viewObject.transform.eulerAngles.y;
+                yield return null;
+            }
+            Vector3 pannedForward = Vector3.ProjectOnPlane(viewObject.transform.forward, Vector3.up).normalized;
+            Check(liveAxes && rear && smooth && Vector3.Angle(beforePan, pannedForward) > 30f &&
+                Mathf.Abs(Mathf.DeltaAngle(requested, viewObject.transform.eulerAngles.y)) < .1f,
+                "Held up continuously tracks a smooth " + (pan < 0 ? "left" : "right") + " pan, including after look release");
+            Vector3 heldStart = player.transform.position;
+            yield return Wait(.25f);
+            Vector3 displacement = player.transform.position - heldStart;
+            Check(displacement.magnitude > .3f && Vector3.Dot(displacement.normalized, pannedForward) > .999f &&
+                Vector3.Dot(player.transform.forward, pannedForward) > .999f,
+                "Actual forward movement and player facing follow the new view without releasing the stick");
+        }
+        stick.OnPointerUp(pointer); yield return Wait(.3f);
+        Vector3 idleStart = player.transform.position;
+        Quaternion idleFacing = player.transform.rotation;
+        float idleControlYaw = player.CameraReferenceYaw;
+        Check((bool)Call(orbit, "BeginLook", 20, right), "Idle player can start looking");
+        Call(orbit, "DragLook", 20, right + Vector2.right * Screen.width * .1f);
+        Call(orbit, "EndLook", 20);
+        yield return Wait(.8f);
+        Vector3 cameraForward = Vector3.ProjectOnPlane(viewObject.transform.forward, Vector3.up).normalized;
+        Check(Vector3.Distance(idleStart, player.transform.position) < .01f &&
+            Quaternion.Angle(idleFacing, player.transform.rotation) < .1f &&
+            Vector3.Angle(player.transform.forward, cameraForward) > 20f &&
+            Mathf.Abs(Mathf.DeltaAngle(idleControlYaw, player.CameraReferenceYaw)) < .01f && IsWithinViewLimits(orbit),
+            "Idle panning changes the view while character facing and control heading stay fixed");
+        Quaternion idleView = orbit.transform.rotation;
+        pointer.position = centre + Vector2.up * 200; stick.OnPointerDown(pointer);
+        Call(player, "UpdateJoystickMovement");
+        Check(Vector3.Dot(player.transform.forward, cameraForward) > .9999f &&
+            Quaternion.Angle(idleView, orbit.transform.rotation) < .01f,
+            "The first movement frame snaps the character to the panned view without rotating the camera");
+        yield return Wait(.3f);
+        Check(Quaternion.Angle(idleView, orbit.transform.rotation) < .1f,
+            "The camera keeps the chosen heading after movement begins");
+        stick.OnPointerUp(pointer); yield return Wait(.3f);
+        yield return CameraMovementCases(stick, pointer, centre, orbit, nav);
+        yield return BackwardFacingCases(stick, pointer, centre, right, orbit, nav);
+        yield return AnalogFacingCases(stick, pointer, centre, orbit, nav);
+        // A release/re-press in the same frame must also use the new view.
+        pointer.position = centre + Vector2.up * 200; stick.OnPointerDown(pointer);
+        Call(player, "CameraRelativeDirection", Vector2.up);
+        stick.OnPointerUp(pointer);
+        viewObject.transform.rotation = Quaternion.Euler(45, viewObject.transform.eulerAngles.y + 10f, 0);
+        stick.OnPointerDown(pointer);
+        cameraForward = Vector3.ProjectOnPlane(viewObject.transform.forward, Vector3.up).normalized;
+        Check(Vector3.Dot((Vector3)Call(player, "CameraRelativeDirection", Vector2.up), cameraForward) > .999f,
+            "A same-frame release and re-press refreshes the camera reference");
+        stick.OnPointerUp(pointer);
+        pointer.position = centre + Vector2.up * 200;
         stick.OnPointerDown(pointer);
         Check((bool)Call(orbit, "BeginLook", 30, right) && stick.Value.y > .99f,
             "Joystick and right-side look can be owned simultaneously");
@@ -219,6 +573,13 @@ public static class PlayerControlsValidation
         Check(!(bool)Call(orbit, "BeginLook", 31, right), "Cinematic ownership blocks orbit input");
         orbit.ResumeFromCinematic(cinematicObject, .2f);
         Check(!brain.enabled && orbit.IsControlling, "Cinematic return immediately stops the other driver");
+        bool rearReturn = true;
+        for (int i = 0; i < 20; i++)
+        {
+            Call(orbit, "UpdateView", .01f);
+            rearReturn &= IsWithinViewLimits(orbit);
+        }
+        Check(rearReturn, "Every sampled cinematic return pose stays within the rear camera limits");
         yield return Wait(.3f);
         Check(Mathf.Abs(output.fieldOfView - 73) < .01f, "Returning from cinematic restores the player's zoom");
         Object.DestroyImmediate(cinematicObject);
@@ -230,13 +591,13 @@ public static class PlayerControlsValidation
         Check(brain.enabled && !orbit.IsControlling && nav.updateRotation,
             "Legacy toggle restores the original camera driver and navigation rotation");
         stick.OnPointerDown(pointer); Check(stick.Value == Vector2.zero, "Joystick stays inactive in click-to-move mode");
-        nav.SetDestination(new Vector3(0, 0, -5)); start = player.transform.position;
+        start = player.transform.position; nav.SetDestination(start + Vector3.right * 3f);
         yield return Wait(.3f); Check(Vector3.Distance(start, player.transform.position) > .3f, "Legacy path navigation works after toggling back");
         player.enableClickToMove = false; yield return null;
         Check(!nav.hasPath && !nav.updateRotation, "Switching back to joystick cancels the legacy path again");
 
         // Exercise an actual paired takedown after direct movement, with the new orbit rig installed.
-        stick.ResetInput(); nav.Warp(new Vector3(0, 0, -1.2f)); player.transform.rotation = Quaternion.identity;
+        stick.ResetInput(); nav.Warp(new Vector3(0, 0, -1.2f)); SetControlHeading(0f);
         enemy.GetComponent<NavMeshAgent>().Warp(Vector3.zero); enemy.transform.rotation = Quaternion.identity;
         Check(player.SelectTakedown(1) && player.TryBeginRearAttack(enemy), "Joystick mode can begin an explicit rear takedown");
         Check(!player.CanAcceptGameplayInput && !(bool)Call(orbit, "BeginLook", 31, right), "Paired animation owns both movement and camera input");
