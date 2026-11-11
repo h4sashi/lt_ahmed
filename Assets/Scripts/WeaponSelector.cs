@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using UnityEngine.EventSystems;
 
 [System.Serializable]
 public class WeaponDetails
@@ -28,6 +29,7 @@ public class WeaponSelector : MonoBehaviour
     private float minSwipeDistance = 50f;
 
     private bool[] purchasedWeapons;
+    private bool swipeStarted;
 
     // Rotation speeds for each axis
     private float rotationSpeedX = 0f;
@@ -65,7 +67,7 @@ public class WeaponSelector : MonoBehaviour
     void OnDestroy()
     {
         // Unsubscribe from currency changes
-        CurrencyManager.Instance.OnCurrencyChanged -= UpdateCurrencyDisplay;
+        if (CurrencyManager.Instance != null) CurrencyManager.Instance.OnCurrencyChanged -= UpdateCurrencyDisplay;
     }
 
     void Update()
@@ -217,20 +219,26 @@ public class WeaponSelector : MonoBehaviour
             Touch touch = Input.GetTouch(0);
             if (touch.phase == TouchPhase.Began)
             {
+                swipeStarted = EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject(touch.fingerId);
                 startTouchPosition = touch.position;
             }
             else if (touch.phase == TouchPhase.Ended)
             {
+                if (!swipeStarted) return;
+                swipeStarted = false;
                 endTouchPosition = touch.position;
                 DetectSwipe();
             }
         }
         else if (Input.GetMouseButtonDown(0))
         {
+            swipeStarted = EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject();
             startTouchPosition = Input.mousePosition;
         }
         else if (Input.GetMouseButtonUp(0))
         {
+            if (!swipeStarted) return;
+            swipeStarted = false;
             endTouchPosition = (Vector2)Input.mousePosition;
             DetectSwipe();
         }
@@ -265,4 +273,6 @@ public class WeaponSelector : MonoBehaviour
         // Apply rotation to the object
         _weaponParent.transform.Rotate(rotationX, rotationY, rotationZ);
     }
+
+    void OnDisable() => swipeStarted = false;
 }

@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
 
 public class MissionSelector : MonoBehaviour
 {
@@ -14,6 +15,9 @@ public class MissionSelector : MonoBehaviour
     public TextMeshProUGUI missionText;
     public TextMeshProUGUI levelNumberText; // New TextMeshProUGUI variable for level number
     public List<string> missionList = new List<string>();
+    bool swipeStarted;
+    public string CurrentMission => missionList.Count > 0 ? missionList[Mathf.Clamp(currentIndex, 0, missionList.Count - 1)] : null;
+    public void RefreshMissions() => UpdateMissionList();
 
     // Start is called before the first frame update
     void Start()
@@ -34,20 +38,26 @@ public class MissionSelector : MonoBehaviour
             Touch touch = Input.GetTouch(0);
             if (touch.phase == TouchPhase.Began)
             {
+                swipeStarted = EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject(touch.fingerId);
                 startTouchPosition = touch.position;
             }
             else if (touch.phase == TouchPhase.Ended)
             {
+                if (!swipeStarted) return;
+                swipeStarted = false;
                 endTouchPosition = touch.position;
                 DetectSwipe();
             }
         }
         else if (Input.GetMouseButtonDown(0))
         {
+            swipeStarted = EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject();
             startTouchPosition = Input.mousePosition;
         }
         else if (Input.GetMouseButtonUp(0))
         {
+            if (!swipeStarted) return;
+            swipeStarted = false;
             endTouchPosition = (Vector2)Input.mousePosition;
             DetectSwipe();
         }
@@ -74,6 +84,7 @@ public class MissionSelector : MonoBehaviour
 
     public void OnRightButton()
     {
+        if (missionList.Count == 0) return;
         currentIndex++;
         if (currentIndex >= missionList.Count)
         {
@@ -84,6 +95,7 @@ public class MissionSelector : MonoBehaviour
 
     public void OnLeftButton()
     {
+        if (missionList.Count == 0) return;
         currentIndex--;
         if (currentIndex < 0)
         {
@@ -113,7 +125,9 @@ public class MissionSelector : MonoBehaviour
 
         for (int i = 0; i < sceneCount; i++)
         {
-            if (PlayerPrefs.GetInt("Level_" + i, 0) == 1) // Check if level is completed
+            string path = SceneUtility.GetScenePathByBuildIndex(i);
+            if (MenuCampaignProgress.IsMission(path) &&
+                (PlayerPrefs.GetInt("Level_" + i, 0) == 1 || System.IO.Path.GetFileNameWithoutExtension(path) == MenuCampaignProgress.FirstMission))
             {
                 string scenePath = SceneUtility.GetScenePathByBuildIndex(i);
                 string sceneName = System.IO.Path.GetFileNameWithoutExtension(scenePath);
@@ -124,6 +138,7 @@ public class MissionSelector : MonoBehaviour
         // Update the mission display to reflect the current index
         if (missionList.Count > 0)
         {
+            currentIndex = Mathf.Clamp(currentIndex, 0, missionList.Count - 1);
             UpdateMissionDisplay();
         }
         else
@@ -132,6 +147,8 @@ public class MissionSelector : MonoBehaviour
             levelNumberText.text = ""; // Clear the level number text
         }
     }
+
+    void OnDisable() => swipeStarted = false;
 
     void UpdateMissionDisplay()
     {

@@ -52,6 +52,7 @@ public class UsernameDisplay : MonoBehaviour
         if (request.result == UnityWebRequest.Result.Success)
         {
             profileImage.texture = ((DownloadHandlerTexture)request.downloadHandler).texture;
+            profileImage.uvRect = new Rect(0f, 0f, 1f, 1f);
         }
         else
         {

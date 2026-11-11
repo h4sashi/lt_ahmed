@@ -1,11 +1,471 @@
 using System;
-using System.IO;
+using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
-
+// Adapts the redesigned home screen to the existing scene's menu events and selectors.
+[DefaultExecutionOrder(-100)]
 public class NewMenuManager : MonoBehaviour
 {
+    [SerializeField] MenuSelect menu;
+    [SerializeField] CharacterSelector characters;
+    [SerializeField] WeaponSelector weapons;
+    [SerializeField] MissionSelector missions;
+    [SerializeField] RectTransform leftMenu, bottomCards, featuredMission, header;
+    [SerializeField] GameObject[] legacyHome;
+    [SerializeField] GameObject[] legacySections;
+    [SerializeField] GameObject[] legacyTitles;
+    [SerializeField] RectTransform settingsPanel;
+    [SerializeField] GameObject[] selectedPortraits;
+    [SerializeField] TMP_Text characterName;
+    [SerializeField] RawImage menuBackdrop;
+    [SerializeField] TMP_FontAsset interfaceFont;
+    [SerializeField] TMP_Text featuredTitle, featuredBody;
+    [SerializeField] string featuredMissionScene = "PAPER TRAIL PROTOCOL";
+    [SerializeField, TextArea] string featuredMissionDescription = "Infiltrate the office, gather intel\nand retrieve the documents.";
+    [SerializeField, Range(.1f, .6f)] float transitionDuration = .22f;
+    [SerializeField] bool reducedMotion;
+
+    public string CurrentPage { get; private set; } = "Home";
+    public bool IsTransitioning { get; private set; }
+    public bool IsDeparting { get; private set; }
+    public bool ReducedMotion { get => reducedMotion; set => reducedMotion = value; }
+
+    CanvasGroup homeGroup, sectionGroup, veil;
+    RectTransform safeFrame, homeContent;
+    ScrollRect homeScroll;
+    Button backButton, closeButton, confirmButton;
+    GameObject dialog;
+    TMP_Text dialogTitle, dialogBody, status, continueStatus;
+    TMP_FontAsset font;
+    Action confirmation;
+    Coroutine flow;
+    string infoReturn = "Home";
+    TacticalMenuFeedback[] feedback;
+    Vector2 previousSize;
+    Rect previousSafeArea;
+
+    void Awake()
+    {
+        Time.timeScale = 1f;
+        if (menu != null) menu.enabled = false;
+        font = interfaceFont != null ? interfaceFont : GetComponentInChildren<TMP_Text>(true)?.font;
+        BuildFrames();
+        BuildChrome();
+        foreach (Button button in GetComponentsInChildren<Button>(true))
+        {
+            if (button.GetComponent<TacticalMenuFeedback>() == null)
+                button.gameObject.AddComponent<TacticalMenuFeedback>();
+            ColorBlock colors = button.colors;
+            colors.highlightedColor = new Color(1f, .9f, .63f);
+            colors.selectedColor = new Color(1f, .9f, .63f);
+            colors.pressedColor = new Color(.72f, .65f, .4f);
+            colors.fadeDuration = .1f;
+            button.colors = colors;
+        }
+        feedback = GetComponentsInChildren<TacticalMenuFeedback>(true);
+        ApplyHome();
+        Layout();
+    }
+
+    void Start()
+    {
+        menu.gfxManager.EnableGFX();
+        RevealHome();
+    }
+
+    void Update()
+    {
+        foreach (var item in feedback) item.ReducedMotion = reducedMotion;
+        if (Input.GetKeyDown(KeyCode.Escape) && !IsDeparting && !IsTransitioning)
+            OnAction(CurrentPage == "Home" ? "Quit" : "Back");
+    }
+
+    void LateUpdate()
+    {
+        var canvas = (RectTransform)transform;
+        if (canvas.rect.size != previousSize || Screen.safeArea != previousSafeArea) Layout();
+    }
+
+    public void OnAction(string action)
+    {
+        if (IsDeparting || IsTransitioning) return;
+        switch (action)
+        {
+            case "NewGame": Deploy(MenuCampaignProgress.FirstMission, menu.Play); break;
+            case "Continue":
+                string resume = MenuCampaignProgress.ResumeMission;
+                Deploy(resume, () => SceneManager.LoadScene(resume)); break;
+            case "FeaturedMission": Deploy(featuredMissionScene, () => SceneManager.LoadScene(featuredMissionScene)); break;
+            case "Missions": Open("Missions"); break;
+            case "Character": case "Squad": Open("Character"); break;
+            case "Character0": Open("Character", 0); break;
+            case "Character1": Open("Character", 1); break;
+            case "Character2": Open("Character", 2); break;
+            case "Shop": Open("Shop"); break;
+            case "Settings": Open("Settings"); break;
+            case "Credits": Open("Credits"); break;
+            case "Back": case "Close": Back(); break;
+            case "SaveSettings": Back(); break; // Existing settings exit event saves graphics once.
+            case "LoadMission":
+                string mission = missions.CurrentMission;
+                Deploy(mission, missions.LoadCurrentMission); break;
+            case "Challenges":
+                int complete = 0;
+                for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
+                    if (MenuCampaignProgress.IsMission(SceneUtility.GetScenePathByBuildIndex(i)) && PlayerPrefs.GetInt("Level_" + i, 0) == 1) complete++;
+                ShowInformation("FIELD RECORD", complete + " operations recorded.\nReplay unlocked operations from Missions. New challenges will appear when available."); break;
+            case "Profile":
+                ShowInformation("OPERATIVE DOSSIER", "Active operative: " + SelectedCharacterName() + "\nUse Character Select to equip an unlocked operative."); break;
+            case "Quit":
+                ShowInformation("END SESSION", "Leave the operations room?", menu.Quit); break;
+        }
+    }
+
+    void Open(string page, int portrait = -1)
+    {
+        if (page == CurrentPage) return;
+        flow = StartCoroutine(ChangePage(page, portrait));
+    }
+
+    IEnumerator ChangePage(string page, int portrait)
+    {
+        IsTransitioning = true;
+        SetInteraction(false);
+        yield return Fade(CurrentPage == "Home" ? homeGroup : sectionGroup, 0f);
+        ExitLegacy();
+        CurrentPage = page;
+        SetHomeVisible(false);
+        sectionGroup.gameObject.SetActive(true);
+        sectionGroup.alpha = 0f;
+        menu.SelectPage(page == "Character" ? 2 : page == "Shop" ? 3 : page == "Missions" ? 1 : 0);
+        switch (page)
+        {
+            case "Character": menu.TriggerCharacterSelect(); break;
+            case "Shop": menu.TriggerShopSelect(); break;
+            case "Missions": menu.TriggerMissionSelect(); missions.RefreshMissions(); break;
+            case "Settings": menu.TriggerSettingsSelect(); break;
+            case "Credits": menu.TriggerCreditSelect(); break;
+        }
+        // Legacy events also switch these behaviours; only the active selector owns swipes.
+        menu.enabled = false;
+        characters.enabled = page == "Character";
+        weapons.enabled = page == "Shop";
+        missions.enabled = page == "Missions";
+        legacySections[0].SetActive(page == "Character" || page == "Shop" || page == "Missions");
+        legacySections[1].SetActive(page == "Character" || page == "Shop");
+        legacySections[2].SetActive(page == "Settings");
+        legacySections[3].SetActive(page == "Credits");
+        for (int i = 5; i < legacyTitles.Length; i++) legacyTitles[i].SetActive(false);
+        foreach (var go in legacyHome) go.SetActive(false);
+        backButton.gameObject.SetActive(true);
+        status.text = "OPERATIONS / " + page.ToUpperInvariant();
+        status.gameObject.SetActive(true);
+        Layout();
+        yield return null; // Allow newly enabled selectors to initialize their authored data.
+        if (portrait >= 0) characters.PreviewCharacter(portrait);
+        yield return Fade(sectionGroup, 1f);
+        SetInteraction(true);
+        IsTransitioning = false;
+        SelectFirstControl();
+    }
+
+    void ExitLegacy()
+    {
+        switch (CurrentPage)
+        {
+            case "Character": menu.TriggerCharacterUnselect(); break;
+            case "Shop": menu.TriggerShopUnselect(); break;
+            case "Missions": menu.TriggerMissionUnselect(); break;
+            case "Settings": menu.TriggerSettingsUnselect(); break;
+            case "Credits": menu.TriggerCreditUnselect(); break;
+        }
+    }
+
+    void ApplyHome()
+    {
+        CurrentPage = "Home";
+        characters.enabled = weapons.enabled = missions.enabled = false;
+        menu.enabled = false;
+        menu.SelectPage(0);
+        foreach (GameObject go in menu.canvasGO) if (go != null) go.SetActive(false);
+        foreach (GameObject go in legacySections) go.SetActive(false);
+        foreach (GameObject go in legacyTitles) go.SetActive(false);
+        foreach (GameObject go in legacyHome) go.SetActive(false);
+        sectionGroup.gameObject.SetActive(false);
+        SetHomeVisible(true);
+        backButton.gameObject.SetActive(false);
+        status.text = "OPERATIONS / STANDBY";
+        status.gameObject.SetActive(false);
+        RefreshHomeData();
+    }
+
+    void SetHomeVisible(bool visible)
+    {
+        homeScroll.gameObject.SetActive(visible);
+        if (menuBackdrop != null)
+            menuBackdrop.gameObject.SetActive(visible || CurrentPage == "Settings" || CurrentPage == "Credits");
+        // The header holds the existing live account and currency displays.
+        foreach (string name in new[] { "UsernameContainer", "CurrencyContainer", "shopButton_1", "NetworkButton", "LoginButton" })
+        {
+            Transform item = header.Find(name);
+            if (item != null) item.gameObject.SetActive(visible);
+        }
+    }
+
+    void RefreshHomeData()
+    {
+        int selected = PlayerPrefs.GetInt("SelectedCharacterIndex", 0);
+        for (int i = 0; i < selectedPortraits.Length; i++) selectedPortraits[i].SetActive(i == selected);
+        if (characterName != null) characterName.text = SelectedCharacterName();
+        string resume = MenuCampaignProgress.ResumeMission;
+        continueStatus.text = resume == null ? "NO OPERATION AVAILABLE" : resume;
+        if (featuredTitle != null) featuredTitle.text = featuredMissionScene;
+        if (featuredBody != null) featuredBody.text = featuredMissionDescription;
+    }
+
+    string SelectedCharacterName()
+    {
+        int index = PlayerPrefs.GetInt("SelectedCharacterIndex", 0);
+        return characters.characters != null && index >= 0 && index < characters.characters.Length
+            ? characters.characters[index].name : "LT. AHMED";
+    }
+
+    void Back()
+    {
+        if (dialog.activeSelf)
+        {
+            dialog.SetActive(false);
+            CurrentPage = infoReturn;
+            confirmation = null;
+            SetInteraction(true);
+            SelectFirstControl();
+            return;
+        }
+        if (CurrentPage == "Home") return;
+        flow = StartCoroutine(ReturnHome());
+    }
+
+    IEnumerator ReturnHome()
+    {
+        IsTransitioning = true;
+        SetInteraction(false);
+        yield return Fade(sectionGroup, 0f);
+        ExitLegacy();
+        ApplyHome();
+        Layout();
+        homeGroup.alpha = 0f;
+        RevealHome();
+        yield return Fade(homeGroup, 1f);
+        SetInteraction(true);
+        IsTransitioning = false;
+        SelectFirstControl();
+    }
+
+    void RevealHome()
+    {
+        homeGroup.alpha = 1f;
+        int i = 0;
+        foreach (var item in leftMenu.GetComponentsInChildren<TacticalMenuFeedback>()) item.Reveal(i++ * .045f);
+        foreach (var item in bottomCards.GetComponentsInChildren<TacticalMenuFeedback>()) item.Reveal(.14f + i++ * .025f);
+        foreach (var item in featuredMission.GetComponentsInChildren<TacticalMenuFeedback>()) item.Reveal(.2f);
+    }
+
+    IEnumerator Fade(CanvasGroup group, float target)
+    {
+        float from = group.alpha;
+        float duration = reducedMotion ? 0f : transitionDuration;
+        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        {
+            float k = t / duration;
+            group.alpha = Mathf.Lerp(from, target, k * k * (3f - 2f * k));
+            yield return null;
+        }
+        group.alpha = target;
+    }
+
+    void SetInteraction(bool enabled)
+    {
+        homeGroup.interactable = homeGroup.blocksRaycasts = enabled;
+        sectionGroup.interactable = sectionGroup.blocksRaycasts = enabled;
+        backButton.interactable = enabled;
+    }
+
+    void SelectFirstControl()
+    {
+        if (EventSystem.current == null) return;
+        Button button = dialog.activeSelf ? closeButton : CurrentPage == "Home"
+            ? leftMenu.GetComponentInChildren<Button>() : backButton;
+        EventSystem.current.SetSelectedGameObject(button != null ? button.gameObject : null);
+    }
+
+    void ShowInformation(string title, string body, Action confirm = null)
+    {
+        infoReturn = CurrentPage;
+        CurrentPage = "Information";
+        SetInteraction(false);
+        dialogTitle.text = title;
+        dialogBody.text = body;
+        confirmation = confirm;
+        confirmButton.gameObject.SetActive(confirm != null);
+        dialog.SetActive(true);
+        closeButton.Select();
+        foreach (var item in dialog.GetComponentsInChildren<TacticalMenuFeedback>()) item.Reveal(0f);
+    }
+
+    void Deploy(string mission, Action load)
+    {
+        if (string.IsNullOrEmpty(mission) || !Application.CanStreamedLevelBeLoaded(mission))
+        {
+            ShowInformation("OPERATION UNAVAILABLE", "This operation is not included in the current build. Choose an available operation from Missions.");
+            return;
+        }
+        IsDeparting = true; // Set before the first yield: repeated presses cannot load twice.
+        SetInteraction(false);
+        flow = StartCoroutine(Departure(load));
+    }
+
+    IEnumerator Departure(Action load)
+    {
+        veil.gameObject.SetActive(true);
+        yield return Fade(veil, 1f);
+        load();
+    }
+
+    void BuildFrames()
+    {
+        safeFrame = NewRect("Menu Safe Area", transform);
+        safeFrame.anchorMin = Vector2.zero; safeFrame.anchorMax = Vector2.one;
+        safeFrame.offsetMin = safeFrame.offsetMax = Vector2.zero;
+        // Move existing content without replacing any scene object references.
+        var children = new Transform[transform.childCount];
+        for (int i = 0; i < children.Length; i++) children[i] = transform.GetChild(i);
+        foreach (var child in children)
+            if (child != safeFrame && child is RectTransform && child.GetComponent<CanvasGroup>() == null &&
+                (child == header || child == leftMenu || child == bottomCards || child == featuredMission ||
+                 Array.Exists(legacySections, x => x != null && x.transform == child))) child.SetParent(safeFrame, false);
+        var viewport = NewRect("Home Viewport", safeFrame);
+        Stretch(viewport);
+        viewport.gameObject.AddComponent<RectMask2D>();
+        homeGroup = viewport.gameObject.AddComponent<CanvasGroup>();
+        homeScroll = viewport.gameObject.AddComponent<ScrollRect>();
+        homeContent = NewRect("Home Content", viewport);
+        homeScroll.viewport = viewport; homeScroll.content = homeContent;
+        homeScroll.horizontal = false; homeScroll.movementType = ScrollRect.MovementType.Clamped;
+        homeScroll.scrollSensitivity = 45f;
+        leftMenu.SetParent(homeContent, false); bottomCards.SetParent(homeContent, false); featuredMission.SetParent(homeContent, false);
+        var sections = NewRect("Legacy Sections", safeFrame); Stretch(sections);
+        sectionGroup = sections.gameObject.AddComponent<CanvasGroup>();
+        foreach (var go in legacySections) go.transform.SetParent(sections, false);
+        // Keep existing heading/back objects in this group so they fade with their page.
+        foreach (var go in legacyTitles) go.transform.SetParent(sections, false);
+        header.SetAsLastSibling();
+    }
+
+    void BuildChrome()
+    {
+        if (characterName == null)
+        {
+            Transform name = bottomCards.Find("CharacterSelect/characterName");
+            if (name != null)
+            {
+                var oldLabel = name.GetComponent<Graphic>();
+                if (oldLabel != null) oldLabel.enabled = false;
+                characterName = Text("Equipped Operative", name, "", 28f);
+                Stretch(characterName.rectTransform);
+            }
+        }
+        status = Text("Menu Status", safeFrame, "OPERATIONS / STANDBY", 22f);
+        status.color = new Color(.67f, .7f, .65f);
+        backButton = Control("Back to Operations", safeFrame, "‹  OPERATIONS", () => OnAction("Back"));
+        RectTransform continueButton = (RectTransform)leftMenu.Find("ContinueButton");
+        var backing = NewRect("Live Mission Status", continueButton);
+        backing.anchorMin = new Vector2(.2f, .06f); backing.anchorMax = new Vector2(.87f, .4f);
+        backing.offsetMin = backing.offsetMax = Vector2.zero;
+        backing.gameObject.AddComponent<Image>().color = new Color(.025f, .028f, .026f, .97f);
+        continueStatus = Text("Resume Mission", backing, "", 14f); Stretch(continueStatus.rectTransform);
+        continueStatus.alignment = TextAlignmentOptions.MidlineLeft;
+        continueStatus.color = new Color(.7f, .72f, .67f); continueStatus.raycastTarget = false;
+        dialog = NewRect("Operations Brief", safeFrame).gameObject;
+        Stretch((RectTransform)dialog.transform);
+        dialog.AddComponent<Image>().color = new Color(0f, 0f, 0f, .82f);
+        var box = NewRect("Brief Panel", dialog.transform);
+        Place(box, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(900f, 440f));
+        box.gameObject.AddComponent<Image>().color = new Color(.035f, .045f, .04f, 1f);
+        var rail = NewRect("Signal Rail", box);
+        Place(rail, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(900f, 4f));
+        rail.anchorMax = Vector2.one; rail.sizeDelta = new Vector2(0f, 4f);
+        rail.gameObject.AddComponent<Image>().color = new Color(1f, .8f, .13f);
+        dialogTitle = Text("Brief Title", box, "", 38f);
+        Place(dialogTitle.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -34f), new Vector2(820f, 60f));
+        dialogTitle.color = new Color(1f, .8f, .13f);
+        dialogBody = Text("Brief Body", box, "", 31f);
+        Place(dialogBody.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -110f), new Vector2(820f, 200f));
+        closeButton = Control("Close Brief", box, "BACK", () => OnAction("Close"));
+        Place((RectTransform)closeButton.transform, Vector2.zero, Vector2.zero, new Vector2(40f, 32f), new Vector2(270f, 76f));
+        confirmButton = Control("Confirm Brief", box, "CONFIRM", () => { var action = confirmation; dialog.SetActive(false); action?.Invoke(); });
+        Place((RectTransform)confirmButton.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 32f), new Vector2(270f, 76f));
+        dialog.SetActive(false);
+        var blackout = NewRect("Deployment Fade", transform); Stretch(blackout);
+        blackout.gameObject.AddComponent<Image>().color = Color.black;
+        veil = blackout.gameObject.AddComponent<CanvasGroup>(); veil.alpha = 0f;
+        blackout.gameObject.SetActive(false);
+    }
+
+    void Layout()
+    {
+        MenuResponsiveLayout.Apply(this, safeFrame, homeScroll, homeContent, leftMenu,
+            bottomCards, featuredMission, header, settingsPanel, status.rectTransform, (RectTransform)backButton.transform,
+            dialog.transform.GetChild(0) as RectTransform, ref previousSize, ref previousSafeArea);
+        MenuResponsiveLayout.CoverBackground(menuBackdrop, ((RectTransform)transform).rect.size);
+        for (int i = 0; i < 5 && i < legacyTitles.Length; i++)
+        {
+            var title = (RectTransform)legacyTitles[i].transform;
+            Place(title, new Vector2(.5f, 1f), new Vector2(.5f, 1f), new Vector2(0f, -130f), title.sizeDelta);
+            title.localScale = Vector3.one * Mathf.Min(1f, (safeFrame.rect.width - 80f) / Mathf.Max(1f, title.sizeDelta.x));
+        }
+    }
+
+    public static RectTransform NewRect(string name, Transform parent)
+    {
+        var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+        rect.gameObject.layer = parent.gameObject.layer;
+        rect.SetParent(parent, false); return rect;
+    }
+    public static void Stretch(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+    }
+    public static void Place(RectTransform rect, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
+    {
+        rect.anchorMin = rect.anchorMax = anchor; rect.pivot = pivot;
+        rect.anchoredPosition = position; rect.sizeDelta = size;
+    }
+    TMP_Text Text(string name, Transform parent, string text, float size)
+    {
+        var label = NewRect(name, parent).gameObject.AddComponent<TextMeshProUGUI>();
+        if (font != null) label.font = font;
+        label.text = text; label.fontSize = size; label.enableAutoSizing = true;
+        label.fontSizeMin = size * .65f; label.fontSizeMax = size;
+        label.color = new Color(.9f, .92f, .88f); label.raycastTarget = false;
+        return label;
+    }
+    Button Control(string name, Transform parent, string text, UnityEngine.Events.UnityAction action)
+    {
+        var rect = NewRect(name, parent);
+        rect.gameObject.AddComponent<Image>().color = new Color(.12f, .15f, .12f, 1f);
+        var button = rect.gameObject.AddComponent<Button>(); button.onClick.AddListener(action);
+        var label = Text("Label", rect, text, 28f); Stretch(label.rectTransform);
+        label.alignment = TextAlignmentOptions.Center;
+        return button;
+    }
+    void OnDisable()
+    {
+        if (flow != null) StopCoroutine(flow);
+        IsTransitioning = false;
+    }
 }

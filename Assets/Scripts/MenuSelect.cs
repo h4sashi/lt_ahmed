@@ -106,7 +106,8 @@ public class MenuSelect : MonoBehaviour
 
     public void Play()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
+        string mission = MenuCampaignProgress.FirstMission;
+        if (!string.IsNullOrEmpty(mission)) SceneManager.LoadScene(mission);
     }
 
     public void LoadZDomain()
@@ -197,6 +198,12 @@ public class MenuSelect : MonoBehaviour
         UpdateCamera();
     }
 
+    public void SelectPage(int index)
+    {
+        currentIndex = Mathf.Clamp(index, 0, Mathf.Max(0, virtualCameras.Length - 1));
+        UpdateCamera();
+    }
+
     public void OnLeftButton()
     {
         currentIndex--;
@@ -212,7 +219,7 @@ public class MenuSelect : MonoBehaviour
         for (int i = 0; i < virtualCameras.Length; i++)
         {
             virtualCameras[i].gameObject.SetActive(i == currentIndex);
-            canvasGO[i].gameObject.SetActive(i == currentIndex);
+            if (i < canvasGO.Length && canvasGO[i] != null) canvasGO[i].SetActive(i == currentIndex);
             if (currentIndex == 0)
             {
                 playButton.onClick.RemoveAllListeners();
@@ -306,6 +313,11 @@ public class MenuSelect : MonoBehaviour
     void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)

@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using UnityEngine.EventSystems;
 
 [System.Serializable]
 public class Character
@@ -30,6 +31,14 @@ public class CharacterSelector : MonoBehaviour
     public GameObject selectButton;
 
     private bool[] purchasedCharacters;
+    private bool swipeStarted;
+
+    public void PreviewCharacter(int index)
+    {
+        if (characters == null || characters.Length == 0) return;
+        currentIndex = Mathf.Clamp(index, 0, characters.Length - 1);
+        UpdateCharacter();
+    }
 
 
     // Rotation speeds for each axis
@@ -86,7 +95,7 @@ public class CharacterSelector : MonoBehaviour
 
             LoadPurchasedCharacters();
 
-            purchasedCharacters[11] = true;
+            if (purchasedCharacters.Length > 11) purchasedCharacters[11] = true;
             SavePurchasedCharacters();
         }
 
@@ -113,7 +122,7 @@ public class CharacterSelector : MonoBehaviour
 
     void OnDestroy()
     {
-        CurrencyManager.Instance.OnCurrencyChanged -= UpdateCurrencyDisplay;
+        if (CurrencyManager.Instance != null) CurrencyManager.Instance.OnCurrencyChanged -= UpdateCurrencyDisplay;
     }
 
     void Update()
@@ -291,20 +300,26 @@ public class CharacterSelector : MonoBehaviour
             Touch touch = Input.GetTouch(0);
             if (touch.phase == TouchPhase.Began)
             {
+                swipeStarted = EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject(touch.fingerId);
                 startTouchPosition = touch.position;
             }
             else if (touch.phase == TouchPhase.Ended)
             {
+                if (!swipeStarted) return;
+                swipeStarted = false;
                 endTouchPosition = touch.position;
                 DetectSwipe();
             }
         }
         else if (Input.GetMouseButtonDown(0))
         {
+            swipeStarted = EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject();
             startTouchPosition = Input.mousePosition;
         }
         else if (Input.GetMouseButtonUp(0))
         {
+            if (!swipeStarted) return;
+            swipeStarted = false;
             endTouchPosition = (Vector2)Input.mousePosition;
             DetectSwipe();
         }
@@ -328,4 +343,6 @@ public class CharacterSelector : MonoBehaviour
             }
         }
     }
+
+    void OnDisable() => swipeStarted = false;
 }
