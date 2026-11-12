@@ -1,0 +1,283 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+public static class CharacterSelectionValidation
+{
+    static readonly Stack<IEnumerator> routines = new Stack<IEnumerator>();
+    static readonly List<Action> restore = new List<Action>();
+    static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+    static NewMenuManager menu;
+    static CharacterSelectionScreen screen;
+    static CharacterSelector selector;
+    static GameObject fixture;
+    static Camera camera;
+    static Canvas canvas;
+    static RenderTexture target;
+    static string error;
+    static int checks;
+    static double deadline;
+    static T Get<T>(object obj, string name) => (T)obj.GetType().GetField(name, Private).GetValue(obj);
+    static void Check(bool ok, string message) { if (!ok) throw new Exception(message); checks++; Debug.Log("PASS: " + message); }
+    static IEnumerator Wait(float seconds) { float end = Time.realtimeSinceStartup + seconds; while (Time.realtimeSinceStartup < end) yield return null; }
+    static IEnumerator Settled()
+    {
+        yield return Wait(.7f);
+        float end = Time.realtimeSinceStartup + 8;
+        while(menu.IsTransitioning && Time.realtimeSinceStartup < end) yield return null;
+        yield return null;
+    }
+    static void SaveInt(string key,int value)
+    {
+        bool exists = PlayerPrefs.HasKey(key); int old = PlayerPrefs.GetInt(key);
+        restore.Add(() => { if (exists) PlayerPrefs.SetInt(key, old); else PlayerPrefs.DeleteKey(key); }); PlayerPrefs.SetInt(key,value);
+    }
+    public static void Run()
+    {
+        CharacterSelectionSetup.WriteFixture();
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        SaveInt("PlayerCurrency",3000); SaveInt("SelectedCharacterIndex",0);
+        for (int i=0; i<12; i++) SaveInt("CharacterPurchased_"+i,i==0?1:0);
+        Application.logMessageReceived += (message,stack,type) => { if(type==LogType.Error || type==LogType.Exception || type==LogType.Assert) error=message+"\n"+stack; };
+        EditorSettings.enterPlayModeOptionsEnabled=true;
+        EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;
+        deadline=EditorApplication.timeSinceStartup+160;
+        routines.Push(Tests()); EditorApplication.update+=Tick; EditorApplication.isPlaying=true;
+    }
+    static void Tick()
+    {
+        if(!EditorApplication.isPlaying)return;
+        try
+        {
+            if(error!=null)throw new Exception(error);
+            if(EditorApplication.timeSinceStartup>deadline)throw new Exception("Timed out");
+            while(routines.Count>0)
+            {
+                var current=routines.Peek();
+                if(!current.MoveNext()){routines.Pop();continue;}
+                if(current.Current is IEnumerator nested){routines.Push(nested);continue;}
+                return;
+            }
+            Finish(0,"PASS: "+checks+" native character selection checks");
+        }
+        catch(Exception e){Finish(1,"FAIL: "+e);}
+    }
+    static void Finish(int code,string message)
+    {
+        foreach(var action in restore)action(); PlayerPrefs.Save(); Time.timeScale=1;
+        File.WriteAllText("/private/tmp/lt-ahmed-character-result.txt",message+"\n");
+        EditorApplication.update-=Tick; EditorApplication.Exit(code);
+    }
+    static void Size(int w,int h)
+    {
+        if(target!=null){camera.targetTexture=null;Object.DestroyImmediate(target);}
+        target=new RenderTexture(w,h,24);camera.targetTexture=target;
+        Canvas.ForceUpdateCanvases(); typeof(NewMenuManager).GetMethod("Layout",Private).Invoke(menu,null);
+        Canvas.ForceUpdateCanvases();screen.Layout();Canvas.ForceUpdateCanvases();
+    }
+    static void Capture(string name)
+    {
+        Canvas.ForceUpdateCanvases();RenderModel();camera.Render(); var old=RenderTexture.active;RenderTexture.active=target;
+        var image=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+        image.ReadPixels(new Rect(0,0,target.width,target.height),0,0);image.Apply();
+        File.WriteAllBytes("/private/tmp/lt-ahmed-character-"+name+".png",image.EncodeToPNG());
+        RenderTexture.active=old;Object.DestroyImmediate(image);
+    }
+    static void RenderModel()
+    {
+        // Batch mode has no continuously repainting Game view.
+        var preview=Get<CharacterModelPreview>(screen,"modelPreview");
+        if(preview!=null)
+        {
+            var previewCamera=Get<Camera>(preview,"camera");
+            if(previewCamera!=null && previewCamera.enabled) previewCamera.Render();
+        }
+    }
+    static void Click(Button button)
+    {
+        var rect=(RectTransform)button.transform;
+        var point=RectTransformUtility.WorldToScreenPoint(camera,rect.TransformPoint(rect.rect.center));
+        var pointer=new PointerEventData(EventSystem.current){position=point,button=PointerEventData.InputButton.Left};
+        var hits=new List<RaycastResult>();EventSystem.current.RaycastAll(pointer,hits);
+        Check(hits.Count>0 && hits[0].gameObject.GetComponentInParent<Button>()==button,button.name+" receives pointer clicks at "+point+", hits="+string.Join(",",hits.Take(4).Select(h=>h.gameObject.name))+", scroll="+screen.Roster.content.anchoredPosition);
+        ExecuteEvents.ExecuteHierarchy(hits[0].gameObject,pointer,ExecuteEvents.pointerClickHandler);
+    }
+    static bool Inside(RectTransform child,RectTransform parent)
+    {
+        var points=new Vector3[4];child.GetWorldCorners(points);
+        return points.All(p=>{var v=parent.InverseTransformPoint(p);return parent.rect.xMin-1<=v.x&&v.x<=parent.rect.xMax+1&&parent.rect.yMin-1<=v.y&&v.y<=parent.rect.yMax+1;});
+    }
+    static void CheckLiveModel(int index)
+    {
+        var character = selector.characters[index];
+        var image = Get<RawImage>(screen,"modelImage");
+        var texture = image.texture as RenderTexture;
+        Check(image.gameObject.activeInHierarchy && texture != null && texture.IsCreated(), character.name+" has a live render texture");
+        var body = character.character.GetComponent<SkinnedMeshRenderer>();
+        Check(body != null && body.sharedMesh != null && body.gameObject.activeInHierarchy && body.gameObject.layer == 30, character.name+" uses the authored skinned body");
+        var selected = new HashSet<GameObject>(character.extraItems.Concat(new[]{character.character}));
+        Check(selector.characters.SelectMany(c=>c.extraItems.Concat(new[]{c.character})).Distinct().All(go=>go.activeSelf == selected.Contains(go)), character.name+" activates exactly the configured body and accessories");
+        Check(character.extraItems.SelectMany(go=>go.GetComponentsInChildren<Renderer>()).All(r=>r.gameObject.layer==30), character.name+" accessories share the preview render layer");
+        Check(selector.characterParent.GetComponentsInChildren<Renderer>().Where(r=>r.enabled).All(r=>r.gameObject.layer==30), character.name+" includes active shared equipment from the rig");
+        var previewCamera=Get<Camera>(Get<CharacterModelPreview>(screen,"modelPreview"),"camera");
+        var head=body.bones.First(b=>b!=null && b.name=="Head");
+        var neck=body.bones.First(b=>b!=null && b.name=="Neck");
+        var headPoint=previewCamera.WorldToViewportPoint(head.position);
+        var neckPoint=previewCamera.WorldToViewportPoint(neck.position);
+        var hips=body.bones.First(b=>b!=null && b.name=="Hips");
+        Check(headPoint.x>.2f && headPoint.x<.8f && headPoint.y>.35f && headPoint.y<.9f && neckPoint.y>0 && previewCamera.WorldToViewportPoint(hips.position).y<0, character.name+" fills a head-and-shoulders portrait with the lower body outside the frame");
+        RenderModel();
+        var previous = RenderTexture.active; RenderTexture.active = texture;
+        var pixels = new Texture2D(texture.width,texture.height,TextureFormat.RGBA32,false);
+        pixels.ReadPixels(new Rect(0,0,texture.width,texture.height),0,0);pixels.Apply();
+        var colors = pixels.GetPixels32();
+        RenderTexture.active=previous;
+        Check(colors.Count(c=>c.a>200)>500 && colors[colors.Length-texture.width].a==0 && colors[colors.Length-1].a==0, character.name+" renders visible geometry with transparent space above the shoulders");
+        Check(colors.Count(c=>c.r>200 && c.b>200 && c.g<40 && c.a>200)<100, character.name+" renders without missing shader magenta");
+        Object.DestroyImmediate(pixels);
+    }
+    static IEnumerator CheckPreviewSettings()
+    {
+        var settings=Get<CharacterModelPreview.Settings>(screen,"previewSettings");
+        string original=JsonUtility.ToJson(settings);
+        restore.Add(()=>JsonUtility.FromJsonOverwrite(original,settings));
+        var preview=Get<CharacterModelPreview>(screen,"modelPreview");
+        var previewCamera=Get<Camera>(preview,"camera");
+        var keyLight=Get<Light>(preview,"light");
+        float originalSize=previewCamera.orthographicSize;
+        settings.zoom=1.25f;
+        settings.portraitOffset=new Vector2(.04f,.03f);
+        settings.lightEnabled=false;
+        yield return Wait(.1f);
+        // The helmet bounds also move slightly with the live idle animation.
+        Check(Mathf.Abs(previewCamera.orthographicSize-originalSize/1.25f)<originalSize*.05f,"Inspector zoom changes the live portrait scale (before="+originalSize+", after="+previewCamera.orthographicSize+")");
+        var head=selector.characters[0].character.GetComponent<SkinnedMeshRenderer>().bones.First(b=>b!=null&&b.name=="Head");
+        Check(previewCamera.WorldToViewportPoint(head.position).x>.5f,"Positive portrait X offset moves the character right");
+        Check(!keyLight.enabled,"Inspector can disable the preview key light");
+        Quaternion oldRotation=previewCamera.transform.rotation;
+        settings.cameraYaw=12;settings.cameraPitch=5;
+        settings.lightEnabled=true;settings.lightIntensity=2.2f;settings.lightColor=Color.white;
+        settings.lightAngles=new Vector3(15,20,0);settings.lightShadows=LightShadows.Hard;settings.shadowStrength=.35f;
+        yield return Wait(.1f);
+        Check(Quaternion.Angle(oldRotation,previewCamera.transform.rotation)>5,"Inspector camera angles update the live view");
+        Check(keyLight.enabled&&Mathf.Approximately(keyLight.intensity,2.2f)&&keyLight.color==Color.white&&keyLight.shadows==LightShadows.Hard&&Mathf.Approximately(keyLight.shadowStrength,.35f),"Inspector intensity, color and shadow controls update the preview light");
+        Check(Quaternion.Angle(keyLight.transform.rotation,previewCamera.transform.rotation*Quaternion.Euler(settings.lightAngles))<.01f,"Inspector light angles are applied relative to the camera");
+        JsonUtility.FromJsonOverwrite(original,settings);yield return Wait(.1f);
+    }
+    static IEnumerator Tests()
+    {
+        yield return null;
+        fixture=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Fixtures/TacticalMenu.prefab"));
+        menu=fixture.GetComponentInChildren<NewMenuManager>(true); selector=Get<CharacterSelector>(menu,"characters");
+        screen=Get<CharacterSelectionScreen>(menu,"characterScreen");
+        if(screen!=null) Object.DestroyImmediate(screen.gameObject);
+        screen=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Fixtures/CharacterSelection.prefab"),menu.transform).GetComponent<CharacterSelectionScreen>();
+        var serialized=new SerializedObject(menu);serialized.FindProperty("characterScreen").objectReferenceValue=screen;serialized.ApplyModifiedPropertiesWithoutUndo();
+        Check(fixture.GetComponentsInChildren<Transform>(true).All(t=>GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject)==0),"Authored scene and screen contain no missing scripts");
+        fixture.SetActive(true);yield return Wait(.6f);
+        var originalLayers=selector.characterParent.GetComponentsInChildren<Renderer>(true).ToDictionary(r=>r.gameObject,r=>r.gameObject.layer);
+        var animator=selector.characterParent.GetComponent<Animator>();
+        var originalCulling=animator.cullingMode;
+        camera=new GameObject("Character UI Validation Camera",typeof(Camera)).GetComponent<Camera>();camera.orthographic=true;camera.cullingMask=1<<5;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.black;
+        canvas=menu.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;
+        Size(1672,941);
+        Check(menu.CurrentPage=="Home"&&!screen.gameObject.activeInHierarchy,"Home remains the initial menu");
+        menu.OnAction("Character");yield return Settled();
+        Check(menu.CurrentPage=="Character"&&screen.gameObject.activeInHierarchy&&selector.PresentationOwnsInput,"Character action opens the native screen and grants it input: page="+menu.CurrentPage+", active="+screen.gameObject.activeInHierarchy+", owns="+selector.PresentationOwnsInput+", transition="+menu.IsTransitioning+", reference="+(Get<CharacterSelectionScreen>(menu,"characterScreen")==screen));
+        Check(screen.VisibleCount==12&&selector.CurrentIndex==0&&!screen.SelectControl.interactable,"All twelve operatives load with Ahmed selected");
+        Check(!Get<Button>(menu,"backButton").gameObject.activeSelf&&!Get<RectTransform>(menu,"header").gameObject.activeSelf,"Legacy chrome is hidden on character selection");
+        Check(screen.GetComponentsInChildren<RawImage>(true).Where(g=>g.name!="Live Operative Preview").All(g=>g.texture!=null&&g.uvRect.width>0&&g.uvRect.height>0),"All supplied atlas graphics have valid serialized textures and crops");
+        Capture("1672x941");
+        Check(Get<RawImage>(screen,"hero")==null || !Get<RawImage>(screen,"hero").gameObject.activeSelf,"The central illustration is retired for Ahmed too");
+        Check(screen.transform.Find("Character Select Reference Frame/Midnight Outpost").GetComponent<RawImage>().texture==screen.backdrop,"The original outpost image remains behind the model");
+        for(int i=0;i<selector.characters.Length;i++)
+        {
+            screen.Preview(i);yield return Wait(.2f);CheckLiveModel(i);
+            if(i==0 || i==4 || i==10) Capture("model-"+i);
+        }
+        screen.Preview(0);yield return null;
+        int originalQuality=QualitySettings.GetQualityLevel();
+        restore.Add(()=>QualitySettings.SetQualityLevel(originalQuality,true));
+        for(int quality=0;quality<QualitySettings.names.Length;quality++)
+        {
+            QualitySettings.SetQualityLevel(quality,true);yield return Wait(.2f);
+            CheckLiveModel(0);
+            Check(true,"Live preview works with "+QualitySettings.names[quality]+" quality");
+        }
+        QualitySettings.SetQualityLevel(originalQuality,true);yield return null;
+        yield return CheckPreviewSettings();
+        var tabs=Get<Button[]>(screen,"tabs");
+        for(int i=1;i<4;i++)
+        {
+            Click(tabs[i]);yield return null;
+            Check(screen.ActiveFilter==i&&screen.VisibleCount>0&&screen.VisibleCount<12,"Role filter "+i+" displays the matching roster");
+        }
+        Click(tabs[0]);Canvas.ForceUpdateCanvases();yield return Wait(.2f);
+        var rows=Get<CharacterSelectionScreen.RosterRow[]>(screen,"rows");
+        Click(rows[1].button);yield return null;
+        Check(selector.CurrentIndex==1&&PlayerPrefs.GetInt("SelectedCharacterIndex")==0&&CurrencyManager.Instance.CurrentCurrency==3000,"Previewing a locked operative does not equip or spend credits");
+        selector.SaveSelectedCharacter();Check(PlayerPrefs.GetInt("SelectedCharacterIndex")==0,"Locked operatives cannot be equipped through the selector API");
+        Click(screen.SelectControl);yield return null;
+        Check(selector.IsPurchased(1)&&PlayerPrefs.GetInt("SelectedCharacterIndex")==1&&CurrencyManager.Instance.CurrentCurrency==2200,"Unlock purchases once and persists the selected operative");
+        selector.OnPurchaseButton();Check(CurrencyManager.Instance.CurrentCurrency==2200,"Repeated purchase cannot charge an owned operative");
+        screen.Roster.verticalNormalizedPosition=0;Canvas.ForceUpdateCanvases();yield return null;
+        Click(rows[10].button);yield return null;
+        Click(screen.SelectControl);yield return null;
+        Check(!selector.IsPurchased(10)&&PlayerPrefs.GetInt("SelectedCharacterIndex")==1&&CurrencyManager.Instance.CurrentCurrency==2200,"Insufficient funds preserve currency, ownership and equipped character");
+        Check(Get<TMPro.TMP_Text>(screen,"notice").text.Contains("INSUFFICIENT"),"Failed purchase shows visible feedback");
+        screen.Preview(0);screen.Roster.verticalNormalizedPosition=1;yield return null;
+        Click(screen.SelectControl);yield return null;
+        Check(PlayerPrefs.GetInt("SelectedCharacterIndex")==0&&CurrencyManager.Instance.CurrentCurrency==2200,"An owned operative equips without another charge");
+        for(int i=0;i<3;i++){Click(Get<Button[]>(screen,"skills")[i]);Check(!string.IsNullOrEmpty(Get<TMPro.TMP_Text>(screen,"notice").text),"Skill "+i+" reveals its fieldcraft note");}
+        Get<TMPro.TMP_Text>(screen,"notice").text="";
+        foreach(var size in new[]{new Vector2Int(1280,720),new Vector2Int(1920,1080),new Vector2Int(2340,1080),new Vector2Int(1024,768),new Vector2Int(900,1600)})
+        {
+            Size(size.x,size.y);yield return Wait(.1f);
+            var frame=Get<RectTransform>(screen,"frame");
+            Check(Inside(frame,(RectTransform)screen.transform)&&Inside(Get<RectTransform>(screen,"detailPanel"),frame),size+" keeps roster, dossier and controls inside the screen");
+            Capture(size.x+"x"+size.y);
+        }
+        Size(1672,941);Click(Get<Button>(screen,"back"));yield return Settled();
+        Check(menu.CurrentPage=="Home"&&!screen.gameObject.activeInHierarchy&&!selector.PresentationOwnsInput,"Back restores home and releases character UI input");
+        Check(originalLayers.All(pair=>pair.Key.layer==pair.Value) && animator.cullingMode==originalCulling,"Leaving restores all body/accessory layers and shared rig culling");
+        Check(Get<RawImage>(screen,"modelImage").texture==null,"Leaving clears the displayed render texture");
+        menu.OnAction("Character1");yield return Settled();
+        Check(selector.CurrentIndex==1&&screen.gameObject.activeInHierarchy,"Home portrait shortcuts open the matching dossier");
+        Click(Get<Button>(screen,"shop"));yield return Settled();
+        Check(menu.CurrentPage=="Shop"&&!screen.gameObject.activeInHierarchy,"Character shop shortcut opens the existing shop");
+        menu.OnAction("Back");yield return Settled();menu.OnAction("Character");yield return Settled();
+        Check(selector.CurrentIndex==0,"Reopening character selection restores the equipped operative");
+        Click(Get<Button>(screen,"settings"));yield return Settled();
+        Check(menu.CurrentPage=="Settings"&&!screen.gameObject.activeInHierarchy,"Character settings shortcut opens existing settings");
+        menu.OnAction("Back");yield return Settled();
+        Check(menu.CurrentPage=="Home"&&Get<RectTransform>(menu,"header").gameObject.activeSelf,"Settings returns to the intact home menu");
+        menu.OnAction("Character1");yield return Settled();
+        CheckLiveModel(1);
+        menu.OnAction("Back");yield return Settled();
+        Check(originalLayers.All(pair=>pair.Key.layer==pair.Value),"Repeated visits restore the model render layers");
+        var activationRoot=new GameObject("Saved selection activation check");activationRoot.SetActive(false);
+        var activator=activationRoot.AddComponent<CharacterActivator>();activator.characters=new Character[12];
+        for(int i=0;i<12;i++)
+        {
+            var body=new GameObject("Body "+i);body.transform.SetParent(activationRoot.transform);
+            var accessory=new GameObject("Accessory "+i);accessory.transform.SetParent(activationRoot.transform);
+            activator.characters[i]=new Character{character=body,extraItems=new[]{accessory}};
+        }
+        foreach(int saved in new[]{0,1,7,11})
+        {
+            PlayerPrefs.SetInt("SelectedCharacterIndex",saved);
+            typeof(CharacterActivator).GetMethod("LoadAndActivateCharacter",Private).Invoke(activator,null);
+            Check(activator.characters.Select((c,i)=>c.character.activeSelf==(i==saved)&&c.extraItems[0].activeSelf==(i==saved)).All(v=>v),"Gameplay activates saved operative "+saved+" and their accessories");
+        }
+        Object.Destroy(activationRoot);
+    }
+}

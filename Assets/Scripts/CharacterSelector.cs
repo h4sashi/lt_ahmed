@@ -32,10 +32,21 @@ public class CharacterSelector : MonoBehaviour
 
     private bool[] purchasedCharacters;
     private bool swipeStarted;
+    private bool initialized;
+    public int CurrentIndex => currentIndex;
+    public bool PresentationOwnsInput { get; set; }
+    public event System.Action Changed;
+
+    public bool IsPurchased(int index)
+    {
+        return characters != null && index >= 0 && index < characters.Length &&
+            (index == 0 || index == 11 || PlayerPrefs.GetInt($"CharacterPurchased_{index}", 0) == 1);
+    }
 
     public void PreviewCharacter(int index)
     {
         if (characters == null || characters.Length == 0) return;
+        EnsureInitialized();
         currentIndex = Mathf.Clamp(index, 0, characters.Length - 1);
         UpdateCharacter();
     }
@@ -58,66 +69,24 @@ public class CharacterSelector : MonoBehaviour
         _characterParent.transform.Rotate(rotationX, rotationY, rotationZ);
     }
 
-    void Start()
+    void Start() => EnsureInitialized();
+
+    void EnsureInitialized()
     {
-        if (characters == null || characters.Length == 0)
-        {
-            Debug.LogError("No characters assigned in the inspector.");
-            return;
-        }
-
-        // Disable all characters and their extra items
-        for (int i = 0; i < characters.Length; i++)
-        {
-            if (characters[i].character != null)
-            {
-                characters[i].character.SetActive(false);
-            }
-            else
-            {
-                Debug.LogError($"Character at index {i} is not assigned.");
-            }
-
-            if (characters[i].extraItems != null)
-            {
-                foreach (GameObject item in characters[i].extraItems)
-                {
-                    if (item != null)
-                    {
-                        item.SetActive(false);
-                    }
-                    else
-                    {
-                        Debug.LogError($"Extra item at index {i} is not assigned.");
-                    }
-                }
-            }
-
-            LoadPurchasedCharacters();
-
-            if (purchasedCharacters.Length > 11) purchasedCharacters[11] = true;
-            SavePurchasedCharacters();
-        }
-
-
-
-        // Load purchased characters from PlayerPrefs
+        if (initialized || characters == null || characters.Length == 0) return;
+        initialized = true;
         LoadPurchasedCharacters();
-
-        // Ensure the first character is always unlocked
         purchasedCharacters[0] = true;
-
-        UpdateCurrencyDisplay(CurrencyManager.Instance.CurrentCurrency);
-
-        UpdatePurchaseUI();
-
-        CurrencyManager.Instance.OnCurrencyChanged += UpdateCurrencyDisplay;
-
-
-
-        // Enable the first character and their extra items, and update UI texts
-        EnableCharacter(0);
-        UpdateUI(0);
+        if (purchasedCharacters.Length > 11) purchasedCharacters[11] = true;
+        SavePurchasedCharacters();
+        currentIndex = Mathf.Clamp(PlayerPrefs.GetInt("SelectedCharacterIndex", 0), 0, characters.Length - 1);
+        if (!IsPurchased(currentIndex)) currentIndex = 0;
+        if (CurrencyManager.Instance != null)
+        {
+            UpdateCurrencyDisplay(CurrencyManager.Instance.CurrentCurrency);
+            CurrencyManager.Instance.OnCurrencyChanged += UpdateCurrencyDisplay;
+        }
+        UpdateCharacter();
     }
 
     void OnDestroy()
@@ -127,19 +96,24 @@ public class CharacterSelector : MonoBehaviour
 
     void Update()
     {
+        if (PresentationOwnsInput) return;
         HandleSwipe();
-        RotateCharacter(characterParent);
+        if (characterParent != null) RotateCharacter(characterParent);
 
     }
 
     public void OnRightButton()
     {
+        if (characters == null || characters.Length == 0) return;
+        EnsureInitialized();
         currentIndex = (currentIndex + 1) % characters.Length;
         UpdateCharacter();
     }
 
     public void OnLeftButton()
     {
+        if (characters == null || characters.Length == 0) return;
+        EnsureInitialized();
         currentIndex = (currentIndex - 1 + characters.Length) % characters.Length;
         UpdateCharacter();
     }
@@ -172,13 +146,14 @@ public class CharacterSelector : MonoBehaviour
         EnableCharacter(currentIndex);
         UpdateUI(currentIndex);
         UpdatePurchaseUI();
+        Changed?.Invoke();
     }
 
     void UpdatePurchaseUI()
     {
         bool isPurchased = purchasedCharacters[currentIndex];
-        purchaseButton.SetActive(!isPurchased);
-        selectButton.SetActive(isPurchased);
+        if (purchaseButton != null) purchaseButton.SetActive(!isPurchased);
+        if (selectButton != null) selectButton.SetActive(isPurchased);
     }
 
     void UpdateCurrencyDisplay(int newAmount)
@@ -209,24 +184,21 @@ public class CharacterSelector : MonoBehaviour
         PlayerPrefs.Save();
     }
 
-    public void OnPurchaseButton()
+    public void OnPurchaseButton() => TryPurchaseCurrent();
+
+    public bool TryPurchaseCurrent()
     {
+        EnsureInitialized();
+        if (characters == null || characters.Length == 0) return false;
+        if (IsPurchased(currentIndex)) return true;
         Character currentCharacter = characters[currentIndex];
-        if (CurrencyManager.Instance.TryPurchase(currentCharacter.price))
-        {
-            purchasedCharacters[currentIndex] = true;
-            SavePurchasedCharacters(); // Save the purchased status
-
-            Debug.Log($"Purchased character: {currentCharacter.name}");
-            UpdatePurchaseUI();
-        }
-        else
-        {
-            Debug.Log("Not enough currency to purchase this character.");
-        }
+        if (CurrencyManager.Instance == null || !CurrencyManager.Instance.TryPurchase(currentCharacter.price)) return false;
+        purchasedCharacters[currentIndex] = true;
+        SavePurchasedCharacters();
+        UpdatePurchaseUI();
+        Changed?.Invoke();
+        return true;
     }
-
-
 
     void EnableCharacter(int index)
     {
@@ -251,9 +223,11 @@ public class CharacterSelector : MonoBehaviour
 
     public void SaveSelectedCharacter()
     {
+        EnsureInitialized();
+        if (!IsPurchased(currentIndex)) return;
         PlayerPrefs.SetInt("SelectedCharacterIndex", currentIndex);
         PlayerPrefs.Save();
-        Debug.Log($"Saved character index: {currentIndex}");
+        Changed?.Invoke();
     }
 
     // Add this method to be called when you want to save the character

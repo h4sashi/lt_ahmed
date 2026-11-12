@@ -12,6 +12,7 @@ public class NewMenuManager : MonoBehaviour
 {
     [SerializeField] MenuSelect menu;
     [SerializeField] CharacterSelector characters;
+    [SerializeField] CharacterSelectionScreen characterScreen;
     [SerializeField] WeaponSelector weapons;
     [SerializeField] MissionSelector missions;
     [SerializeField] RectTransform leftMenu, bottomCards, featuredMission, header;
@@ -155,18 +156,21 @@ public class NewMenuManager : MonoBehaviour
         characters.enabled = page == "Character";
         weapons.enabled = page == "Shop";
         missions.enabled = page == "Missions";
-        legacySections[0].SetActive(page == "Character" || page == "Shop" || page == "Missions");
-        legacySections[1].SetActive(page == "Character" || page == "Shop");
+        bool customCharacter = page == "Character" && characterScreen != null;
+        legacySections[0].SetActive(!customCharacter && (page == "Character" || page == "Shop" || page == "Missions"));
+        legacySections[1].SetActive(!customCharacter && (page == "Character" || page == "Shop"));
         legacySections[2].SetActive(page == "Settings");
         legacySections[3].SetActive(page == "Credits");
         for (int i = 5; i < legacyTitles.Length; i++) legacyTitles[i].SetActive(false);
         foreach (var go in legacyHome) go.SetActive(false);
-        backButton.gameObject.SetActive(true);
+        backButton.gameObject.SetActive(!customCharacter);
+        if (customCharacter) foreach (var go in legacyTitles) go.SetActive(false);
         status.text = "OPERATIONS / " + page.ToUpperInvariant();
-        status.gameObject.SetActive(true);
+        status.gameObject.SetActive(!customCharacter);
         Layout();
         yield return null; // Allow newly enabled selectors to initialize their authored data.
-        if (portrait >= 0) characters.PreviewCharacter(portrait);
+        if (customCharacter) characterScreen.Show(characters, this, portrait);
+        else if (portrait >= 0) characters.PreviewCharacter(portrait);
         yield return Fade(sectionGroup, 1f);
         SetInteraction(true);
         IsTransitioning = false;
@@ -177,7 +181,9 @@ public class NewMenuManager : MonoBehaviour
     {
         switch (CurrentPage)
         {
-            case "Character": menu.TriggerCharacterUnselect(); break;
+            case "Character":
+                if (characterScreen != null) characterScreen.Hide();
+                menu.TriggerCharacterUnselect(); break;
             case "Shop": menu.TriggerShopUnselect(); break;
             case "Missions": menu.TriggerMissionUnselect(); break;
             case "Settings": menu.TriggerSettingsUnselect(); break;
@@ -206,6 +212,7 @@ public class NewMenuManager : MonoBehaviour
     void SetHomeVisible(bool visible)
     {
         homeScroll.gameObject.SetActive(visible);
+        header.gameObject.SetActive(visible || CurrentPage != "Character" || characterScreen == null);
         if (menuBackdrop != null)
             menuBackdrop.gameObject.SetActive(visible || CurrentPage == "Settings" || CurrentPage == "Credits");
         // The header holds the existing live account and currency displays.
@@ -299,6 +306,7 @@ public class NewMenuManager : MonoBehaviour
         if (EventSystem.current == null) return;
         Button button = dialog.activeSelf ? closeButton : CurrentPage == "Home"
             ? leftMenu.GetComponentInChildren<Button>() : backButton;
+        if (CurrentPage == "Character" && characterScreen != null) button = characterScreen.Roster.GetComponentInChildren<Button>();
         EventSystem.current.SetSelectedGameObject(button != null ? button.gameObject : null);
     }
 
@@ -362,6 +370,12 @@ public class NewMenuManager : MonoBehaviour
         foreach (var go in legacySections) go.transform.SetParent(sections, false);
         // Keep existing heading/back objects in this group so they fade with their page.
         foreach (var go in legacyTitles) go.transform.SetParent(sections, false);
+        if (characterScreen != null)
+        {
+            characterScreen.transform.SetParent(sections, false);
+            Stretch((RectTransform)characterScreen.transform);
+            characterScreen.gameObject.SetActive(false);
+        }
         header.SetAsLastSibling();
     }
 

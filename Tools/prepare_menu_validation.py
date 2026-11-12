@@ -16,8 +16,8 @@ assert (PROJECT / 'Assets/Plugins/CinemachineRuntime').exists(), 'Run prepare_pl
 def guid(path):
     return re.search(r'^guid: (\w+)', Path(str(path) + '.meta').read_text(), re.M)[1]
 
-scripts = ['MenuSelect', 'MissionSelector', 'CharacterSelector', 'WeaponSelector', 'CurrencyManager',
-           'GfxSettings', 'SettingsManager', 'SoundManager', 'MenuCampaignProgress', 'TacticalMenuFeedback', 'MenuResponsiveLayout', 'Hanzo/NewMenuManager']
+scripts = ['MenuSelect', 'MissionSelector', 'CharacterSelector', 'CharacterActivator', 'WeaponSelector', 'CurrencyManager',
+           'GfxSettings', 'SettingsManager', 'SoundManager', 'MenuCampaignProgress', 'TacticalMenuFeedback', 'MenuResponsiveLayout', 'Hanzo/NewMenuManager', 'CharacterSelectionScreen', 'CharacterModelPreview', 'CharacterArtworkMask', 'CharacterScreenVeil']
 allowed = set()
 for name in scripts:
     source = ROOT / f'Assets/Scripts/{name}.cs'
@@ -34,6 +34,22 @@ scene = Scene(ROOT / 'Assets/Scenes/Game_Menu.unity')
 ids = {k for k,(ty,suf,t) in scene.blocks.items() if not suf.strip() and
        (ty in ('1','4','224','20','81','222','223') or (ty == '114' and scene.key(k) in allowed))}
 ids.update(('563478064','563478065'))
+# Character-screen validation also exercises the authored shared rig and outfits.
+# Other menu checks keep using the lightweight fixture without world renderers.
+if globals().get('INCLUDE_CHARACTER_MODELS', False):
+    model_transforms = {'1771241752'}  # PlayerCharacterSelect
+    while True:
+        children = {k for k, parent in scene.parent.items() if parent in model_transforms} - model_transforms
+        if not children: break
+        model_transforms.update(children)
+    for transform_id in model_transforms:
+        go = scene.transforms[transform_id]
+        ids.update(c for c in scene.components[go] if scene.blocks[c][0] in ('4', '1', '23', '33', '137', '95'))
+    prefab_ids = {k for k, (ty, _, t) in scene.blocks.items() if ty == '1001' and
+                  re.search(r'm_TransformParent: \{fileID: (\d+)\}', t)[1] in model_transforms}
+    ids.update(prefab_ids)
+    ids.update(k for k, (_, suffix, t) in scene.blocks.items() if suffix.strip() and
+               reference(t, 'm_PrefabInstance') in prefab_ids)
 wrapper_go, wrapper_transform = '1909020001', '1909020002'
 blocks = {}
 # A disabled placeholder for a third-party daily-reward prefab that the old menu events hide.
@@ -49,7 +65,7 @@ tr_template = set_field(tr_template, 'm_Father', '{fileID: 2126201942}')
 blocks['563478065'] = ('224','',tr_template)
 # Prefab-backed character accessories retain real GameObject references, without meshes.
 for index, (k, (ty, suffix, text)) in enumerate(scene.blocks.items()):
-    if ty != '1' or not suffix.strip() or k == '563478064': continue
+    if ty != '1' or not suffix.strip() or k == '563478064' or k in ids: continue
     transform_id = str(1909030000 + index)
     ids.update((k, transform_id))
     go = set_field(go_template, 'm_Name', 'Character Accessory ' + k)
@@ -62,6 +78,9 @@ redirects = {k: '0' for k in scene.blocks if k not in ids}
 for k in ids:
     if k in blocks: continue
     ty,suf,t = scene.blocks[k]
+    if suf.strip():
+        blocks[k] = (ty,suf,remap(t, redirects))
+        continue
     if ty == '1':
         t = set_field(t, 'm_Component', '\n' + ''.join(f'  - component: {{fileID: {c}}}\n' for c in scene.components[k] if c in ids).rstrip())
     if ty in ('4','224'):
@@ -113,7 +132,7 @@ while pending:
     copied.add(path)
     target=PROJECT/path.relative_to(ROOT);target.parent.mkdir(parents=True,exist_ok=True)
     for suffix in ('','.meta'):shutil.copy2(str(path)+suffix,str(target)+suffix)
-    if path.suffix in ('.asset','.mat','.shader'):
+    if path.suffix in ('.asset','.mat','.shader','.controller','.overrideController','.anim','.prefab'):
         pending += re.findall(r'guid: (\w+)',path.read_text(errors='replace'))
     if path.suffix=='.shader':
         for inc in path.parent.glob('*.cginc*'):shutil.copy2(inc,target.parent/inc.name)

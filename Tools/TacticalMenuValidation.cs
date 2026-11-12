@@ -148,8 +148,13 @@ public static class TacticalMenuValidation
         Check(Get<CharacterSelector>(menu, "characters").enabled == (page == "Character") &&
             Get<WeaponSelector>(menu, "weapons").enabled == (page == "Shop") &&
             Get<MissionSelector>(menu, "missions").enabled == (page == "Missions"), page + " grants swipe ownership only to its own selector");
-        if (page == "Character") Check(Get<CharacterSelector>(menu, "characters").nameText.gameObject.activeInHierarchy,
-            "Character name, arrows and purchase controls have visible parent containers");
+        if (page == "Character")
+        {
+            var characterScreen = Get<CharacterSelectionScreen>(menu, "characterScreen");
+            Check(characterScreen != null ? characterScreen.gameObject.activeInHierarchy :
+                Get<CharacterSelector>(menu, "characters").nameText.gameObject.activeInHierarchy,
+                "Character selection has a visible interactive presentation");
+        }
         if (page == "Shop") Check(Get<WeaponSelector>(menu, "weapons").nameText.gameObject.activeInHierarchy,
             "Shop name, arrows and purchase controls have visible parent containers");
         if (page == "Missions") Check(Get<MissionSelector>(menu, "missions").missionText.gameObject.activeInHierarchy,
@@ -183,7 +188,7 @@ public static class TacticalMenuValidation
         canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = renderCamera; canvas.planeDistance = 1f;
         Check(Get<RawImage>(menu, "menuBackdrop") != null && Get<RawImage>(menu, "menuBackdrop").texture != null,
             "The actual scene owns the reference Outpost background");
-        Check(menu.GetComponentsInChildren<RawImage>(true).All(graphic => graphic.texture != null &&
+        Check(menu.GetComponentsInChildren<RawImage>(true).Where(graphic => graphic.name != "Live Operative Preview").All(graphic => graphic.texture != null &&
             graphic.uvRect.width > 0f && graphic.uvRect.height > 0f),
             "All menu atlas graphics deserialize with valid textures and nonempty crops");
         Check(Named("Operative Rank").GetComponent<TMP_Text>().text.Contains("Recruit") && Named("Rank Progress").gameObject.activeInHierarchy,
