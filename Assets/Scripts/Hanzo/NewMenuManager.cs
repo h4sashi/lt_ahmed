@@ -225,7 +225,7 @@ public class NewMenuManager : MonoBehaviour
 
     void RefreshHomeData()
     {
-        int selected = PlayerPrefs.GetInt("SelectedCharacterIndex", 0);
+        int selected = characters.SavedIndex;
         for (int i = 0; i < selectedPortraits.Length; i++) selectedPortraits[i].SetActive(i == selected);
         if (characterName != null) characterName.text = SelectedCharacterName();
         string resume = MenuCampaignProgress.ResumeMission;
@@ -236,7 +236,7 @@ public class NewMenuManager : MonoBehaviour
 
     string SelectedCharacterName()
     {
-        int index = PlayerPrefs.GetInt("SelectedCharacterIndex", 0);
+        int index = characters.SavedIndex;
         return characters.characters != null && index >= 0 && index < characters.characters.Length
             ? characters.characters[index].name : "LT. AHMED";
     }

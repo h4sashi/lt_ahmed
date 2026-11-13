@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c10945c7d9134b97863f01803ef3bb5, type: 3}
+  m_Name: PlayableCharacters
+  m_EditorClassIdentifier: Assembly-CSharp::PlayableCharacterCatalog
+  characters:
+  - id: ahmed
+    displayName: LT. AHMED
+    alias: Field Operative
+    price: 0
+    model: {fileID: 9119394183299588612, guid: 96daedb585196497ba0794d8fa6054c5, type: 3}
+    portrait: {fileID: 2800000, guid: 22b5600eaf9b74220be7b3a1b350f086, type: 3}
+  - id: dial
+    displayName: DIAL
+    alias: Recon Specialist
+    price: 800
+    model: {fileID: 817105365456829955, guid: 6a6d459f46f524cc980eea0c856e2ad2, type: 3}
+    portrait: {fileID: 2800000, guid: 8557468ec62a24d7690775a7469f5da1, type: 3}
+  - id: lowtide
+    displayName: LOWTIDE
+    alias: Field Support
+    price: 1000
+    model: {fileID: 36946516898629016, guid: b69cecdefaa924c99a6b97f2ba880cd7, type: 3}
+    portrait: {fileID: 2800000, guid: 3dc08a7bf2d7d48bfa5224715ce1c23f, type: 3}

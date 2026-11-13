@@ -74,7 +74,7 @@ public class PlayerHealth : MonoBehaviour
             GetComponent<NavMeshAgent>().enabled = false;
             GetComponent<PlayerScript>().enabled = false;
 
-            GetComponent<Animator>().SetBool("Death", true);
+            GetComponent<PlayerScript>().CharacterAnimator.SetBool("Death", true);
             StartCoroutine(StartCountdown(timer));
         }
     }
@@ -134,7 +134,7 @@ public class PlayerHealth : MonoBehaviour
             GetComponent<NavMeshAgent>().enabled = false;
             GetComponent<PlayerScript>().enabled = false;
 
-            GetComponent<Animator>().SetBool("Death", true);
+            GetComponent<PlayerScript>().CharacterAnimator.SetBool("Death", true);
             StartCoroutine(StartCountdown(timer));
         }
 

@@ -8,18 +8,34 @@ The roster supports pointer/touch scrolling, a draggable scrollbar, role filters
 keyboard arrows, preview, purchase, and persistent selection. Shop and Settings
 use the existing destinations. Skills reveal informational fieldcraft notes.
 
-The existing 12 character names, models, prices, ownership and save indices are
-preserved. The atlas supplies the small roster portraits; every central preview,
-including Ahmed, renders the actual selected body and its configured `extraItems`
-from `PlayerCharacterSelect`, including shared active equipment, using the existing
-`CharacterSelector` on Menu Manager.
-A transparent render texture puts the live model in front of the outpost image.
-The close head-and-shoulders framing follows the animated head and leaves room
-for hairstyles and helmets; leaving the screen restores renderer
-layers and animator culling settings. Layer 30 is reserved for the preview and is
-included in the Performant, Balanced and High Fidelity URP renderer masks. Dossier
-roles, levels, ratings and descriptions are editable on CharacterSelectionScreen.
-These presentation values do not modify gameplay mechanics.
+The selectable roster is **LT. AHMED**, **DIAL**, and **LOWTIDE**, sourced from
+`Assets/Model/Ahmed New Models`. Both the legacy CharacterSelect controls and the
+Character Selection dossier use the same three entries. Home shortcuts, roster
+portraits, labels, filters, and live model previews use these actual characters.
+Ahmed is free; Dial and Lowtide retain the former second/third slot prices of
+800 and 1000 credits. Existing ownership for those slots is migrated to stable
+character IDs. Selection saves both `SelectedCharacterId` and the legacy numeric
+`SelectedCharacterIndex`; obsolete indices fall back to Ahmed.
+
+`Assets/Resources/PlayableCharacters.asset` is the shared catalog. It references
+normalized humanoid prefabs in `Assets/Prefabs/PlayableCharacters`, textured URP
+materials, and rendered portraits in `Assets/Sprites/PlayableCharacters`.
+`Tools > Lt Ahmed > Use Ahmed New Models Roster` rebuilds these assets and rewires
+the menu while preserving its authored layout. Dial and Lowtide use explicit
+humanoid mappings for their original skeletons; source meshes and skins stay intact.
+
+On gameplay players, CharacterActivator loads this catalog before PlayerScript
+initializes. It swaps only the visible character model, uses the existing player
+animation controller, fits the model to the existing collider, and attaches the
+selected dagger to the new right hand. Health, audio, minimap, navigation, camera
+and ability support objects stay on the existing player root. PlayerScript,
+PlayerHealth, and hostage interactions use the selected model's Animator. Legacy
+activators on non-gameplay objects keep their original behavior.
+
+The live preview follows humanoid head/neck bones across all three naming schemes.
+Layer 30 is reserved for previews and is included in the Performant, Balanced and
+High Fidelity URP renderer masks. Leaving the screen restores renderer layers and
+Animator culling settings. Dossier ratings describe the UI and do not alter gameplay.
 
 Select `Canvas/CharacterSelection` in Game_Menu, then expand **3D Character
 Preview > Preview Settings** on `CharacterSelectionScreen` in the Inspector.
@@ -48,8 +64,9 @@ editable hierarchy from the atlas. This replaces the generated screen, including
 any layout edits and dossier values on it; Unity Undo restores the previous one.
 
 Native validation uses the existing isolated project with the actual character
-meshes, shared animator, materials and cached URP packages. It checks all twelve
-outfits, transparent preview rendering, navigation, ownership and preview cleanup:
+meshes, shared animator, materials and cached URP packages. It checks all three
+models, transparent preview rendering, navigation, ownership and preview cleanup, plus stable saved IDs, gameplay model swaps, retained support
+objects, dagger attachment, and the existing animation/takedown states:
 
     python3 Tools/prepare_character_selection_validation.py
     /Applications/Unity/Hub/Editor/6000.2.6f2/Unity.app/Contents/MacOS/Unity \

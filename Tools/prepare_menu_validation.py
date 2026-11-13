@@ -16,7 +16,7 @@ assert (PROJECT / 'Assets/Plugins/CinemachineRuntime').exists(), 'Run prepare_pl
 def guid(path):
     return re.search(r'^guid: (\w+)', Path(str(path) + '.meta').read_text(), re.M)[1]
 
-scripts = ['MenuSelect', 'MissionSelector', 'CharacterSelector', 'CharacterActivator', 'WeaponSelector', 'CurrencyManager',
+scripts = ['PlayableCharacterCatalog', 'PlayerScript', 'PlayerHealth', 'WeaponActivator', 'MenuSelect', 'MissionSelector', 'CharacterSelector', 'CharacterActivator', 'WeaponSelector', 'CurrencyManager',
            'GfxSettings', 'SettingsManager', 'SoundManager', 'MenuCampaignProgress', 'TacticalMenuFeedback', 'MenuResponsiveLayout', 'Hanzo/NewMenuManager', 'CharacterSelectionScreen', 'CharacterModelPreview', 'CharacterArtworkMask', 'CharacterScreenVeil']
 allowed = set()
 for name in scripts:

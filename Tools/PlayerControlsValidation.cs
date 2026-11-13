@@ -84,6 +84,55 @@ public static class PlayerControlsValidation
         float until = Time.time + seconds;
         while (Time.time < until) yield return null;
     }
+    static IEnumerator JoystickSpeedCapCases(PlayerJoystick stick, PointerEventData pointer,
+        Vector2 centre, NavMeshAgent nav)
+    {
+        float originalCap = Get<float>(player, "joystickMaxSpeed");
+        Set(player, "joystickMaxSpeed", 2.5f);
+        foreach (Vector2 drag in new[] { Vector2.up * 10, Vector2.up * 25,
+            Vector2.up * 200, Vector2.one * 200 })
+        {
+            Call(player, "ResetJoystickInput");
+            nav.Warp(new Vector3(0, 0, -5));
+            nav.speed = 100f;
+            pointer.position = centre + drag;
+            stick.OnPointerDown(pointer);
+            Vector3 start = player.transform.position;
+            float began = Time.time;
+            float until = Time.time + .3f;
+            while (Time.time < until)
+            {
+                yield return null;
+                Check(Get<Vector3>(player, "joystickVelocity").magnitude <= 2.501f,
+                    "Joystick speed stays under the cap at strength " + stick.Value.magnitude);
+            }
+            Check(Vector3.Distance(start, player.transform.position) <= 2.5f * (Time.time - began) + .05f,
+                "Real NavMesh movement respects the joystick cap for drag " + drag);
+            Check(Mathf.Abs(nav.speed - 2.5f) < .001f,
+                "NavMeshAgent Speed cannot override the joystick cap");
+            stick.OnPointerUp(pointer);
+        }
+        nav.Warp(new Vector3(0, 0, -5));
+        pointer.position = centre + Vector2.up * 200;
+        stick.OnPointerDown(pointer);
+        yield return Wait(.2f);
+        Check(Get<Vector3>(player, "joystickVelocity").magnitude > 2f,
+            "Player reaches the configured cap under a full joystick hold");
+        Set(player, "joystickMaxSpeed", .4f);
+        yield return Wait(.05f);
+        Check(Get<Vector3>(player, "joystickVelocity").magnitude <= .401f,
+            "Lowering the cap immediately clamps an existing joystick velocity");
+        Set(player, "joystickMaxSpeed", 0f);
+        yield return Wait(.05f);
+        Vector3 stopped = player.transform.position;
+        yield return Wait(.1f);
+        Check(Get<Vector3>(player, "joystickVelocity") == Vector3.zero &&
+            Vector3.Distance(stopped, player.transform.position) < .01f,
+            "A zero speed cap stops movement while the joystick is held");
+        stick.OnPointerUp(pointer);
+        Set(player, "joystickMaxSpeed", originalCap);
+        yield return Wait(.1f);
+    }
     static bool IsWithinViewLimits(PlayerCameraOrbit orbit)
     {
         Vector3 focus = player.transform.position + Vector3.up * 2.2f;
@@ -344,6 +393,8 @@ public static class PlayerControlsValidation
             "Release settles to idle without drift (distance=" + Vector3.Distance(start, player.transform.position) +
             ", running=" + animator.GetBool("Run") + ", velocity=" + Get<Vector3>(player, "joystickVelocity") + ")");
         Check(knob.anchoredPosition.magnitude < .1f, "Knob animates back to centre");
+
+        yield return JoystickSpeedCapCases(stick, pointer, centre, nav);
 
         stick.OnPointerDown(pointer); player.SetTakedownSelectionOpen(true);
         Check(stick.Value == Vector2.zero, "Opening the skill wheel immediately clears joystick input");

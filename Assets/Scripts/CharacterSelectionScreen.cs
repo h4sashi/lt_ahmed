@@ -71,7 +71,7 @@ public class CharacterSelectionScreen : MonoBehaviour
         selector.Changed += Refresh;
         if (CurrencyManager.Instance != null) CurrencyManager.Instance.OnCurrencyChanged += RefreshBalance;
         filter = 0;
-        selector.PreviewCharacter(preview >= 0 ? preview : PlayerPrefs.GetInt("SelectedCharacterIndex", 0));
+        selector.PreviewCharacter(preview >= 0 ? preview : selector.SavedIndex);
         Filter(0);
         roster.verticalNormalizedPosition = 1f;
         RefreshBalance(CurrencyManager.Instance != null ? CurrencyManager.Instance.CurrentCurrency : 0);
@@ -173,11 +173,16 @@ public class CharacterSelectionScreen : MonoBehaviour
             bool active = i == index;
             Crop(rows[i].background, active ? SelectedRow : IdleRow);
             rows[i].role.color = active ? Gold : Muted;
-            rows[i].state.text = selector.IsPurchased(i) ? (PlayerPrefs.GetInt("SelectedCharacterIndex", 0) == i ? "EQUIPPED" : "") : selector.characters[i].price.ToString("N0") + " C";
+            if (selector.characters[i].portrait != null)
+            {
+                rows[i].portrait.texture = selector.characters[i].portrait;
+                rows[i].portrait.uvRect = new Rect(0, 0, 1, 1);
+            }
+            rows[i].state.text = selector.IsPurchased(i) ? (selector.SavedIndex == i ? "EQUIPPED" : "") : selector.characters[i].price.ToString("N0") + " C";
             rows[i].state.color = active ? Gold : Muted;
         }
         bool owned = selector.IsPurchased(index);
-        bool equipped = owned && PlayerPrefs.GetInt("SelectedCharacterIndex", 0) == index;
+        bool equipped = owned && selector.SavedIndex == index;
         equippedCheck.gameObject.SetActive(equipped);
         actionLabel.text = equipped ? "SELECTED" : owned ? "SELECT OPERATIVE" : "UNLOCK  /  " + character.price.ToString("N0") + " C";
         select.interactable = !equipped;
@@ -303,6 +308,11 @@ public class CharacterSelectionScreen : MonoBehaviour
             row.background.raycastTarget = true;
             row.button = row.root.gameObject.AddComponent<Button>(); row.button.targetGraphic = row.background; Style(row.button);
             row.portrait = Art("Portrait", row.root, 35, 4, 139, 101, dossiers[i].portrait);
+            if (characters[i].portrait != null)
+            {
+                row.portrait.texture = characters[i].portrait;
+                row.portrait.uvRect = new Rect(0, 0, 1, 1);
+            }
             row.name = Label("Name", row.root, 188, 17, 205, 39, characters[i].name, 30, true); row.name.fontStyle = FontStyles.Bold | FontStyles.Italic;
             row.role = Label("Role", row.root, 190, 57, 185, 29, dossiers[i].role, 21, false); row.role.characterSpacing = 3;
             Art("Rank Signal", row.root, 387, 47, 25, 19, new Rect(356,745,68,36));

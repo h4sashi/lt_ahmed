@@ -47,7 +47,15 @@ public sealed class CharacterModelPreview
         if (configuration != null) settings = configuration;
         if (character.character == null) return;
         this.output = output;
-        model = characterParent != null ? characterParent.transform : character.character.transform;
+        var animator = character.character.GetComponentInChildren<Animator>();
+        if (animator == null) animator = character.character.GetComponentInParent<Animator>();
+        model = animator != null ? animator.transform :
+            (characterParent != null ? characterParent.transform : character.character.transform);
+        if (animator != null && animator.isHuman)
+        {
+            head = animator.GetBoneTransform(HumanBodyBones.Head);
+            neck = animator.GetBoneTransform(HumanBodyBones.Neck);
+        }
         var body = character.character.GetComponentInChildren<SkinnedMeshRenderer>();
         if (body != null)
             foreach (var bone in body.bones)
@@ -81,7 +89,6 @@ public sealed class CharacterModelPreview
         if (renderers.Count == 0) { camera.enabled = false; light.enabled = false; return; }
         // The authored bodies share the parent rig. Keep it animating even when the
         // menu's world camera cannot see it; restore its setting when leaving.
-        var animator = model.GetComponentInParent<Animator>();
         if (animator != null)
         {
             originalCulling.Add(animator, animator.cullingMode);
@@ -103,7 +110,7 @@ public sealed class CharacterModelPreview
         forward.y = 0;
         if (forward.sqrMagnitude < .01f) forward = Vector3.forward;
         forward.Normalize();
-        float scale = Mathf.Max(.01f, Mathf.Abs(model.lossyScale.y));
+        float scale = Mathf.Max(.01f, bounds.size.y / 2.2f);
         Vector3 focus;
         float top, bottom;
         if (head != null && neck != null)

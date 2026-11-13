@@ -58,7 +58,7 @@ public class NpcFollow : MonoBehaviour
 
         target.GetComponent<NavMeshAgent>().enabled = false;
         target.GetComponent<PlayerScript>().enabled = false;
-        target.GetComponent<Animator>().SetBool("Run", false);
+        target.GetComponent<PlayerScript>().CharacterAnimator.SetBool("Run", false);
 
         yield return new WaitForSeconds(t);
 

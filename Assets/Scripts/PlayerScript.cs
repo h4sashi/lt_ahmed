@@ -22,13 +22,23 @@ public class PlayerScript : MonoBehaviour
     private float angularSpeed;
     private float acceleration;
 
+    [SerializeField] Animator characterAnimator;
     Animator animator;
+    public Animator CharacterAnimator => characterAnimator != null ? characterAnimator : GetComponent<Animator>();
+
+    public void SetCharacterAnimator(Animator value)
+    {
+        characterAnimator = value;
+        animator = value;
+    }
 
     [Header("Movement")]
     [Tooltip("Enable the original tap-to-move and enemy chase controls. Disable for camera-relative joystick movement.")]
     public bool enableClickToMove = true;
     [SerializeField] PlayerJoystick joystick;
     [SerializeField] Transform movementCamera;
+    [Tooltip("Maximum joystick movement speed in world units per second, regardless of input strength or NavMeshAgent Speed. Can be adjusted during Play mode.")]
+    [SerializeField, Min(0f)] float joystickMaxSpeed = 7f;
     [SerializeField, Min(1f)] float joystickAcceleration = 30f;
     Vector3 joystickVelocity;
     Quaternion joystickViewRotation;
@@ -177,7 +187,7 @@ public class PlayerScript : MonoBehaviour
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
-        animator = GetComponent<Animator>();
+        animator = CharacterAnimator;
         defaultSpeed = agent.speed;
         angularSpeed = agent.angularSpeed;
         acceleration = agent.acceleration;
@@ -281,16 +291,18 @@ public class PlayerScript : MonoBehaviour
             return;
         }
         agent.updateRotation = false;
-        agent.speed = defaultSpeed;
+        float maxSpeed = Mathf.Max(0f, joystickMaxSpeed);
+        agent.speed = maxSpeed;
         // Move directly on the existing NavMesh; no click path or automatic enemy chase is involved.
         if (agent.hasPath) agent.ResetPath();
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
-        Vector2 input = joystick != null ? joystick.Value : Vector2.zero;
+        Vector2 input = joystick != null ? Vector2.ClampMagnitude(joystick.Value, 1f) : Vector2.zero;
         Vector3 direction = CameraRelativeDirection(input);
         JoystickMoveDirection = direction;
-        joystickVelocity = Vector3.MoveTowards(joystickVelocity, direction * defaultSpeed,
-            joystickAcceleration * Time.deltaTime);
+        joystickVelocity = Vector3.ClampMagnitude(
+            Vector3.MoveTowards(joystickVelocity, direction * maxSpeed, joystickAcceleration * Time.deltaTime),
+            maxSpeed);
         Vector3 before = transform.position;
         agent.Move(joystickVelocity * Time.deltaTime);
         Quaternion viewRotation = Quaternion.LookRotation(CameraForward());

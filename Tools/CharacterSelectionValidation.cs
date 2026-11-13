@@ -41,12 +41,19 @@ public static class CharacterSelectionValidation
         bool exists = PlayerPrefs.HasKey(key); int old = PlayerPrefs.GetInt(key);
         restore.Add(() => { if (exists) PlayerPrefs.SetInt(key, old); else PlayerPrefs.DeleteKey(key); }); PlayerPrefs.SetInt(key,value);
     }
+    static void SaveString(string key,string value)
+    {
+        bool exists=PlayerPrefs.HasKey(key);string old=PlayerPrefs.GetString(key);
+        restore.Add(()=>{if(exists)PlayerPrefs.SetString(key,old);else PlayerPrefs.DeleteKey(key);});PlayerPrefs.SetString(key,value);
+    }
     public static void Run()
     {
         CharacterSelectionSetup.WriteFixture();
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         SaveInt("PlayerCurrency",3000); SaveInt("SelectedCharacterIndex",0);
         for (int i=0; i<12; i++) SaveInt("CharacterPurchased_"+i,i==0?1:0);
+        SaveString("SelectedCharacterId", "ahmed");
+        foreach(string id in new[]{"ahmed","dial","lowtide"})SaveInt("CharacterPurchased_"+id,id=="ahmed"?1:0);
         Application.logMessageReceived += (message,stack,type) => { if(type==LogType.Error || type==LogType.Exception || type==LogType.Assert) error=message+"\n"+stack; };
         EditorSettings.enterPlayModeOptionsEnabled=true;
         EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;
@@ -122,18 +129,20 @@ public static class CharacterSelectionValidation
         var image = Get<RawImage>(screen,"modelImage");
         var texture = image.texture as RenderTexture;
         Check(image.gameObject.activeInHierarchy && texture != null && texture.IsCreated(), character.name+" has a live render texture");
-        var body = character.character.GetComponent<SkinnedMeshRenderer>();
+        var body = character.character.GetComponentInChildren<SkinnedMeshRenderer>();
         Check(body != null && body.sharedMesh != null && body.gameObject.activeInHierarchy && body.gameObject.layer == 30, character.name+" uses the authored skinned body");
         var selected = new HashSet<GameObject>(character.extraItems.Concat(new[]{character.character}));
         Check(selector.characters.SelectMany(c=>c.extraItems.Concat(new[]{c.character})).Distinct().All(go=>go.activeSelf == selected.Contains(go)), character.name+" activates exactly the configured body and accessories");
         Check(character.extraItems.SelectMany(go=>go.GetComponentsInChildren<Renderer>()).All(r=>r.gameObject.layer==30), character.name+" accessories share the preview render layer");
         Check(selector.characterParent.GetComponentsInChildren<Renderer>().Where(r=>r.enabled).All(r=>r.gameObject.layer==30), character.name+" includes active shared equipment from the rig");
         var previewCamera=Get<Camera>(Get<CharacterModelPreview>(screen,"modelPreview"),"camera");
-        var head=body.bones.First(b=>b!=null && b.name=="Head");
-        var neck=body.bones.First(b=>b!=null && b.name=="Neck");
+        var rig=character.character.GetComponentInChildren<Animator>();
+        Check(rig!=null && rig.isHuman && rig.avatar.isValid, character.name+" has a valid native humanoid rig");
+        var head=rig.GetBoneTransform(HumanBodyBones.Head);
+        var neck=rig.GetBoneTransform(HumanBodyBones.Neck);
         var headPoint=previewCamera.WorldToViewportPoint(head.position);
         var neckPoint=previewCamera.WorldToViewportPoint(neck.position);
-        var hips=body.bones.First(b=>b!=null && b.name=="Hips");
+        var hips=rig.GetBoneTransform(HumanBodyBones.Hips);
         Check(headPoint.x>.2f && headPoint.x<.8f && headPoint.y>.35f && headPoint.y<.9f && neckPoint.y>0 && previewCamera.WorldToViewportPoint(hips.position).y<0, character.name+" fills a head-and-shoulders portrait with the lower body outside the frame");
         RenderModel();
         var previous = RenderTexture.active; RenderTexture.active = texture;
@@ -160,7 +169,7 @@ public static class CharacterSelectionValidation
         yield return Wait(.1f);
         // The helmet bounds also move slightly with the live idle animation.
         Check(Mathf.Abs(previewCamera.orthographicSize-originalSize/1.25f)<originalSize*.05f,"Inspector zoom changes the live portrait scale (before="+originalSize+", after="+previewCamera.orthographicSize+")");
-        var head=selector.characters[0].character.GetComponent<SkinnedMeshRenderer>().bones.First(b=>b!=null&&b.name=="Head");
+        var head=selector.characters[0].character.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Head);
         Check(previewCamera.WorldToViewportPoint(head.position).x>.5f,"Positive portrait X offset moves the character right");
         Check(!keyLight.enabled,"Inspector can disable the preview key light");
         Quaternion oldRotation=previewCamera.transform.rotation;
@@ -193,7 +202,7 @@ public static class CharacterSelectionValidation
         Check(menu.CurrentPage=="Home"&&!screen.gameObject.activeInHierarchy,"Home remains the initial menu");
         menu.OnAction("Character");yield return Settled();
         Check(menu.CurrentPage=="Character"&&screen.gameObject.activeInHierarchy&&selector.PresentationOwnsInput,"Character action opens the native screen and grants it input: page="+menu.CurrentPage+", active="+screen.gameObject.activeInHierarchy+", owns="+selector.PresentationOwnsInput+", transition="+menu.IsTransitioning+", reference="+(Get<CharacterSelectionScreen>(menu,"characterScreen")==screen));
-        Check(screen.VisibleCount==12&&selector.CurrentIndex==0&&!screen.SelectControl.interactable,"All twelve operatives load with Ahmed selected");
+        Check(screen.VisibleCount==3&&selector.CurrentIndex==0&&!screen.SelectControl.interactable,"All three imported characters load with Ahmed selected");
         Check(!Get<Button>(menu,"backButton").gameObject.activeSelf&&!Get<RectTransform>(menu,"header").gameObject.activeSelf,"Legacy chrome is hidden on character selection");
         Check(screen.GetComponentsInChildren<RawImage>(true).Where(g=>g.name!="Live Operative Preview").All(g=>g.texture!=null&&g.uvRect.width>0&&g.uvRect.height>0),"All supplied atlas graphics have valid serialized textures and crops");
         Capture("1672x941");
@@ -202,7 +211,7 @@ public static class CharacterSelectionValidation
         for(int i=0;i<selector.characters.Length;i++)
         {
             screen.Preview(i);yield return Wait(.2f);CheckLiveModel(i);
-            if(i==0 || i==4 || i==10) Capture("model-"+i);
+            Capture("model-"+i);
         }
         screen.Preview(0);yield return null;
         int originalQuality=QualitySettings.GetQualityLevel();
@@ -219,7 +228,7 @@ public static class CharacterSelectionValidation
         for(int i=1;i<4;i++)
         {
             Click(tabs[i]);yield return null;
-            Check(screen.ActiveFilter==i&&screen.VisibleCount>0&&screen.VisibleCount<12,"Role filter "+i+" displays the matching roster");
+            Check(screen.ActiveFilter==i&&screen.VisibleCount>0&&screen.VisibleCount<selector.characters.Length,"Role filter "+i+" displays the matching roster");
         }
         Click(tabs[0]);Canvas.ForceUpdateCanvases();yield return Wait(.2f);
         var rows=Get<CharacterSelectionScreen.RosterRow[]>(screen,"rows");
@@ -230,10 +239,12 @@ public static class CharacterSelectionValidation
         Check(selector.IsPurchased(1)&&PlayerPrefs.GetInt("SelectedCharacterIndex")==1&&CurrencyManager.Instance.CurrentCurrency==2200,"Unlock purchases once and persists the selected operative");
         selector.OnPurchaseButton();Check(CurrencyManager.Instance.CurrentCurrency==2200,"Repeated purchase cannot charge an owned operative");
         screen.Roster.verticalNormalizedPosition=0;Canvas.ForceUpdateCanvases();yield return null;
-        Click(rows[10].button);yield return null;
+        CurrencyManager.Instance.TryPurchase(2200);
+        Click(rows[2].button);yield return null;
         Click(screen.SelectControl);yield return null;
-        Check(!selector.IsPurchased(10)&&PlayerPrefs.GetInt("SelectedCharacterIndex")==1&&CurrencyManager.Instance.CurrentCurrency==2200,"Insufficient funds preserve currency, ownership and equipped character");
+        Check(!selector.IsPurchased(2)&&PlayerPrefs.GetInt("SelectedCharacterIndex")==1&&CurrencyManager.Instance.CurrentCurrency==0,"Insufficient funds preserve currency, ownership and equipped character");
         Check(Get<TMPro.TMP_Text>(screen,"notice").text.Contains("INSUFFICIENT"),"Failed purchase shows visible feedback");
+        CurrencyManager.Instance.AddCurrency(2200);
         screen.Preview(0);screen.Roster.verticalNormalizedPosition=1;yield return null;
         Click(screen.SelectControl);yield return null;
         Check(PlayerPrefs.GetInt("SelectedCharacterIndex")==0&&CurrencyManager.Instance.CurrentCurrency==2200,"An owned operative equips without another charge");
@@ -279,5 +290,50 @@ public static class CharacterSelectionValidation
             Check(activator.characters.Select((c,i)=>c.character.activeSelf==(i==saved)&&c.extraItems[0].activeSelf==(i==saved)).All(v=>v),"Gameplay activates saved operative "+saved+" and their accessories");
         }
         Object.Destroy(activationRoot);
+        yield return CheckNewGameplayModels();
     }
+    static IEnumerator CheckNewGameplayModels()
+    {
+        var catalog=Resources.Load<PlayableCharacterCatalog>(PlayableCharacterCatalog.ResourcePath);
+        Check(catalog!=null && catalog.characters.Select(c=>c.id).SequenceEqual(new[]{"ahmed","dial","lowtide"}),"Menu and gameplay share the three-character catalog");
+        typeof(TakedownValidation).GetMethod("SetupNavigation",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,null);
+        var actor=new GameObject("Catalog gameplay check");actor.SetActive(false);actor.tag="Player";actor.layer=7;
+        var legacy=actor.AddComponent<Animator>();legacy.runtimeAnimatorController=AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Animation/playerAnim.controller");
+        var capsule=actor.AddComponent<CapsuleCollider>();capsule.height=3.8f;capsule.center=Vector3.up*1.9f;
+        var player=actor.AddComponent<PlayerScript>();player.enableClickToMove=false;
+        var health=actor.AddComponent<PlayerHealth>();health.enabled=false;
+        var quantity=new GameObject("Health");quantity.transform.SetParent(actor.transform);health.healthBhv=quantity.AddComponent<Minimalist.Bar.Quantity.QuantityBhv>();
+        var sound=new GameObject("Stab Sound",typeof(AudioSource));sound.transform.SetParent(actor.transform);
+        var icon=new GameObject("MinimapIcon");icon.transform.SetParent(actor.transform);
+        var dagger=GameObject.CreatePrimitive(PrimitiveType.Cube);dagger.name="menato kunai";dagger.transform.SetParent(actor.transform);dagger.transform.localScale=Vector3.one*.1f;
+        var activator=actor.AddComponent<CharacterActivator>();activator.catalog=catalog;actor.SetActive(true);
+        for(int i=0;i<catalog.characters.Length;i++)
+        {
+            PlayerPrefs.SetString("SelectedCharacterId",catalog.characters[i].id);
+            PlayerPrefs.SetInt("SelectedCharacterIndex",99); // The stable ID must win over an obsolete numeric slot.
+            Check(catalog.SavedIndex==i,"Stable saved ID resolves "+catalog.characters[i].displayName);
+            activator.ApplyCatalogCharacter(catalog.SavedIndex);yield return null;
+            var rig=player.CharacterAnimator;
+            Check(rig!=null && rig.isHuman && rig.avatar.isValid && rig.transform.IsChildOf(activator.ActiveModel.transform),"Gameplay uses "+catalog.characters[i].displayName+" native humanoid Animator");
+            Check(!legacy.enabled,"Legacy root Animator cannot compete with the selected model");
+            Check(health.healthBhv==quantity.GetComponent<Minimalist.Bar.Quantity.QuantityBhv>() && sound.transform.IsChildOf(actor.transform) && icon.transform.IsChildOf(actor.transform),"Health, stab audio, and minimap objects survive selecting "+catalog.characters[i].displayName);
+            Check(dagger.transform.parent==rig.GetBoneTransform(HumanBodyBones.RightHand) && dagger.activeInHierarchy,"Menato Kunai follows "+catalog.characters[i].displayName+" right hand");
+            var skin=activator.ActiveModel.GetComponentInChildren<SkinnedMeshRenderer>();
+            Check(skin!=null && skin.sharedMesh!=null && skin.bones.All(b=>b!=null) && skin.gameObject.layer==7,"Selected gameplay skin and all bones remain connected on the Player layer");
+            foreach(string state in new[]{"Idle","Walk","Stabbing","Death"})
+            {
+                int hash=Animator.StringToHash("Base Layer."+state);Check(rig.HasState(0,hash),catalog.characters[i].displayName+" supports "+state);
+                rig.Play(hash,0,.3f);rig.Update(0f);
+            }
+            foreach(var takedown in player.takedowns)
+            {
+                int hash=Animator.StringToHash(takedown.AttackerStatePath);Check(rig.HasState(0,hash),catalog.characters[i].displayName+" supports "+takedown.displayName);
+                rig.Play(hash,0,.35f);rig.Update(0f);
+                var baked=new Mesh();skin.BakeMesh(baked);Check(float.IsFinite(baked.bounds.size.magnitude) && baked.bounds.size.magnitude>.01f,catalog.characters[i].displayName+" skin deforms during takedowns");Object.Destroy(baked);
+            }
+            rig.Play("Base Layer.Idle",0,0);rig.Update(0);
+        }
+        Object.Destroy(actor);yield return null;
+    }
+
 }

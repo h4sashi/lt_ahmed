@@ -5,6 +5,8 @@ using UnityEngine.EventSystems;
 [System.Serializable]
 public class Character
 {
+    public string id;
+    public Texture2D portrait;
     public string name;
     public GameObject character;
     public int price;
@@ -15,6 +17,7 @@ public class Character
 public class CharacterSelector : MonoBehaviour
 {
     public GameObject characterParent;
+    public PlayableCharacterCatalog catalog;
 
     public Character[] characters;
     public TextMeshProUGUI nameText;
@@ -40,8 +43,15 @@ public class CharacterSelector : MonoBehaviour
     public bool IsPurchased(int index)
     {
         return characters != null && index >= 0 && index < characters.Length &&
-            (index == 0 || index == 11 || PlayerPrefs.GetInt($"CharacterPurchased_{index}", 0) == 1);
+            (characters[index].price <= 0 || (catalog == null && index == 11) ||
+             PlayerPrefs.GetInt(PurchaseKey(index), PlayerPrefs.GetInt($"CharacterPurchased_{index}", 0)) == 1);
     }
+
+    string PurchaseKey(int index) => string.IsNullOrEmpty(characters[index].id)
+        ? $"CharacterPurchased_{index}" : $"CharacterPurchased_{characters[index].id}";
+
+    public int SavedIndex => catalog != null ? catalog.SavedIndex :
+        Mathf.Clamp(PlayerPrefs.GetInt("SelectedCharacterIndex", 0), 0, Mathf.Max(0, characters.Length - 1));
 
     public void PreviewCharacter(int index)
     {
@@ -77,9 +87,9 @@ public class CharacterSelector : MonoBehaviour
         initialized = true;
         LoadPurchasedCharacters();
         purchasedCharacters[0] = true;
-        if (purchasedCharacters.Length > 11) purchasedCharacters[11] = true;
+        if (catalog == null && purchasedCharacters.Length > 11) purchasedCharacters[11] = true;
         SavePurchasedCharacters();
-        currentIndex = Mathf.Clamp(PlayerPrefs.GetInt("SelectedCharacterIndex", 0), 0, characters.Length - 1);
+        currentIndex = SavedIndex;
         if (!IsPurchased(currentIndex)) currentIndex = 0;
         if (CurrencyManager.Instance != null)
         {
@@ -171,7 +181,7 @@ public class CharacterSelector : MonoBehaviour
         for (int i = 0; i < characters.Length; i++)
         {
             // Load the purchase status from PlayerPrefs
-            purchasedCharacters[i] = PlayerPrefs.GetInt($"CharacterPurchased_{i}", i == 0 ? 1 : 0) == 1;
+            purchasedCharacters[i] = IsPurchased(i);
         }
     }
 
@@ -179,7 +189,7 @@ public class CharacterSelector : MonoBehaviour
     {
         for (int i = 0; i < characters.Length; i++)
         {
-            PlayerPrefs.SetInt($"CharacterPurchased_{i}", purchasedCharacters[i] ? 1 : 0);
+            PlayerPrefs.SetInt(PurchaseKey(i), purchasedCharacters[i] ? 1 : 0);
         }
         PlayerPrefs.Save();
     }
@@ -226,6 +236,8 @@ public class CharacterSelector : MonoBehaviour
         EnsureInitialized();
         if (!IsPurchased(currentIndex)) return;
         PlayerPrefs.SetInt("SelectedCharacterIndex", currentIndex);
+        if (!string.IsNullOrEmpty(characters[currentIndex].id))
+            PlayerPrefs.SetString("SelectedCharacterId", characters[currentIndex].id);
         PlayerPrefs.Save();
         Changed?.Invoke();
     }
