@@ -337,7 +337,7 @@ public static class PlayerControlsValidation
         player = (PlayerScript)typeof(TakedownValidation).GetField("player", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
         enemy = (NPCController)typeof(TakedownValidation).GetField("enemy", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
         var nav = player.GetComponent<NavMeshAgent>();
-        var animator = player.GetComponent<Animator>();
+        var animator = player.CharacterAnimator;
         // The saved Player prefab disables root motion; the raw imported FBX defaults to enabled.
         animator.applyRootMotion = false;
         yield return Wait(.1f);

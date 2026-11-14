@@ -17,7 +17,7 @@ public static class NewCharacterRosterSetup
     const string Request = "Library/NewCharacterRoster.request";
     const string Report = "Library/NewCharacterRoster.txt";
     const string CatalogPath = "Assets/Resources/PlayableCharacters.asset";
-    static readonly string[] Names = { "Ahmed", "Dial", "Lowtide" };
+    static readonly string[] Names = { "Ahmed", "Dial", "Lowtide", "Rook", "Switch", "Yaaz" };
     [InitializeOnLoadMethod] static void Schedule() { if(File.Exists(Request)) EditorApplication.update += Ready; }
     static void Ready()
     {
@@ -34,8 +34,14 @@ public static class NewCharacterRosterSetup
         Directory.CreateDirectory("Assets/Sprites/PlayableCharacters");Directory.CreateDirectory("Assets/Resources");AssetDatabase.Refresh();
         var catalog=AssetDatabase.LoadAssetAtPath<PlayableCharacterCatalog>(CatalogPath);
         if(catalog==null){catalog=ScriptableObject.CreateInstance<PlayableCharacterCatalog>();AssetDatabase.CreateAsset(catalog,CatalogPath);}
-        var entries=new PlayableCharacterCatalog.Entry[3];
-        for(int i=0;i<Names.Length;i++)entries[i]=BuildModel(Names[i],i);
+        var entries=new PlayableCharacterCatalog.Entry[Names.Length];
+        for(int i=0;i<Names.Length;i++)
+        {
+            string id=Names[i].ToLowerInvariant();
+            // Keep authored materials, portraits, prices and existing model prefabs on reruns.
+            var existing=catalog.characters.FirstOrDefault(entry=>entry.id==id);
+            entries[i]=existing!=null&&existing.model!=null&&existing.portrait!=null?existing:BuildModel(Names[i],i);
+        }
         catalog.characters=entries;EditorUtility.SetDirty(catalog);AssetDatabase.SaveAssets();
         Scene original=SceneManager.GetActiveScene();
         Scene menu=SceneManager.GetSceneByPath("Assets/Scenes/Game_Menu.unity");bool opened=!menu.isLoaded;
@@ -53,12 +59,18 @@ public static class NewCharacterRosterSetup
             EditorSceneManager.SaveScene(player.gameObject.scene);
         }
         AssetDatabase.SaveAssets();
-        File.WriteAllText(Report,"PASS: CharacterSelect and Character Selection now use Ahmed, Dial, and Lowtide. Generated humanoid prefabs, textured materials, real model portraits, shared gameplay catalog, and three-entry menu roster.\n");
+        File.WriteAllText(Report,"PASS: CharacterSelect, Character Selection, home portraits and gameplay use "+string.Join(", ",Names)+". Generated humanoid prefabs, textured materials, model portraits and shared gameplay catalog.\n");
         Debug.Log(File.ReadAllText(Report));
     }
     static PlayableCharacterCatalog.Entry BuildModel(string name,int index)
     {
         string path=Source+"/"+name+"/"+name+".fbx";
+        if(!File.Exists(path))
+        {
+            var models=Directory.GetFiles(Source+"/"+name,"*.fbx",SearchOption.AllDirectories);
+            if(models.Length!=1)throw new InvalidOperationException("Expected one source FBX for "+name+", found "+models.Length+".");
+            path=models[0];
+        }
         var source=AssetDatabase.LoadAssetAtPath<GameObject>(path);
         if(source==null)throw new InvalidOperationException("Missing character: "+path);
         var animator=source.GetComponentInChildren<Animator>();
@@ -107,7 +119,7 @@ public static class NewCharacterRosterSetup
         }
         finally { EditorSceneManager.ClosePreviewScene(scene); }
         Texture2D portrait=Portrait(prefab,name);
-        return new PlayableCharacterCatalog.Entry{id=name.ToLowerInvariant(),displayName=index==0?"LT. AHMED":name.ToUpperInvariant(),alias=index==0?"Field Operative":index==1?"Recon Specialist":"Field Support",price=index==0?0:index==1?800:1000,model=prefab,portrait=portrait};
+        return new PlayableCharacterCatalog.Entry{id=name.ToLowerInvariant(),displayName=index==0?"LT. AHMED":name.ToUpperInvariant(),alias=index==0?"Field Operative":index==1?"Recon Specialist":index==2?"Field Support":index==3?"Assault Operative":index==4?"Tactical Specialist":"Support Specialist",price=index==0?0:index==1?800:index==2?1000:index==3?1200:index==4?1400:1600,model=prefab,portrait=portrait};
     }
     static string BoneName(HumanBodyBones bone,HashSet<string> names)
     {
@@ -134,7 +146,9 @@ public static class NewCharacterRosterSetup
     }
     static Texture2D Texture(string name,string suffix)
     {
-        string path=Directory.GetFiles(Source+"/"+name,"*.png",SearchOption.AllDirectories).FirstOrDefault(p=>Path.GetFileNameWithoutExtension(p).EndsWith(suffix,StringComparison.OrdinalIgnoreCase));
+        var textures=Directory.GetFiles(Source+"/"+name,"*.png",SearchOption.AllDirectories);
+        string path=textures.FirstOrDefault(p=>Path.GetFileNameWithoutExtension(p).EndsWith(suffix,StringComparison.OrdinalIgnoreCase));
+        if(path==null&&suffix=="normal")path=textures.FirstOrDefault(p=>Path.GetFileNameWithoutExtension(p).EndsWith("normal_bake",StringComparison.OrdinalIgnoreCase));
         return path==null?null:AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
     static Bounds BoundsOf(Renderer[] renderers){Bounds bounds=renderers[0].bounds;foreach(var r in renderers)bounds.Encapsulate(r.bounds);return bounds;}
@@ -161,7 +175,7 @@ public static class NewCharacterRosterSetup
         }
         finally {preview.Cleanup();}
     }
-    static void ConfigureMenu(Scene scene,PlayableCharacterCatalog catalog)
+    public static void ConfigureMenu(Scene scene,PlayableCharacterCatalog catalog)
     {
         var selectors=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<CharacterSelector>(true)).ToArray();
         foreach(var selector in selectors)
@@ -170,13 +184,18 @@ public static class NewCharacterRosterSetup
             foreach(Transform child in selector.characterParent.transform)child.gameObject.SetActive(false);
             var oldAnimator=selector.characterParent.GetComponent<Animator>();if(oldAnimator!=null)oldAnimator.enabled=false;
             var oldActivator=selector.characterParent.GetComponent<CharacterActivator>();if(oldActivator!=null)oldActivator.enabled=false;
-            var oldModels=selector.characterParent.transform.Find("New Character Models");if(oldModels!=null)Object.DestroyImmediate(oldModels.gameObject);
-            var models=new GameObject("New Character Models");SceneManager.MoveGameObjectToScene(models,scene);models.transform.SetParent(selector.characterParent.transform,false);
+            var models=selector.characterParent.transform.Find("New Character Models");
+            if(models==null){var root=new GameObject("New Character Models");SceneManager.MoveGameObjectToScene(root,scene);models=root.transform;models.SetParent(selector.characterParent.transform,false);}
+            models.gameObject.SetActive(true);
             var roster=new Character[catalog.characters.Length];
             for(int i=0;i<roster.Length;i++)
             {
-                var entry=catalog.characters[i];var model=(GameObject)PrefabUtility.InstantiatePrefab(entry.model,scene);model.transform.SetParent(models.transform,false);model.SetActive(i==0);
-                roster[i]=new Character{id=entry.id,name=entry.displayName,alias=entry.alias,price=entry.price,portrait=entry.portrait,character=model,extraItems=Array.Empty<GameObject>()};
+                var entry=catalog.characters[i];
+                var existing=selector.characters.FirstOrDefault(character=>character.id==entry.id);
+                var model=existing!=null?existing.character:null;
+                if(model==null){model=(GameObject)PrefabUtility.InstantiatePrefab(entry.model,scene);model.transform.SetParent(models,false);}
+                model.SetActive(i==0);
+                roster[i]=new Character{id=entry.id,name=entry.displayName,alias=entry.alias,price=entry.price,portrait=entry.portrait,character=model,extraItems=Array.Empty<GameObject>(),legacyPurchaseIndex=i<3?i:-1};
             }
             Undo.RecordObject(selector,"Use new character catalog");selector.catalog=catalog;selector.characters=roster;EditorUtility.SetDirty(selector);
             foreach(var screen in scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<CharacterSelectionScreen>(true)))ConfigureScreen(screen,roster);
@@ -186,21 +205,71 @@ public static class NewCharacterRosterSetup
         foreach(var manager in scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<NewMenuManager>(true)))
         {
             var so=new SerializedObject(manager);var cards=so.FindProperty("selectedPortraits");
-            for(int i=0;i<cards.arraySize&&i<catalog.characters.Length;i++)
+            int originalCount=cards.arraySize;
+            if(originalCount==0)continue;
+            var template=(GameObject)cards.GetArrayElementAtIndex(0).objectReferenceValue;
+            cards.arraySize=catalog.characters.Length;
+            for(int i=originalCount;i<cards.arraySize;i++)
+            {
+                var original=template.transform.parent;
+                var clone=Object.Instantiate(original.gameObject,original.parent);
+                clone.name="characterButton_"+(i+1);
+                cards.GetArrayElementAtIndex(i).objectReferenceValue=clone.transform.Find(template.name).gameObject;
+            }
+            int columns=cards.arraySize>5?3:cards.arraySize;
+            int rowCount=Mathf.CeilToInt((float)cards.arraySize/columns);
+            float gap=8f,width=Mathf.Max(222f,columns*44f+gap*(columns-1));
+            float cardHeight=rowCount>1?44f:80f;
+            var container=(RectTransform)template.transform.parent.parent;
+            float right=container.anchoredPosition.x+container.sizeDelta.x;
+            container.sizeDelta=new Vector2(width,rowCount*cardHeight+(rowCount-1)*gap);
+            container.anchoredPosition=new Vector2(right-width,container.anchoredPosition.y);
+            float cardWidth=Mathf.Min(66f,(width-gap*(columns-1))/columns);
+            for(int i=0;i<cards.arraySize;i++)
             {
                 var card=(GameObject)cards.GetArrayElementAtIndex(i).objectReferenceValue;if(card==null)continue;
-                var graphic=card.transform.parent.GetComponent<Image>();
-                if(graphic!=null){graphic.sprite=AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GetAssetPath(catalog.characters[i].portrait));graphic.type=Image.Type.Simple;EditorUtility.SetDirty(graphic);}
+                var rect=(RectTransform)card.transform.parent;rect.anchoredPosition=new Vector2(i%columns*(cardWidth+gap),-i/columns*(cardHeight+gap));rect.sizeDelta=new Vector2(cardWidth,cardHeight);
+                foreach(RectTransform edge in card.transform)
+                {
+                    bool horizontal=edge.name=="Equipped Top"||edge.name=="Equipped Bottom";
+                    if(!horizontal&&edge.name!="Equipped Left"&&edge.name!="Equipped Right")continue;
+                    edge.anchorMin=edge.anchorMax=edge.pivot=Vector2.up;
+                    edge.anchoredPosition=new Vector2(edge.name=="Equipped Right"?cardWidth-2:0,edge.name=="Equipped Bottom"?2-cardHeight:0);
+                    edge.sizeDelta=horizontal?new Vector2(cardWidth,2):new Vector2(2,cardHeight);
+                }
+                var graphic=rect.GetComponent<RawImage>();
+                if(graphic!=null){graphic.texture=catalog.characters[i].portrait;graphic.uvRect=new Rect(0,0,1,1);EditorUtility.SetDirty(graphic);}
+                var button=rect.GetComponent<Button>();
+                button.onClick=new Button.ButtonClickedEvent();
+                UnityEditor.Events.UnityEventTools.AddStringPersistentListener(button.onClick,manager.OnAction,"Character"+i);
+                card.SetActive(i==0);EditorUtility.SetDirty(button);
             }
+            so.ApplyModifiedProperties();EditorUtility.SetDirty(manager);
         }
     }
     static void ConfigureScreen(CharacterSelectionScreen screen,Character[] roster)
     {
         Undo.RegisterFullObjectHierarchyUndo(screen.gameObject,"Update new character dossiers");
-        screen.dossiers=CharacterSelectionScreen.CreateDossiers(roster);
+        var dossiers=CharacterSelectionScreen.CreateDossiers(roster);
+        if(screen.dossiers!=null)Array.Copy(screen.dossiers,dossiers,Math.Min(screen.dossiers.Length,dossiers.Length));
+        screen.dossiers=dossiers;
         var so=new SerializedObject(screen);var rows=so.FindProperty("rows");
         for(int i=rows.arraySize-1;i>=roster.Length;i--){var root=(RectTransform)rows.GetArrayElementAtIndex(i).FindPropertyRelative("root").objectReferenceValue;if(root!=null)Object.DestroyImmediate(root.gameObject);}
+        int oldCount=rows.arraySize;
         rows.arraySize=roster.Length;
+        for(int i=oldCount;i<rows.arraySize;i++)
+        {
+            var template=(RectTransform)rows.GetArrayElementAtIndex(0).FindPropertyRelative("root").objectReferenceValue;
+            var clone=Object.Instantiate(template,template.parent);clone.anchoredPosition=new Vector2(0,-i*121);
+            var row=rows.GetArrayElementAtIndex(i);
+            row.FindPropertyRelative("root").objectReferenceValue=clone;
+            row.FindPropertyRelative("button").objectReferenceValue=clone.GetComponent<Button>();
+            foreach(string field in new[]{"background","portrait","name","role","level","state"})
+            {
+                string child=field=="background"?"Row Surface":field=="state"?"Ownership":char.ToUpperInvariant(field[0])+field.Substring(1);
+                row.FindPropertyRelative(field).objectReferenceValue=field=="background"||field=="portrait"?(Object)clone.Find(child).GetComponent<RawImage>():clone.Find(child).GetComponent<TMP_Text>();
+            }
+        }
         for(int i=0;i<roster.Length;i++)
         {
             var row=rows.GetArrayElementAtIndex(i);var root=(RectTransform)row.FindPropertyRelative("root").objectReferenceValue;root.name="Operative "+i+" - "+roster[i].name;
@@ -210,6 +279,7 @@ public static class NewCharacterRosterSetup
             var image=(RawImage)row.FindPropertyRelative("portrait").objectReferenceValue;image.texture=roster[i].portrait;image.uvRect=new Rect(0,0,1,1);
         }
         so.ApplyModifiedProperties();
+        screen.Roster.content.sizeDelta=new Vector2(548,Mathf.Max(474,roster.Length*121-11));
         var tabs=so.FindProperty("tabs");var tab=(UnityEngine.UI.Button)tabs.GetArrayElementAtIndex(0).objectReferenceValue;tab.GetComponentInChildren<TMP_Text>().text="ALL "+roster.Length;
         ((TMP_Text)so.FindProperty("count").objectReferenceValue).text=roster.Length+" / "+roster.Length+"   C H A R A C T E R S";
         ((TMP_Text)so.FindProperty("title").objectReferenceValue).text=roster[0].name;

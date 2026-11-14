@@ -186,6 +186,10 @@ public class PlayerScript : MonoBehaviour
 
     void Awake()
     {
+        // Older mission scenes predate the shared roster. Apply the saved model
+        // before caching its Animator, just as scenes with an authored activator do.
+        if (CompareTag("Player") && GetComponent<CharacterActivator>() == null)
+            gameObject.AddComponent<CharacterActivator>();
         agent = GetComponent<NavMeshAgent>();
         animator = CharacterAnimator;
         defaultSpeed = agent.speed;

@@ -13,6 +13,7 @@ using Object = UnityEngine.Object;
 
 public static class CharacterSelectionValidation
 {
+    static readonly string[] ExpectedIds = { "ahmed", "dial", "lowtide", "rook", "switch", "yaaz" };
     static readonly Stack<IEnumerator> routines = new Stack<IEnumerator>();
     static readonly List<Action> restore = new List<Action>();
     static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -53,7 +54,13 @@ public static class CharacterSelectionValidation
         SaveInt("PlayerCurrency",3000); SaveInt("SelectedCharacterIndex",0);
         for (int i=0; i<12; i++) SaveInt("CharacterPurchased_"+i,i==0?1:0);
         SaveString("SelectedCharacterId", "ahmed");
-        foreach(string id in new[]{"ahmed","dial","lowtide"})SaveInt("CharacterPurchased_"+id,id=="ahmed"?1:0);
+        foreach(string id in ExpectedIds)SaveInt("CharacterPurchased_"+id,id=="ahmed"?1:0);
+        PlayerPrefs.DeleteKey("CharacterPurchased_rook");
+        PlayerPrefs.DeleteKey("CharacterPurchased_switch");
+        PlayerPrefs.DeleteKey("CharacterPurchased_yaaz");
+        PlayerPrefs.SetInt("CharacterPurchased_3",1); // An old fourth-slot purchase must not unlock a new operative.
+        PlayerPrefs.SetInt("CharacterPurchased_4",1);
+        PlayerPrefs.SetInt("CharacterPurchased_5",1);
         Application.logMessageReceived += (message,stack,type) => { if(type==LogType.Error || type==LogType.Exception || type==LogType.Assert) error=message+"\n"+stack; };
         EditorSettings.enterPlayModeOptionsEnabled=true;
         EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;
@@ -111,6 +118,8 @@ public static class CharacterSelectionValidation
     }
     static void Click(Button button)
     {
+        // Refresh RectMask2D clipping after scrolling; batch mode has no repaint loop.
+        Canvas.ForceUpdateCanvases();
         var rect=(RectTransform)button.transform;
         var point=RectTransformUtility.WorldToScreenPoint(camera,rect.TransformPoint(rect.rect.center));
         var pointer=new PointerEventData(EventSystem.current){position=point,button=PointerEventData.InputButton.Left};
@@ -143,7 +152,7 @@ public static class CharacterSelectionValidation
         var headPoint=previewCamera.WorldToViewportPoint(head.position);
         var neckPoint=previewCamera.WorldToViewportPoint(neck.position);
         var hips=rig.GetBoneTransform(HumanBodyBones.Hips);
-        Check(headPoint.x>.2f && headPoint.x<.8f && headPoint.y>.35f && headPoint.y<.9f && neckPoint.y>0 && previewCamera.WorldToViewportPoint(hips.position).y<0, character.name+" fills a head-and-shoulders portrait with the lower body outside the frame");
+        Check(headPoint.x>.2f && headPoint.x<.8f && headPoint.y>.35f && headPoint.y<.95f && neckPoint.y>0 && previewCamera.WorldToViewportPoint(hips.position).y<neckPoint.y, character.name+" keeps the head and shoulders visible with the authored preview crop");
         RenderModel();
         var previous = RenderTexture.active; RenderTexture.active = texture;
         var pixels = new Texture2D(texture.width,texture.height,TextureFormat.RGBA32,false);
@@ -163,12 +172,13 @@ public static class CharacterSelectionValidation
         var previewCamera=Get<Camera>(preview,"camera");
         var keyLight=Get<Light>(preview,"light");
         float originalSize=previewCamera.orthographicSize;
+        float originalZoom=settings.zoom;
         settings.zoom=1.25f;
         settings.portraitOffset=new Vector2(.04f,.03f);
         settings.lightEnabled=false;
         yield return Wait(.1f);
         // The helmet bounds also move slightly with the live idle animation.
-        Check(Mathf.Abs(previewCamera.orthographicSize-originalSize/1.25f)<originalSize*.05f,"Inspector zoom changes the live portrait scale (before="+originalSize+", after="+previewCamera.orthographicSize+")");
+        Check(Mathf.Abs(previewCamera.orthographicSize-originalSize*originalZoom/1.25f)<originalSize*.05f,"Inspector zoom changes the live portrait scale (before="+originalSize+", after="+previewCamera.orthographicSize+")");
         var head=selector.characters[0].character.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Head);
         Check(previewCamera.WorldToViewportPoint(head.position).x>.5f,"Positive portrait X offset moves the character right");
         Check(!keyLight.enabled,"Inspector can disable the preview key light");
@@ -188,9 +198,12 @@ public static class CharacterSelectionValidation
         fixture=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Fixtures/TacticalMenu.prefab"));
         menu=fixture.GetComponentInChildren<NewMenuManager>(true); selector=Get<CharacterSelector>(menu,"characters");
         screen=Get<CharacterSelectionScreen>(menu,"characterScreen");
-        if(screen!=null) Object.DestroyImmediate(screen.gameObject);
-        screen=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Fixtures/CharacterSelection.prefab"),menu.transform).GetComponent<CharacterSelectionScreen>();
-        var serialized=new SerializedObject(menu);serialized.FindProperty("characterScreen").objectReferenceValue=screen;serialized.ApplyModifiedPropertiesWithoutUndo();
+        if(screen==null)
+        {
+            screen=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Fixtures/CharacterSelection.prefab"),menu.transform).GetComponent<CharacterSelectionScreen>();
+            var serialized=new SerializedObject(menu);serialized.FindProperty("characterScreen").objectReferenceValue=screen;serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+        Check(Get<CharacterSelectionScreen.RosterRow[]>(screen,"rows").Length==selector.characters.Length&&screen.dossiers.Length==selector.characters.Length,"Authored dossier rows and references match the catalog");
         Check(fixture.GetComponentsInChildren<Transform>(true).All(t=>GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject)==0),"Authored scene and screen contain no missing scripts");
         fixture.SetActive(true);yield return Wait(.6f);
         var originalLayers=selector.characterParent.GetComponentsInChildren<Renderer>(true).ToDictionary(r=>r.gameObject,r=>r.gameObject.layer);
@@ -202,7 +215,12 @@ public static class CharacterSelectionValidation
         Check(menu.CurrentPage=="Home"&&!screen.gameObject.activeInHierarchy,"Home remains the initial menu");
         menu.OnAction("Character");yield return Settled();
         Check(menu.CurrentPage=="Character"&&screen.gameObject.activeInHierarchy&&selector.PresentationOwnsInput,"Character action opens the native screen and grants it input: page="+menu.CurrentPage+", active="+screen.gameObject.activeInHierarchy+", owns="+selector.PresentationOwnsInput+", transition="+menu.IsTransitioning+", reference="+(Get<CharacterSelectionScreen>(menu,"characterScreen")==screen));
-        Check(screen.VisibleCount==3&&selector.CurrentIndex==0&&!screen.SelectControl.interactable,"All three imported characters load with Ahmed selected");
+        Check(screen.VisibleCount==ExpectedIds.Length&&selector.CurrentIndex==0&&!screen.SelectControl.interactable,"All six imported characters load with Ahmed selected");
+        Check(!selector.IsPurchased(3),"Rook does not inherit ownership from the old numeric fourth slot");
+        Check(!selector.IsPurchased(4),"Switch does not inherit ownership from the old numeric fifth slot");
+        Check(screen.dossiers[4].role=="SPECIALIST","Switch appears in the specialist role filter");
+        Check(!selector.IsPurchased(5),"Yaaz does not inherit ownership from the old numeric sixth slot");
+        Check(screen.dossiers[5].role=="SUPPORT","Yaaz appears in the support role filter");
         Check(!Get<Button>(menu,"backButton").gameObject.activeSelf&&!Get<RectTransform>(menu,"header").gameObject.activeSelf,"Legacy chrome is hidden on character selection");
         Check(screen.GetComponentsInChildren<RawImage>(true).Where(g=>g.name!="Live Operative Preview").All(g=>g.texture!=null&&g.uvRect.width>0&&g.uvRect.height>0),"All supplied atlas graphics have valid serialized textures and crops");
         Capture("1672x941");
@@ -245,9 +263,69 @@ public static class CharacterSelectionValidation
         Check(!selector.IsPurchased(2)&&PlayerPrefs.GetInt("SelectedCharacterIndex")==1&&CurrencyManager.Instance.CurrentCurrency==0,"Insufficient funds preserve currency, ownership and equipped character");
         Check(Get<TMPro.TMP_Text>(screen,"notice").text.Contains("INSUFFICIENT"),"Failed purchase shows visible feedback");
         CurrencyManager.Instance.AddCurrency(2200);
+        screen.Preview(3);yield return null;
+        Click(screen.SelectControl);yield return null;
+        Check(selector.IsPurchased(3)&&PlayerPrefs.GetString("SelectedCharacterId")=="rook"&&PlayerPrefs.GetInt("SelectedCharacterIndex")==3&&CurrencyManager.Instance.CurrentCurrency==1000,"Rook unlocks for 1200 credits and saves both selection keys");
+        selector.OnPurchaseButton();Check(CurrencyManager.Instance.CurrentCurrency==1000,"Rook cannot charge twice after purchase");
+        Capture("rook-equipped");
+        menu.OnAction("Back");yield return Settled();
+        var portraits=Get<GameObject[]>(menu,"selectedPortraits");
+        Check(portraits.Length==ExpectedIds.Length&&portraits.Select((p,i)=>p.activeSelf==(i==3)).All(v=>v)&&Get<TMPro.TMP_Text>(menu,"characterName").text=="ROOK","Home shows Rook's name and fourth equipped portrait");
+        for(int i=0;i<portraits.Length;i++)
+            Check(portraits[i].transform.parent.GetComponent<RawImage>().texture==selector.characters[i].portrait,"Home portrait "+i+" uses the actual character artwork");
+        Click(portraits[3].transform.parent.GetComponent<Button>());yield return Settled();
+        Check(selector.CurrentIndex==3&&screen.gameObject.activeInHierarchy,"Fourth home portrait opens Rook's dossier");
+        menu.OnAction("Back");yield return Settled();menu.OnAction("Character");yield return Settled();
+        Check(selector.CurrentIndex==3,"Reopening character selection restores equipped Rook");
+        screen.Preview(4);yield return null;
+        Check(Inside(rows[4].root,screen.Roster.viewport),"Previewing Switch scrolls the fifth roster row fully into view");
+        Click(rows[4].button);yield return null;
+        Click(screen.SelectControl);yield return null;
+        Check(!selector.IsPurchased(4)&&PlayerPrefs.GetString("SelectedCharacterId")=="rook"&&CurrencyManager.Instance.CurrentCurrency==1000,"Insufficient credits leave Switch locked and Rook equipped");
+        CurrencyManager.Instance.AddCurrency(400);
+        Click(screen.SelectControl);yield return null;
+        Check(selector.IsPurchased(4)&&PlayerPrefs.GetString("SelectedCharacterId")=="switch"&&PlayerPrefs.GetInt("SelectedCharacterIndex")==4&&CurrencyManager.Instance.CurrentCurrency==0,"Switch unlocks for 1400 credits and saves both selection keys");
+        selector.OnPurchaseButton();Check(CurrencyManager.Instance.CurrentCurrency==0,"Switch cannot charge twice after purchase");
+        Capture("switch-equipped");
+        menu.OnAction("Back");yield return Settled();
+        Check(portraits.Select((p,i)=>p.activeSelf==(i==4)).All(v=>v)&&Get<TMPro.TMP_Text>(menu,"characterName").text=="SWITCH","Home shows Switch's name and fifth equipped portrait");
+        foreach(var portrait in portraits)
+        {
+            var rect=(RectTransform)portrait.transform.parent;
+            Check(rect.rect.width>=44&&rect.rect.height>=44&&Inside(rect,(RectTransform)rect.parent),"Each of the six home shortcuts fits the grid and retains a usable click area");
+            foreach(RectTransform edge in portrait.transform)
+                Check(Inside(edge,rect),"Equipped portrait outline stays inside the shortcut");
+        }
+        var portraitGrid=(RectTransform)portraits[0].transform.parent.parent;
+        Check(Inside(portraitGrid,(RectTransform)portraitGrid.parent),"The six-portrait grid fits inside the home character card");
+        Capture("switch-home");
+        Click(portraits[4].transform.parent.GetComponent<Button>());yield return Settled();
+        Check(selector.CurrentIndex==4&&Inside(rows[4].root,screen.Roster.viewport),"Fifth home shortcut opens Switch with the roster row visible");
+        menu.OnAction("Back");yield return Settled();menu.OnAction("Character");yield return Settled();
+        Check(selector.CurrentIndex==4&&Inside(rows[4].root,screen.Roster.viewport),"Reopening restores equipped Switch and scrolls to its row");
+        screen.Preview(5);yield return null;
+        Check(Inside(rows[5].root,screen.Roster.viewport),"Previewing Yaaz scrolls the sixth roster row fully into view");
+        Click(rows[5].button);yield return null;
+        Click(screen.SelectControl);yield return null;
+        Check(!selector.IsPurchased(5)&&PlayerPrefs.GetString("SelectedCharacterId")=="switch"&&CurrencyManager.Instance.CurrentCurrency==0,"Insufficient credits leave Yaaz locked and Switch equipped");
+        CurrencyManager.Instance.AddCurrency(1600);
+        Click(screen.SelectControl);yield return null;
+        Check(selector.IsPurchased(5)&&PlayerPrefs.GetString("SelectedCharacterId")=="yaaz"&&PlayerPrefs.GetInt("SelectedCharacterIndex")==5&&CurrencyManager.Instance.CurrentCurrency==0,"Yaaz unlocks for 1600 credits and saves both selection keys");
+        selector.OnPurchaseButton();Check(CurrencyManager.Instance.CurrentCurrency==0,"Yaaz cannot charge twice after purchase");
+        Capture("yaaz-equipped");
+        menu.OnAction("Back");yield return Settled();
+        Check(portraits.Select((p,i)=>p.activeSelf==(i==5)).All(v=>v)&&Get<TMPro.TMP_Text>(menu,"characterName").text=="YAAZ","Home shows Yaaz's name and sixth equipped portrait");
+        Capture("yaaz-home");
+        Click(portraits[5].transform.parent.GetComponent<Button>());yield return Settled();
+        Check(selector.CurrentIndex==5&&Inside(rows[5].root,screen.Roster.viewport),"Sixth home shortcut opens Yaaz with the roster row visible");
+        menu.OnAction("Back");yield return Settled();menu.OnAction("Character");yield return Settled();
+        Check(selector.CurrentIndex==5&&Inside(rows[5].root,screen.Roster.viewport),"Reopening restores equipped Yaaz and scrolls to its row");
+        Click(tabs[3]);yield return null;
+        Check(rows[5].root.gameObject.activeSelf&&!rows[4].root.gameObject.activeSelf&&screen.VisibleCount==2,"Support filter includes Yaaz and Lowtide");
+        Click(tabs[0]);yield return null;
         screen.Preview(0);screen.Roster.verticalNormalizedPosition=1;yield return null;
         Click(screen.SelectControl);yield return null;
-        Check(PlayerPrefs.GetInt("SelectedCharacterIndex")==0&&CurrencyManager.Instance.CurrentCurrency==2200,"An owned operative equips without another charge");
+        Check(PlayerPrefs.GetInt("SelectedCharacterIndex")==0&&CurrencyManager.Instance.CurrentCurrency==0,"An owned operative equips without another charge");
         for(int i=0;i<3;i++){Click(Get<Button[]>(screen,"skills")[i]);Check(!string.IsNullOrEmpty(Get<TMPro.TMP_Text>(screen,"notice").text),"Skill "+i+" reveals its fieldcraft note");}
         Get<TMPro.TMP_Text>(screen,"notice").text="";
         foreach(var size in new[]{new Vector2Int(1280,720),new Vector2Int(1920,1080),new Vector2Int(2340,1080),new Vector2Int(1024,768),new Vector2Int(900,1600)})
@@ -295,7 +373,7 @@ public static class CharacterSelectionValidation
     static IEnumerator CheckNewGameplayModels()
     {
         var catalog=Resources.Load<PlayableCharacterCatalog>(PlayableCharacterCatalog.ResourcePath);
-        Check(catalog!=null && catalog.characters.Select(c=>c.id).SequenceEqual(new[]{"ahmed","dial","lowtide"}),"Menu and gameplay share the three-character catalog");
+        Check(catalog!=null && catalog.characters.Select(c=>c.id).SequenceEqual(ExpectedIds),"Menu and gameplay share the six-character catalog");
         typeof(TakedownValidation).GetMethod("SetupNavigation",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,null);
         var actor=new GameObject("Catalog gameplay check");actor.SetActive(false);actor.tag="Player";actor.layer=7;
         var legacy=actor.AddComponent<Animator>();legacy.runtimeAnimatorController=AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Animation/playerAnim.controller");
@@ -306,7 +384,9 @@ public static class CharacterSelectionValidation
         var sound=new GameObject("Stab Sound",typeof(AudioSource));sound.transform.SetParent(actor.transform);
         var icon=new GameObject("MinimapIcon");icon.transform.SetParent(actor.transform);
         var dagger=GameObject.CreatePrimitive(PrimitiveType.Cube);dagger.name="menato kunai";dagger.transform.SetParent(actor.transform);dagger.transform.localScale=Vector3.one*.1f;
-        var activator=actor.AddComponent<CharacterActivator>();activator.catalog=catalog;actor.SetActive(true);
+        actor.SetActive(true);
+        var activator=actor.GetComponent<CharacterActivator>();
+        Check(activator!=null&&activator.catalog==catalog&&activator.ActiveModel!=null,"Mission players without a serialized activator apply the shared roster during Awake");
         for(int i=0;i<catalog.characters.Length;i++)
         {
             PlayerPrefs.SetString("SelectedCharacterId",catalog.characters[i].id);

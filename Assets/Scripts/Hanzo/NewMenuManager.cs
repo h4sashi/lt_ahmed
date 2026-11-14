@@ -103,9 +103,6 @@ public class NewMenuManager : MonoBehaviour
             case "FeaturedMission": Deploy(featuredMissionScene, () => SceneManager.LoadScene(featuredMissionScene)); break;
             case "Missions": Open("Missions"); break;
             case "Character": case "Squad": Open("Character"); break;
-            case "Character0": Open("Character", 0); break;
-            case "Character1": Open("Character", 1); break;
-            case "Character2": Open("Character", 2); break;
             case "Shop": Open("Shop"); break;
             case "Settings": Open("Settings"); break;
             case "Credits": Open("Credits"); break;
@@ -123,6 +120,12 @@ public class NewMenuManager : MonoBehaviour
                 ShowInformation("OPERATIVE DOSSIER", "Active operative: " + SelectedCharacterName() + "\nUse Character Select to equip an unlocked operative."); break;
             case "Quit":
                 ShowInformation("END SESSION", "Leave the operations room?", menu.Quit); break;
+            default:
+                if (action != null && action.StartsWith("Character", StringComparison.Ordinal) &&
+                    int.TryParse(action.Substring("Character".Length), out int index) &&
+                    characters.characters != null && index >= 0 && index < characters.characters.Length)
+                    Open("Character", index);
+                break;
         }
     }
 

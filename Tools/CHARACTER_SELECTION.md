@@ -8,31 +8,45 @@ The roster supports pointer/touch scrolling, a draggable scrollbar, role filters
 keyboard arrows, preview, purchase, and persistent selection. Shop and Settings
 use the existing destinations. Skills reveal informational fieldcraft notes.
 
-The selectable roster is **LT. AHMED**, **DIAL**, and **LOWTIDE**, sourced from
+The selectable roster is **LT. AHMED**, **DIAL**, **LOWTIDE**, **ROOK**, **SWITCH**, and **YAAZ**, sourced from
 `Assets/Model/Ahmed New Models`. Both the legacy CharacterSelect controls and the
-Character Selection dossier use the same three entries. Home shortcuts, roster
+Character Selection dossier use the same six entries. Home shortcuts, roster
 portraits, labels, filters, and live model previews use these actual characters.
 Ahmed is free; Dial and Lowtide retain the former second/third slot prices of
-800 and 1000 credits. Existing ownership for those slots is migrated to stable
-character IDs. Selection saves both `SelectedCharacterId` and the legacy numeric
+800 and 1000 credits. Rook is an Assault Operative and costs 1200 credits.
+Switch is a Tactical Specialist and costs 1400 credits. Its dossier appears under
+SPECIALIST. Yaaz is a Support Specialist and costs 1600 credits; its dossier appears
+under SUPPORT. The roster scrolls to the selected row when using a home shortcut,
+keyboard navigation, or reopening the equipped character's dossier.
+Existing ownership for the original three slots is migrated to stable
+character IDs; Rook, Switch, and Yaaz do not inherit old fourth/fifth/sixth-slot purchases.
+Selection saves both `SelectedCharacterId` and the legacy numeric
 `SelectedCharacterIndex`; obsolete indices fall back to Ahmed.
 
 `Assets/Resources/PlayableCharacters.asset` is the shared catalog. It references
 normalized humanoid prefabs in `Assets/Prefabs/PlayableCharacters`, textured URP
 materials, and rendered portraits in `Assets/Sprites/PlayableCharacters`.
-`Tools > Lt Ahmed > Use Ahmed New Models Roster` rebuilds these assets and rewires
-the menu while preserving its authored layout. Dial and Lowtide use explicit
+`Tools > Lt Ahmed > Use Ahmed New Models Roster` creates missing roster assets and rewires
+the menu while preserving existing materials, portraits, prices, models, dossier values,
+preview settings, and authored layout. It grows dossier rows and home portrait shortcuts
+to match the catalog. The six home shortcuts use a three-column, two-row grid with
+66 × 44 portraits and fitted equipped outlines. If a character's
+folder has no matching `<name>.fbx`, setup accepts its sole FBX without renaming it.
+Normal textures ending in `Normal_Bake` are supported alongside `normal`.
+Dial, Lowtide, Rook, Switch, and Yaaz use explicit
 humanoid mappings for their original skeletons; source meshes and skins stay intact.
 
 On gameplay players, CharacterActivator loads this catalog before PlayerScript
-initializes. It swaps only the visible character model, uses the existing player
+initializes. PlayerScript also adds a missing activator during Awake on tagged
+players in older mission scenes, before caching the selected Animator.
+It swaps only the visible character model, uses the existing player
 animation controller, fits the model to the existing collider, and attaches the
 selected dagger to the new right hand. Health, audio, minimap, navigation, camera
 and ability support objects stay on the existing player root. PlayerScript,
 PlayerHealth, and hostage interactions use the selected model's Animator. Legacy
 activators on non-gameplay objects keep their original behavior.
 
-The live preview follows humanoid head/neck bones across all three naming schemes.
+The live preview follows humanoid head/neck bones across the source skeleton naming schemes.
 Layer 30 is reserved for previews and is included in the Performant, Balanced and
 High Fidelity URP renderer masks. Leaving the screen restores renderer layers and
 Animator culling settings. Dossier ratings describe the UI and do not alter gameplay.
@@ -64,9 +78,13 @@ editable hierarchy from the atlas. This replaces the generated screen, including
 any layout edits and dossier values on it; Unity Undo restores the previous one.
 
 Native validation uses the existing isolated project with the actual character
-meshes, shared animator, materials and cached URP packages. It checks all three
+meshes, shared animator, materials and cached URP packages. It checks all six
 models, transparent preview rendering, navigation, ownership and preview cleanup, plus stable saved IDs, gameplay model swaps, retained support
-objects, dagger attachment, and the existing animation/takedown states:
+objects, dagger attachment, the existing animation/takedown states, and Rook's unlock,
+saved selection, fourth home shortcut, and equipped portrait. It also checks Switch's
+unlock, persistence, fifth shortcut, roster scrolling, home portrait layout, and gameplay rig.
+Yaaz checks cover the sixth shortcut, support filter, unlock and save persistence,
+roster scrolling, grid layout and outlines, gameplay rig, and existing animations:
 
     python3 Tools/prepare_character_selection_validation.py
     /Applications/Unity/Hub/Editor/6000.2.6f2/Unity.app/Contents/MacOS/Unity \

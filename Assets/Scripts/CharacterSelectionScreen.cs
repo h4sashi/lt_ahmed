@@ -73,9 +73,9 @@ public class CharacterSelectionScreen : MonoBehaviour
         filter = 0;
         selector.PreviewCharacter(preview >= 0 ? preview : selector.SavedIndex);
         Filter(0);
-        roster.verticalNormalizedPosition = 1f;
         RefreshBalance(CurrencyManager.Instance != null ? CurrencyManager.Instance.CurrentCurrency : 0);
         Layout();
+        ScrollToSelection();
     }
 
     public void Hide()
@@ -119,6 +119,7 @@ public class CharacterSelectionScreen : MonoBehaviour
         if (selector == null || manager.IsTransitioning) return;
         notice.text = "";
         selector.PreviewCharacter(index);
+        ScrollToSelection();
     }
 
     public void Filter(int index)
@@ -146,6 +147,23 @@ public class CharacterSelectionScreen : MonoBehaviour
         }
         count.text = VisibleCount + " / " + selector.characters.Length + "   C H A R A C T E R S";
         Refresh();
+        ScrollToSelection();
+    }
+
+    void ScrollToSelection()
+    {
+        if (selector == null || selector.CurrentIndex >= rows.Length) return;
+        var row = rows[selector.CurrentIndex].root;
+        if (!row.gameObject.activeSelf) return;
+        Canvas.ForceUpdateCanvases();
+        float height = roster.viewport.rect.height;
+        float overflow = Mathf.Max(0, content.rect.height - height);
+        if (overflow <= 0) return;
+        float top = -row.anchoredPosition.y, bottom = top + row.rect.height;
+        float offset = content.anchoredPosition.y;
+        float target = top < offset ? top : bottom > offset + height ? bottom - height : offset;
+        roster.StopMovement();
+        roster.verticalNormalizedPosition = 1f - Mathf.Clamp01(target / overflow);
     }
 
     static string Role(int index) => index == 1 ? "OPERATIVE" : index == 2 ? "SPECIALIST" : "SUPPORT";
@@ -223,10 +241,6 @@ public class CharacterSelectionScreen : MonoBehaviour
             int i = (start + n * direction + rows.Length) % rows.Length;
             if (!rows[i].root.gameObject.activeSelf) continue;
             Preview(i);
-            int visible = 0;
-            for (int j = 0; j < i; j++) if (rows[j].root.gameObject.activeSelf) visible++;
-            float overflow = Mathf.Max(0, content.rect.height - roster.viewport.rect.height);
-            if (overflow > 0) roster.verticalNormalizedPosition = 1f - Mathf.Clamp01(visible * 121f / overflow);
             rows[i].button.Select();
             break;
         }
@@ -371,6 +385,17 @@ public class CharacterSelectionScreen : MonoBehaviour
             mobility = i == 0 ? 84 : 60 + i * 5 % 32, control = i == 0 ? 70 : 62 + i * 4 % 28,
             description = i == 0 ? "A veteran operative skilled in infiltration\nand high-risk extractions across the region." : characters[i].alias + ".\nA field-ready " + roles[i % 4].ToLowerInvariant() + " prepared for the next operation."
         };
+        for (int i = 0; i < characters.Length; i++)
+            if (characters[i].id == "switch")
+            {
+                result[i].role = "SPECIALIST";
+                result[i].description = "Tactical Specialist.\nAn adaptable operative prepared for precision approaches and changing field conditions.";
+            }
+            else if (characters[i].id == "yaaz")
+            {
+                result[i].role = "SUPPORT";
+                result[i].description = "Support Specialist.\nA resourceful operative focused on field support, recovery, and keeping the squad moving.";
+            }
         return result;
     }
 

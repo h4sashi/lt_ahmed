@@ -12,6 +12,8 @@ public class Character
     public int price;
     public GameObject[] extraItems;
     public string alias; // Single alias field
+    // Only migrated characters inherit purchases from the old numeric roster.
+    public int legacyPurchaseIndex = -1;
 }
 
 public class CharacterSelector : MonoBehaviour
@@ -44,7 +46,13 @@ public class CharacterSelector : MonoBehaviour
     {
         return characters != null && index >= 0 && index < characters.Length &&
             (characters[index].price <= 0 || (catalog == null && index == 11) ||
-             PlayerPrefs.GetInt(PurchaseKey(index), PlayerPrefs.GetInt($"CharacterPurchased_{index}", 0)) == 1);
+             PlayerPrefs.GetInt(PurchaseKey(index), LegacyPurchase(index)) == 1);
+    }
+
+    int LegacyPurchase(int index)
+    {
+        int legacy = catalog == null ? index : characters[index].legacyPurchaseIndex;
+        return legacy >= 0 ? PlayerPrefs.GetInt($"CharacterPurchased_{legacy}", 0) : 0;
     }
 
     string PurchaseKey(int index) => string.IsNullOrEmpty(characters[index].id)
