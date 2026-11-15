@@ -18,15 +18,21 @@ def prepare():
     project = Path("/private/tmp/lt-ahmed-takedown-validation")
     for directory in ("Assets/Editor", "Assets/Scripts", "Assets/Plugins", "Packages", "ProjectSettings"):
         (project / directory).mkdir(parents=True, exist_ok=True)
+    # Other validation suites share this directory. Combat checks intentionally
+    # instantiate the original root Animator; roster checks apply a catalog
+    # explicitly. Do not inherit a menu fixture's automatic character selection.
+    for suffix in ("", ".meta"):
+        (project / ("Assets/Resources/PlayableCharacters.asset" + suffix)).unlink(missing_ok=True)
 
     shutil.copy2(source_root / "ProjectSettings/ProjectVersion.txt", project / "ProjectSettings/ProjectVersion.txt")
     modules = ("ai", "animation", "audio", "director", "physics", "particlesystem", "ui", "imgui", "uielements")
     manifest = {"dependencies": {f"com.unity.modules.{module}": "1.0.0" for module in modules}}
     (project / "Packages/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-    scripts = ("PlayerScript", "PlayerJoystick", "PlayerCameraOrbit", "CameraZoom", "PauseScript", "PairedTakedown", "TakedownCamera", "TakedownCameraPlacement", "TakedownSilhouettes", "TriggerEvent", "PlayerHealth", "NPCcontroller", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective", "ObjectivePresentation")
+    scripts = ("PairedTakedownAlignment", "CharacterActivator", "PlayerFootPlacement", "PlayableCharacterCatalog", "WeaponActivator", "CharacterSelector", "WeaponSelector", "CurrencyManager", "PlayerScript", "BodyCarry", "PlayerJoystick", "PlayerCameraOrbit", "CameraZoom", "PauseScript", "PairedTakedown", "TakedownCamera", "TakedownCameraPlacement", "TakedownSilhouettes", "TriggerEvent", "PlayerHealth", "NPCcontroller", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective", "ObjectivePresentation")
     for name in scripts:
-        shutil.copy2(source_root / f"Assets/Scripts/{name}.cs", project / f"Assets/Scripts/{name}.cs")
+        for suffix in (".cs", ".cs.meta"):
+            shutil.copy2(source_root / f"Assets/Scripts/{name}{suffix}", project / f"Assets/Scripts/{name}{suffix}")
     for name in ("Sound", "Sounds", "IHear"):
         shutil.copy2(source_root / f"Assets/GamePlay/AI Hearing/{name}.cs", project / f"Assets/Scripts/{name}.cs")
     for name in ("Unity.TextMeshPro.dll", "UnityEngine.UI.dll"):
@@ -85,8 +91,12 @@ def prepare():
             guid_paths[match[1]] = Path(str(meta)[:-5])
 
     pending = [source_root / f"Assets/Animation/{role}Anim.controller" for role in ("player", "enemy")]
+    pending.extend(source_root / f"Assets/Resources/CarryBody{role}.controller" for role in ("Player", "Enemy"))
     pending.append(source_root / "Assets/PolygonMilitary/Models/Characters.fbx")
-    pending.append(source_root / "Assets/Scenes/PAPER TRAIL PROTOCOL/NavMesh-Office.asset")
+    office = source_root / "Assets/Scenes/PAPER TRAIL PROTOCOL/NavMesh-Office.asset"
+    if not office.exists():
+        office = source_root / "Assets/Scenes/PAPER TRAIL PROTOCOL 1/NavMesh-Office.asset"
+    pending.append(office)
     fixture_path = source_root / "Tools/Fixtures/AorticArsenalCamera.json"
     fixture = json.loads(fixture_path.read_text())
     (project / "Assets/Fixtures").mkdir(exist_ok=True)
@@ -111,6 +121,11 @@ def prepare():
             dependency = guid_paths.get(guid)
             if dependency is not None and dependency != source:
                 pending.append(dependency)
+
+    legacy_office = project / "Assets/Scenes/PAPER TRAIL PROTOCOL/NavMesh-Office.asset"
+    if office.relative_to(source_root) != legacy_office.relative_to(project):
+        legacy_office.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(office, legacy_office)
 
     shutil.copy2(source_root / "Tools/TakedownValidation.cs", project / "Assets/Editor/TakedownValidation.cs")
     shutil.copy2(source_root / "Tools/AorticCameraValidation.cs", project / "Assets/Editor/AorticCameraValidation.cs")

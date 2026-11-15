@@ -1,0 +1,399 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3f28c701fbd4b319f1c2ac518afb86a, type: 3}
+  m_Name: PairedTakedownAlignment
+  m_EditorClassIdentifier: Assembly-CSharp::PairedTakedownAlignment
+  poses:
+  - avatar: {fileID: 9000000, guid: 5fa2465a2e2974219b74a99373fcffaa, type: 3}
+    state: Paired_Knife_Stealth_GrabFlipStab_Att
+    contact: {x: -0.23473209, y: 0.6170633, z: 1.4644823}
+    openingFoot: {x: 0.072704755, y: 0.24684799, z: -0.43199694}
+  - avatar: {fileID: 9000000, guid: 5fa2465a2e2974219b74a99373fcffaa, type: 3}
+    state: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+    contact: {x: -0.45776162, y: 0.6683302, z: 2.0288846}
+    openingFoot: {x: 0.07257915, y: 0.24687359, z: -0.43058804}
+  - avatar: {fileID: 9000000, guid: 5fa2465a2e2974219b74a99373fcffaa, type: 3}
+    state: Paired_H2H_Stealth_ReverseDDT_Att
+    contact: {x: 0.17613226, y: 2.7516756, z: 1.4174514}
+    openingFoot: {x: 0.072705835, y: 0.2468514, z: -0.43197548}
+  - avatar: {fileID: 9000000, guid: 5fa2465a2e2974219b74a99373fcffaa, type: 3}
+    state: Paired_Knife_Stealth_SpinStab_Att
+    contact: {x: 0.3088391, y: 1.9184068, z: 2.26155}
+    openingFoot: {x: 0.07276994, y: 0.24648814, z: -0.4304646}
+  - avatar: {fileID: 9000000, guid: 5fa2465a2e2974219b74a99373fcffaa, type: 3}
+    state: Paired_H2H_Stealth_NeckBreak_Att
+    contact: {x: -0.07062348, y: 1.5708556, z: 0.5056439}
+    openingFoot: {x: 0.07254661, y: 0.2470443, z: -0.4280292}
+  - avatar: {fileID: 9000000, guid: 5fa2465a2e2974219b74a99373fcffaa, type: 3}
+    state: Paired_H2H_Stealth_KarateChopKO_Att
+    contact: {x: -0.5759571, y: 2.71186, z: 0.96556693}
+    openingFoot: {x: 0.0726641, y: 0.24680531, z: -0.43061644}
+  - avatar: {fileID: 9000000, guid: 5fa2465a2e2974219b74a99373fcffaa, type: 3}
+    state: Paired_H2H_Stealth_SleeperChoke_Att
+    contact: {x: 0.02392302, y: 2.0802774, z: 0.06238052}
+    openingFoot: {x: 0.072621085, y: 0.24683057, z: -0.43203506}
+  - avatar: {fileID: 9000000, guid: 5fa2465a2e2974219b74a99373fcffaa, type: 3}
+    state: Paired_Knife_Stealth_ClavicleStabDown_Att
+    contact: {x: -0.49257967, y: 2.2403152, z: 1.6958098}
+    openingFoot: {x: 0.072955556, y: 0.24678995, z: -0.4267284}
+  - avatar: {fileID: 9000000, guid: f0ab513b32ffa4df49a1d5ccacd05387, type: 3}
+    state: Paired_Knife_Stealth_GrabFlipStab_Att
+    contact: {x: -0.06543663, y: 0.17441729, z: 0.41436175}
+    openingFoot: {x: -0.014985354, y: 0.0717167, z: 0.018839508}
+  - avatar: {fileID: 9000000, guid: f0ab513b32ffa4df49a1d5ccacd05387, type: 3}
+    state: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+    contact: {x: -0.16470155, y: 0.18515792, z: 0.57245076}
+    openingFoot: {x: -0.010904651, y: 0.07179865, z: -0.12414403}
+  - avatar: {fileID: 9000000, guid: f0ab513b32ffa4df49a1d5ccacd05387, type: 3}
+    state: Paired_H2H_Stealth_ReverseDDT_Att
+    contact: {x: 0.056516904, y: 0.781374, z: 0.3987782}
+    openingFoot: {x: -0.014985373, y: 0.071720526, z: 0.018846221}
+  - avatar: {fileID: 9000000, guid: f0ab513b32ffa4df49a1d5ccacd05387, type: 3}
+    state: Paired_Knife_Stealth_SpinStab_Att
+    contact: {x: 0.077659115, y: 0.5568478, z: 0.642584}
+    openingFoot: {x: -0.010851838, y: 0.071677946, z: -0.124110475}
+  - avatar: {fileID: 9000000, guid: f0ab513b32ffa4df49a1d5ccacd05387, type: 3}
+    state: Paired_H2H_Stealth_NeckBreak_Att
+    contact: {x: -0.018811502, y: 0.44586694, z: 0.14279878}
+    openingFoot: {x: -0.010912256, y: 0.07184529, z: -0.123413675}
+  - avatar: {fileID: 9000000, guid: f0ab513b32ffa4df49a1d5ccacd05387, type: 3}
+    state: Paired_H2H_Stealth_KarateChopKO_Att
+    contact: {x: -0.16605057, y: 0.7719755, z: 0.2776156}
+    openingFoot: {x: -0.010880191, y: 0.07177483, z: -0.12415098}
+  - avatar: {fileID: 9000000, guid: f0ab513b32ffa4df49a1d5ccacd05387, type: 3}
+    state: Paired_H2H_Stealth_SleeperChoke_Att
+    contact: {x: 0.006798327, y: 0.5929231, z: 0.019270651}
+    openingFoot: {x: -0.014980236, y: 0.07167727, z: 0.01890149}
+  - avatar: {fileID: 9000000, guid: f0ab513b32ffa4df49a1d5ccacd05387, type: 3}
+    state: Paired_Knife_Stealth_ClavicleStabDown_Att
+    contact: {x: -0.14868279, y: 0.6370127, z: 0.47836506}
+    openingFoot: {x: -0.010794828, y: 0.07175607, z: -0.12304644}
+  - avatar: {fileID: 9000000, guid: a184c8f2a06a544f694a3238e8b6b41a, type: 3}
+    state: Paired_Knife_Stealth_GrabFlipStab_Att
+    contact: {x: -0.06765282, y: 0.16551496, z: 0.43704316}
+    openingFoot: {x: 0.013982874, y: 0.083679244, z: -0.13403104}
+  - avatar: {fileID: 9000000, guid: a184c8f2a06a544f694a3238e8b6b41a, type: 3}
+    state: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+    contact: {x: -0.13456996, y: 0.20231855, z: 0.59368026}
+    openingFoot: {x: 0.013945052, y: 0.08367872, z: -0.13362971}
+  - avatar: {fileID: 9000000, guid: a184c8f2a06a544f694a3238e8b6b41a, type: 3}
+    state: Paired_H2H_Stealth_ReverseDDT_Att
+    contact: {x: 0.039617863, y: 0.8149623, z: 0.41947475}
+    openingFoot: {x: 0.013983205, y: 0.08368036, z: -0.13402519}
+  - avatar: {fileID: 9000000, guid: a184c8f2a06a544f694a3238e8b6b41a, type: 3}
+    state: Paired_Knife_Stealth_SpinStab_Att
+    contact: {x: 0.06804467, y: 0.58085686, z: 0.6536988}
+    openingFoot: {x: 0.014002153, y: 0.08356027, z: -0.13359126}
+  - avatar: {fileID: 9000000, guid: a184c8f2a06a544f694a3238e8b6b41a, type: 3}
+    state: Paired_H2H_Stealth_NeckBreak_Att
+    contact: {x: -0.019301496, y: 0.4575335, z: 0.16311333}
+    openingFoot: {x: 0.013934792, y: 0.083715625, z: -0.13290772}
+  - avatar: {fileID: 9000000, guid: a184c8f2a06a544f694a3238e8b6b41a, type: 3}
+    state: Paired_H2H_Stealth_KarateChopKO_Att
+    contact: {x: -0.17850477, y: 0.7939897, z: 0.28251982}
+    openingFoot: {x: 0.013970262, y: 0.083658, z: -0.13363841}
+  - avatar: {fileID: 9000000, guid: a184c8f2a06a544f694a3238e8b6b41a, type: 3}
+    state: Paired_H2H_Stealth_SleeperChoke_Att
+    contact: {x: 0.014731485, y: 0.61125076, z: 0.028635966}
+    openingFoot: {x: 0.013959376, y: 0.08367468, z: -0.13404173}
+  - avatar: {fileID: 9000000, guid: a184c8f2a06a544f694a3238e8b6b41a, type: 3}
+    state: Paired_Knife_Stealth_ClavicleStabDown_Att
+    contact: {x: -0.15839991, y: 0.6642299, z: 0.5040969}
+    openingFoot: {x: 0.014053417, y: 0.08363031, z: -0.13253897}
+  - avatar: {fileID: 9000000, guid: c01b7e36a8d3f4b0cb79e17265f02759, type: 3}
+    state: Paired_Knife_Stealth_GrabFlipStab_Att
+    contact: {x: -0.06821659, y: 0.17772692, z: 0.43775252}
+    openingFoot: {x: -0.016456991, y: 0.06264081, z: -0.11182842}
+  - avatar: {fileID: 9000000, guid: c01b7e36a8d3f4b0cb79e17265f02759, type: 3}
+    state: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+    contact: {x: -0.18016142, y: 0.19969004, z: 0.60827774}
+    openingFoot: {x: -0.016493445, y: 0.062674515, z: -0.11139953}
+  - avatar: {fileID: 9000000, guid: c01b7e36a8d3f4b0cb79e17265f02759, type: 3}
+    state: Paired_H2H_Stealth_ReverseDDT_Att
+    contact: {x: 0.044572398, y: 0.81034446, z: 0.43226916}
+    openingFoot: {x: -0.01645665, y: 0.06264229, z: -0.1118219}
+  - avatar: {fileID: 9000000, guid: c01b7e36a8d3f4b0cb79e17265f02759, type: 3}
+    state: Paired_Knife_Stealth_SpinStab_Att
+    contact: {x: 0.08716297, y: 0.5560606, z: 0.67208445}
+    openingFoot: {x: -0.016438007, y: 0.06255387, z: -0.111358725}
+  - avatar: {fileID: 9000000, guid: c01b7e36a8d3f4b0cb79e17265f02759, type: 3}
+    state: Paired_H2H_Stealth_NeckBreak_Att
+    contact: {x: -0.022165265, y: 0.46965086, z: 0.15986323}
+    openingFoot: {x: -0.016499963, y: 0.06276216, z: -0.110620946}
+  - avatar: {fileID: 9000000, guid: c01b7e36a8d3f4b0cb79e17265f02759, type: 3}
+    state: Paired_H2H_Stealth_KarateChopKO_Att
+    contact: {x: -0.17679292, y: 0.80840415, z: 0.28459486}
+    openingFoot: {x: -0.016467413, y: 0.062648706, z: -0.11140554}
+  - avatar: {fileID: 9000000, guid: c01b7e36a8d3f4b0cb79e17265f02759, type: 3}
+    state: Paired_H2H_Stealth_SleeperChoke_Att
+    contact: {x: 0.014743239, y: 0.6231239, z: 0.026756192}
+    openingFoot: {x: -0.016483389, y: 0.062638834, z: -0.11184124}
+  - avatar: {fileID: 9000000, guid: c01b7e36a8d3f4b0cb79e17265f02759, type: 3}
+    state: Paired_Knife_Stealth_ClavicleStabDown_Att
+    contact: {x: -0.14091009, y: 0.6532128, z: 0.51572657}
+    openingFoot: {x: -0.016376898, y: 0.06269045, z: -0.11022652}
+  - avatar: {fileID: 9000000, guid: 5ef8618b1cd6c406ea3ad7a6299dde50, type: 3}
+    state: Paired_Knife_Stealth_GrabFlipStab_Att
+    contact: {x: -0.068289064, y: 0.23085636, z: 0.42768744}
+    openingFoot: {x: -0.01640054, y: 0.07887057, z: -0.1240806}
+  - avatar: {fileID: 9000000, guid: 5ef8618b1cd6c406ea3ad7a6299dde50, type: 3}
+    state: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+    contact: {x: -0.16190359, y: 0.2042848, z: 0.60831237}
+    openingFoot: {x: -0.016437147, y: 0.07888815, z: -0.1236664}
+  - avatar: {fileID: 9000000, guid: 5ef8618b1cd6c406ea3ad7a6299dde50, type: 3}
+    state: Paired_H2H_Stealth_ReverseDDT_Att
+    contact: {x: 0.067177065, y: 0.84026045, z: 0.4217863}
+    openingFoot: {x: -0.016400158, y: 0.07887175, z: -0.124074325}
+  - avatar: {fileID: 9000000, guid: 5ef8618b1cd6c406ea3ad7a6299dde50, type: 3}
+    state: Paired_Knife_Stealth_SpinStab_Att
+    contact: {x: 0.10075308, y: 0.5590346, z: 0.6296184}
+    openingFoot: {x: -0.016383028, y: 0.07876752, z: -0.12362756}
+  - avatar: {fileID: 9000000, guid: 5ef8618b1cd6c406ea3ad7a6299dde50, type: 3}
+    state: Paired_H2H_Stealth_NeckBreak_Att
+    contact: {x: -0.023958381, y: 0.48489946, z: 0.13076551}
+    openingFoot: {x: -0.01644531, y: 0.078952126, z: -0.12291806}
+  - avatar: {fileID: 9000000, guid: 5ef8618b1cd6c406ea3ad7a6299dde50, type: 3}
+    state: Paired_H2H_Stealth_KarateChopKO_Att
+    contact: {x: -0.15531221, y: 0.7944317, z: 0.24477738}
+    openingFoot: {x: -0.016412353, y: 0.078864634, z: -0.123673365}
+  - avatar: {fileID: 9000000, guid: 5ef8618b1cd6c406ea3ad7a6299dde50, type: 3}
+    state: Paired_H2H_Stealth_SleeperChoke_Att
+    contact: {x: -0.014998466, y: 0.6298382, z: 0.0042265486}
+    openingFoot: {x: -0.016425958, y: 0.078867555, z: -0.12409184}
+  - avatar: {fileID: 9000000, guid: 5ef8618b1cd6c406ea3ad7a6299dde50, type: 3}
+    state: Paired_Knife_Stealth_ClavicleStabDown_Att
+    contact: {x: -0.11442007, y: 0.68138146, z: 0.46629}
+    openingFoot: {x: -0.016325153, y: 0.07887262, z: -0.12254163}
+  - avatar: {fileID: 9000000, guid: bdd930639e2894cf4ba13bb0411b5fc5, type: 3}
+    state: Paired_Knife_Stealth_GrabFlipStab_Att
+    contact: {x: -0.05721083, y: 0.17455316, z: 0.4219398}
+    openingFoot: {x: -0.046878852, y: 0.084701665, z: 0.011391445}
+  - avatar: {fileID: 9000000, guid: bdd930639e2894cf4ba13bb0411b5fc5, type: 3}
+    state: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+    contact: {x: -0.14011365, y: 0.18746689, z: 0.5611347}
+    openingFoot: {x: -0.046925966, y: 0.084892996, z: 0.011719383}
+  - avatar: {fileID: 9000000, guid: bdd930639e2894cf4ba13bb0411b5fc5, type: 3}
+    state: Paired_H2H_Stealth_ReverseDDT_Att
+    contact: {x: 0.05902322, y: 0.7898817, z: 0.41700464}
+    openingFoot: {x: -0.0468789, y: 0.0847053, z: 0.011398039}
+  - avatar: {fileID: 9000000, guid: bdd930639e2894cf4ba13bb0411b5fc5, type: 3}
+    state: Paired_Knife_Stealth_SpinStab_Att
+    contact: {x: 0.07664097, y: 0.5501015, z: 0.6583143}
+    openingFoot: {x: -0.046878655, y: 0.08486798, z: 0.011778653}
+  - avatar: {fileID: 9000000, guid: bdd930639e2894cf4ba13bb0411b5fc5, type: 3}
+    state: Paired_H2H_Stealth_NeckBreak_Att
+    contact: {x: -0.019748077, y: 0.45589072, z: 0.1503935}
+    openingFoot: {x: -0.046876594, y: 0.08519486, z: 0.012538149}
+  - avatar: {fileID: 9000000, guid: bdd930639e2894cf4ba13bb0411b5fc5, type: 3}
+    state: Paired_H2H_Stealth_KarateChopKO_Att
+    contact: {x: -0.16973661, y: 0.78617674, z: 0.28208798}
+    openingFoot: {x: -0.046877682, y: 0.084867634, z: 0.011780157}
+  - avatar: {fileID: 9000000, guid: bdd930639e2894cf4ba13bb0411b5fc5, type: 3}
+    state: Paired_H2H_Stealth_SleeperChoke_Att
+    contact: {x: 0.007693692, y: 0.6073968, z: 0.022338025}
+    openingFoot: {x: -0.046869423, y: 0.08466154, z: 0.011450395}
+  - avatar: {fileID: 9000000, guid: bdd930639e2894cf4ba13bb0411b5fc5, type: 3}
+    state: Paired_Knife_Stealth_ClavicleStabDown_Att
+    contact: {x: -0.1407426, y: 0.6332576, z: 0.4919946}
+    openingFoot: {x: -0.04689754, y: 0.08538496, z: 0.012823313}
+  - avatar: {fileID: 9000000, guid: 4bd73410f1f65ae4da0232970b56b397, type: 3}
+    state: Paired_Knife_Stealth_GrabFlipStab_Vic
+    contact: {x: -0.15800819, y: 0.20959133, z: 0.18618394}
+    openingFoot: {x: 0.028628407, y: 0.08377333, z: -0.10581243}
+  - avatar: {fileID: 9000000, guid: 4bd73410f1f65ae4da0232970b56b397, type: 3}
+    state: Paired_H2H_Stealth_GrabFlipHeadStomp_Vic
+    contact: {x: -0.15883026, y: 0.18979219, z: 0.1816675}
+    openingFoot: {x: 0.027058374, y: 0.086941555, z: -0.11142224}
+  - avatar: {fileID: 9000000, guid: 4bd73410f1f65ae4da0232970b56b397, type: 3}
+    state: Paired_H2H_Stealth_ReverseDDT_Vic
+    contact: {x: 0.12652764, y: 1.517611, z: 0.06208292}
+    openingFoot: {x: 0.028759051, y: 0.08373673, z: -0.10576486}
+  - avatar: {fileID: 9000000, guid: 4bd73410f1f65ae4da0232970b56b397, type: 3}
+    state: Paired_Knife_Stealth_SpinStab_Vic
+    contact: {x: -0.071760625, y: 0.7888224, z: 0.46901238}
+    openingFoot: {x: 0.026984889, y: 0.08700289, z: -0.11162498}
+  - avatar: {fileID: 9000000, guid: 4bd73410f1f65ae4da0232970b56b397, type: 3}
+    state: Paired_H2H_Stealth_NeckBreak_Vic
+    contact: {x: -0.11520442, y: 0.9025233, z: -0.62017876}
+    openingFoot: {x: 0.02847775, y: 0.084729515, z: -0.11465942}
+  - avatar: {fileID: 9000000, guid: 4bd73410f1f65ae4da0232970b56b397, type: 3}
+    state: Paired_H2H_Stealth_KarateChopKO_Vic
+    contact: {x: -0.12334295, y: 1.436869, z: 0.17099874}
+    openingFoot: {x: 0.026962873, y: 0.08762481, z: -0.11664271}
+  - avatar: {fileID: 9000000, guid: 4bd73410f1f65ae4da0232970b56b397, type: 3}
+    state: Paired_H2H_Stealth_SleeperChoke_Vic
+    contact: {x: -0.21685173, y: 1.1037686, z: -0.85459524}
+    openingFoot: {x: 0.027017137, y: 0.08697344, z: -0.111495286}
+  - avatar: {fileID: 9000000, guid: 4bd73410f1f65ae4da0232970b56b397, type: 3}
+    state: Paired_Knife_Stealth_ClavicleStabDown_Vic
+    contact: {x: -0.22359371, y: 1.4494786, z: 0.18963407}
+    openingFoot: {x: 0.027618926, y: 0.08610095, z: -0.1136855}
+  - avatar: {fileID: 9000000, guid: 5dad0887eaf4e412fa8fbbfb3dd237cb, type: 3}
+    state: Paired_Knife_Stealth_GrabFlipStab_Att
+    contact: {x: -0.056236558, y: 0.21466666, z: 0.42341253}
+    openingFoot: {x: -0.03830763, y: 0.06360897, z: -0.01937862}
+  - avatar: {fileID: 9000000, guid: 5dad0887eaf4e412fa8fbbfb3dd237cb, type: 3}
+    state: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+    contact: {x: -0.16191849, y: 0.16357565, z: 0.5749514}
+    openingFoot: {x: -0.038360093, y: 0.063776806, z: -0.018994624}
+  - avatar: {fileID: 9000000, guid: 5dad0887eaf4e412fa8fbbfb3dd237cb, type: 3}
+    state: Paired_H2H_Stealth_ReverseDDT_Att
+    contact: {x: 0.07928833, y: 0.85365266, z: 0.4323083}
+    openingFoot: {x: -0.038307656, y: 0.063612245, z: -0.019370863}
+  - avatar: {fileID: 9000000, guid: 5dad0887eaf4e412fa8fbbfb3dd237cb, type: 3}
+    state: Paired_Knife_Stealth_SpinStab_Att
+    contact: {x: 0.11446443, y: 0.5755562, z: 0.6632151}
+    openingFoot: {x: -0.038310405, y: 0.06374493, z: -0.018928843}
+  - avatar: {fileID: 9000000, guid: 5dad0887eaf4e412fa8fbbfb3dd237cb, type: 3}
+    state: Paired_H2H_Stealth_NeckBreak_Att
+    contact: {x: -0.022629501, y: 0.47687578, z: 0.12781432}
+    openingFoot: {x: -0.03830763, y: 0.06401055, z: -0.018044546}
+  - avatar: {fileID: 9000000, guid: 5dad0887eaf4e412fa8fbbfb3dd237cb, type: 3}
+    state: Paired_H2H_Stealth_KarateChopKO_Att
+    contact: {x: -0.16277605, y: 0.8109458, z: 0.26430354}
+    openingFoot: {x: -0.038309257, y: 0.06374424, z: -0.018927531}
+  - avatar: {fileID: 9000000, guid: 5dad0887eaf4e412fa8fbbfb3dd237cb, type: 3}
+    state: Paired_H2H_Stealth_SleeperChoke_Att
+    contact: {x: -0.006534001, y: 0.626661, z: 0.007839901}
+    openingFoot: {x: -0.03829951, y: 0.06355758, z: -0.019313611}
+  - avatar: {fileID: 9000000, guid: 5dad0887eaf4e412fa8fbbfb3dd237cb, type: 3}
+    state: Paired_Knife_Stealth_ClavicleStabDown_Att
+    contact: {x: -0.11512443, y: 0.6680151, z: 0.50470614}
+    openingFoot: {x: -0.038327683, y: 0.06418485, z: -0.017709441}
+  - avatar: {fileID: 9000000, guid: 32dce13d6412142eeabeff314c7d53aa, type: 3}
+    state: Paired_Knife_Stealth_GrabFlipStab_Att
+    contact: {x: -0.07367674, y: 0.22450174, z: 0.42789826}
+    openingFoot: {x: -0.021084417, y: 0.060747758, z: -0.022448376}
+  - avatar: {fileID: 9000000, guid: 32dce13d6412142eeabeff314c7d53aa, type: 3}
+    state: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+    contact: {x: -0.16196238, y: 0.15768996, z: 0.558988}
+    openingFoot: {x: -0.021136232, y: 0.060896687, z: -0.02208891}
+  - avatar: {fileID: 9000000, guid: 32dce13d6412142eeabeff314c7d53aa, type: 3}
+    state: Paired_H2H_Stealth_ReverseDDT_Att
+    contact: {x: 0.06642549, y: 0.8411983, z: 0.41928893}
+    openingFoot: {x: -0.021084392, y: 0.06075067, z: -0.022441328}
+  - avatar: {fileID: 9000000, guid: 32dce13d6412142eeabeff314c7d53aa, type: 3}
+    state: Paired_Knife_Stealth_SpinStab_Att
+    contact: {x: 0.10735866, y: 0.5655556, z: 0.6199047}
+    openingFoot: {x: -0.021087432, y: 0.06087312, z: -0.02202461}
+  - avatar: {fileID: 9000000, guid: 32dce13d6412142eeabeff314c7d53aa, type: 3}
+    state: Paired_H2H_Stealth_NeckBreak_Att
+    contact: {x: -0.01955963, y: 0.49893332, z: 0.14552301}
+    openingFoot: {x: -0.021084175, y: 0.06111815, z: -0.021186987}
+  - avatar: {fileID: 9000000, guid: 32dce13d6412142eeabeff314c7d53aa, type: 3}
+    state: Paired_H2H_Stealth_KarateChopKO_Att
+    contact: {x: -0.15485393, y: 0.80322504, z: 0.23515508}
+    openingFoot: {x: -0.021086192, y: 0.060872484, z: -0.022022843}
+  - avatar: {fileID: 9000000, guid: 32dce13d6412142eeabeff314c7d53aa, type: 3}
+    state: Paired_H2H_Stealth_SleeperChoke_Att
+    contact: {x: -0.017119624, y: 0.6365922, z: 0.008110808}
+    openingFoot: {x: -0.02107573, y: 0.060704846, z: -0.022379296}
+  - avatar: {fileID: 9000000, guid: 32dce13d6412142eeabeff314c7d53aa, type: 3}
+    state: Paired_Knife_Stealth_ClavicleStabDown_Att
+    contact: {x: -0.11630735, y: 0.66116786, z: 0.46231562}
+    openingFoot: {x: -0.021104436, y: 0.061274037, z: -0.020876206}
+  - avatar: {fileID: 9000000, guid: e5597200a5ad54b6bbebb3b2c8e04013, type: 3}
+    state: Paired_Knife_Stealth_GrabFlipStab_Att
+    contact: {x: -0.048352692, y: 0.21804316, z: 0.44616058}
+    openingFoot: {x: -0.026985135, y: 0.07461704, z: 0.024463147}
+  - avatar: {fileID: 9000000, guid: e5597200a5ad54b6bbebb3b2c8e04013, type: 3}
+    state: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+    contact: {x: -0.17952639, y: 0.19016367, z: 0.62743735}
+    openingFoot: {x: -0.027037555, y: 0.074835435, z: 0.024836674}
+  - avatar: {fileID: 9000000, guid: e5597200a5ad54b6bbebb3b2c8e04013, type: 3}
+    state: Paired_H2H_Stealth_ReverseDDT_Att
+    contact: {x: 0.06120152, y: 0.86439633, z: 0.4578005}
+    openingFoot: {x: -0.026985144, y: 0.074621275, z: 0.024470732}
+  - avatar: {fileID: 9000000, guid: e5597200a5ad54b6bbebb3b2c8e04013, type: 3}
+    state: Paired_Knife_Stealth_SpinStab_Att
+    contact: {x: 0.1203812, y: 0.5793417, z: 0.6686816}
+    openingFoot: {x: -0.026983982, y: 0.074813135, z: 0.024904437}
+  - avatar: {fileID: 9000000, guid: e5597200a5ad54b6bbebb3b2c8e04013, type: 3}
+    state: Paired_H2H_Stealth_NeckBreak_Att
+    contact: {x: -0.02565566, y: 0.48044163, z: 0.14024064}
+    openingFoot: {x: -0.02698038, y: 0.07519823, z: 0.025775582}
+  - avatar: {fileID: 9000000, guid: e5597200a5ad54b6bbebb3b2c8e04013, type: 3}
+    state: Paired_H2H_Stealth_KarateChopKO_Att
+    contact: {x: -0.16922624, y: 0.8117335, z: 0.26355985}
+    openingFoot: {x: -0.026982585, y: 0.074812636, z: 0.024906427}
+  - avatar: {fileID: 9000000, guid: e5597200a5ad54b6bbebb3b2c8e04013, type: 3}
+    state: Paired_H2H_Stealth_SleeperChoke_Att
+    contact: {x: 0.00063090655, y: 0.63819, z: 0.013251934}
+    openingFoot: {x: -0.026977606, y: 0.07457422, z: 0.024535447}
+  - avatar: {fileID: 9000000, guid: e5597200a5ad54b6bbebb3b2c8e04013, type: 3}
+    state: Paired_Knife_Stealth_ClavicleStabDown_Att
+    contact: {x: -0.1043551, y: 0.6988703, z: 0.5253939}
+    openingFoot: {x: -0.027002623, y: 0.07541759, z: 0.026096456}
+  - avatar: {fileID: 9000000, guid: e734c1b4ca948465d82671e88c9bedbd, type: 3}
+    state: Paired_Knife_Stealth_GrabFlipStab_Att
+    contact: {x: -0.06725878, y: 0.21367814, z: 0.44525617}
+    openingFoot: {x: -0.03621174, y: 0.0729415, z: -0.0073612547}
+  - avatar: {fileID: 9000000, guid: e734c1b4ca948465d82671e88c9bedbd, type: 3}
+    state: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+    contact: {x: -0.16463391, y: 0.17869599, z: 0.5740382}
+    openingFoot: {x: -0.036262628, y: 0.07311431, z: -0.007002457}
+  - avatar: {fileID: 9000000, guid: e734c1b4ca948465d82671e88c9bedbd, type: 3}
+    state: Paired_H2H_Stealth_ReverseDDT_Att
+    contact: {x: 0.05884387, y: 0.8563063, z: 0.43137488}
+    openingFoot: {x: -0.036211696, y: 0.072944656, z: -0.007353968}
+  - avatar: {fileID: 9000000, guid: e734c1b4ca948465d82671e88c9bedbd, type: 3}
+    state: Paired_Knife_Stealth_SpinStab_Att
+    contact: {x: 0.08851784, y: 0.5813765, z: 0.6421814}
+    openingFoot: {x: -0.03621327, y: 0.0730899, z: -0.0069384715}
+  - avatar: {fileID: 9000000, guid: e734c1b4ca948465d82671e88c9bedbd, type: 3}
+    state: Paired_H2H_Stealth_NeckBreak_Att
+    contact: {x: -0.026524326, y: 0.48642504, z: 0.14824277}
+    openingFoot: {x: -0.03621034, y: 0.07338136, z: -0.006105661}
+  - avatar: {fileID: 9000000, guid: e734c1b4ca948465d82671e88c9bedbd, type: 3}
+    state: Paired_H2H_Stealth_KarateChopKO_Att
+    contact: {x: -0.17107679, y: 0.81399655, z: 0.25686347}
+    openingFoot: {x: -0.036212128, y: 0.073089465, z: -0.006936691}
+  - avatar: {fileID: 9000000, guid: e734c1b4ca948465d82671e88c9bedbd, type: 3}
+    state: Paired_H2H_Stealth_SleeperChoke_Att
+    contact: {x: -0.0060464176, y: 0.6364561, z: 0.018742453}
+    openingFoot: {x: -0.036202803, y: 0.07289883, z: -0.0072950865}
+  - avatar: {fileID: 9000000, guid: e734c1b4ca948465d82671e88c9bedbd, type: 3}
+    state: Paired_Knife_Stealth_ClavicleStabDown_Att
+    contact: {x: -0.12814802, y: 0.68447506, z: 0.492669}
+    openingFoot: {x: -0.03623129, y: 0.07355752, z: -0.0057947556}
+  - avatar: {fileID: 9000000, guid: 9cf62dcc5ee0f43ee821dbe5ecc0294f, type: 3}
+    state: Paired_Knife_Stealth_GrabFlipStab_Att
+    contact: {x: -0.066071875, y: 0.19375472, z: 0.42046067}
+    openingFoot: {x: -0.051702384, y: 0.07228797, z: 0.016589455}
+  - avatar: {fileID: 9000000, guid: 9cf62dcc5ee0f43ee821dbe5ecc0294f, type: 3}
+    state: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+    contact: {x: -0.12940302, y: 0.17614603, z: 0.5572818}
+    openingFoot: {x: -0.05174991, y: 0.07247915, z: 0.016917773}
+  - avatar: {fileID: 9000000, guid: 9cf62dcc5ee0f43ee821dbe5ecc0294f, type: 3}
+    state: Paired_H2H_Stealth_ReverseDDT_Att
+    contact: {x: 0.05535851, y: 0.7903621, z: 0.40464517}
+    openingFoot: {x: -0.051702395, y: 0.072291724, z: 0.016596071}
+  - avatar: {fileID: 9000000, guid: 9cf62dcc5ee0f43ee821dbe5ecc0294f, type: 3}
+    state: Paired_Knife_Stealth_SpinStab_Att
+    contact: {x: 0.08379745, y: 0.5345726, z: 0.6210556}
+    openingFoot: {x: -0.051701672, y: 0.07245716, z: 0.016979314}
+  - avatar: {fileID: 9000000, guid: 9cf62dcc5ee0f43ee821dbe5ecc0294f, type: 3}
+    state: Paired_H2H_Stealth_NeckBreak_Att
+    contact: {x: -0.021271192, y: 0.45275867, z: 0.13901797}
+    openingFoot: {x: -0.05169881, y: 0.072789855, z: 0.01774466}
+  - avatar: {fileID: 9000000, guid: 9cf62dcc5ee0f43ee821dbe5ecc0294f, type: 3}
+    state: Paired_H2H_Stealth_KarateChopKO_Att
+    contact: {x: -0.15929955, y: 0.7550943, z: 0.25866413}
+    openingFoot: {x: -0.05170058, y: 0.07245702, z: 0.016981058}
+  - avatar: {fileID: 9000000, guid: 9cf62dcc5ee0f43ee821dbe5ecc0294f, type: 3}
+    state: Paired_H2H_Stealth_SleeperChoke_Att
+    contact: {x: -0.0015840038, y: 0.5963826, z: 0.014693682}
+    openingFoot: {x: -0.051693514, y: 0.07225304, z: 0.016651899}
+  - avatar: {fileID: 9000000, guid: 9cf62dcc5ee0f43ee821dbe5ecc0294f, type: 3}
+    state: Paired_Knife_Stealth_ClavicleStabDown_Att
+    contact: {x: -0.13337296, y: 0.641779, z: 0.46197218}
+    openingFoot: {x: -0.05172036, y: 0.07297714, z: 0.018027574}

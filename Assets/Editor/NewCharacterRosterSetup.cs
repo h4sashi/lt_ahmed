@@ -17,7 +17,7 @@ public static class NewCharacterRosterSetup
     const string Request = "Library/NewCharacterRoster.request";
     const string Report = "Library/NewCharacterRoster.txt";
     const string CatalogPath = "Assets/Resources/PlayableCharacters.asset";
-    static readonly string[] Names = { "Ahmed", "Dial", "Lowtide", "Rook", "Switch", "Yaaz" };
+    static readonly string[] Names = { "Ahmed", "Dial", "Lowtide", "Rook", "Switch", "Yaaz", "Kenji", "Papyrus", "Octane", "Taji", "Kairo" };
     [InitializeOnLoadMethod] static void Schedule() { if(File.Exists(Request)) EditorApplication.update += Ready; }
     static void Ready()
     {
@@ -35,18 +35,27 @@ public static class NewCharacterRosterSetup
         var catalog=AssetDatabase.LoadAssetAtPath<PlayableCharacterCatalog>(CatalogPath);
         if(catalog==null){catalog=ScriptableObject.CreateInstance<PlayableCharacterCatalog>();AssetDatabase.CreateAsset(catalog,CatalogPath);}
         var entries=new PlayableCharacterCatalog.Entry[Names.Length];
+        var rebuiltIds=new HashSet<string>();
         for(int i=0;i<Names.Length;i++)
         {
             string id=Names[i].ToLowerInvariant();
             // Keep authored materials, portraits, prices and existing model prefabs on reruns.
             var existing=catalog.characters.FirstOrDefault(entry=>entry.id==id);
-            entries[i]=existing!=null&&existing.model!=null&&existing.portrait!=null?existing:BuildModel(Names[i],i);
+            if(HasCurrentSource(existing,Names[i])){entries[i]=existing;continue;}
+            var built=BuildModel(Names[i],i);
+            if(existing!=null)
+            {
+                existing.model=built.model;existing.portrait=built.portrait;entries[i]=existing;
+            }
+            else entries[i]=built;
+            rebuiltIds.Add(id);
         }
         catalog.characters=entries;EditorUtility.SetDirty(catalog);AssetDatabase.SaveAssets();
+        foreach(string name in Names)PairedTakedownAlignmentSetup.EnsureCharacter(name);
         Scene original=SceneManager.GetActiveScene();
         Scene menu=SceneManager.GetSceneByPath("Assets/Scenes/Game_Menu.unity");bool opened=!menu.isLoaded;
         if(opened)menu=EditorSceneManager.OpenScene("Assets/Scenes/Game_Menu.unity",OpenSceneMode.Additive);
-        try { ConfigureMenu(menu,catalog);EditorSceneManager.MarkSceneDirty(menu);EditorSceneManager.SaveScene(menu); }
+        try { ConfigureMenu(menu,catalog,rebuiltIds);EditorSceneManager.MarkSceneDirty(menu);EditorSceneManager.SaveScene(menu); }
         finally { if(original.isLoaded)SceneManager.SetActiveScene(original);if(opened)EditorSceneManager.CloseScene(menu,true); }
         // The current standalone Ahmed player no longer has the legacy activator.
         foreach(PlayerScript player in Object.FindObjectsByType<PlayerScript>(FindObjectsInactive.Include,FindObjectsSortMode.None))
@@ -62,15 +71,26 @@ public static class NewCharacterRosterSetup
         File.WriteAllText(Report,"PASS: CharacterSelect, Character Selection, home portraits and gameplay use "+string.Join(", ",Names)+". Generated humanoid prefabs, textured materials, model portraits and shared gameplay catalog.\n");
         Debug.Log(File.ReadAllText(Report));
     }
+    static bool HasCurrentSource(PlayableCharacterCatalog.Entry entry,string name)
+    {
+        if(entry==null||entry.model==null||entry.portrait==null)return false;
+        var rig=entry.model.GetComponentInChildren<Animator>(true);
+        if(rig==null||rig.avatar==null||!rig.avatar.isValid||!rig.avatar.isHuman)return false;
+        return AssetDatabase.GetDependencies(AssetDatabase.GetAssetPath(entry.model),true)
+            .Any(path=>string.Equals(path,SourceModelPath(name),StringComparison.OrdinalIgnoreCase));
+    }
+    static string SourceModelPath(string name)
+    {
+        string directory=SourceDirectory(name);
+        var models=Directory.GetFiles(directory,"*.fbx",SearchOption.AllDirectories);
+        string match=models.FirstOrDefault(path=>string.Equals(Path.GetFileNameWithoutExtension(path),name,StringComparison.OrdinalIgnoreCase));
+        if(match!=null)return match;
+        if(models.Length!=1)throw new InvalidOperationException("Expected one source FBX for "+name+", found "+models.Length+".");
+        return models[0];
+    }
     static PlayableCharacterCatalog.Entry BuildModel(string name,int index)
     {
-        string path=Source+"/"+name+"/"+name+".fbx";
-        if(!File.Exists(path))
-        {
-            var models=Directory.GetFiles(Source+"/"+name,"*.fbx",SearchOption.AllDirectories);
-            if(models.Length!=1)throw new InvalidOperationException("Expected one source FBX for "+name+", found "+models.Length+".");
-            path=models[0];
-        }
+        string path=SourceModelPath(name);
         var source=AssetDatabase.LoadAssetAtPath<GameObject>(path);
         if(source==null)throw new InvalidOperationException("Missing character: "+path);
         var animator=source.GetComponentInChildren<Animator>();
@@ -119,7 +139,7 @@ public static class NewCharacterRosterSetup
         }
         finally { EditorSceneManager.ClosePreviewScene(scene); }
         Texture2D portrait=Portrait(prefab,name);
-        return new PlayableCharacterCatalog.Entry{id=name.ToLowerInvariant(),displayName=index==0?"LT. AHMED":name.ToUpperInvariant(),alias=index==0?"Field Operative":index==1?"Recon Specialist":index==2?"Field Support":index==3?"Assault Operative":index==4?"Tactical Specialist":"Support Specialist",price=index==0?0:index==1?800:index==2?1000:index==3?1200:index==4?1400:1600,model=prefab,portrait=portrait};
+        return new PlayableCharacterCatalog.Entry{id=name.ToLowerInvariant(),displayName=index==0?"LT. AHMED":name.ToUpperInvariant(),alias=index==0?"Field Operative":index==1?"Recon Specialist":index==2?"Field Support":index==3?"Assault Operative":index==4?"Tactical Specialist":index==5?"Support Specialist":index==6?"Infiltration Specialist":index==7?"Recon Operative":index==8?"Mobility Specialist":index==9?"Assault Operative":"Recon Specialist",price=index==0?0:600+index*200,model=prefab,portrait=portrait};
     }
     static string BoneName(HumanBodyBones bone,HashSet<string> names)
     {
@@ -144,9 +164,15 @@ public static class NewCharacterRosterSetup
         foreach(string candidate in new[]{name,dial,"mixamorig:"+mixamo,mixamo})if(names.Contains(candidate))return candidate;
         return null;
     }
+    static string SourceDirectory(string name)
+    {
+        string directory=Directory.GetDirectories(Source).FirstOrDefault(path=>string.Equals(Path.GetFileName(path),name,StringComparison.OrdinalIgnoreCase));
+        if(directory==null)throw new InvalidOperationException("Missing character source folder: "+name);
+        return directory;
+    }
     static Texture2D Texture(string name,string suffix)
     {
-        var textures=Directory.GetFiles(Source+"/"+name,"*.png",SearchOption.AllDirectories);
+        var textures=Directory.GetFiles(SourceDirectory(name),"*.png",SearchOption.AllDirectories);
         string path=textures.FirstOrDefault(p=>Path.GetFileNameWithoutExtension(p).EndsWith(suffix,StringComparison.OrdinalIgnoreCase));
         if(path==null&&suffix=="normal")path=textures.FirstOrDefault(p=>Path.GetFileNameWithoutExtension(p).EndsWith("normal_bake",StringComparison.OrdinalIgnoreCase));
         return path==null?null:AssetDatabase.LoadAssetAtPath<Texture2D>(path);
@@ -175,7 +201,7 @@ public static class NewCharacterRosterSetup
         }
         finally {preview.Cleanup();}
     }
-    public static void ConfigureMenu(Scene scene,PlayableCharacterCatalog catalog)
+    public static void ConfigureMenu(Scene scene,PlayableCharacterCatalog catalog,HashSet<string> rebuiltIds=null)
     {
         var selectors=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<CharacterSelector>(true)).ToArray();
         foreach(var selector in selectors)
@@ -193,6 +219,10 @@ public static class NewCharacterRosterSetup
                 var entry=catalog.characters[i];
                 var existing=selector.characters.FirstOrDefault(character=>character.id==entry.id);
                 var model=existing!=null?existing.character:null;
+                if(model!=null&&rebuiltIds!=null&&rebuiltIds.Contains(entry.id))
+                {
+                    Undo.DestroyObjectImmediate(model);model=null;
+                }
                 if(model==null){model=(GameObject)PrefabUtility.InstantiatePrefab(entry.model,scene);model.transform.SetParent(models,false);}
                 model.SetActive(i==0);
                 roster[i]=new Character{id=entry.id,name=entry.displayName,alias=entry.alias,price=entry.price,portrait=entry.portrait,character=model,extraItems=Array.Empty<GameObject>(),legacyPurchaseIndex=i<3?i:-1};
@@ -216,14 +246,28 @@ public static class NewCharacterRosterSetup
                 clone.name="characterButton_"+(i+1);
                 cards.GetArrayElementAtIndex(i).objectReferenceValue=clone.transform.Find(template.name).gameObject;
             }
-            int columns=cards.arraySize>5?3:cards.arraySize;
+            int columns=cards.arraySize>10?6:cards.arraySize>8?5:cards.arraySize>6?4:cards.arraySize>5?3:cards.arraySize;
             int rowCount=Mathf.CeilToInt((float)cards.arraySize/columns);
-            float gap=8f,width=Mathf.Max(222f,columns*44f+gap*(columns-1));
+            float gap=cards.arraySize>8?1f:8f,width=Mathf.Max(222f,columns*44f+gap*(columns-1));
             float cardHeight=rowCount>1?44f:80f;
             var container=(RectTransform)template.transform.parent.parent;
             float right=container.anchoredPosition.x+container.sizeDelta.x;
             container.sizeDelta=new Vector2(width,rowCount*cardHeight+(rowCount-1)*gap);
             container.anchoredPosition=new Vector2(right-width,container.anchoredPosition.y);
+            if(cards.arraySize>10)
+            {
+                // Keep eleven shortcuts in two rows within the existing home card.
+                var chevron=container.parent.Find("leftArrow") as RectTransform;
+                if(chevron!=null)
+                {
+                    chevron.anchoredPosition=new Vector2(container.anchoredPosition.x-chevron.rect.width-4,chevron.anchoredPosition.y);
+                    foreach(string labelName in new[]{"title","characterName"})
+                    {
+                        var label=container.parent.Find(labelName) as RectTransform;
+                        if(label!=null)label.sizeDelta=new Vector2(Mathf.Min(label.sizeDelta.x,chevron.anchoredPosition.x-label.anchoredPosition.x-4),label.sizeDelta.y);
+                    }
+                }
+            }
             float cardWidth=Mathf.Min(66f,(width-gap*(columns-1))/columns);
             for(int i=0;i<cards.arraySize;i++)
             {

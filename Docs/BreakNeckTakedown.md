@@ -28,7 +28,7 @@ the next attack.
 
 Both shared animator controllers include a `Takedown` bool. The combat code enters the paired states at time zero together and waits for both animations to finish. Both imported break-neck clips have looping disabled. Victims retain the final fallen pose instead of playing another death animation.
 
-During either melee attack, `PlayerScript.IsAttacking` blocks movement input, and `NPCController.IsBeingExecuted` reserves the victim and blocks AI, hearing responses, shooting, and Rampage speed changes. Enemy death releases the waypoint, enables the existing loot/minimap death component, disables navigation/FOV/all enemy hitboxes, and schedules removal after seven game seconds. Score and mission completion run once through the existing ScoreSystem.
+During either melee attack, `PlayerScript.IsAttacking` blocks movement input, and `NPCController.IsBeingExecuted` reserves the victim and blocks AI, hearing responses, shooting, and Rampage speed changes. Enemy death releases the waypoint, enables the existing loot/minimap death component, and disables navigation/FOV/all enemy hitboxes. The visible corpse remains active for the [body carry system](BodyCarry.md). Score and mission completion run once through the existing ScoreSystem.
 
 Disabling Player, removing the victim, or interrupting a paired animation cancels the attack without awarding a kill and releases the victim. Missing paired animation states or an unsafe alignment point fall back to the existing stab.
 

@@ -396,6 +396,31 @@ public class CharacterSelectionScreen : MonoBehaviour
                 result[i].role = "SUPPORT";
                 result[i].description = "Support Specialist.\nA resourceful operative focused on field support, recovery, and keeping the squad moving.";
             }
+            else if (characters[i].id == "kenji")
+            {
+                result[i].role = "SPECIALIST";
+                result[i].description = "Infiltration Specialist.\nAn agile operative focused on stealth, reconnaissance, and precise approaches.";
+            }
+            else if (characters[i].id == "papyrus")
+            {
+                result[i].role = "OPERATIVE";
+                result[i].description = "Recon Operative.\nA resourceful operative focused on reconnaissance, navigation, and field readiness.";
+            }
+            else if (characters[i].id == "octane")
+            {
+                result[i].role = "SPECIALIST";
+                result[i].description = "Mobility Specialist.\nA fast-moving operative focused on reconnaissance, rapid approaches, and extraction.";
+            }
+            else if (characters[i].id == "taji")
+            {
+                result[i].role = "OPERATIVE";
+                result[i].description = "Assault Operative.\nA determined operative focused on close approaches, decisive action, and squad protection.";
+            }
+            else if (characters[i].id == "kairo")
+            {
+                result[i].role = "SPECIALIST";
+                result[i].description = "Recon Specialist.\nAn alert operative focused on scouting, precise movement, and secure extractions.";
+            }
         return result;
     }
 

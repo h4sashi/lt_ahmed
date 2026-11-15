@@ -8,18 +8,23 @@ The roster supports pointer/touch scrolling, a draggable scrollbar, role filters
 keyboard arrows, preview, purchase, and persistent selection. Shop and Settings
 use the existing destinations. Skills reveal informational fieldcraft notes.
 
-The selectable roster is **LT. AHMED**, **DIAL**, **LOWTIDE**, **ROOK**, **SWITCH**, and **YAAZ**, sourced from
+The selectable roster is **LT. AHMED**, **DIAL**, **LOWTIDE**, **ROOK**, **SWITCH**, **YAAZ**, **KENJI**, **PAPYRUS**, **OCTANE**, **TAJI**, and **KAIRO**, sourced from
 `Assets/Model/Ahmed New Models`. Both the legacy CharacterSelect controls and the
-Character Selection dossier use the same six entries. Home shortcuts, roster
+Character Selection dossier use the same eleven entries. Home shortcuts, roster
 portraits, labels, filters, and live model previews use these actual characters.
 Ahmed is free; Dial and Lowtide retain the former second/third slot prices of
 800 and 1000 credits. Rook is an Assault Operative and costs 1200 credits.
 Switch is a Tactical Specialist and costs 1400 credits. Its dossier appears under
 SPECIALIST. Yaaz is a Support Specialist and costs 1600 credits; its dossier appears
-under SUPPORT. The roster scrolls to the selected row when using a home shortcut,
+under SUPPORT. Kenji is an Infiltration Specialist and costs 1800 credits; his
+dossier appears under SPECIALIST. Papyrus is a Recon Operative and costs
+2000 credits; the dossier appears under OPERATIVE. Octane is a Mobility Specialist
+and costs 2200 credits; the dossier appears under SPECIALIST. Taji is an Assault
+Operative at 2400 credits under OPERATIVE. Kairo is a Recon Specialist at
+2600 credits under SPECIALIST. The roster scrolls to the selected row when using a home shortcut,
 keyboard navigation, or reopening the equipped character's dossier.
 Existing ownership for the original three slots is migrated to stable
-character IDs; Rook, Switch, and Yaaz do not inherit old fourth/fifth/sixth-slot purchases.
+character IDs; Rook, Switch, Yaaz, Kenji, Papyrus, Octane, Taji, and Kairo do not inherit old numeric-slot purchases.
 Selection saves both `SelectedCharacterId` and the legacy numeric
 `SelectedCharacterIndex`; obsolete indices fall back to Ahmed.
 
@@ -29,11 +34,19 @@ materials, and rendered portraits in `Assets/Sprites/PlayableCharacters`.
 `Tools > Lt Ahmed > Use Ahmed New Models Roster` creates missing roster assets and rewires
 the menu while preserving existing materials, portraits, prices, models, dossier values,
 preview settings, and authored layout. It grows dossier rows and home portrait shortcuts
-to match the catalog. The six home shortcuts use a three-column, two-row grid with
-66 × 44 portraits and fitted equipped outlines. If a character's
+to match the catalog. The eleven home shortcuts use a six-column, two-row grid with
+44 × 44 portraits separated by one pixel, with fitted equipped outlines. Home labels
+and the navigation chevron fit beside the expanded grid.
+Source folder names are matched without regard to case. If a character
 folder has no matching `<name>.fbx`, setup accepts its sole FBX without renaming it.
 Normal textures ending in `Normal_Bake` are supported alongside `normal`.
-Dial, Lowtide, Rook, Switch, and Yaaz use explicit
+Roster setup also adds missing paired takedown contact calibration for new humanoid
+avatars, preserving existing calibration data. Replacing a source FBX is detected
+when a generated prefab has a missing avatar or no longer depends on the current
+source. Setup rebuilds its prefab, portrait, menu preview, and contact calibration
+while preserving the character ID, price, dossier, and generated asset GUIDs.
+Kenji now uses `Kenji/kenji.fbx`; existing Kenji unlocks and saved selections carry over.
+Dial, Lowtide, Rook, Switch, Yaaz, Kenji, Papyrus, Octane, Taji, and Kairo use explicit
 humanoid mappings for their original skeletons; source meshes and skins stay intact.
 
 On gameplay players, CharacterActivator loads this catalog before PlayerScript
@@ -78,14 +91,25 @@ editable hierarchy from the atlas. This replaces the generated screen, including
 any layout edits and dossier values on it; Unity Undo restores the previous one.
 
 Native validation uses the existing isolated project with the actual character
-meshes, shared animator, materials and cached URP packages. It checks all six
+meshes, shared animator, materials and cached URP packages. It checks all eleven
 models, transparent preview rendering, navigation, ownership and preview cleanup, plus stable saved IDs, gameplay model swaps, retained support
 objects, dagger attachment, the existing animation/takedown states, and Rook's unlock,
 saved selection, fourth home shortcut, and equipped portrait. It also checks Switch's
 unlock, persistence, fifth shortcut, roster scrolling, home portrait layout, and gameplay rig.
 Yaaz checks cover the sixth shortcut, support filter, unlock and save persistence,
-roster scrolling, grid layout and outlines, gameplay rig, and existing animations:
+roster scrolling, grid layout and outlines, gameplay rig, and existing animations.
+Kenji checks cover the seventh shortcut, specialist filter, unlock and saved ID,
+preview rendering, gameplay rig, hand attachment, and existing animations.
+Papyrus checks cover the eighth shortcut, operative filter, unlock and saved ID,
+preview rendering, gameplay rig, hand attachment, and all eight takedown calibrations.
+Octane checks cover the ninth shortcut, specialist filter, unlock and saved ID,
+preview rendering, gameplay rig, hand attachment, and all eight takedowns.
+Taji and Kairo checks cover role filters, unlock prices, saved IDs, home shortcuts
+and equipped portraits, roster scrolling, transparent previews, gameplay rigs,
+dagger attachment, and all eight takedowns:
 
+    # Bootstrap the isolated project if it does not exist yet.
+    python3 Tools/prepare_player_controls_validation.py
     python3 Tools/prepare_character_selection_validation.py
     /Applications/Unity/Hub/Editor/6000.2.6f2/Unity.app/Contents/MacOS/Unity \
       -batchmode -projectPath /private/tmp/lt-ahmed-takedown-validation \

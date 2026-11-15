@@ -61,6 +61,9 @@ public class PlayerScript : MonoBehaviour
 
     bool isFollowingEnemy = false;
     public bool IsAttacking { get; private set; }
+    public BodyCarry Carry { get; private set; }
+    public bool IsCarryingBody => Carry != null && Carry.IsActive;
+    public bool IsCombatPaused => combatPaused;
     public Vector3 JoystickMoveDirection { get; private set; }
     // The control heading stays fixed while looking at rest; body turns never steer the camera.
     public float CameraReferenceYaw => joystickViewInitialized && !enableClickToMove
@@ -75,6 +78,10 @@ public class PlayerScript : MonoBehaviour
     bool playerRootMotion, victimRootMotion;
     float victimAnimationSpeed;
     float takedownSpeedRatio = 1f;
+    Vector3 takedownVisualPosition;
+    bool adjustedTakedownVisual;
+    NavMeshAgent takedownVictimAgent;
+    bool playerAgentPosition, playerAgentRotation, victimAgentPosition, victimAgentRotation;
     AnimatorCullingMode playerCulling, victimCulling;
     AnimatorUpdateMode victimUpdateMode;
     bool combatPaused;
@@ -86,9 +93,13 @@ public class PlayerScript : MonoBehaviour
     readonly HashSet<NPCController> takedownCandidates = new HashSet<NPCController>();
     public int SelectedTakedownId { get; private set; }
     public bool IsTakedownSelectionOpen => takedownSelectionOpen;
-    public bool CanAcceptGameplayInput => CanUseTakedownControls && !takedownSelectionOpen && Time.timeScale > 0f;
+    public bool CanAcceptGameplayInput => CanControlCharacter &&
+        (Carry == null || !Carry.BlocksMovement) && !takedownSelectionOpen && Time.timeScale > 0f;
     public bool CanStartCameraLook(Vector2 position) => !enableClickToMove && CanAcceptGameplayInput && !PointerIsOverUI(position);
     public bool CanUseTakedownControls
+        => CanControlCharacter && !IsCarryingBody;
+
+    bool CanControlCharacter
     {
         get
         {
@@ -192,6 +203,8 @@ public class PlayerScript : MonoBehaviour
             gameObject.AddComponent<CharacterActivator>();
         agent = GetComponent<NavMeshAgent>();
         animator = CharacterAnimator;
+        Carry = GetComponent<BodyCarry>();
+        if (Carry == null) Carry = gameObject.AddComponent<BodyCarry>();
         defaultSpeed = agent.speed;
         angularSpeed = agent.angularSpeed;
         acceleration = agent.acceleration;
@@ -216,6 +229,8 @@ public class PlayerScript : MonoBehaviour
     {
         UpdateMovementMode();
         if (combatPaused)
+            return;
+        if (IsCarryingBody && (enableClickToMove || Carry.BlocksMovement))
             return;
         if (!enableClickToMove)
         {
@@ -296,6 +311,7 @@ public class PlayerScript : MonoBehaviour
         }
         agent.updateRotation = false;
         float maxSpeed = Mathf.Max(0f, joystickMaxSpeed);
+        if (IsCarryingBody) maxSpeed = Mathf.Min(maxSpeed, Carry.MoveSpeed);
         agent.speed = maxSpeed;
         // Move directly on the existing NavMesh; no click path or automatic enemy chase is involved.
         if (agent.hasPath) agent.ResetPath();
@@ -344,6 +360,20 @@ public class PlayerScript : MonoBehaviour
         JoystickMoveDirection = Vector3.zero;
         if (joystick != null) joystick.ResetInput();
         if (!enableClickToMove && animator != null) animator.SetBool(RUN, false);
+    }
+
+    public void StopForCarry()
+    {
+        StopFollowing();
+        ResetJoystickInput();
+        joystickFacingRotation = transform.rotation;
+        if (agent.enabled && agent.isOnNavMesh)
+        {
+            agent.ResetPath();
+            agent.velocity = Vector3.zero;
+            agent.isStopped = true;
+        }
+        if (lineRenderer != null) Destroy(lineRenderer);
     }
 
     bool PointerIsOverUI(Vector2 position)
@@ -671,6 +701,8 @@ public class PlayerScript : MonoBehaviour
                 continue;
 
             Vector3 offset = option.overrideAlignment ? option.attackerOffset : takedownOffset;
+            if (PairedTakedownAlignment.TryGetOffset(animator, other, option, transform, enemy.transform, out Vector3 contactOffset))
+                offset = contactOffset;
             Vector3 desiredPosition = enemy.transform.position + enemy.transform.rotation * offset;
             desiredPosition.y = victimGroundPosition.y + offset.y;
             NavMeshHit positionHit, obstruction;
@@ -735,6 +767,15 @@ public class PlayerScript : MonoBehaviour
             activeAttackerState = Animator.StringToHash(selected.AttackerStatePath);
             activeVictimState = Animator.StringToHash(selected.VictimStatePath);
             transform.rotation = enemy.transform.rotation;
+            // isStopped still allows crowd avoidance to separate close actors.
+            // The pair owns both root transforms until completion/cancellation.
+            takedownVictimAgent = enemy.GetComponent<NavMeshAgent>();
+            playerAgentPosition = agent.updatePosition;
+            playerAgentRotation = agent.updateRotation;
+            victimAgentPosition = takedownVictimAgent.updatePosition;
+            victimAgentRotation = takedownVictimAgent.updateRotation;
+            agent.updatePosition = agent.updateRotation = false;
+            takedownVictimAgent.updatePosition = takedownVictimAgent.updateRotation = false;
             victimAnimator = enemy.GetComponent<Animator>();
             victimRootMotion = victimAnimator.applyRootMotion;
             victimCulling = victimAnimator.cullingMode;
@@ -745,11 +786,20 @@ public class PlayerScript : MonoBehaviour
             victimAnimator.updateMode = animator.updateMode;
             PairedTakedown.SetAnimatorSelection(animator, true, selected.animatorId);
             PairedTakedown.SetAnimatorSelection(victimAnimator, true, selected.animatorId);
+            // Preserve the planted foot height when switching between locomotion
+            // and a paired clip on a nested, retargeted character model.
+            float openingFootHeight = LowestFootHeight(animator);
             // Explicitly enter both states at time zero in the same frame.
             animator.Play(activeAttackerState, 0, 0f);
             victimAnimator.Play(activeVictimState, 0, 0f);
             animator.Update(0f);
             victimAnimator.Update(0f);
+            if (animator.isHuman && animator.transform != transform)
+            {
+                takedownVisualPosition = animator.transform.localPosition;
+                animator.transform.position += Vector3.up * (openingFootHeight - LowestFootHeight(animator));
+                adjustedTakedownVisual = true;
+            }
             // Cache clip durations before pausing can make a state's reported length infinite.
             AnimatorClipInfo[] attackerClips = animator.GetCurrentAnimatorClipInfo(0);
             AnimatorClipInfo[] victimClips = victimAnimator.GetCurrentAnimatorClipInfo(0);
@@ -788,7 +838,30 @@ public class PlayerScript : MonoBehaviour
     void LateUpdate()
     {
         if (playingTakedown && victimAnimator != null)
+        {
             SynchronizeTakedownSpeed();
+            // Separate Animator components can evaluate in different phases (or
+            // be externally slowed). Keep contact frames on the attacker's clock.
+            // Avoid resampling on pause and during state cancellation/cleanup.
+            if (!combatPaused && animator.speed > 0f)
+            {
+                AnimatorStateInfo attacker = animator.GetCurrentAnimatorStateInfo(0);
+                AnimatorStateInfo victim = victimAnimator.GetCurrentAnimatorStateInfo(0);
+                if (attacker.fullPathHash == activeAttackerState && victim.fullPathHash == activeVictimState &&
+                    Mathf.Abs(attacker.normalizedTime - victim.normalizedTime) > .002f)
+                {
+                    victimAnimator.Play(activeVictimState, 0, Mathf.Clamp01(attacker.normalizedTime));
+                    victimAnimator.Update(0f);
+                }
+            }
+        }
+    }
+
+    static float LowestFootHeight(Animator actor)
+    {
+        if (!actor.isHuman) return actor.transform.position.y;
+        return Mathf.Min(actor.GetBoneTransform(HumanBodyBones.LeftFoot).position.y,
+            actor.GetBoneTransform(HumanBodyBones.RightFoot).position.y);
     }
 
     void SynchronizeTakedownSpeed()
@@ -865,8 +938,17 @@ public class PlayerScript : MonoBehaviour
             return;
         animator.applyRootMotion = playerRootMotion;
         animator.cullingMode = playerCulling;
+        if (adjustedTakedownVisual)
+        {
+            animator.transform.localPosition = takedownVisualPosition;
+            adjustedTakedownVisual = false;
+        }
         if (!playingTakedown)
             return;
+        RestoreNavigationPose(agent, transform.position, playerAgentPosition, playerAgentRotation);
+        if (takedownVictimAgent != null)
+            RestoreNavigationPose(takedownVictimAgent, takedownVictimAgent.transform.position, victimAgentPosition, victimAgentRotation);
+        takedownVictimAgent = null;
         PairedTakedown.SetAnimatorSelection(animator, false);
         if (victimAnimator != null)
         {
@@ -878,6 +960,15 @@ public class PlayerScript : MonoBehaviour
         }
         victimAnimator = null;
         playingTakedown = false;
+    }
+
+    static void RestoreNavigationPose(NavMeshAgent navigation, Vector3 position, bool updatePosition, bool updateRotation)
+    {
+        if (navigation == null) return;
+        if (navigation.enabled && navigation.isOnNavMesh)
+            navigation.nextPosition = position;
+        navigation.updatePosition = updatePosition;
+        navigation.updateRotation = updateRotation;
     }
 
     void ResetAttack()
@@ -906,6 +997,7 @@ public class PlayerScript : MonoBehaviour
         ResetJoystickInput();
         if (combatPaused)
             return;
+        if (Carry != null) Carry.Cancel();
         StopFollowing();
         if (attackRoutine != null)
             StopCoroutine(attackRoutine);
@@ -925,7 +1017,9 @@ public class PlayerScript : MonoBehaviour
             return;
         combatPaused = paused;
         if (paused) ResetJoystickInput();
-        if (takedownCamera != null)
+        if (IsCarryingBody)
+            Carry.SetCameraPaused(paused);
+        else if (takedownCamera != null)
             takedownCamera.SetPaused(paused);
         if (animator == null)
             return;

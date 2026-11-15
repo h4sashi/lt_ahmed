@@ -60,7 +60,12 @@ while pending_assets:
     for suffix in ('', '.meta'): shutil.copy2(str(source)+suffix, str(dest)+suffix)
     if source.suffix in ('.asset', '.mat', '.shader', '.shadergraph'):
         pending_assets.extend(re.findall(r'guid: (\w+)', source.read_text(errors='replace')))
-for name in ('CharacterSelectionSetup.cs', 'CharacterSelectionSetup.cs.meta'):
+for name in ('CharacterSelectionSetup.cs', 'CharacterSelectionSetup.cs.meta',
+             'NewCharacterRosterSetup.cs', 'NewCharacterRosterSetup.cs.meta',
+             'PairedTakedownAlignmentSetup.cs', 'PairedTakedownAlignmentSetup.cs.meta'):
     shutil.copy2(ROOT/'Assets/Editor'/name,PROJECT/'Assets/Editor'/name)
+for suffix in ('', '.meta'):
+    shutil.copy2(str(ROOT/'Assets/Resources/PairedTakedownAlignment.asset')+suffix,
+                 str(PROJECT/'Assets/Resources/PairedTakedownAlignment.asset')+suffix)
 shutil.copy2(ROOT/'Tools/CharacterSelectionValidation.cs',PROJECT/'Assets/Editor/CharacterSelectionValidation.cs')
 print('Prepared native character-selection validation.')

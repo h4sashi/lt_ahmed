@@ -73,6 +73,24 @@ public class NPCController : MonoBehaviour, IHear
     [HideInInspector] public bool isDead;
     public bool IsBeingExecuted { get; private set; }
     private bool deathHandled;
+    // Corpses remain active and discoverable after their AI and hitboxes stop.
+    public static readonly HashSet<NPCController> DeadBodies = new HashSet<NPCController>();
+    public BodyCarry Carrier { get; private set; }
+
+    public bool TryReserveBody(BodyCarry carrier)
+    {
+        if (!isDead || !deathHandled || !gameObject.activeInHierarchy || Carrier != null || carrier == null)
+            return false;
+        Carrier = carrier;
+        return true;
+    }
+
+    public void ReleaseBody(BodyCarry carrier)
+    {
+        if (Carrier == carrier) Carrier = null;
+    }
+
+    void OnDestroy() => DeadBodies.Remove(this);
     private bool resumeAfterExecution;
     private bool fovWasActiveBeforeExecution;
     public GameObject deathCanvas;
@@ -745,13 +763,14 @@ public class NPCController : MonoBehaviour, IHear
         {
             currentWaypoint.OnNPCDeath(this);
         }
-        StartCoroutine(DisableEnemy(7f));
-    }
-
-    IEnumerator DisableEnemy(float t)
-    {
-        yield return new WaitForSeconds(t);
-        gameObject.SetActive(false);
+        // Keep the visual and Animator available for the paired carry sequence.
+        // Death effects, loot, score and waypoint release still happen only once.
+        DeadBodies.Add(this);
+        if (navMeshAgent != null) navMeshAgent.enabled = false;
+        foreach (Collider hitbox in GetComponentsInChildren<Collider>()) hitbox.enabled = false;
+        if (fovMesh != null) fovMesh.SetActive(false);
+        if (weapon != null) weapon.StopShooting();
+        enabled = false;
     }
 
     public void ShowStabText()

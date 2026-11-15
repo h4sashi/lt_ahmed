@@ -110,3 +110,68 @@ cinematic camera into a wall or interrupts the attack to obtain a shot.
 ## Related documentation
 
 - [Optional break-neck takedown and validation](../Docs/BreakNeckTakedown.md)
+
+## Retargeted character alignment
+
+The six current playable rigs and Insurgent Urban use
+`Assets/Resources/PairedTakedownAlignment.asset`. It stores contact positions
+sampled from each avatar's paired states. Automatic placement uses those points
+in Animator space, so nested character models, actor scale and the victim's
+heading are accounted for. **Override Alignment** continues to use the entry's
+explicit world-space offset. Avatars and states without calibration retain the
+existing Takedown Offset behavior.
+
+The playable model is grounded using evaluated skinned vertices, including skin
+scale, rather than the importer's padded renderer bounds. Its floor is the
+navigation surface: the player's negative agent base offset lowers the root and
+collider, so the collider bottom must not set the visible boot height. This shared
+setup covers the prefab players and the standalone players in all 31 missions.
+`PlayerFootPlacement` caches boot geometry once and applies foot IK in Idle/Walk
+to stop retargeted heels and toes clipping through the floor during a stride.
+The Player controller's base layer enables the IK pass. Paired attacks bypass
+this correction, retaining their authored poses and contact timing.
+
+Entry into a paired state preserves the
+player's opening foot height. Both navigation agents stop writing root position
+and rotation during the pair; stopped agents alone can still push close actors
+apart through avoidance. Navigation flags and the temporary model offset are
+restored on completion, cancellation and disable. Victim animation phase is
+corrected against the attacker when their normalized times differ by more than
+0.002, with pause and cancellation respected.
+
+After replacing a shipped avatar or editing its paired animations, run
+**Tools > Combat > Calibrate Takedowns For Character Roster** outside Play mode.
+The eight contact intervals and anatomical anchors are defined in
+`Assets/Editor/PairedTakedownAlignmentSetup.cs`. They exclude anticipation and
+release, and retain the original clips and timing.
+
+Prepare native regression checks with:
+
+```sh
+python3 Tools/prepare_takedown_alignment_validation.py
+```
+
+Run Unity against `/private/tmp/lt-ahmed-takedown-validation` with
+`-executeMethod TakedownValidation.RunRosterAlignmentRegression`. This exercises
+all 48 model/pair combinations with actual combat scripts: physical grounding,
+contact error versus the old fixed spacing, deliberate phase drift, pause/resume,
+cancellation cleanup, completion and a single score award. The original suite
+remains available as `TakedownValidation.Run`.
+
+Run `-executeMethod PlayerGroundingValidation.Run` in the same isolated project
+to check all six models at both mission scales, negative/zero/positive navigation
+offsets, three floor elevations, startup and live activation, agent movement and
+warps, and sampled idle/walk cycles. It measures the evaluated skin against the
+floor geometry, with 1.5 cm penetration and 15 cm clearance limits. The fixture's
+flat baked NavMesh sits approximately 5 cm above the physical floor.
+The grounding follow-up passed **7,777 grounding checks** and **654 roster/takedown
+checks** in Unity 6000.2.6f2. Across the sampled idle/walk cycles, the lowest
+evaluated skin stayed at least 1.9 cm above the physical floor.
+
+Validation for this rollout: **606 roster checks** across all 48 combinations
+and **1,180 existing combat checks** passed in Unity 6000.2.6f2. At the authored
+1.8 actor scale, mean horizontal contact RMS over the calibrated intervals fell
+from 0.674 m to 0.094 m (worst combination: 0.218 m). These measurements cover
+the selected anatomical anchors and contact intervals; they are not a claim of
+zero mesh intersection throughout every animation. The eight Ahmed contact poses
+were also rendered and visually inspected in the isolated fixture.

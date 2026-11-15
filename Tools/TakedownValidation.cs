@@ -71,6 +71,112 @@ public static class TakedownValidation
         routine = CameraRegressions();
     }
 
+    public static void RunRosterAlignmentRegression()
+    {
+        Run();
+        routine = RosterAlignmentRegressions();
+        deadline = EditorApplication.timeSinceStartup + 240;
+    }
+
+    static IEnumerator RosterAlignmentRegressions()
+    {
+        yield return null;
+        ValidateSilhouetteScopes();
+        SetupNavigation();
+        foreach (string model in new[] {"Ahmed", "Dial", "Lowtide", "Rook", "Switch", "Yaaz"})
+        for (int index = 0; index < pairs.Length; index++)
+        {
+            Setup(true); yield return null;
+            player.transform.localScale = enemy.transform.localScale = Vector3.one * 1.8f;
+            player.GetComponent<NavMeshAgent>().baseOffset = -.13f;
+            yield return null;
+            var capsule = player.gameObject.AddComponent<CapsuleCollider>();
+            capsule.isTrigger = true; capsule.height = 2.2811103f; capsule.center = Vector3.up * 1.1449516f;
+            var catalog = ScriptableObject.CreateInstance<PlayableCharacterCatalog>();
+            catalog.characters = new[] {new PlayableCharacterCatalog.Entry {displayName = model,
+                model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayableCharacters/" + model + ".prefab")}};
+            var activator = player.GetComponent<CharacterActivator>(); activator.catalog = catalog; activator.ApplyCatalogCharacter(0);
+            var newEnemy = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ArtStore3D/Insurgent (Urban)/Model/InsurgentUrban.fbx"));
+            var sourceAnimator = newEnemy.GetComponent<Animator>();
+            enemy.GetComponent<Animator>().avatar = sourceAnimator.avatar;
+            Object.DestroyImmediate(sourceAnimator);
+            while (newEnemy.transform.childCount > 0) newEnemy.transform.GetChild(0).SetParent(enemy.transform, false);
+            var sourceLod = newEnemy.GetComponent<LODGroup>();
+            if (sourceLod != null)
+            {
+                UnityEditorInternal.ComponentUtility.CopyComponent(sourceLod);
+                UnityEditorInternal.ComponentUtility.PasteComponentAsNew(enemy.gameObject);
+                enemy.GetComponent<LODGroup>().ForceLOD(index % 3);
+                Check(enemy.GetComponent<LODGroup>().GetLODs().Length == 3, "Optimized enemy has all LOD tiers");
+            }
+            Object.DestroyImmediate(newEnemy);
+            enemy.GetComponent<Animator>().Rebind(); enemy.GetComponent<Animator>().Update(0f);
+            foreach (PairedTakedown pair in player.takedowns) pair.enabled = pair.animatorId == index + 1;
+            Check(player.SelectTakedown(index + 1), "Select " + model + " / " + pairs[index]);
+            Animator a = player.CharacterAnimator, v = enemy.GetComponent<Animator>();
+            NavMesh.SamplePosition(player.transform.position, out NavMeshHit floor, 1f, NavMesh.AllAreas);
+            Check(CharacterActivator.TryGetVisibleBounds(activator.ActiveModel.GetComponentsInChildren<Renderer>(), out Bounds bounds) &&
+                Mathf.Abs(bounds.min.y - floor.position.y) < .025f, "Visible player feet meet the navigation floor: " + model);
+            Vector3 visualPosition = a.transform.localPosition;
+            StartAttack();
+            if (index == 0)
+            {
+                player.enabled = false;
+                Check(!enemy.IsBeingExecuted && !enemy.isDead && !player.IsAttacking &&
+                    Vector3.Distance(a.transform.localPosition, visualPosition) < .001f,
+                    "Cancelling restores the new visual and releases the enemy: " + model);
+                player.enabled = true;
+                player.GetComponent<NavMeshAgent>().Warp(new Vector3(0, 0, -1.2f));
+                StartAttack();
+            }
+            Check(PairedTakedownAlignment.TryGetOffset(a, v, player.takedowns[index], player.transform, enemy.transform, out _),
+                "Current avatars have calibrated contacts: " + model);
+            Check(a.GetCurrentAnimatorStateInfo(0).IsName(pairs[index] + "_Att"), "Nested model plays the chosen attack");
+            Time.timeScale = 1;
+            for (int frame = 0; frame < 4; frame++) yield return null;
+            // Inject a phase error independent of speed. The runtime must recover
+            // on the next LateUpdate, not merely give both animators equal speeds.
+            float phase = a.GetCurrentAnimatorStateInfo(0).normalizedTime;
+            v.Play(pairs[index] + "_Vic", 0, phase + .12f); v.Update(0f);
+            yield return null; yield return null;
+            Check(Mathf.Abs(a.GetCurrentAnimatorStateInfo(0).normalizedTime - v.GetCurrentAnimatorStateInfo(0).normalizedTime) < .005f,
+                "Phase drift recovers: " + model + " / " + pairs[index]);
+            player.SetCombatPaused(true);
+            float paused = a.GetCurrentAnimatorStateInfo(0).normalizedTime;
+            yield return null; yield return null;
+            Check(Mathf.Abs(a.GetCurrentAnimatorStateInfo(0).normalizedTime - paused) < .001f && v.speed == 0,
+                "Pausing preserves the selected pair");
+            // Inspect the actual animated contact interval, after the real
+            // navigation alignment and visual grounding have been applied.
+            Vector2 window = PairedTakedownAlignmentSetup.ContactWindow(index);
+            Vector3 originalOffset = new Vector3(0, 0, -.7f) - (player.transform.position - enemy.transform.position);
+            originalOffset.y = 0;
+            float alignedError = 0, previousError = 0;
+            for (int sample = 0; sample < 9; sample++)
+            {
+                float time = Mathf.Lerp(window.x, window.y, sample / 8f);
+                a.Play(pairs[index] + "_Att", 0, time); v.Play(pairs[index] + "_Vic", 0, time);
+                a.Update(0f); v.Update(0f);
+                Vector3 delta = PairedTakedownAlignmentSetup.Contact(a, index, true) - PairedTakedownAlignmentSetup.Contact(v, index, false);
+                delta.y = 0;
+                alignedError += delta.sqrMagnitude;
+                previousError += (delta + originalOffset).sqrMagnitude;
+            }
+            Debug.Log("CONTACT " + model + " / " + pairs[index] + " rms=" + Mathf.Sqrt(alignedError / 9f) +
+                " previous=" + Mathf.Sqrt(previousError / 9f) + " roots=" + (player.transform.position - enemy.transform.position));
+            Check(Mathf.Sqrt(alignedError / 9f) < .25f && alignedError < previousError,
+                "Contact error improves over fixed spacing: " + model + " / " + pairs[index]);
+            a.Play(pairs[index] + "_Att", 0, paused); v.Play(pairs[index] + "_Vic", 0, paused);
+            a.Update(0f); v.Update(0f);
+            player.SetCombatPaused(false); Time.timeScale = 20;
+            var wait = UntilComplete(); while (wait.MoveNext()) yield return null;
+            Check(enemy.isDead && missionCompletions == 1 && !player.IsAttacking, "New rigs complete one kill and score once");
+            Check(Vector3.Distance(a.transform.localPosition, visualPosition) < .001f, "Player visual offset is restored");
+            Cleanup(); Object.DestroyImmediate(catalog);
+        }
+        NavMesh.RemoveAllNavMeshData();
+    }
+
     static IEnumerator CameraRegressions()
     {
         yield return null;

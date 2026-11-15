@@ -34,8 +34,8 @@ public class PairedTakedown
     [Tooltip("Automatic gives Head Stomp an elevated view and other takedowns the standard view. Player Top copies the gameplay view with a small zoom; Player Front faces the actors from ahead.")]
     public TakedownCameraAngle cameraAngle;
 
-    public string AttackerStatePath => StatePath(attackerState);
-    public string VictimStatePath => StatePath(victimState);
+    public string AttackerStatePath => StatePathFor(attackerState);
+    public string VictimStatePath => StatePathFor(victimState);
     public TakedownCameraAngle ResolvedCameraAngle => cameraAngle != TakedownCameraAngle.Automatic
         ? cameraAngle
         : AttackerStatePath.EndsWith(".Paired_H2H_Stealth_GrabFlipHeadStomp_Att", StringComparison.Ordinal)
@@ -55,7 +55,7 @@ public class PairedTakedown
         }
     }
 
-    static string StatePath(string state)
+    public static string StatePathFor(string state)
     {
         if (string.IsNullOrWhiteSpace(state))
             return "";

@@ -13,7 +13,7 @@ using Object = UnityEngine.Object;
 
 public static class CharacterSelectionValidation
 {
-    static readonly string[] ExpectedIds = { "ahmed", "dial", "lowtide", "rook", "switch", "yaaz" };
+    static readonly string[] ExpectedIds = { "ahmed", "dial", "lowtide", "rook", "switch", "yaaz", "kenji", "papyrus", "octane", "taji", "kairo" };
     static readonly Stack<IEnumerator> routines = new Stack<IEnumerator>();
     static readonly List<Action> restore = new List<Action>();
     static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -58,13 +58,23 @@ public static class CharacterSelectionValidation
         PlayerPrefs.DeleteKey("CharacterPurchased_rook");
         PlayerPrefs.DeleteKey("CharacterPurchased_switch");
         PlayerPrefs.DeleteKey("CharacterPurchased_yaaz");
+        PlayerPrefs.DeleteKey("CharacterPurchased_kenji");
+        PlayerPrefs.DeleteKey("CharacterPurchased_papyrus");
+        PlayerPrefs.DeleteKey("CharacterPurchased_octane");
+        PlayerPrefs.DeleteKey("CharacterPurchased_taji");
+        PlayerPrefs.DeleteKey("CharacterPurchased_kairo");
         PlayerPrefs.SetInt("CharacterPurchased_3",1); // An old fourth-slot purchase must not unlock a new operative.
         PlayerPrefs.SetInt("CharacterPurchased_4",1);
         PlayerPrefs.SetInt("CharacterPurchased_5",1);
+        PlayerPrefs.SetInt("CharacterPurchased_6",1);
+        PlayerPrefs.SetInt("CharacterPurchased_7",1);
+        PlayerPrefs.SetInt("CharacterPurchased_8",1);
+        PlayerPrefs.SetInt("CharacterPurchased_9",1);
+        PlayerPrefs.SetInt("CharacterPurchased_10",1);
         Application.logMessageReceived += (message,stack,type) => { if(type==LogType.Error || type==LogType.Exception || type==LogType.Assert) error=message+"\n"+stack; };
         EditorSettings.enterPlayModeOptionsEnabled=true;
         EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.DisableDomainReload | EnterPlayModeOptions.DisableSceneReload;
-        deadline=EditorApplication.timeSinceStartup+160;
+        deadline=EditorApplication.timeSinceStartup+200;
         routines.Push(Tests()); EditorApplication.update+=Tick; EditorApplication.isPlaying=true;
     }
     static void Tick()
@@ -215,12 +225,27 @@ public static class CharacterSelectionValidation
         Check(menu.CurrentPage=="Home"&&!screen.gameObject.activeInHierarchy,"Home remains the initial menu");
         menu.OnAction("Character");yield return Settled();
         Check(menu.CurrentPage=="Character"&&screen.gameObject.activeInHierarchy&&selector.PresentationOwnsInput,"Character action opens the native screen and grants it input: page="+menu.CurrentPage+", active="+screen.gameObject.activeInHierarchy+", owns="+selector.PresentationOwnsInput+", transition="+menu.IsTransitioning+", reference="+(Get<CharacterSelectionScreen>(menu,"characterScreen")==screen));
-        Check(screen.VisibleCount==ExpectedIds.Length&&selector.CurrentIndex==0&&!screen.SelectControl.interactable,"All six imported characters load with Ahmed selected");
+        Check(screen.VisibleCount==ExpectedIds.Length&&selector.CurrentIndex==0&&!screen.SelectControl.interactable,"All eleven imported characters load with Ahmed selected");
         Check(!selector.IsPurchased(3),"Rook does not inherit ownership from the old numeric fourth slot");
         Check(!selector.IsPurchased(4),"Switch does not inherit ownership from the old numeric fifth slot");
         Check(screen.dossiers[4].role=="SPECIALIST","Switch appears in the specialist role filter");
         Check(!selector.IsPurchased(5),"Yaaz does not inherit ownership from the old numeric sixth slot");
         Check(screen.dossiers[5].role=="SUPPORT","Yaaz appears in the support role filter");
+        Check(!selector.IsPurchased(6),"Kenji does not inherit ownership from the old numeric seventh slot");
+        Check(screen.dossiers[6].role=="SPECIALIST","Kenji appears in the specialist role filter");
+        var kenjiSource=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Model/Ahmed New Models/Kenji/kenji.fbx");
+        var kenjiAvatar=kenjiSource.GetComponentInChildren<Animator>(true).avatar;
+        Check(kenjiAvatar!=null&&kenjiAvatar.isValid&&kenjiAvatar.isHuman,"Replacement Kenji source has a valid humanoid avatar");
+        Check(selector.catalog.characters[6].model.GetComponentInChildren<Animator>(true).avatar==kenjiAvatar,"Kenji catalog prefab uses the replacement source avatar");
+        var kenjiPreview=selector.characters[6].character;
+        Check(kenjiPreview.GetComponentInChildren<Animator>(true).avatar==kenjiAvatar&&kenjiPreview.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(skin=>skin.sharedMesh).SequenceEqual(kenjiSource.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(skin=>skin.sharedMesh)),"Kenji menu preview uses the replacement avatar and meshes");
+        Check(!selector.IsPurchased(7),"Papyrus does not inherit ownership from the old numeric eighth slot");
+        Check(screen.dossiers[7].role=="OPERATIVE","Papyrus appears in the operative role filter");
+        Check(!selector.IsPurchased(8),"Octane does not inherit ownership from the old numeric ninth slot");
+        Check(screen.dossiers[8].role=="SPECIALIST","Octane appears in the specialist role filter");
+        Check(!selector.IsPurchased(9)&&selector.characters[9].legacyPurchaseIndex==-1,"Taji does not inherit old numeric-slot purchases");
+        Check(!selector.IsPurchased(10)&&selector.characters[10].legacyPurchaseIndex==-1,"Kairo does not inherit old numeric-slot purchases");
+        Check(screen.dossiers[9].role=="OPERATIVE"&&screen.dossiers[10].role=="SPECIALIST","Taji and Kairo have the correct role filters");
         Check(!Get<Button>(menu,"backButton").gameObject.activeSelf&&!Get<RectTransform>(menu,"header").gameObject.activeSelf,"Legacy chrome is hidden on character selection");
         Check(screen.GetComponentsInChildren<RawImage>(true).Where(g=>g.name!="Live Operative Preview").All(g=>g.texture!=null&&g.uvRect.width>0&&g.uvRect.height>0),"All supplied atlas graphics have valid serialized textures and crops");
         Capture("1672x941");
@@ -258,6 +283,7 @@ public static class CharacterSelectionValidation
         selector.OnPurchaseButton();Check(CurrencyManager.Instance.CurrentCurrency==2200,"Repeated purchase cannot charge an owned operative");
         screen.Roster.verticalNormalizedPosition=0;Canvas.ForceUpdateCanvases();yield return null;
         CurrencyManager.Instance.TryPurchase(2200);
+        screen.Preview(2);yield return null;
         Click(rows[2].button);yield return null;
         Click(screen.SelectControl);yield return null;
         Check(!selector.IsPurchased(2)&&PlayerPrefs.GetInt("SelectedCharacterIndex")==1&&CurrencyManager.Instance.CurrentCurrency==0,"Insufficient funds preserve currency, ownership and equipped character");
@@ -292,12 +318,14 @@ public static class CharacterSelectionValidation
         foreach(var portrait in portraits)
         {
             var rect=(RectTransform)portrait.transform.parent;
-            Check(rect.rect.width>=44&&rect.rect.height>=44&&Inside(rect,(RectTransform)rect.parent),"Each of the six home shortcuts fits the grid and retains a usable click area");
+            Check(rect.rect.width>=44&&rect.rect.height>=44&&Inside(rect,(RectTransform)rect.parent),"Each of the eleven home shortcuts fits the grid and retains a usable click area");
             foreach(RectTransform edge in portrait.transform)
                 Check(Inside(edge,rect),"Equipped portrait outline stays inside the shortcut");
         }
         var portraitGrid=(RectTransform)portraits[0].transform.parent.parent;
-        Check(Inside(portraitGrid,(RectTransform)portraitGrid.parent),"The six-portrait grid fits inside the home character card");
+        Check(Inside(portraitGrid,(RectTransform)portraitGrid.parent),"The eleven-portrait grid fits inside the home character card");
+        var homeChevron=portraitGrid.parent.Find("leftArrow") as RectTransform;
+        Check(homeChevron!=null&&homeChevron.anchoredPosition.x+homeChevron.rect.width<=portraitGrid.anchoredPosition.x,"Home portrait grid leaves the navigation chevron unobstructed");
         Capture("switch-home");
         Click(portraits[4].transform.parent.GetComponent<Button>());yield return Settled();
         Check(selector.CurrentIndex==4&&Inside(rows[4].root,screen.Roster.viewport),"Fifth home shortcut opens Switch with the roster row visible");
@@ -323,6 +351,100 @@ public static class CharacterSelectionValidation
         Click(tabs[3]);yield return null;
         Check(rows[5].root.gameObject.activeSelf&&!rows[4].root.gameObject.activeSelf&&screen.VisibleCount==2,"Support filter includes Yaaz and Lowtide");
         Click(tabs[0]);yield return null;
+        screen.Preview(6);yield return null;
+        Check(Inside(rows[6].root,screen.Roster.viewport),"Previewing Kenji scrolls the seventh roster row fully into view");
+        Click(rows[6].button);yield return null;
+        Click(screen.SelectControl);yield return null;
+        Check(!selector.IsPurchased(6)&&PlayerPrefs.GetString("SelectedCharacterId")=="yaaz"&&CurrencyManager.Instance.CurrentCurrency==0,"Insufficient credits leave Kenji locked and Yaaz equipped");
+        CurrencyManager.Instance.AddCurrency(1800);
+        Click(screen.SelectControl);yield return null;
+        Check(selector.IsPurchased(6)&&PlayerPrefs.GetString("SelectedCharacterId")=="kenji"&&PlayerPrefs.GetInt("SelectedCharacterIndex")==6&&CurrencyManager.Instance.CurrentCurrency==0,"Kenji unlocks for 1800 credits and saves both selection keys");
+        selector.OnPurchaseButton();Check(CurrencyManager.Instance.CurrentCurrency==0,"Kenji cannot charge twice after purchase");
+        Capture("kenji-equipped");
+        menu.OnAction("Back");yield return Settled();
+        Check(portraits.Select((p,i)=>p.activeSelf==(i==6)).All(v=>v)&&Get<TMPro.TMP_Text>(menu,"characterName").text=="KENJI","Home shows Kenji's name and seventh equipped portrait");
+        Capture("kenji-home");
+        Click(portraits[6].transform.parent.GetComponent<Button>());yield return Settled();
+        Check(selector.CurrentIndex==6&&Inside(rows[6].root,screen.Roster.viewport),"Seventh home shortcut opens Kenji with the roster row visible");
+        menu.OnAction("Back");yield return Settled();menu.OnAction("Character");yield return Settled();
+        Check(selector.CurrentIndex==6&&Inside(rows[6].root,screen.Roster.viewport),"Reopening restores equipped Kenji and scrolls to his row");
+        Click(tabs[2]);yield return null;
+        Check(rows[6].root.gameObject.activeSelf&&!rows[5].root.gameObject.activeSelf,"Specialist filter includes Kenji and excludes support operatives");
+        Click(tabs[0]);yield return null;
+        screen.Preview(7);yield return null;
+        Check(Inside(rows[7].root,screen.Roster.viewport),"Previewing Papyrus scrolls the eighth roster row fully into view");
+        Click(rows[7].button);yield return null;
+        Click(screen.SelectControl);yield return null;
+        Check(!selector.IsPurchased(7)&&PlayerPrefs.GetString("SelectedCharacterId")=="kenji"&&CurrencyManager.Instance.CurrentCurrency==0,"Insufficient credits leave Papyrus locked and Kenji equipped");
+        selector.SaveSelectedCharacter();
+        Check(PlayerPrefs.GetString("SelectedCharacterId")=="kenji","Locked Papyrus cannot be equipped through the selector API");
+        CurrencyManager.Instance.AddCurrency(2000);
+        Click(screen.SelectControl);yield return null;
+        Check(selector.IsPurchased(7)&&PlayerPrefs.GetString("SelectedCharacterId")=="papyrus"&&PlayerPrefs.GetInt("SelectedCharacterIndex")==7&&CurrencyManager.Instance.CurrentCurrency==0,"Papyrus unlocks for 2000 credits and saves both selection keys");
+        selector.OnPurchaseButton();Check(CurrencyManager.Instance.CurrentCurrency==0,"Papyrus cannot charge twice after purchase");
+        Capture("papyrus-equipped");
+        menu.OnAction("Back");yield return Settled();
+        Check(portraits.Select((p,i)=>p.activeSelf==(i==7)).All(v=>v)&&Get<TMPro.TMP_Text>(menu,"characterName").text=="PAPYRUS","Home shows Papyrus's name and eighth equipped portrait");
+        Capture("papyrus-home");
+        Click(portraits[7].transform.parent.GetComponent<Button>());yield return Settled();
+        Check(selector.CurrentIndex==7&&Inside(rows[7].root,screen.Roster.viewport),"Eighth home shortcut opens Papyrus with the roster row visible");
+        menu.OnAction("Back");yield return Settled();menu.OnAction("Character");yield return Settled();
+        Check(selector.CurrentIndex==7&&Inside(rows[7].root,screen.Roster.viewport),"Reopening restores equipped Papyrus and scrolls to the eighth row");
+        Click(tabs[1]);yield return null;
+        Check(rows[7].root.gameObject.activeSelf&&!rows[6].root.gameObject.activeSelf,"Operative filter includes Papyrus and excludes specialists");
+        Click(tabs[0]);yield return null;
+        screen.Preview(8);yield return null;
+        Check(Inside(rows[8].root,screen.Roster.viewport),"Previewing Octane scrolls the ninth roster row fully into view");
+        Click(rows[8].button);yield return null;
+        Click(screen.SelectControl);yield return null;
+        Check(!selector.IsPurchased(8)&&PlayerPrefs.GetString("SelectedCharacterId")=="papyrus"&&CurrencyManager.Instance.CurrentCurrency==0,"Insufficient credits leave Octane locked and Papyrus equipped");
+        selector.SaveSelectedCharacter();
+        Check(PlayerPrefs.GetString("SelectedCharacterId")=="papyrus","Locked Octane cannot be equipped through the selector API");
+        CurrencyManager.Instance.AddCurrency(2200);
+        Click(screen.SelectControl);yield return null;
+        Check(selector.IsPurchased(8)&&PlayerPrefs.GetString("SelectedCharacterId")=="octane"&&PlayerPrefs.GetInt("SelectedCharacterIndex")==8&&CurrencyManager.Instance.CurrentCurrency==0,"Octane unlocks for 2200 credits and saves both selection keys");
+        selector.OnPurchaseButton();Check(CurrencyManager.Instance.CurrentCurrency==0,"Octane cannot charge twice after purchase");
+        Capture("octane-equipped");
+        menu.OnAction("Back");yield return Settled();
+        Check(portraits.Select((p,i)=>p.activeSelf==(i==8)).All(v=>v)&&Get<TMPro.TMP_Text>(menu,"characterName").text=="OCTANE","Home shows Octane's name and ninth equipped portrait");
+        Capture("octane-home");
+        Click(portraits[8].transform.parent.GetComponent<Button>());yield return Settled();
+        Check(selector.CurrentIndex==8&&Inside(rows[8].root,screen.Roster.viewport),"Ninth home shortcut opens Octane with the roster row visible");
+        menu.OnAction("Back");yield return Settled();menu.OnAction("Character");yield return Settled();
+        Check(selector.CurrentIndex==8&&Inside(rows[8].root,screen.Roster.viewport),"Reopening restores equipped Octane and scrolls to the ninth row");
+        Click(tabs[2]);yield return null;
+        Check(rows[8].root.gameObject.activeSelf&&!rows[7].root.gameObject.activeSelf,"Specialist filter includes Octane and excludes recon operatives");
+        Click(tabs[0]);yield return null;
+        foreach(int index in new[]{9,10})
+        {
+            var character=selector.characters[index];
+            string previous=PlayerPrefs.GetString("SelectedCharacterId");
+            screen.Preview(index);yield return null;
+            Check(Inside(rows[index].root,screen.Roster.viewport),character.name+" scrolls fully into view");
+            Click(rows[index].button);yield return null;
+            CheckLiveModel(index);
+            Click(screen.SelectControl);yield return null;
+            Check(!selector.IsPurchased(index)&&PlayerPrefs.GetString("SelectedCharacterId")==previous&&CurrencyManager.Instance.CurrentCurrency==0,character.name+" stays locked with insufficient credits");
+            selector.SaveSelectedCharacter();
+            Check(PlayerPrefs.GetString("SelectedCharacterId")==previous,character.name+" cannot equip while locked");
+            int price=index==9?2400:2600;
+            Check(character.price==price,character.name+" follows the roster price progression");
+            CurrencyManager.Instance.AddCurrency(price);
+            Click(screen.SelectControl);yield return null;
+            Check(selector.IsPurchased(index)&&PlayerPrefs.GetString("SelectedCharacterId")==character.id&&PlayerPrefs.GetInt("SelectedCharacterIndex")==index&&CurrencyManager.Instance.CurrentCurrency==0,character.name+" unlocks and persists both selection keys");
+            selector.OnPurchaseButton();Check(CurrencyManager.Instance.CurrentCurrency==0,character.name+" cannot charge twice");
+            Capture(character.id+"-equipped");
+            menu.OnAction("Back");yield return Settled();
+            Check(portraits.Select((p,i)=>p.activeSelf==(i==index)).All(v=>v)&&Get<TMPro.TMP_Text>(menu,"characterName").text==character.name,character.name+" appears on the home card with the equipped portrait");
+            Capture(character.id+"-home");
+            Click(portraits[index].transform.parent.GetComponent<Button>());yield return Settled();
+            Check(selector.CurrentIndex==index&&Inside(rows[index].root,screen.Roster.viewport),character.name+" home shortcut opens the visible dossier");
+            menu.OnAction("Back");yield return Settled();menu.OnAction("Character");yield return Settled();
+            Check(selector.CurrentIndex==index&&Inside(rows[index].root,screen.Roster.viewport),character.name+" selection survives reopening");
+            Click(tabs[index==9?1:2]);yield return null;
+            Check(rows[index].root.gameObject.activeSelf&&!rows[index==9?10:9].root.gameObject.activeSelf,character.name+" appears in its role filter");
+            Click(tabs[0]);yield return null;
+        }
         screen.Preview(0);screen.Roster.verticalNormalizedPosition=1;yield return null;
         Click(screen.SelectControl);yield return null;
         Check(PlayerPrefs.GetInt("SelectedCharacterIndex")==0&&CurrencyManager.Instance.CurrentCurrency==0,"An owned operative equips without another charge");
@@ -373,7 +495,7 @@ public static class CharacterSelectionValidation
     static IEnumerator CheckNewGameplayModels()
     {
         var catalog=Resources.Load<PlayableCharacterCatalog>(PlayableCharacterCatalog.ResourcePath);
-        Check(catalog!=null && catalog.characters.Select(c=>c.id).SequenceEqual(ExpectedIds),"Menu and gameplay share the six-character catalog");
+        Check(catalog!=null && catalog.characters.Select(c=>c.id).SequenceEqual(ExpectedIds),"Menu and gameplay share the eleven-character catalog");
         typeof(TakedownValidation).GetMethod("SetupNavigation",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,null);
         var actor=new GameObject("Catalog gameplay check");actor.SetActive(false);actor.tag="Player";actor.layer=7;
         var legacy=actor.AddComponent<Animator>();legacy.runtimeAnimatorController=AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Animation/playerAnim.controller");
@@ -395,6 +517,10 @@ public static class CharacterSelectionValidation
             activator.ApplyCatalogCharacter(catalog.SavedIndex);yield return null;
             var rig=player.CharacterAnimator;
             Check(rig!=null && rig.isHuman && rig.avatar.isValid && rig.transform.IsChildOf(activator.ActiveModel.transform),"Gameplay uses "+catalog.characters[i].displayName+" native humanoid Animator");
+            if(catalog.characters[i].id=="kenji")
+                Check(rig.avatar==AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Model/Ahmed New Models/Kenji/kenji.fbx").GetComponentInChildren<Animator>(true).avatar,"Saved Kenji selection activates the replacement source avatar in gameplay");
+            var alignment=Resources.Load<PairedTakedownAlignment>("PairedTakedownAlignment");
+            Check(alignment!=null&&PairedTakedownAlignmentSetup.Pairs.All(pair=>alignment.poses.Any(pose=>pose.avatar==rig.avatar&&pose.state==pair+"_Att")),catalog.characters[i].displayName+" has contact calibration for all eight paired takedowns");
             Check(!legacy.enabled,"Legacy root Animator cannot compete with the selected model");
             Check(health.healthBhv==quantity.GetComponent<Minimalist.Bar.Quantity.QuantityBhv>() && sound.transform.IsChildOf(actor.transform) && icon.transform.IsChildOf(actor.transform),"Health, stab audio, and minimap objects survive selecting "+catalog.characters[i].displayName);
             Check(dagger.transform.parent==rig.GetBoneTransform(HumanBodyBones.RightHand) && dagger.activeInHierarchy,"Menato Kunai follows "+catalog.characters[i].displayName+" right hand");

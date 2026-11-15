@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 
 [DefaultExecutionOrder(-200)]
 public class CharacterActivator : MonoBehaviour
@@ -50,9 +51,16 @@ public class CharacterActivator : MonoBehaviour
             foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
             float height = capsule.height * Mathf.Abs(transform.lossyScale.y);
             if (bounds.size.y > .001f) visual.transform.localScale *= height / bounds.size.y;
-            bounds = renderers[0].bounds;
-            foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
-            visual.transform.position += Vector3.up * (capsule.bounds.min.y - bounds.min.y);
+            // Measure the evaluated skin: imported bounds include animation padding.
+            // The navigation root can deliberately sit below the floor. Its lowered
+            // collider must not become the visual's floor as well. Keep the correction
+            // relative to the root so it follows level height changes and agent warps.
+            var agent = GetComponent<NavMeshAgent>();
+            float groundHeight = agent != null
+                ? transform.position.y - agent.baseOffset * Mathf.Abs(transform.lossyScale.y)
+                : capsule.bounds.min.y;
+            if (TryGetVisibleBounds(renderers, out Bounds visibleBounds))
+                visual.transform.position += Vector3.up * (groundHeight - visibleBounds.min.y);
         }
         Transform hand = animator.GetBoneTransform(HumanBodyBones.RightHand);
         var equipment = new System.Collections.Generic.HashSet<Transform>();
@@ -87,6 +95,36 @@ public class CharacterActivator : MonoBehaviour
         if (player != null) player.SetCharacterAnimator(animator);
         if (ActiveModel != null) Destroy(ActiveModel);
         ActiveModel = visual;
+        animator.gameObject.AddComponent<PlayerFootPlacement>().Initialize(animator, GetComponent<NavMeshAgent>(), player);
+    }
+
+    public static bool TryGetVisibleBounds(Renderer[] renderers, out Bounds bounds)
+    {
+        bounds = default;
+        bool found = false;
+        var baked = new Mesh();
+        foreach (Renderer renderer in renderers)
+        {
+            if (!renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
+            Mesh mesh = null;
+            if (renderer is SkinnedMeshRenderer skin)
+            {
+                skin.BakeMesh(baked, true);
+                mesh = baked;
+            }
+            else if (renderer.TryGetComponent(out MeshFilter filter) && filter.sharedMesh != null && filter.sharedMesh.isReadable)
+                mesh = filter.sharedMesh;
+            if (mesh == null) continue;
+            foreach (Vector3 vertex in mesh.vertices)
+            {
+                Vector3 world = renderer.transform.TransformPoint(vertex);
+                if (!found) { bounds = new Bounds(world, Vector3.zero); found = true; }
+                else bounds.Encapsulate(world);
+            }
+        }
+        if (Application.isPlaying) Destroy(baked);
+        else DestroyImmediate(baked);
+        return found;
     }
 
     void Start()

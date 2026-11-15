@@ -61,18 +61,28 @@ public class TakedownCamera : MonoBehaviour
     Quaternion heldRotation;
     float heldFieldOfView, orbitStartProgress, obstructionSince = -1f;
     bool confined, overheadFallback;
+    bool carrying;
+    Vector3 carryAnchor, carryCameraPosition;
+    Quaternion carryCameraRotation;
 
     public bool IsActive => shooting && !paused && virtualCamera != null && virtualCamera.isActiveAndEnabled;
     public CinemachineVirtualCamera VirtualCamera => virtualCamera;
     public TakedownCameraAngle ActiveAngle => shotAngle;
     public bool IsConfined => confined;
     public bool IsOverheadFallback => overheadFallback;
+    public bool IsCarryView => shooting && carrying;
     bool UsesGameplayView => shotAngle == TakedownCameraAngle.PlayerTop || shotAngle == TakedownCameraAngle.PlayerFront;
 
     public void Begin(Animator attackerAnimator, Animator victimAnimator, bool elevatedAngle = false)
         => Begin(attackerAnimator, victimAnimator, elevatedAngle ? TakedownCameraAngle.Elevated : TakedownCameraAngle.Standard);
 
     public void Begin(Animator attackerAnimator, Animator victimAnimator, TakedownCameraAngle angle)
+        => BeginShot(attackerAnimator, victimAnimator, angle, false);
+
+    public void BeginCarry(Animator attackerAnimator, Animator victimAnimator, TakedownCameraAngle angle = TakedownCameraAngle.Standard)
+        => BeginShot(attackerAnimator, victimAnimator, angle, true);
+
+    void BeginShot(Animator attackerAnimator, Animator victimAnimator, TakedownCameraAngle angle, bool carryView)
     {
         End();
         if (!isActiveAndEnabled || attackerAnimator == null || victimAnimator == null)
@@ -100,6 +110,8 @@ public class TakedownCamera : MonoBehaviour
         ConfigureBlends(activeBrain);
         attacker = attackerAnimator;
         victim = victimAnimator;
+        carrying = carryView;
+        carryAnchor = attacker.transform.position;
         shotAngle = angle == TakedownCameraAngle.Automatic ? TakedownCameraAngle.Standard : angle;
         CaptureGameplayView(activeBrain);
         bones = GetFramingBones(attacker, victim);
@@ -123,7 +135,7 @@ public class TakedownCamera : MonoBehaviour
         side = 1f;
         if (!UsesGameplayView)
         {
-            placement = new TakedownCameraPlacement(attacker.transform, victim.transform, bones,
+            placement = new TakedownCameraPlacement(carrying ? transform : attacker.transform, victim.transform, bones,
                 obstructionLayers, cameraClearance, virtualCamera.m_Lens.NearClipPlane);
             framingEnvelope = CinematicBounds(bounds);
             Vector3 preferred = ViewDirection(1f, 0f), alternate = ViewDirection(-1f, 0f);
@@ -145,7 +157,7 @@ public class TakedownCamera : MonoBehaviour
                 Mathf.Min(Vector3.Angle(initial.direction, preferred), Vector3.Angle(initial.direction, alternate)) > 0.1f;
             // Reserve the whole orbit before it starts, so a clear opening shot
             // does not drift into a nearby corner halfway through the animation.
-            for (int step = 1; step <= 2 && !confined; step++)
+            for (int step = 1; step <= 2 && !confined && !carrying; step++)
                 confined = !placement.TryPlace(framingEnvelope, ViewDirection(side, step * 0.5f),
                     fieldOfView, fieldOfView, outputCamera.aspect, 0f, out var orbit) ||
                     !orbit.fullyVisible || !placement.CanMove(initial.position, orbit.position);
@@ -179,7 +191,7 @@ public class TakedownCamera : MonoBehaviour
         // them. Do not blend the output camera through that wall on the way back.
         if (shooting && placement != null && outputCamera != null && gameplayCamera != null && gameplayCamera.IsValid)
             ConfigureExitBlend(!placement.CanMove(outputCamera.transform.position, gameplayCamera.State.FinalPosition));
-        shooting = paused = false;
+        shooting = paused = carrying = false;
         if (virtualCamera != null)
             virtualCamera.gameObject.SetActive(false);
         attacker = victim = null;
@@ -230,13 +242,26 @@ public class TakedownCamera : MonoBehaviour
 
     void UpdateShot(bool immediate)
     {
+        if (carrying)
+        {
+            // Move the retained framing envelope with the pair. Accumulating
+            // world-space bounds would zoom out to include everywhere they walked.
+            Vector3 motion = attacker.transform.position - carryAnchor;
+            carryAnchor = attacker.transform.position;
+            framingEnvelope.center += motion;
+            focus += motion;
+            if (!immediate)
+                // The owned camera is a child of the Player. Cancel inherited
+                // body turns so joystick steering keeps a stable viewing heading.
+                virtualCamera.transform.SetPositionAndRotation(carryCameraPosition + motion, carryCameraRotation);
+        }
         Bounds bounds = ActorBounds();
         if (!UsesGameplayView)
         {
             UpdateCinematicShot(bounds, immediate);
             return;
         }
-        float progress = Mathf.Clamp01(attacker.GetCurrentAnimatorStateInfo(0).normalizedTime);
+        float progress = carrying ? 0f : Mathf.Clamp01(attacker.GetCurrentAnimatorStateInfo(0).normalizedTime);
         Vector3 direction = ViewDirection(side, progress);
         float damping = immediate ? 1f : 1f - Mathf.Exp(-8f * Time.deltaTime);
         focus = Vector3.Lerp(focus, bounds.center, damping);
@@ -268,7 +293,7 @@ public class TakedownCamera : MonoBehaviour
         float damping = immediate ? 1f : 1f - Mathf.Exp(-8f * Time.deltaTime);
         Vector3 nextFocus = Vector3.Lerp(focus, framingEnvelope.center, damping);
         Bounds framed = TakedownCameraPlacement.Recenter(framingEnvelope, nextFocus);
-        float progress = Mathf.Clamp01(attacker.GetCurrentAnimatorStateInfo(0).normalizedTime - orbitStartProgress);
+        float progress = carrying ? 0f : Mathf.Clamp01(attacker.GetCurrentAnimatorStateInfo(0).normalizedTime - orbitStartProgress);
         Vector3 direction = confined ? heldDirection : ViewDirection(side, progress);
         Quaternion solveRotation = overheadFallback ? heldRotation : Quaternion.LookRotation(-direction, Vector3.up);
         float maximum = Mathf.Max(fieldOfView, maximumConfinedFieldOfView);
@@ -356,6 +381,7 @@ public class TakedownCamera : MonoBehaviour
 
     float DollyScale(float progress)
     {
+        if (carrying) return 1f;
         float approach = 1f - Mathf.SmoothStep(0f, 1f, progress / 0.32f);
         float release = Mathf.SmoothStep(0f, 1f, (progress - 0.65f) / 0.35f);
         return 1f + openingPullback * approach + finishingPullback * release;
@@ -364,6 +390,11 @@ public class TakedownCamera : MonoBehaviour
     void PublishPose(Vector3 position, Quaternion rotation)
     {
         virtualCamera.transform.SetPositionAndRotation(position, rotation);
+        if (carrying)
+        {
+            carryCameraPosition = position;
+            carryCameraRotation = rotation;
+        }
         // The camera is positioned manually. Publish the solved pose AND lens
         // immediately, even if SmartUpdate has already cached this frame's state.
         virtualCamera.InternalUpdateCameraState(Vector3.up, -1f);
