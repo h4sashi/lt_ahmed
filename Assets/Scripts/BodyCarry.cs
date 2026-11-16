@@ -14,6 +14,8 @@ public sealed class BodyCarry : MonoBehaviour
 {
     public enum CarryPhase { None, PickingUp, Carrying, Dropping }
     [SerializeField, Min(.1f)] float pickupRange = 3.2f;
+    [Tooltip("Playback speed for both pickup clips; higher values shorten the movement lock.")]
+    [SerializeField, Range(.5f, 3f)] float pickupAnimationSpeed = 1.5f;
     [SerializeField, Min(0f)] float moveSpeed = 2f;
     [SerializeField, Range(.05f, .5f)] float blendDuration = .24f;
     // Grounded opening/closing placements from the paired demo. While lifted,
@@ -266,7 +268,7 @@ public sealed class BodyCarry : MonoBehaviour
         float a = ClipLength(playerController, name + "_Att");
         float v = ClipLength(enemyController, name + "_Vic");
         victimSpeedRatio = v / Mathf.Max(.001f, a);
-        if (!blend || BlocksMovement) actor.speed = 1f;
+        if (!blend || BlocksMovement) actor.speed = phase == "Start" ? pickupAnimationSpeed : 1f;
         victim.speed = actor.speed * victimSpeedRatio;
         if (blend)
         {
@@ -384,6 +386,7 @@ public sealed class BodyCarry : MonoBehaviour
                 if (Phase == CarryPhase.Dropping) { Finish(); return; }
                 Phase = CarryPhase.Carrying;
                 RestoreWeapons();
+                actor.speed = 1f;
                 PlayPair("IdleLoop", true);
                 if (carryCamera != null) carryCamera.End();
             }

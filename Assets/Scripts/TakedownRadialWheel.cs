@@ -55,7 +55,9 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
     Button trigger;
     RectTransform triggerRect, overlay, wheel;
     Canvas canvas;
-    CanvasGroup overlayGroup, guideGroup;
+    CanvasGroup overlayGroup, guideGroup, triggerGroup;
+    float triggerAlpha;
+    bool triggerInteractable;
     Image holdRing;
     Image readyRim, readyHalo;
     float readyFade;
@@ -86,6 +88,11 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         originalScale = triggerRect.localScale;
         canvas = GetComponentInParent<Canvas>()?.rootCanvas;
         if (canvas == null || player == null) return;
+        triggerGroup = GetComponent<CanvasGroup>();
+        if (triggerGroup == null) triggerGroup = gameObject.AddComponent<CanvasGroup>();
+        triggerAlpha = triggerGroup.alpha;
+        triggerInteractable = triggerGroup.interactable;
+        DisableUnwiredStoneButton();
         if (font == null) font = GetComponentInChildren<TMP_Text>(true)?.font;
         Transform icon = transform.Find("_ico");
         if (icon != null) triggerIcon = icon.GetComponent<Image>();
@@ -143,6 +150,28 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         built = true;
         overlay.gameObject.SetActive(false);
         RefreshSkills();
+    }
+
+    void DisableUnwiredStoneButton()
+    {
+        // The current HUD contains stone artwork but no throwing action. Keep
+        // the whole control dim, including its separate icon and label.
+        Transform stone = transform.parent != null ? transform.parent.Find("StoneBtn") : null;
+        if (stone == null || !stone.TryGetComponent(out Button button) ||
+            button.onClick.GetPersistentEventCount() > 0) return;
+        button.interactable = false;
+        CanvasGroup group = stone.GetComponent<CanvasGroup>();
+        if (group == null) group = stone.gameObject.AddComponent<CanvasGroup>();
+        group.alpha *= .35f;
+        group.interactable = false;
+    }
+
+    bool CanChooseSkill()
+    {
+        if (!player.CanUseTakedownControls || Time.timeScale <= 0f) return false;
+        foreach (Skill skill in skills)
+            if (player.GetAvailableTakedown(skill.animatorId) != null) return true;
+        return false;
     }
 
     void RefreshSkills()
@@ -296,13 +325,16 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
     void LateUpdate()
     {
         if (!built) return;
+        triggerGroup.interactable = triggerInteractable && CanChooseSkill();
         // Evaluate after actors move/turn. Holding the button still opens the wheel anywhere.
         if (open || holding || !player.CanAcceptGameplayInput || !trigger.IsInteractable())
         {
             HideReadiness();
+            triggerGroup.alpha = triggerAlpha * (trigger.IsInteractable() && (open || holding) ? 1f : .35f);
             return;
         }
         IsTakedownReady = player.TryGetSelectedTakedownTarget(out _);
+        triggerGroup.alpha = triggerAlpha * (IsTakedownReady ? 1f : .35f);
         readyFade = Mathf.MoveTowards(readyFade, IsTakedownReady ? 1f : 0f, Time.unscaledDeltaTime * 10f);
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * readyPulseSpeed * Mathf.PI * 2f);
         Color color = readyGlowColor;

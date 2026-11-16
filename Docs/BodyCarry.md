@@ -9,7 +9,8 @@ and tap **DROP** to put the body down.
 
 Both actors play the matching `Paired_Stealth_CarryBody` clips:
 
-1. `Start_Att` / `Start_Vic`: movement is locked until pickup finishes.
+1. `Start_Att` / `Start_Vic`: play at 1.5× speed, shortening the movement lock by
+   one third. Both actors finish the complete lift before carrying begins.
 2. `WalkForward_Att` / `WalkForward_Vic`: joystick movement, capped at 2 m/s.
 3. `IdleLoop_Att` / `IdleLoop_Vic`: standing still while carrying.
 4. `End_Att` / `End_Vic`: movement is locked until the drop finishes.
@@ -39,6 +40,7 @@ imported clips. The active playable character supplies its own humanoid Animator
 its original controller is restored after carrying.
 
 During Play mode, **Player → Body Carry** exposes **Pickup Range** (3.2 m),
+**Pickup Animation Speed** (1.5×),
 **Move Speed** (2 m/s), **Blend Duration** (0.24 s), and an optional **Body Offset**
 in the player's facing space. Add BodyCarry in Edit mode to author overrides in a
 scene or prefab. Joystick speed settings can further lower the carrying speed.

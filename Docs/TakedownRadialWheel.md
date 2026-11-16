@@ -10,6 +10,10 @@ reference layout; each destination retains its authored skill availability.
 - The button gains a pulsing gold rim and halo when a manual takedown is available.
   Walk behind the enemy with the joystick, wait for the glow, then tap TAKEDOWN.
   Walking into range alone does not execute a skill in joystick mode.
+- The entire button dims when no eligible target is available. Holding still
+  opens skill selection; carrying a body, attacking, pause, death or having no
+  enabled skills also disables interaction. Availability restores automatically.
+- The stone button stays dimmed and disabled while it has no throw action wired up.
 - Hold for **0.35 seconds** to open the four choices: **Head Stomp (2)**,
   **Reverse DDT (3)**, **Sleeper Choke (7)** and **Neck Break (5)**.
 - Drag onto a skill and release to select it. Alternatively, release over the
