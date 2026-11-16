@@ -1,0 +1,106 @@
+HIDE button and anchor setup validation
+Unity 6000.2.6f2; actual paired carry animations and NavMesh in isolated fixture.
+
+Before the fix, an actual HIDE pointer click worked when anchors were configured; missing anchors disabled the button while retaining its HIDE label.
+The fix adds an Inspector anchor setup action, clearer unavailable states, a shared outside interaction/removal point, and consistent displayed/clicked targets.
+
+SHA256 Assets/Scripts/BodyCarry.cs: 383568e6c7e341beffe149dd39c05ac7c8cbc76b8af94dd8f0f7f9dd99089dd0
+SHA256 Assets/Scripts/BodyHidingSpot.cs: c520cb894be9dc2484481fb60689eb0535064cdd2442ce7453e1291bc05cb003
+SHA256 Assets/Editor/BodyHidingSpotEditor.cs: fe87002066bf9ad165ad60d1f5355a4c99053025d56628f5f0e8543221fc93ae
+
+PASS: 86 checks
+Log: /private/tmp/lt-ahmed-hide-button-fix.log
+PASS: 86 checks
+PASS: Hearing a death does not record confirmed evidence or follow its moved body
+PASS: No visible evidence produces a bounded local inspection then unresolved route resumption
+PASS: Configured unresolved wait stops movement and publishes one completion
+PASS: Unresolved waiting obeys its configured duration
+PASS: Unresolved waiting completes without restarting the inspection route
+PASS: An action beginning after a visual sample cannot become evidence until it is actually observed
+PASS: A fresh visual sample of the takedown immediately confirms hostile evidence
+PASS: Real death produces a carryable corpse with disabled AI
+PASS: Existing paired pickup accepts the exposed corpse
+PASS: Direct and legacy rear-attack entry cannot steal animation ownership while carrying
+PASS: An available container enables HIDE while preserving the existing DROP action
+PASS: An actual HIDE button pointer click starts the paired drop without granting early concealment
+PASS: Hide/drop/takedown actions are unavailable during animation ownership
+PASS: Only successful paired-drop completion commits designated concealment
+PASS: A body hidden before discovery is excluded even with an otherwise clear view
+PASS: Ordinary pickup cannot bypass designated storage
+PASS: The existing HUD styling exposes removal after a successful hide
+PASS: Removal restores exposed detection and places the body at the authored exit
+PASS: A removed body can be discovered without hearing it fall
+PASS: The removed body remains compatible with ordinary pickup restrictions
+PASS: A previously discovered body can still be physically hidden
+PASS: Hiding after discovery does not erase the witness's recorded incident or observed location
+PASS: A confirmed incident remains confirmed when no corpse is present at its last observed position
+PASS: Destroyed bodies leave value-only evidence intact without stale object access
+PASS: Real death produces a carryable corpse with disabled AI
+PASS: Existing paired pickup accepts the exposed corpse
+PASS: Cancellation case begins the real hiding drop
+PASS: Cancelling hiding releases both actors and never leaves a concealed body or reserved slot
+PASS: Cancelled hiding leaves an exposed body eligible for pickup
+PASS: The same container can be reserved after cancellation
+PASS: Disabling a spot mid-hide falls back to an ordinary exposed drop
+PASS: Real death produces a carryable corpse with disabled AI
+PASS: Existing paired pickup accepts the exposed corpse
+PASS: Body-removal interruption starts hiding
+PASS: Disabling the body mid-hide cancels ownership without concealment
+PASS: Reactivating an interrupted body does not resurrect concealment
+PASS: Real death produces a carryable corpse with disabled AI
+PASS: Existing paired pickup accepts the exposed corpse
+PASS: Stored-body lifecycle case starts hiding
+PASS: Deactivating a stored body clears its container membership
+PASS: Real death produces a carryable corpse with disabled AI
+PASS: Existing paired pickup accepts the exposed corpse
+PASS: Pause case starts the existing paired hiding drop
+PASS: Pausing during hiding retains animation ownership without committing concealment
+PASS: Resuming a paused hiding interaction can complete normally
+PASS: Disabling a populated spot exposes its body at the authored removal point
+PASS: Real death produces a carryable corpse with disabled AI
+PASS: Existing paired pickup accepts the exposed corpse
+PASS: External relocation case stores a body
+PASS: Externally removing a stored body clears concealment without following its new location
+PASS: Real death produces a carryable corpse with disabled AI
+PASS: Existing paired pickup accepts the exposed corpse
+PASS: Dynamic obstruction case starts an accessible hiding interaction
+PASS: A newly blocked interaction cannot commit concealment when its drop completes
+PASS: Real death produces a carryable corpse with disabled AI
+PASS: Existing paired pickup accepts the exposed corpse
+PASS: Single-slot capacity case stores the first body
+PASS: A second real corpse is available for the capacity check
+PASS: The existing pickup can carry a second exposed corpse beside a populated spot
+PASS: An occupied spot shows FULL unavailable, preserves its occupant, and leaves ordinary DROP available
+PASS: Real death produces a carryable corpse with disabled AI
+PASS: Existing paired pickup accepts the exposed corpse
+PASS: Attaching only BodyHidingSpot clearly shows UNAVAILABLE instead of an inert HIDE action
+PASS: An unavailable hiding interaction cannot consume or drop the carried body
+PASS: The Inspector setup action creates and assigns separate valid placement anchors
+PASS: Repeating anchor setup preserves existing designer references
+PASS: Valid reachable anchors turn the unavailable action into an enabled HIDE action
+PASS: The configured BodyHide object responds to a real UI pointer click
+PASS: Completing the configured UI hide stores the body successfully
+PASS: Real death produces a carryable corpse with disabled AI
+PASS: Existing paired pickup accepts the exposed corpse
+PASS: A solid container's root may be inside its collider while its outside interaction anchor remains usable
+PASS: The container's outside anchor allows a real HIDE button press
+PASS: The solid container stores the body after the existing drop completes
+PASS: Real death produces a carryable corpse with disabled AI
+PASS: Existing paired pickup accepts the exposed corpse
+PASS: Missing required placement references disable hiding without consuming or dropping the body
+PASS: An unreachable removal point disables hiding before the body is consumed
+PASS: A storage anchor outside the container hierarchy is rejected
+PASS: Real death produces a carryable corpse with disabled AI
+PASS: Existing paired pickup accepts the exposed corpse
+PASS: A guard seeing Ahmed carry a body immediately confirms hostile activity and enters existing combat
+PASS: Losing sight searches the observed carrier position rather than tracking unseen Ahmed
+PASS: A visible carrier can still use the original ordinary drop action
+PASS: An exposed dropped body behind solid ordinary cover is not discovered
+PASS: Ordinary cover grants no concealment flag: revealing the dropped body permits visual confirmation
+
+
+PASS: 74 checks
+Log: /private/tmp/lt-ahmed-hide-button-carry.log
+
+Runtime/editor compilation, Python fixture syntax and scoped source whitespace checks passed.
+No scene or prefab authoring was performed: the user must place the generated storage/removal anchors in Edit mode and save the scene.

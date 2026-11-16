@@ -1,0 +1,49 @@
+Unity 6000.2.6f2; disposable project /private/tmp/lt-ahmed-patrol-investigation-validation
+NPCcontroller.cs SHA-256: 90100ae4fdfbac303ac828ae87b8b0a97ed0db0ca1dd77dd77e9e24bfa4f7bb7
+Tested runtime source matches the workspace byte for byte.
+
+NearbyGuardAlertValidation.Run: PASS: 26 checks
+BodyDiscoveryValidation.Run: PASS: 35 checks
+PatrolInvestigationValidation.Run: PASS: 32 checks
+BodyCarryValidation.Run: PASS: 74 checks
+TakedownValidation.Run: PASS: 1180 checks
+Gameplay/editor C# compilation: PASS
+Fixture preparation Python syntax: PASS
+git diff --check -- Assets/Scripts/NPCcontroller.cs: PASS
+
+PASS: 26 checks
+PASS: The active guard registry includes every enabled guard exactly once
+PASS: A confirmed sighting recruits only the nearest available guard within range
+PASS: Reachability checks do not overwrite an unselected guard's patrol movement
+PASS: The recruit approaches the reported position at existing chase speed without a sound reaction delay
+PASS: Moving an unseen Ahmed does not move the recruit's reported destination
+PASS: Ordinary noise and patrol commands cannot override the confirmed player report
+PASS: An unsuccessful manhunt physically returns to the recruit's original route
+PASS: Finishing or repeating the source's combat state does not recruit extra guards
+PASS: The nearest recruit receives a fresh encounter report
+PASS: The recruit's own sight of Ahmed immediately switches it into combat
+PASS: The recruit does not relay the report into a chain alert
+PASS: An eligible guard can be reserved for an existing takedown
+PASS: A second guard can enter the existing execution reservation
+PASS: Combatants, disabled/dead guards, execution victims and pending execution restorations are excluded
+PASS: Re-enabling a guard restores its registration without duplication
+PASS: A recruited guard's death stops its response and unregisters it
+PASS: A guard outside the configured distance is not recruited
+PASS: Zero radius disables outgoing alerts
+PASS: An uncertain ordinary sighting does not recruit a guard before confirmation
+PASS: The existing alert countdown recruits a guard when the sighting becomes confirmed
+PASS: An empty-neighborhood retry is throttled rather than searched every frame
+PASS: A guard that becomes available can be recruited on the next bounded retry
+PASS: An unreachable nearer guard is skipped in favor of the nearest reachable recruit
+PASS: Suspicious sound does not create a player alert
+PASS: An unseen target cannot be reported just because a combat state was entered
+PASS: The reporter's death does not replace or cancel the recruit's stored evidence
+
+Logs:
+/private/tmp/lt-ahmed-nearby-alert.log
+/private/tmp/lt-ahmed-alert-discovery-regression.log
+/private/tmp/lt-ahmed-alert-patrol-regression.log
+/private/tmp/lt-ahmed-alert-carry-regression.log
+/private/tmp/lt-ahmed-alert-takedown-regression.log
+
+Scene encounter feel and mobile frame cost still require in-level/device checks.

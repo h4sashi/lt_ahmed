@@ -443,7 +443,7 @@ public class PlayerScript : MonoBehaviour
     public bool TryGetSelectedTakedownTarget(out NPCController target)
     {
         target = null;
-        if (!CanAcceptGameplayInput || GetAvailableTakedown(SelectedTakedownId) == null ||
+        if (!CanUseTakedownControls || !CanAcceptGameplayInput || GetAvailableTakedown(SelectedTakedownId) == null ||
             agent == null || !agent.enabled || !agent.isOnNavMesh || killDistance <= 0f)
             return false;
         int count;
@@ -638,7 +638,7 @@ public class PlayerScript : MonoBehaviour
     bool TryGetRearAttackGround(NPCController enemy, out Vector3 ground)
     {
         ground = default;
-        if (!CanAcceptGameplayInput || enemy == null ||
+        if (!CanUseTakedownControls || !CanAcceptGameplayInput || enemy == null ||
             !enemy.isActiveAndEnabled || enemy.isDead || enemy.IsBeingExecuted ||
             agent == null || !agent.enabled || !agent.isOnNavMesh)
             return false;
@@ -723,7 +723,7 @@ public class PlayerScript : MonoBehaviour
 
     bool BeginAttack(NPCController enemy, Vector3 victimGroundPosition)
     {
-        if (IsAttacking || enemy == null)
+        if (IsAttacking || IsCarryingBody || enemy == null)
             return false;
 
         PairedTakedown selected;

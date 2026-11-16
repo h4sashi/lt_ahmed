@@ -1,0 +1,53 @@
+Validated 2026-11-16 with Unity 6000.2.6f2
+Disposable project: /private/tmp/lt-ahmed-patrol-investigation-validation
+NPCcontroller.cs in the fixture matches the modified workspace source byte for byte.
+
+PatrolInvestigationValidation.Run: PASS: 32 checks
+BodyCarryValidation.Run: PASS: 74 checks
+TakedownValidation.Run: PASS: 1180 checks
+Unity gameplay/editor script compilation: PASS
+Fixture preparation Python syntax: PASS
+git diff --check: PASS
+
+PASS: 32 checks
+PASS: Existing death audio and overlap-sphere range reach only the nearby guard
+PASS: Moving the corpse leaves both the recorded sound and approach destination unchanged
+PASS: Patrol updates and public patrol commands cannot override investigation or advance its waypoint
+PASS: The guard stops and inspects the sound location
+PASS: Return prefers the interrupted waypoint
+PASS: The guard physically rejoins its original route and clears hearing state
+PASS: Finishing an investigation does not reset another guard
+PASS: A guard collider beyond hearing range does not react
+PASS: A guard inside hearing range investigates legacy Danger audio too
+PASS: Interrupted waypoint idle progress resumes after returning
+PASS: An unreachable sound on another NavMesh island immediately returns to the route
+PASS: An unreachable saved waypoint falls back within the original route array
+PASS: No reachable free route point makes the guard wait without releasing another guard's reservation
+PASS: A waiting guard retries and rejoins when its route becomes available
+PASS: A stalled investigation is bounded by the travel timeout
+PASS: Agent disable/re-enable rebuilds the original investigation path
+PASS: Existing visible-player detection interrupts an investigation
+PASS: Noise cannot reset an active alert countdown
+PASS: Noise cannot interrupt an active chase
+PASS: Noise cannot interrupt active firing
+PASS: Neither patrol commands nor an earlier investigation can resume movement during combat
+PASS: A hostile action behind cover does not bypass FOV perception
+PASS: Seeing an actual takedown flag overrides investigation and skips the uncertain alert delay
+PASS: Visible PickingUp takes priority using the existing carry-phase flag
+PASS: Visible Carrying takes priority using the existing carry-phase flag
+PASS: Visible Dropping takes priority using the existing carry-phase flag
+PASS: A stationary guard investigates then returns to its original anchor
+PASS: Scaled guards with base offset -0.13 inspect and rejoin the original route
+PASS: Scaled guards with base offset 0.75 inspect and rejoin the original route
+PASS: An investigating guard can still be reserved for the existing takedown
+PASS: Cancelling a takedown restores route movement without reviving an old sound coroutine
+PASS: Death cancels investigation, stops navigation, ignores new sounds and retains the carryable corpse
+
+Logs:
+/private/tmp/lt-ahmed-patrol-investigation.log
+/private/tmp/lt-ahmed-patrol-carry-regression.log
+/private/tmp/lt-ahmed-patrol-takedown-regression.log
+
+Scope: headless Unity NavMesh, physics, FOV, audio event dispatch, and existing
+real-animation carry/takedown fixtures. In-level encounter tuning and mobile
+device performance require Play mode/device checks. No scene or asset migration.

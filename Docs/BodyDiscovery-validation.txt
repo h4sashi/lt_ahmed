@@ -1,0 +1,64 @@
+Validated 2026-11-16 with Unity 6000.2.6f2
+Disposable project: /private/tmp/lt-ahmed-patrol-investigation-validation
+Runtime controller and timing editor source match the workspace byte for byte.
+
+BodyDiscoveryValidation.Run: PASS: 35 checks
+PatrolInvestigationValidation.Run: PASS: 32 checks
+BodyCarryValidation.Run: PASS: 74 checks
+TakedownValidation.Run: PASS: 1180 checks
+Gameplay/editor C# compilation: PASS
+Fixture preparation Python syntax: PASS
+git diff --check: PASS
+
+PASS: 35 checks
+PASS: Suspicious sound enters a stationary reaction before requesting an approach path
+PASS: Reaction freezes patrol progress and prevents movement
+PASS: Approach uses the configurable investigation speed
+PASS: Delayed investigation still resumes the original patrol target
+PASS: Pickup estimate reads the actual imported clip and existing playback rate
+MEASURED PICKUP: 4.667s / 1.50x = 3.111s
+PASS: Typical nearby response is measured on the saved level's real NavMesh
+MEASURED LEVEL: Terrorist (31) / Terrorist (29); 8.150m path; 1.25s + path / 2m/s - pickup = 2.214s after pickup.
+PASS: Starting sound timing gives this measured close pair a positive pickup remainder; sight can still pre-empt it
+PASS: A very close guard can still arrive before pickup; the timing formula provides no universal safe window
+PASS: Solid cover blocks a collider-free corpse without any prior sound
+PASS: A body outside the horizontal viewing angle remains undiscovered
+PASS: A body outside visual range remains undiscovered
+PASS: An exposed unheard body raises local discovery with a position snapshot and bypasses sound delay
+PASS: Repeated sight of a stationary body does not repeat discovery or restart inspection
+PASS: Unseen body relocation cannot move the guard's last observed destination
+PASS: A later visible relocation is new local evidence
+PASS: Destroyed bodies leave the existing registry without missing-reference errors
+PASS: The existing real humanoid death path completes
+PASS: Cached humanoid body bones are discoverable after all corpse colliders are disabled
+PASS: Missing, distant and unreachable markers are skipped without altering the authored patrol array
+PASS: Pause restores the current inspection leg rather than the original incident leg
+PASS: The next local marker is visited once after a marker reference is removed
+PASS: A finite inspection route physically returns to the original patrol
+PASS: A missing inspection array safely retains the original sound-only behavior
+PASS: The per-incident marker budget limits extra path requests
+PASS: A body behind cover is not discovered from incident knowledge alone
+PASS: Reaching a local inspection route and turning exposes a previously occluded body
+PASS: Witness starts in the configurable suspicious-sound reaction
+PASS: The actual existing takedown starts within a nearby witness's view
+PASS: Seeing the killing immediately pre-empts the sound reaction, without waiting for its timer
+PASS: Timing fixture starts the real takedown before body pickup
+PASS: The actual existing pickup animation starts alongside a sound-only approach
+PASS: Ahmed finishes the real pickup before the 8m responding guard arrives with starting settings
+PASS: The remaining interval permits physical body relocation while the guard still approaches the original sound
+MEASURED INTEGRATION: real pickup 3.097s; guard arrived 2.234s after pickup; carried relocation 3.966m. Sound-only fixture: visual pre-emption disabled; no safety guarantee.
+PASS: Body perception is scheduled rather than performed every frame
+PASS: The scheduled registry scan detects visible evidence without an audio event
+
+Logs:
+/private/tmp/lt-ahmed-body-discovery.log
+/private/tmp/lt-ahmed-visual-patrol-regression.log
+/private/tmp/lt-ahmed-discovery-carry-regression.log
+/private/tmp/lt-ahmed-discovery-takedown-regression.log
+
+Scope: real Unity NavMesh/physics/FOV, imported animations and pickup playback,
+actual carry movement and the saved AORTIC ARSENAL navigation snapshot. The
+sound-only pickup/relocation timing fixture disables visual pre-emption to
+isolate movement timing. It does not promise a safe in-level cleanup window.
+Mobile frame cost, cover readability and encounter feel require device/level
+playtests. No scene, patrol layout, audio or animation asset was changed.

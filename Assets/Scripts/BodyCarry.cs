@@ -51,6 +51,13 @@ public sealed class BodyCarry : MonoBehaviour
     string currentClip;
     int attackerStateHash, victimStateHash;
     Button button;
+    Button hidingButton;
+    TMP_Text hidingLabel;
+    BodyHidingSpot pendingHidingSpot;
+    BodyHidingSpot uiHidingSpot;
+    CarryPhase uiHidingPhase;
+    float nextHidingUiRefresh;
+    bool hidingActionReachable;
     TMP_Text label;
     RectTransform zoomRect;
     float nextUiSearch;
@@ -78,7 +85,7 @@ public sealed class BodyCarry : MonoBehaviour
         // Dead AI components are disabled; physics hitboxes are deliberately off.
         foreach (NPCController candidate in NPCController.DeadBodies)
         {
-            if (candidate == null || !candidate.isDead || candidate.Carrier != null || !candidate.gameObject.activeInHierarchy) continue;
+            if (candidate == null || !candidate.isDead || candidate.IsBodyHidden || candidate.Carrier != null || !candidate.gameObject.activeInHierarchy) continue;
             Vector3 delta = candidate.transform.position - transform.position;
             if (Mathf.Abs(delta.y) > 1.5f) continue;
             if (delta.sqrMagnitude > best || !CanReach(candidate)) continue;
@@ -91,16 +98,19 @@ public sealed class BodyCarry : MonoBehaviour
     }
 
     bool CanReach(NPCController candidate)
+        => CanReachBodyAt(candidate, candidate.transform.position);
+
+    internal bool CanReachBodyAt(NPCController candidate, Vector3 position)
     {
-        if (!navigation.isActiveAndEnabled || !navigation.isOnNavMesh) return false;
+        if (candidate == null || navigation == null || !navigation.isActiveAndEnabled || !navigation.isOnNavMesh) return false;
         var filter = new NavMeshQueryFilter { agentTypeID = navigation.agentTypeID, areaMask = navigation.areaMask };
-        Vector3 floor = candidate.transform.position;
+        Vector3 floor = position;
         var otherNavigation = candidate.GetComponent<NavMeshAgent>();
         if (otherNavigation != null) floor.y -= otherNavigation.baseOffset * Mathf.Abs(candidate.transform.lossyScale.y);
         if (!NavMesh.SamplePosition(floor, out NavMeshHit destination, .75f, filter) ||
             NavMesh.Raycast(navigation.nextPosition, destination.position, out _, filter)) return false;
         Vector3 from = transform.position + Vector3.up;
-        Vector3 to = new Vector3(candidate.transform.position.x, from.y, candidate.transform.position.z);
+        Vector3 to = new Vector3(position.x, from.y, position.z);
         foreach (RaycastHit hit in Physics.RaycastAll(from, to - from, Vector3.Distance(from, to), ~0, QueryTriggerInteraction.Ignore))
             if (!hit.transform.IsChildOf(transform) && !hit.transform.IsChildOf(candidate.transform) &&
                 hit.collider.GetComponentInParent<TriggerEvent>() == null) return false;
@@ -225,6 +235,47 @@ public sealed class BodyCarry : MonoBehaviour
         AlignBody();
         BeginCamera();
         return true;
+    }
+
+    public BodyHidingSpot FindNearbyHidingSpot()
+    {
+        BodyHidingSpot nearest = null;
+        float best = float.PositiveInfinity;
+        foreach (var spot in BodyHidingSpot.ActiveSpots)
+        {
+            if (spot == null || !spot.InRange(transform.position)) continue;
+            float distance = (spot.InteractionPosition - transform.position).sqrMagnitude;
+            if (distance >= best) continue;
+            nearest = spot;
+            best = distance;
+        }
+        return nearest;
+    }
+
+    public bool CanHideAt(BodyHidingSpot spot) => CanUse && Phase == CarryPhase.Carrying &&
+        body != null && spot != null && spot.CanStore(this) && CanReachBodyAt(body, spot.InteractionPosition);
+
+    public bool TryHide(BodyHidingSpot spot)
+    {
+        if (!CanHideAt(spot) || !spot.TryReserve(this)) return false;
+        pendingHidingSpot = spot;
+        if (TryDrop()) return true;
+        spot.CancelReservation(this);
+        pendingHidingSpot = null;
+        return false;
+    }
+
+    public bool TryRemoveHiddenBody(BodyHidingSpot spot)
+        => CanUse && !IsActive && spot != null && spot.RemoveBody(this);
+
+    public void ExecuteHidingAction()
+    {
+        // Use the spot presented by the HUD; don't silently switch containers on the tap.
+        var spot = uiHidingSpot != null ? uiHidingSpot : FindNearbyHidingSpot();
+        if (IsActive) TryHide(spot);
+        else TryRemoveHiddenBody(spot);
+        nextHidingUiRefresh = 0f;
+        UpdateButton(); // A changed/blocked target must immediately show its current availability.
     }
 
     void HideWeapons()
@@ -383,7 +434,7 @@ public sealed class BodyCarry : MonoBehaviour
             }
             if (BlocksMovement && a.normalizedTime >= .995f)
             {
-                if (Phase == CarryPhase.Dropping) { Finish(); return; }
+                if (Phase == CarryPhase.Dropping) { Finish(true); return; }
                 Phase = CarryPhase.Carrying;
                 RestoreWeapons();
                 actor.speed = 1f;
@@ -410,14 +461,22 @@ public sealed class BodyCarry : MonoBehaviour
         Finish();
     }
 
-    void Finish()
+    void Finish(bool completedDrop = false)
     {
         RestoreWeapons();
         if (carryCamera != null) carryCamera.End();
         carrySilhouettes?.Dispose();
         carrySilhouettes = null;
         if (victim != null) victim.speed = 0; // Hold the fallen End pose; AI stays dead.
+        NPCController releasedBody = body;
         if (body != null) body.ReleaseBody(this);
+        // Concealment is committed only at the successful end of the existing drop.
+        if (pendingHidingSpot != null)
+        {
+            if (completedDrop) pendingHidingSpot.CompleteHide(this, releasedBody);
+            else pendingHidingSpot.CancelReservation(this);
+        }
+        pendingHidingSpot = null;
         body = null;
         victim = null;
         Phase = CarryPhase.None;
@@ -467,6 +526,26 @@ public sealed class BodyCarry : MonoBehaviour
         button.interactable = available;
         label.text = Phase == CarryPhase.PickingUp ? "LIFTING" : Phase == CarryPhase.Dropping ? "DROPPING" :
             Phase == CarryPhase.Carrying ? "DROP" : "CARRY";
+        if (hidingButton == null) return;
+        var spot = FindNearbyHidingSpot();
+        bool occupied = spot != null && spot.StoredBody != null;
+        if (spot != uiHidingSpot || Phase != uiHidingPhase || Time.unscaledTime >= nextHidingUiRefresh)
+        {
+            uiHidingSpot = spot;
+            uiHidingPhase = Phase;
+            nextHidingUiRefresh = Time.unscaledTime + .2f;
+            hidingActionReachable = IsActive ? CanHideAt(spot) :
+                occupied && CanReachBodyAt(spot.StoredBody, spot.RemovalPosition);
+        }
+        hidingButton.gameObject.SetActive(CanUse && spot != null && (IsActive || occupied) &&
+            zoomRect != null && zoomRect.gameObject.activeInHierarchy);
+        hidingButton.interactable = CanUse && hidingActionReachable &&
+            (IsActive ? Phase == CarryPhase.Carrying && spot != null && spot.CanStore(this) : occupied);
+        hidingLabel.text = pendingHidingSpot != null ? "HIDING" : occupied ? (IsActive ? "FULL" : "REMOVE") :
+            spot != null && !spot.HasPlacement ? "UNAVAILABLE" :
+            Phase == CarryPhase.PickingUp ? "LIFTING" : Phase == CarryPhase.Dropping ? "DROPPING" :
+            !hidingActionReachable ? "BLOCKED" : "HIDE";
+        hidingLabel.color = hidingButton.interactable ? label.color : new Color(.6f, .6f, .6f, .65f);
     }
 
     void BuildButton()
@@ -519,16 +598,26 @@ public sealed class BodyCarry : MonoBehaviour
         label.rectTransform.anchorMax = Vector2.one;
         label.rectTransform.offsetMin = Vector2.one * 5;
         label.rectTransform.offsetMax = Vector2.one * -5;
+        // Reuse the established action styling, leaving DROP available beside HIDE.
+        hidingButton = Instantiate(button, button.transform.parent);
+        hidingButton.name = "Hide Body Button";
+        ((RectTransform)hidingButton.transform).anchoredPosition = rect.anchoredPosition + Vector2.left * (size + 14);
+        hidingButton.onClick = new Button.ButtonClickedEvent();
+        hidingButton.onClick.AddListener(ExecuteHidingAction);
+        hidingLabel = hidingButton.GetComponentInChildren<TMP_Text>(true);
+        hidingButton.gameObject.SetActive(false);
     }
 
     void OnDisable()
     {
         if (player == null || !player.IsCombatPaused) Cancel();
         if (button != null) button.gameObject.SetActive(false);
+        if (hidingButton != null) hidingButton.gameObject.SetActive(false);
     }
     void OnDestroy()
     {
         Cancel();
         if (button != null) Destroy(button.gameObject);
+        if (hidingButton != null) Destroy(hidingButton.gameObject);
     }
 }

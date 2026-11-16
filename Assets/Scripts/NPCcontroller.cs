@@ -14,8 +14,17 @@ public enum EnemyState
     Alert,
     Chase,
     SoundDetected,
-    ShootAtSight
+    ShootAtSight,
+    Inspecting,
+    ReturningToPatrol,
+    ReactingToSound,
+    RespondingToPlayerAlert,
+    UnresolvedSuspicion
 }
+
+public enum InvestigationOutcome { None, Unresolved, BodyConfirmed, HostileActivityConfirmed }
+public enum UnresolvedSuspicionBehaviour { ReturnToPatrol, WaitThenReturnToPatrol }
+public enum GuardEvidence { Body, Takedown, BodyCarrying, IdentifiedPlayer }
 
 [RequireComponent(typeof(NavMeshAgent))]
 public class NPCController : MonoBehaviour, IHear
@@ -60,14 +69,80 @@ public class NPCController : MonoBehaviour, IHear
     private Transform target;
     private bool isChasing = false;
     private bool detectPlayer = false;
+    private bool observedHostileActivity;
+    private GuardEvidence observedHostileEvidence;
     [HideInInspector] public float patrolSpeed;
     [HideInInspector] public float chaseSpeed = 4.1f;
 
     private Vector3 lastKnownPosition;
     private float chaseDistanceThreshold = 28f;
     private float distanceCovered = 0f;
+    private float nextCombatPathRequest;
 
     private float noiseResponseDistance = 10f;
+
+    [Header("Nearby Guard Alerts")]
+    [Tooltip("Maximum distance between the witness and one recruited guard. Zero disables outgoing alerts.")]
+    [SerializeField, Min(0f)] private float nearbyAlertRadius = 20f;
+    private bool hasPlayerObservation;
+    private bool hasAlertedNearbyGuard;
+    private bool respondingToPlayerAlert;
+    private float nextNearbyAlertAttempt;
+    public bool IsRespondingToPlayerAlert => respondingToPlayerAlert;
+
+    [Header("Investigation")]
+    [Tooltip("Playtest starting point. Visible hostile actions bypass this sound-only delay.")]
+    [SerializeField, Min(0f)] private float reactionDuration = 1.25f;
+    [SerializeField, Min(.1f)] private float investigationSpeed = 2f;
+    [SerializeField, Min(0f)] private float inspectionDuration = 2f;
+    [Tooltip("Optional local stops, visited in array order after inspecting the incident.")]
+    [SerializeField] private Transform[] inspectionPoints = new Transform[0];
+    [SerializeField, Min(0f)] private float inspectionRadius = 8f;
+    [SerializeField, Min(0)] private int maxInspectionPoints = 3;
+    [SerializeField, Min(1f)] private float investigationTravelTimeout = 20f;
+    [SerializeField, Min(.1f)] private float destinationSampleRadius = 2f;
+    [SerializeField] private UnresolvedSuspicionBehaviour unresolvedSuspicionBehaviour;
+    [SerializeField, Min(0f)] private float unresolvedWaitDuration = 3f;
+    public InvestigationOutcome CurrentInvestigationOutcome { get; private set; }
+    public InvestigationOutcome LastInvestigationOutcome { get; private set; }
+    public event System.Action<InvestigationOutcome, Vector3> InvestigationCompleted;
+    public event System.Action<GuardIncident> IncidentConfirmed;
+    private readonly List<GuardIncident> confirmedIncidents = new List<GuardIncident>();
+    private System.Collections.ObjectModel.ReadOnlyCollection<GuardIncident> incidentView;
+    public IReadOnlyList<GuardIncident> ConfirmedIncidents => incidentView ?? (incidentView = confirmedIncidents.AsReadOnly());
+    private bool investigationActive;
+    private Sound lastHeardSound;
+    private Vector3 investigationPosition; // Snapshot of the event, never a corpse Transform.
+    private Vector3 movementDestination;
+    private Vector3 patrolAnchor;
+    private float behaviourTimer;
+    private float routeRetryTimer;
+    private bool returningToAnchor;
+    private bool hasTravelDestination;
+    private NavMeshPath movementPath;
+    private int inspectionPointIndex;
+    private int visitedInspectionPoints;
+
+    [Header("Body Perception")]
+    [Tooltip("Optional eye Transform. Falls back to the humanoid head, then root + eye height.")]
+    [SerializeField] private Transform perceptionOrigin;
+    [SerializeField, Min(.1f)] private float fallbackEyeHeight = 1.5f;
+    [SerializeField, Min(0f)] private float bodyViewDistance = 9f;
+    [SerializeField, Range(0f, 360f)] private float bodyViewAngle = 110f;
+    [SerializeField] private LayerMask bodyObstructionMask = ~0;
+    [SerializeField, Min(.1f)] private float bodyScanInterval = .3f;
+    private float bodyScanTimer;
+    private Transform cachedHead;
+    private Transform[] bodySamples;
+    private readonly RaycastHit[] bodySightHits = new RaycastHit[16];
+    private readonly Dictionary<NPCController, Vector3> observedBodies = new Dictionary<NPCController, Vector3>();
+    private readonly List<NPCController> staleBodyReferences = new List<NPCController>();
+
+    // Local evidence hook for the next phase. Neither sound nor this event broadcasts an alarm.
+    // The position is a snapshot. The body reference is identity, not a movement target.
+    public event System.Action<NPCController, Vector3> BodyDiscovered;
+    public NPCController LastDiscoveredBody { get; private set; }
+    public Vector3 LastBodyDiscoveryPosition { get; private set; }
 
     [HideInInspector] public bool heardSomething = false;
     [HideInInspector] public bool isDead;
@@ -76,10 +151,12 @@ public class NPCController : MonoBehaviour, IHear
     // Corpses remain active and discoverable after their AI and hitboxes stop.
     public static readonly HashSet<NPCController> DeadBodies = new HashSet<NPCController>();
     public BodyCarry Carrier { get; private set; }
+    public BodyHidingSpot HidingSpot { get; internal set; }
+    public bool IsBodyHidden => HidingSpot != null && HidingSpot.Contains(this);
 
     public bool TryReserveBody(BodyCarry carrier)
     {
-        if (!isDead || !deathHandled || !gameObject.activeInHierarchy || Carrier != null || carrier == null)
+        if (!isDead || !deathHandled || !gameObject.activeInHierarchy || IsBodyHidden || Carrier != null || carrier == null)
             return false;
         Carrier = carrier;
         return true;
@@ -90,7 +167,19 @@ public class NPCController : MonoBehaviour, IHear
         if (Carrier == carrier) Carrier = null;
     }
 
-    void OnDestroy() => DeadBodies.Remove(this);
+    void OnEnable()
+    {
+        if (!isDead && !allNPCs.Contains(this))
+            allNPCs.Add(this);
+    }
+
+    void OnDisable() => allNPCs.Remove(this);
+
+    void OnDestroy()
+    {
+        allNPCs.Remove(this);
+        DeadBodies.Remove(this);
+    }
     private bool resumeAfterExecution;
     private bool fovWasActiveBeforeExecution;
     public GameObject deathCanvas;
@@ -114,12 +203,13 @@ public class NPCController : MonoBehaviour, IHear
     void Start()
     {
         minimapIcon.color = aliveColor;
-        textDamageManager = GameObject.FindObjectOfType<UltimateTextDamageManager>();
+        textDamageManager = Object.FindFirstObjectByType<UltimateTextDamageManager>();
 
         weapon = GetComponent<Weapon>();
         shootingRange = weapon.shootingRange;
 
         navMeshAgent = GetComponent<NavMeshAgent>();
+        movementPath = new NavMeshPath();
         animator = GetComponent<Animator>();
         patrolSpeed = navMeshAgent.speed;
         initialPatrolSpeed = patrolSpeed;
@@ -127,11 +217,16 @@ public class NPCController : MonoBehaviour, IHear
         initialAnimatorSpeed = animator.speed;
         initialAcceleration = navMeshAgent.acceleration;
 
-        target = GameObject.FindGameObjectWithTag("Player").transform;
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+        target = playerObject != null ? playerObject.transform : null;
+        cachedHead = animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
+        bodyScanTimer = Random.Range(0f, Mathf.Max(.1f, bodyScanInterval));
 
         waypoints = waypoints == null ? new Waypoint[0] : waypoints.Where(waypoint => waypoint != null).ToArray();
+        patrolAnchor = transform.position;
         if (waypoints.Length > 0)
         {
+            enemyState = EnemyState.Patrol;
             SetNextWaypointIndex();
             PatrolToDestination();
         }
@@ -142,7 +237,6 @@ public class NPCController : MonoBehaviour, IHear
             animator.SetFloat(BLENDSTATE, 0f);
         }
 
-        allNPCs = FindObjectsOfType<NPCController>().Where(npc => npc != this).ToList();
 
 
     }
@@ -162,187 +256,273 @@ public class NPCController : MonoBehaviour, IHear
         if (resumeAfterExecution)
         {
             resumeAfterExecution = false;
-            if (waypoints.Length > 0)
-                ReturnToPatrol();
+            ReturnToPatrol();
         }
 
-        // Check if the NPC is in the SoundDetected state
-        if (enemyState != EnemyState.SoundDetected)
+        // Perception can pre-empt investigation, but noise never pre-empts combat.
+        if (detectPlayer && target != null)
         {
-            #region Locomotion
-            if (currentWaypoint != null)
+            if (observedHostileActivity)
             {
-                if (!isIdling && !currentWaypoint.IsOccupied())
-                {
-                    currentWaypoint.Occupy(gameObject);
-                }
-                else if (!isIdling && currentWaypoint.IsOccupied() && currentWaypoint.GetVisitingNPC() != gameObject)
-                {
-                    // Find another unoccupied waypoint
-                    FindUnoccupiedWaypoint();
-                }
-
-
-                if (navMeshAgent.enabled && !navMeshAgent.pathPending && navMeshAgent.remainingDistance <= navMeshAgent.stoppingDistance)
-                {
-                    if (!isIdling)
-                    {
-                        animator.SetFloat(BLENDSTATE, 0f);
-                        isIdling = true;
-                        idleTimer = 0f;
-                    }
-                    else
-                    {
-                        idleTimer += Time.deltaTime;
-                        if (idleTimer >= currentWaypoint.idleDuration)
-                        {
-                            isIdling = false;
-                            // Release the current waypoint
-                            currentWaypoint.Release();
-                            SetNextWaypointIndex();
-                            SelectedState();
-                        }
-                    }
-                }
+                CurrentInvestigationOutcome = InvestigationOutcome.HostileActivityConfirmed;
+                RecordIncident(observedHostileEvidence, target.GetInstanceID(), lastKnownPosition);
+                if (isDead || IsBeingExecuted || !isActiveAndEnabled) return;
             }
-            #endregion
-
-            // Check for player detection and initiate alerting if detected
-            if (detectPlayer && !isChasing && enemyState != EnemyState.Alert && enemyState != EnemyState.ShootAtSight)
-            {
+            if ((respondingToPlayerAlert || observedHostileActivity) &&
+                (!IsInCombat || enemyState == EnemyState.Alert))
+                SwitchToShooting();
+            else if (!IsInCombat)
                 StartAlerting();
-            }
+        }
 
-            // Handle alerting behavior
-            if (isAlerting)
+        if (IsInCombat && enemyState != EnemyState.Alert)
+            TryAlertNearestGuard();
+
+        if (!IsInCombat)
+        {
+            bodyScanTimer -= Time.deltaTime;
+            if (bodyScanTimer <= 0f)
             {
-                alertTimer += Time.deltaTime;
-                float remainingTime = alertDuration - alertTimer;
+                bodyScanTimer = Mathf.Max(.1f, bodyScanInterval);
+                ScanBodies();
+                // A discovery subscriber may reserve/disable/kill this guard.
+                if (isDead || IsBeingExecuted || !isActiveAndEnabled)
+                    return;
+            }
+        }
 
+        // Exactly one behaviour owns the agent on each update.
+        switch (enemyState)
+        {
+            case EnemyState.Patrol:
+                UpdatePatrol();
+                break;
+            case EnemyState.ReactingToSound:
+                navMeshAgent.isStopped = true;
+                FaceIncident();
+                behaviourTimer += Time.deltaTime;
+                if (behaviourTimer >= reactionDuration)
+                    ApproachIncident();
+                break;
+            case EnemyState.UnresolvedSuspicion:
+                navMeshAgent.isStopped = true;
+                FaceIncident();
+                behaviourTimer += Time.deltaTime;
+                if (behaviourTimer >= unresolvedWaitDuration)
+                    ReturnToPatrol();
+                break;
+            case EnemyState.SoundDetected:
+            case EnemyState.RespondingToPlayerAlert:
+            case EnemyState.ReturningToPatrol:
+                UpdateTravel();
+                break;
+            case EnemyState.Idle:
+                navMeshAgent.isStopped = true;
+                break;
+            case EnemyState.Inspecting:
+                navMeshAgent.isStopped = true;
+                transform.Rotate(Vector3.up, Mathf.Min(navMeshAgent.angularSpeed, 90f) * Time.deltaTime, Space.World);
+                behaviourTimer += Time.deltaTime;
+                if (behaviourTimer >= inspectionDuration)
+                    VisitNextInspectionPoint();
+                break;
+            case EnemyState.Alert:
+                navMeshAgent.isStopped = true;
+                alertTimer += Time.deltaTime;
+                float remainingTime = Mathf.Max(0f, alertDuration - alertTimer);
                 if (alertDurationText != null)
                 {
                     alertDurationText.text = remainingTime.ToString("F2") + "s";
-                    // Calculate the scaling factor based on remaining time
-                    float scaleFactor = remainingTime / alertDuration;
-
-                    // Calculate the new font size
-                    float newFontSize = Mathf.Lerp(0.1f, defaultFontSize, scaleFactor);
-
-                    // Apply the new font size
-                    alertDurationText.fontSize = newFontSize;
+                    alertDurationText.fontSize = Mathf.Lerp(.1f, defaultFontSize,
+                        remainingTime / Mathf.Max(.001f, alertDuration));
                 }
                 if (alertTimer >= alertDuration)
                 {
-                    alertTimer = 0f;
-                    isAlerting = false;
-                    isFiring = true;
-                    if (alertDurationText != null)
-                    {
-                        alertDurationText.text = "";
-                        alertDurationText.fontSize = defaultFontSize; // Reset font size
-                    }
-                    // StartChasing();
-
+                    if (detectPlayer) SwitchToShooting();
+                    else SearchLastObservation();
                 }
-            }
-
-            if (isFiring == true && Time.time >= nextTimeToFire)
-            {
-                alertTimer = 0f;
-                isAlerting = false;
-                nextTimeToFire = Time.time + 1f / fireRate;
-                ShootAtTarget();
-            }
-
-            if (enemyState == EnemyState.Chase)
-            {
-                float distanceToPlayer = Vector3.Distance(transform.position, target.position);
-
-                if (distanceToPlayer <= shootingRange && CanSeePlayer())
+                break;
+            case EnemyState.ShootAtSight:
+                navMeshAgent.isStopped = true;
+                if (target == null || target.GetComponent<PlayerHealth>().isDead)
                 {
-                    SwitchToShooting();
+                    ReturnToPatrol();
+                    break;
                 }
+                if (!detectPlayer)
+                {
+                    SearchLastObservation();
+                    break;
+                }
+                if (Vector3.Distance(transform.position, lastKnownPosition) > noiseResponseDistance)
+                {
+                    StartChasing();
+                    break;
+                }
+                if (Time.time >= nextTimeToFire)
+                {
+                    nextTimeToFire = Time.time + 1f / fireRate;
+                    ShootAtTarget();
+                }
+                break;
+            case EnemyState.Chase:
+                if (target == null || target.GetComponent<PlayerHealth>().isDead)
+                {
+                    ReturnToPatrol();
+                    break;
+                }
+                if (!detectPlayer)
+                    SearchLastObservation();
+                else if (Vector3.Distance(transform.position, lastKnownPosition) <= shootingRange)
+                    SwitchToShooting();
                 else
                 {
                     ChaseTarget();
-
-                    // Calculate distance covered during chase
                     distanceCovered += navMeshAgent.velocity.magnitude * Time.deltaTime;
-
-                    // Check if the NPC should return to patrol state
                     if (distanceCovered >= chaseDistanceThreshold)
-                    {
-                        distanceCovered = 0;
                         ReturnToPatrol();
-                    }
                 }
-            }
-
-
+                break;
         }
-
-        if (detectPlayer == true && enemyState == EnemyState.SoundDetected)
-        {
-            // StartChasing();
-            StartAlerting();
-        }
-
-        // Only execute chasing behavior if not in SoundDetected state
-        if (enemyState != EnemyState.SoundDetected)
-        {
-            if (isChasing)
-            {
-                ChaseTarget();
-                // Calculate distance covered during chase
-                distanceCovered += navMeshAgent.velocity.magnitude * Time.deltaTime;
-                // Check if the NPC should return to patrol state
-                if (distanceCovered >= chaseDistanceThreshold)
-                {
-                    distanceCovered = 0;
-                    ReturnToPatrol();
-                }
-            }
-            else if (isFiring && Vector3.Distance(transform.position, target.position) > noiseResponseDistance)
-            {
-                isFiring = false;
-                weapon.StopShooting();
-                StartChasing();
-            }
-        }
-
     }
 
+    private bool IsInCombat => isAlerting || isChasing || isFiring ||
+        enemyState == EnemyState.Alert || enemyState == EnemyState.Chase ||
+        enemyState == EnemyState.ShootAtSight;
+
+    void UpdatePatrol()
+    {
+        if (currentWaypoint == null)
+            return;
+        if (currentWaypoint.IsOccupied() && currentWaypoint.GetVisitingNPC() != gameObject)
+        {
+            FindUnoccupiedWaypoint();
+            return;
+        }
+        currentWaypoint.Occupy(gameObject);
+        if (navMeshAgent.pathPending)
+            return;
+        if (navMeshAgent.isPathStale || (navMeshAgent.hasPath && navMeshAgent.pathStatus != NavMeshPathStatus.PathComplete))
+        {
+            ReturnToPatrol();
+            return;
+        }
+        if (!navMeshAgent.hasPath && !HasArrived())
+        {
+            PatrolToDestination(); // Rebuild a discarded path after the existing pause flow.
+            return;
+        }
+        if (!HasArrived())
+            return;
+        navMeshAgent.isStopped = true;
+        animator.SetFloat(BLENDSTATE, 0f);
+        if (!isIdling)
+        {
+            isIdling = true;
+            idleTimer = 0f;
+        }
+        idleTimer += Time.deltaTime;
+        if (idleTimer < currentWaypoint.idleDuration)
+            return;
+        isIdling = false;
+        ReleaseCurrentWaypoint();
+        SetNextWaypointIndex();
+        PatrolToDestination();
+    }
+
+    void ReleaseCurrentWaypoint()
+    {
+        if (currentWaypoint != null && currentWaypoint.GetVisitingNPC() == gameObject)
+            currentWaypoint.Release();
+    }
+
+    // A complete path is required; sampling alone can select another NavMesh island.
+    bool TrySetDestination(Vector3 position)
+    {
+        if (!navMeshAgent.enabled || !navMeshAgent.isOnNavMesh)
+            return false;
+        var filter = new NavMeshQueryFilter {
+            agentTypeID = navMeshAgent.agentTypeID, areaMask = navMeshAgent.areaMask
+        };
+        if (!NavMesh.SamplePosition(position, out NavMeshHit hit, destinationSampleRadius, filter) ||
+            !navMeshAgent.CalculatePath(hit.position, movementPath) ||
+            movementPath.status != NavMeshPathStatus.PathComplete)
+            return false;
+        if (!navMeshAgent.SetPath(movementPath))
+            return false;
+        hasTravelDestination = true;
+        movementDestination = hit.position;
+        navMeshAgent.isStopped = false;
+        return true;
+    }
+
+    bool HasArrived()
+    {
+        float tolerance = Mathf.Max(.15f, navMeshAgent.stoppingDistance);
+        Vector3 groundPosition = navMeshAgent.nextPosition;
+        groundPosition.y -= navMeshAgent.baseOffset * Mathf.Abs(transform.lossyScale.y);
+        return hasTravelDestination && !navMeshAgent.pathPending &&
+            (!navMeshAgent.hasPath || navMeshAgent.remainingDistance <= tolerance) &&
+            Vector3.Distance(groundPosition, movementDestination) <= tolerance + .1f;
+    }
 
     void ReturnToPatrol()
     {
         if (isDead || IsBeingExecuted || !isActiveAndEnabled)
             return;
-        minimapIcon.color = aliveColor;
+        investigationActive = false;
+        heardSomething = isFiring = isAlerting = isChasing = false;
+        respondingToPlayerAlert = hasAlertedNearbyGuard = false;
+        alertTimer = distanceCovered = behaviourTimer = routeRetryTimer = 0f;
         weapon.StopShooting();
-
-        // Debug.Log("Returned Patrol by " + name);
-        enemyState = EnemyState.Patrol;
-        isChasing = false;
-
-
+        if (alertDurationText != null)
+        {
+            alertDurationText.text = "";
+            alertDurationText.fontSize = defaultFontSize;
+        }
+        minimapIcon.color = aliveColor;
         alertIcon.SetActive(false);
         chaseTargetIcon.SetActive(false);
-
         navMeshAgent.speed = patrolSpeed;
+        enemyState = EnemyState.ReturningToPatrol;
+        ReleaseCurrentWaypoint();
+        TryReturnToRoute();
+    }
 
-        // Debug.Log("Returning to patrol");
-
-        // Calculate the index of the previous waypoint
-        int previousWaypointIndex = currentWaypointIndex - 1;
-        if (previousWaypointIndex < 0)
+    void TryReturnToRoute(bool skipCurrent = false)
+    {
+        hasTravelDestination = false;
+        navMeshAgent.ResetPath();
+        navMeshAgent.isStopped = true;
+        animator.SetFloat(BLENDSTATE, 0f);
+        returningToAnchor = waypoints.Length == 0;
+        if (returningToAnchor)
         {
-            previousWaypointIndex = waypoints.Length - 1;
+            if (TrySetDestination(patrolAnchor))
+                animator.SetFloat(BLENDSTATE, .34f);
+            return;
         }
-
-        // Set the current waypoint to the previous waypoint
-        currentWaypointIndex = previousWaypointIndex;
-        SetNextWaypointIndex();
-        PatrolToDestination();
+        // Prefer the interrupted waypoint, then another reachable point on this route.
+        int savedIndex = currentWaypointIndex;
+        for (int offset = skipCurrent ? 1 : 0; offset < waypoints.Length; offset++)
+        {
+            int index = (savedIndex + offset) % waypoints.Length;
+            Waypoint point = waypoints[index];
+            if (point == null || (point.IsOccupied() && point.GetVisitingNPC() != gameObject) ||
+                !TrySetDestination(point.transform.position))
+                continue;
+            if (index != savedIndex)
+            {
+                isIdling = false;
+                idleTimer = 0f;
+            }
+            currentWaypointIndex = index;
+            currentWaypoint = point;
+            point.Occupy(gameObject);
+            animator.SetFloat(BLENDSTATE, .34f);
+            return;
+        }
+        // Keep ReturningToPatrol and retry without issuing an invalid movement command.
     }
 
     void StartAlerting()
@@ -350,7 +530,10 @@ public class NPCController : MonoBehaviour, IHear
         minimapIcon.color = alertColor;
 
 
+        ReleaseCurrentWaypoint();
+        heardSomething = false;
         enemyState = EnemyState.Alert;
+        alertTimer = 0f;
         isAlerting = true;
         animator.SetFloat(BLENDSTATE, 0f);
         navMeshAgent.isStopped = true;
@@ -364,7 +547,10 @@ public class NPCController : MonoBehaviour, IHear
 
 
         enemyState = EnemyState.Chase;
+        isAlerting = isFiring = false;
         isChasing = true;
+        weapon.StopShooting();
+        ChaseTarget();
 
         // Debug.Log("Chasing");
     }
@@ -373,25 +559,18 @@ public class NPCController : MonoBehaviour, IHear
     {
         minimapIcon.color = alertColor;
 
-        navMeshAgent.SetDestination(target.position);
-        navMeshAgent.isStopped = false;
+        // Only perception callbacks update this snapshot. Avoid repeated requests for a stationary target.
+        if (hasPlayerObservation && Time.time >= nextCombatPathRequest && (!hasTravelDestination ||
+            (movementDestination - lastKnownPosition).sqrMagnitude > .25f || !navMeshAgent.hasPath))
+        {
+            nextCombatPathRequest = Time.time + .5f;
+            TrySetDestination(lastKnownPosition);
+        }
 
         alertIcon.SetActive(false);
         chaseTargetIcon.SetActive(true);
         navMeshAgent.speed = chaseSpeed;
         animator.SetFloat(BLENDSTATE, 0.67f);
-    }
-
-    private void SelectedState()
-    {
-        if (enemyState == EnemyState.Idle)
-        {
-            animator.SetFloat(BLENDSTATE, 0f);
-        }
-        else
-        {
-            PatrolToDestination();
-        }
     }
 
     void SetNextWaypointIndex()
@@ -401,101 +580,100 @@ public class NPCController : MonoBehaviour, IHear
 
     public void PatrolToDestination()
     {
-        if (isDead || IsBeingExecuted)
+        if (isDead || IsBeingExecuted || !isActiveAndEnabled || enemyState != EnemyState.Patrol ||
+            navMeshAgent == null || !navMeshAgent.enabled || !navMeshAgent.isOnNavMesh)
             return;
-        weapon.StopShooting();
-        if (waypoints == null || waypoints.Length == 0)
+        if (waypoints.Length == 0)
         {
             currentWaypoint = null;
             enemyState = EnemyState.Idle;
+            navMeshAgent.isStopped = true;
             animator.SetFloat(BLENDSTATE, 0f);
             return;
         }
-
         currentWaypoint = waypoints[currentWaypointIndex];
-        navMeshAgent.SetDestination(currentWaypoint.transform.position);
+        if (currentWaypoint == null || !TrySetDestination(currentWaypoint.transform.position))
+        {
+            ReturnToPatrol();
+            return;
+        }
         navMeshAgent.speed = patrolSpeed;
         animator.SetFloat(BLENDSTATE, .34f);
-
     }
 
     void FindUnoccupiedWaypoint()
     {
-        // Create a list to store unoccupied waypoints
-        List<int> unoccupiedIndices = new List<int>();
-
-        // Iterate through all waypoints
-        for (int i = 0; i < waypoints.Length; i++)
-        {
-            // Check if the current waypoint is unoccupied
-            if (!waypoints[i].IsOccupied())
-            {
-                // If unoccupied, add its index to the list of unoccupied indices
-                unoccupiedIndices.Add(i);
-            }
-        }
-
-        // If there are unoccupied waypoints
-        if (unoccupiedIndices.Count > 0)
-        {
-            // Choose a random unoccupied waypoint from the list
-            int randomIndex = Random.Range(0, unoccupiedIndices.Count);
-            int chosenIndex = unoccupiedIndices[randomIndex];
-
-            // Release the current waypoint
-            currentWaypoint.Release();
-
-            // Set the current waypoint to the chosen unoccupied waypoint
-            currentWaypointIndex = chosenIndex;
-            PatrolToDestination();
-        }
-        else
-        {
-            // If no unoccupied waypoints are found, make the NPC idle for a while
-            StartCoroutine(IdleForSomeTime());
-        }
+        if (enemyState != EnemyState.Patrol)
+            return;
+        // Reuse the same reachable-route selection, without a delayed movement coroutine.
+        ReleaseCurrentWaypoint();
+        enemyState = EnemyState.ReturningToPatrol;
+        behaviourTimer = routeRetryTimer = 0f;
+        TryReturnToRoute();
     }
-
-
-
-    IEnumerator IdleForSomeTime()
-    {
-        // Set NPC state to idle
-        isIdling = true;
-
-        // Choose a random duration for idling (you can adjust this as needed)
-        float idleDuration = Random.Range(5f, 10f); // Idle for 5 to 10 seconds
-
-        // Wait for the specified idle duration
-        yield return new WaitForSeconds(idleDuration);
-
-        // Reset idling state
-        isIdling = false;
-
-        // Find another unoccupied waypoint after idling
-        FindUnoccupiedWaypoint();
-    }
-
 
     public void DetectedPlayer(bool _detectPlayer)
     {
         if (isDead || IsBeingExecuted)
             return;
         detectPlayer = _detectPlayer;
-        if (detectPlayer)
+        observedHostileActivity = false;
+        if (detectPlayer && target != null)
         {
-            // Debug.Log(name + " Detected Player");
-
-        }
-        else
-        {
-            //Debug.Log(gameObject.name + " did not Detect Player");
+            lastKnownPosition = target.position;
+            hasPlayerObservation = true;
+            PlayerScript player = target.GetComponent<PlayerScript>();
+            observedHostileActivity = player != null && (player.IsAttacking || player.IsCarryingBody);
+            if (observedHostileActivity)
+                observedHostileEvidence = player.IsAttacking ? GuardEvidence.Takedown : GuardEvidence.BodyCarrying;
         }
     }
 
+    void TryAlertNearestGuard()
+    {
+        if (isDead || IsBeingExecuted || !isActiveAndEnabled || target == null ||
+            (target.TryGetComponent(out PlayerHealth health) && health.isDead) ||
+            hasAlertedNearbyGuard || !detectPlayer || !hasPlayerObservation || nearbyAlertRadius <= 0f ||
+            Time.time < nextNearbyAlertAttempt)
+            return;
+        nextNearbyAlertAttempt = Time.time + 2f;
+        NPCController nearest = null;
+        float nearestSquaredDistance = nearbyAlertRadius * nearbyAlertRadius;
+        foreach (NPCController candidate in allNPCs)
+        {
+            if (candidate == null || candidate == this || candidate.isDead || candidate.IsBeingExecuted || candidate.resumeAfterExecution ||
+                !candidate.isActiveAndEnabled || candidate.IsInCombat || candidate.respondingToPlayerAlert ||
+                candidate.detectPlayer || candidate.movementPath == null || candidate.navMeshAgent == null ||
+                !candidate.navMeshAgent.enabled || !candidate.navMeshAgent.isOnNavMesh)
+                continue;
+            float distance = (candidate.transform.position - transform.position).sqrMagnitude;
+            if (distance > nearestSquaredDistance || !candidate.CanReachPlayerReport(lastKnownPosition))
+                continue;
+            nearest = candidate;
+            nearestSquaredDistance = distance;
+        }
+        if (nearest == null)
+            return;
+        hasAlertedNearbyGuard = true;
+        nearest.respondingToPlayerAlert = true;
+        // A recruited guard does not relay this report into a chain of alerts.
+        nearest.hasAlertedNearbyGuard = true;
+        nearest.BeginInvestigation(lastKnownPosition, false);
+    }
+
+    bool CanReachPlayerReport(Vector3 position)
+    {
+        var filter = new NavMeshQueryFilter {
+            agentTypeID = navMeshAgent.agentTypeID, areaMask = navMeshAgent.areaMask
+        };
+        return NavMesh.SamplePosition(position, out NavMeshHit hit, destinationSampleRadius, filter) &&
+            navMeshAgent.CalculatePath(hit.position, movementPath) &&
+            movementPath.status == NavMeshPathStatus.PathComplete;
+    }
 
     void ShootAtTarget()
     {
+        if (!detectPlayer || target == null) return;
         enemyState = EnemyState.ShootAtSight;
         animator.SetFloat(BLENDSTATE, 1f);
         weapon.Shoot(target);
@@ -508,134 +686,295 @@ public class NPCController : MonoBehaviour, IHear
 
     }
 
-    bool CanSeePlayer()
-    {
-        // Perform a raycast to check if there are any obstacles between the NPC and the player
-        RaycastHit hit;
-
-        if (Physics.Raycast(transform.position, (target.position - transform.position).normalized, out hit, Mathf.Infinity))
-        {
-            // If the raycast hits the player, return true
-            if (hit.transform.CompareTag("Player"))
-            {
-                return true;
-            }
-        }
-
-        // If the raycast doesn't hit the player, return false
-        return false;
-    }
 
     void SwitchToShooting()
     {
-        // Switch the NPC state to shooting
-        enemyState = EnemyState.ShootAtSight;
-        animator.SetFloat(BLENDSTATE, 1f);
-
-        // Stop the NavMeshAgent from moving
-        navMeshAgent.isStopped = true;
-
-        // Start shooting at the player
-        weapon.Shoot(target);
-        weapon.AlignWithEnemy(target);
-
-        // Check if the player is dead to stop shooting
-        if (target.GetComponent<PlayerHealth>().isDead)
+        ReleaseCurrentWaypoint();
+        heardSomething = isAlerting = isChasing = false;
+        alertTimer = 0f;
+        if (alertDurationText != null)
         {
-            target.gameObject.layer = LayerMask.NameToLayer("Default");
-            weapon.StopShooting();
-            ReturnToPatrol();
+            alertDurationText.text = "";
+            alertDurationText.fontSize = defaultFontSize;
         }
+        enemyState = EnemyState.ShootAtSight;
+        isFiring = true;
+        minimapIcon.color = alertColor;
+        alertIcon.SetActive(false);
+        chaseTargetIcon.SetActive(true);
+        animator.SetFloat(BLENDSTATE, 1f);
+        navMeshAgent.isStopped = true;
+        if (detectPlayer && target != null && hasPlayerObservation)
+            RecordIncident(GuardEvidence.IdentifiedPlayer, target.GetInstanceID(), lastKnownPosition);
+        if (isDead || IsBeingExecuted || !isActiveAndEnabled) return;
+        TryAlertNearestGuard();
     }
 
-    // Implement RespondToSound method from IHear interface
     public void RespondToSound(Sound sound)
     {
-        if (isDead || IsBeingExecuted || !isActiveAndEnabled)
+        if (sound == null || isDead || IsBeingExecuted || !isActiveAndEnabled || IsInCombat || respondingToPlayerAlert ||
+            detectPlayer || navMeshAgent == null || !navMeshAgent.enabled || !navMeshAgent.isOnNavMesh)
             return;
-        if (sound.soundType == Sound.SoundType.Interesting)
-        {
-            // Debug.Log(name + " has detected sound");
-            heardSomething = true;
-            enemyState = EnemyState.SoundDetected;
-            // Debug.Log("Switched to Sound Detection state");
+        if (sound.soundType != Sound.SoundType.Interesting && sound.soundType != Sound.SoundType.Danger)
+            return;
 
-            //     // If the NPC can't see the player, move towards the sound position
-            MoveToSound(sound.pos);
-            // }
-        }
+        // Both existing audible categories are evidence of a noise, never body confirmation.
+        // Duplicate collider callbacks for this event must not restart inspection.
+        if (ReferenceEquals(lastHeardSound, sound))
+            return;
+        lastHeardSound = sound;
+        if (investigationActive && CurrentInvestigationOutcome != InvestigationOutcome.None)
+            return; // An unconfirmed noise cannot discard stronger local evidence.
+        BeginInvestigation(sound.pos, true);
     }
 
-    private Coroutine moveToSoundCoroutine;
-
-    private void AssignPatrolStateToOthers()
+    void BeginInvestigation(Vector3 position, bool fromSound, InvestigationOutcome outcome = InvestigationOutcome.None)
     {
-        foreach (NPCController npc in allNPCs)
-        {
-            // Skip the NPC that reached the sound position
-            if (npc == this)
-                continue;
-
-            // Assign patrol state to other NPCs
-            npc.ReturnToPatrol();
-        }
-    }
-
-
-    private void MoveToSound(Vector3 _pos)
-    {
-        if (isDead)
-        {
-            navMeshAgent.isStopped = false;
-            deathCanvas.SetActive(false);
-            navMeshAgent.SetDestination(_pos);
-            navMeshAgent.speed = chaseSpeed;
-            animator.SetFloat(BLENDSTATE, 0.67f);
-        }
+        investigationActive = true;
+        CurrentInvestigationOutcome = outcome;
+        investigationPosition = position;
+        heardSomething = fromSound;
+        inspectionPointIndex = visitedInspectionPoints = 0;
+        behaviourTimer = routeRetryTimer = 0f;
+        ReleaseCurrentWaypoint();
+        navMeshAgent.ResetPath();
+        navMeshAgent.isStopped = true;
+        navMeshAgent.velocity = Vector3.zero;
+        animator.SetFloat(BLENDSTATE, 0f);
+        minimapIcon.color = alertColor;
+        alertIcon.SetActive(true);
+        chaseTargetIcon.SetActive(false);
+        if (fromSound && reactionDuration > 0f)
+            enemyState = EnemyState.ReactingToSound;
         else
-        {
-            minimapIcon.color = alertColor;
-            navMeshAgent.isStopped = false;
-            alertIcon.SetActive(true);
-            chaseTargetIcon.SetActive(false);
-            navMeshAgent.SetDestination(_pos);
-            navMeshAgent.speed = chaseSpeed;
-            animator.SetFloat(BLENDSTATE, 0.67f);
-            StartCoroutine(MonitorSoundPosition(_pos));
-        }
+            ApproachIncident();
     }
 
-    private IEnumerator MonitorSoundPosition(Vector3 soundPosition)
+    void FaceIncident()
     {
-        float startTime = Time.time;
-        while (Vector3.Distance(transform.position, soundPosition) > navMeshAgent.stoppingDistance)
-        {
-            yield return null;
+        Vector3 direction = investigationPosition - transform.position;
+        direction.y = 0f;
+        if (direction.sqrMagnitude > .001f)
+            transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                Quaternion.LookRotation(direction), navMeshAgent.angularSpeed * Time.deltaTime);
+    }
 
-            // Check if it's taking too long to reach the sound position
-            if (Time.time - startTime > 8f)
+    void ApproachIncident()
+    {
+        enemyState = respondingToPlayerAlert ? EnemyState.RespondingToPlayerAlert : EnemyState.SoundDetected;
+        behaviourTimer = routeRetryTimer = 0f;
+        navMeshAgent.speed = respondingToPlayerAlert ? chaseSpeed : Mathf.Max(.1f, investigationSpeed);
+        if (TrySetDestination(investigationPosition))
+            animator.SetFloat(BLENDSTATE, respondingToPlayerAlert ? .67f : .34f);
+        else
+            VisitNextInspectionPoint();
+    }
+
+    void VisitNextInspectionPoint()
+    {
+        while (inspectionPoints != null && inspectionPointIndex < inspectionPoints.Length &&
+            visitedInspectionPoints < maxInspectionPoints)
+        {
+            Transform point = inspectionPoints[inspectionPointIndex++];
+            if (point == null || !point.gameObject.activeInHierarchy ||
+                (point.position - investigationPosition).sqrMagnitude > inspectionRadius * inspectionRadius)
+                continue;
+            // Each marker is attempted once per incident. Never insert it into the patrol array.
+            if (!TrySetDestination(point.position))
+                continue;
+            visitedInspectionPoints++;
+            behaviourTimer = routeRetryTimer = 0f;
+            enemyState = respondingToPlayerAlert ? EnemyState.RespondingToPlayerAlert : EnemyState.SoundDetected;
+            navMeshAgent.speed = respondingToPlayerAlert ? chaseSpeed : Mathf.Max(.1f, investigationSpeed);
+            animator.SetFloat(BLENDSTATE, respondingToPlayerAlert ? .67f : .34f);
+            return;
+        }
+        FinishInvestigation();
+    }
+
+    void RecordIncident(GuardEvidence evidence, int subject, Vector3 position)
+    {
+        var record = new GuardIncident(subject, evidence, position);
+        for (int index = 0; index < confirmedIncidents.Count; index++)
+        {
+            GuardIncident previous = confirmedIncidents[index];
+            if (previous.SubjectInstanceId != subject || previous.Evidence != evidence) continue;
+            if ((previous.ObservedPosition - position).sqrMagnitude < 4f) return;
+            confirmedIncidents[index] = record;
+            IncidentConfirmed?.Invoke(record);
+            return;
+        }
+        confirmedIncidents.Add(record);
+        IncidentConfirmed?.Invoke(record);
+    }
+
+    void SearchLastObservation()
+    {
+        weapon.StopShooting();
+        isFiring = isAlerting = isChasing = false;
+        if (!hasPlayerObservation) { ReturnToPatrol(); return; }
+        var outcome = CurrentInvestigationOutcome;
+        respondingToPlayerAlert = true; // Keep the existing confirmed-report movement/priority.
+        hasAlertedNearbyGuard = true;
+        BeginInvestigation(lastKnownPosition, false, outcome);
+    }
+
+    void FinishInvestigation()
+    {
+        var outcome = CurrentInvestigationOutcome == InvestigationOutcome.None
+            ? InvestigationOutcome.Unresolved : CurrentInvestigationOutcome;
+        LastInvestigationOutcome = CurrentInvestigationOutcome = outcome;
+        investigationActive = false;
+        if (outcome == InvestigationOutcome.Unresolved &&
+            unresolvedSuspicionBehaviour == UnresolvedSuspicionBehaviour.WaitThenReturnToPatrol && unresolvedWaitDuration > 0f)
+        {
+            navMeshAgent.ResetPath();
+            navMeshAgent.isStopped = true;
+            navMeshAgent.velocity = Vector3.zero;
+            animator.SetFloat(BLENDSTATE, 0f);
+            behaviourTimer = 0f;
+            enemyState = EnemyState.UnresolvedSuspicion;
+        }
+        else ReturnToPatrol();
+        InvestigationCompleted?.Invoke(outcome, investigationPosition);
+    }
+
+    void CacheBodySamples()
+    {
+        if (animator == null || !animator.isHuman)
+            return;
+        bodySamples = new[] {
+            animator.GetBoneTransform(HumanBodyBones.Hips),
+            animator.GetBoneTransform(HumanBodyBones.Chest),
+            animator.GetBoneTransform(HumanBodyBones.Head)
+        };
+    }
+
+    void ScanBodies()
+    {
+        staleBodyReferences.Clear();
+        foreach (var entry in observedBodies)
+            if (entry.Key == null) staleBodyReferences.Add(entry.Key);
+        foreach (var stale in staleBodyReferences) observedBodies.Remove(stale);
+        if (bodyViewDistance <= 0f || bodyViewAngle <= 0f)
+            return;
+        Vector3 eye = perceptionOrigin != null ? perceptionOrigin.position :
+            (cachedHead != null ? cachedHead.position :
+                transform.position + Vector3.up * fallbackEyeHeight * Mathf.Abs(transform.lossyScale.y));
+        float cosine = Mathf.Cos(bodyViewAngle * .5f * Mathf.Deg2Rad);
+        foreach (NPCController body in DeadBodies)
+        {
+            if (body == null || body == this || !body.isDead || !body.gameObject.activeInHierarchy || body.IsBodyHidden)
+                continue;
+            Vector3 observedPosition = body.transform.position;
+            // Repeated views of the same stationary body do not restart a completed inspection.
+            // A later directly observed relocation of >= 2m is new local evidence.
+            if (observedBodies.TryGetValue(body, out Vector3 previous) &&
+                (observedPosition - previous).sqrMagnitude < 4f)
+                continue;
+            int samples = body.bodySamples != null ? body.bodySamples.Length : 1;
+            for (int index = 0; index < samples; index++)
             {
-                // Debug.Log("Taking too long to reach sound position. Reverting back to patrol.");
-                AssignPatrolStateToOthers();
-                animator.SetFloat(BLENDSTATE, 0f); // Switch the animator state to idle
-                moveToSoundCoroutine = null;
-                alertIcon.SetActive(false);
-                ReturnToPatrol();
-                yield break; // Exit the coroutine
+                Transform bone = body.bodySamples != null ? body.bodySamples[index] : null;
+                Vector3 sample = bone != null ? bone.position :
+                    body.transform.position + Vector3.up * .15f * Mathf.Abs(body.transform.lossyScale.y);
+                Vector3 delta = sample - eye;
+                float squaredDistance = delta.sqrMagnitude;
+                if (squaredDistance > bodyViewDistance * bodyViewDistance)
+                    continue;
+                // Viewing cone is horizontal; low fallen bodies remain visible from standing eyes.
+                Vector3 flatDirection = new Vector3(delta.x, 0f, delta.z);
+                Vector3 flatForward = new Vector3(transform.forward.x, 0f, transform.forward.z);
+                if (flatDirection.sqrMagnitude > .001f &&
+                    Vector3.Dot(flatForward.normalized, flatDirection.normalized) < cosine)
+                    continue;
+                if (!BodySampleIsVisible(eye, sample, body))
+                    continue;
+                observedBodies[body] = observedPosition;
+                LastDiscoveredBody = body;
+                LastBodyDiscoveryPosition = observedPosition;
+                // Evidence can be recorded without diverting a higher-priority player report.
+                if (!respondingToPlayerAlert)
+                    BeginInvestigation(observedPosition, false, InvestigationOutcome.BodyConfirmed);
+                if (CurrentInvestigationOutcome != InvestigationOutcome.HostileActivityConfirmed)
+                    CurrentInvestigationOutcome = InvestigationOutcome.BodyConfirmed;
+                RecordIncident(GuardEvidence.Body, body.GetInstanceID(), observedPosition);
+                if (isDead || IsBeingExecuted || !isActiveAndEnabled) return;
+                BodyDiscovered?.Invoke(body, observedPosition);
+                return; // One new discovery per scan; safe even if a subscriber changes the registry.
             }
         }
-
-        // NPC has reached the sound position within the allowed time
-        AssignPatrolStateToOthers();
-        animator.SetFloat(BLENDSTATE, 0f); // Switch the animator state to idle
-        moveToSoundCoroutine = null;
-
-        // Wait for a while before returning to patrol
-        yield return new WaitForSeconds(10f); // Adjust this time as needed
-        alertIcon.SetActive(false);
-        ReturnToPatrol();
     }
 
+    bool BodySampleIsVisible(Vector3 eye, Vector3 sample, NPCController body)
+    {
+        Vector3 delta = sample - eye;
+        float distance = delta.magnitude;
+        if (distance < .01f)
+            return true;
+        int count = Physics.RaycastNonAlloc(eye, delta / distance, bodySightHits, distance,
+            bodyObstructionMask, QueryTriggerInteraction.Ignore);
+        // A saturated buffer cannot prove an unobstructed view. Stay conservative.
+        if (count == bodySightHits.Length)
+            return false;
+        for (int index = 0; index < count; index++)
+        {
+            Transform hit = bodySightHits[index].transform;
+            if (!hit.IsChildOf(transform) && !hit.IsChildOf(body.transform))
+                return false;
+        }
+        return true;
+    }
+
+    void UpdateTravel()
+    {
+        behaviourTimer += Time.deltaTime;
+        bool returning = enemyState == EnemyState.ReturningToPatrol;
+        if (returning && hasTravelDestination && !returningToAnchor && currentWaypoint != null &&
+            currentWaypoint.IsOccupied() && currentWaypoint.GetVisitingNPC() != gameObject)
+        {
+            TryReturnToRoute();
+            return;
+        }
+        if (navMeshAgent.isPathStale ||
+            (navMeshAgent.hasPath && navMeshAgent.pathStatus != NavMeshPathStatus.PathComplete) ||
+            behaviourTimer >= investigationTravelTimeout)
+        {
+            if (returning)
+            {
+                ReleaseCurrentWaypoint();
+                TryReturnToRoute(true);
+                behaviourTimer = routeRetryTimer = 0f;
+            }
+            else
+                VisitNextInspectionPoint();
+            return;
+        }
+        if (navMeshAgent.pathPending)
+            return;
+        if (HasArrived())
+        {
+            navMeshAgent.ResetPath();
+            navMeshAgent.isStopped = true;
+            navMeshAgent.velocity = Vector3.zero;
+            animator.SetFloat(BLENDSTATE, 0f);
+            behaviourTimer = 0f;
+            enemyState = returning ? (returningToAnchor ? EnemyState.Idle : EnemyState.Patrol) : EnemyState.Inspecting;
+            return;
+        }
+        if (!navMeshAgent.hasPath)
+        {
+            // PauseScript disables the agent and drops its path; reconstruct it on resume.
+            routeRetryTimer -= Time.deltaTime;
+            if (routeRetryTimer > 0f)
+                return;
+            routeRetryTimer = 2f;
+            if (returning)
+                TryReturnToRoute();
+            else if (!TrySetDestination(movementDestination))
+                VisitNextInspectionPoint();
+        }
+    }
 
     public void _DisableScript()
     {
@@ -750,6 +1089,12 @@ public class NPCController : MonoBehaviour, IHear
         if (deathHandled)
             return;
         deathHandled = true;
+        respondingToPlayerAlert = false;
+        StopAllCoroutines();
+        heardSomething = isFiring = isAlerting = isChasing = false;
+        if (alertIcon != null) alertIcon.SetActive(false);
+        if (chaseTargetIcon != null) chaseTargetIcon.SetActive(false);
+        if (alertDurationText != null) alertDurationText.text = "";
 
         Die death = GetComponent<Die>();
         if (death != null)
@@ -765,6 +1110,7 @@ public class NPCController : MonoBehaviour, IHear
         }
         // Keep the visual and Animator available for the paired carry sequence.
         // Death effects, loot, score and waypoint release still happen only once.
+        CacheBodySamples();
         DeadBodies.Add(this);
         if (navMeshAgent != null) navMeshAgent.enabled = false;
         foreach (Collider hitbox in GetComponentsInChildren<Collider>()) hitbox.enabled = false;

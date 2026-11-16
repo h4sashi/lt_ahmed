@@ -1,0 +1,65 @@
+Unity 6000.2.6f2; isolated project /private/tmp/lt-ahmed-takedown-validation
+GuardInvestigationValidation.Run: PASS: 47 checks
+BodyCarryValidation.Run: PASS: 74 checks
+TakedownValidation.Run: PASS: 1180 checks
+Full gameplay C# compilation: PASS
+GuardResponseTiming editor C# compilation: PASS
+Fixture-preparation Python syntax: PASS
+No scene patrol layouts or animation assets were changed.
+
+Focused checks:
+PASS: Only the guard inside hearing range reacts
+PASS: Legacy Danger death emitters start suspicion and repeated death callbacks stay deduplicated
+PASS: Relocating an unseen corpse does not move or confirm the recorded sound source
+PASS: Investigation owns the destination instead of the original waypoint
+PASS: Unsuccessful search resumes the same original route under ordinary-patrol policy
+PASS: Unmistakable severity can escalate immediately
+PASS: Environmental cover blocks body discovery
+PASS: An occluded unheard corpse does not create confirmation
+PASS: Ordinary cover does not permanently mark the body invisible
+PASS: A visible corpse is discovered without a prior sound
+PASS: Repeated sight of the same body does not rebroadcast or restart completed searches
+PASS: Confirmed search can resume heightened patrol
+PASS: A newly observed relocation of a known body is actionable
+PASS: A further real observation is not lost to a report cooldown
+PASS: Confirmed wider search sends a limited group while other guards retain duties
+PASS: Response destinations remain separated
+PASS: Response destinations remain separated
+PASS: Response destinations remain separated
+PASS: Response destinations remain separated
+PASS: Response destinations remain separated
+PASS: Response destinations remain separated
+PASS: A responding guard's death releases its assignment
+PASS: Disabling a responder releases its assignment
+PASS: An unreachable authored inspection point is rejected without requesting a broken route
+PASS: Local-only mode does not recruit an uninformed guard
+PASS: Nearby-response mode respects its configured alert radius
+PASS: An unresolved noise can leave heightened patrol when configured
+PASS: Ordinary post-search policy changes behaviour without erasing confirmed knowledge
+PASS: Existing paired takedown starts
+PASS: A visible takedown immediately overrides uncertain investigation
+PASS: Existing paired execution completes through the death path
+PASS: Existing real-animation body pickup starts
+PASS: Seeing Ahmed without a recognizable visible body does not grant unseen carrying evidence
+PASS: Seeing Ahmed pick up a body confirms hostility before the lift finishes
+PASS: Pausing preserves the response assignment and rebuilds its discarded NavMesh path on resume
+PASS: A resumed investigator continues moving instead of waiting for a timeout
+PASS: Ordinary noise cannot pull a guard out of combat
+PASS: Carrying remains visible hostile evidence
+PASS: The existing drop action reserves an available hiding spot
+PASS: Entering a hiding volume or starting drop does not conceal a body
+PASS: Interrupted hiding leaves the corpse visible and releases the reservation
+PASS: A cancelled hiding attempt leaves the body carryable
+PASS: A second hiding attempt can start
+PASS: Only completed hiding excludes the released body from visual discovery
+PASS: A stored body cannot be claimed by the carry system
+PASS: Hiding a previously discovered body does not erase confirmed alert knowledge
+PASS: Disabling or removing a hiding spot releases concealment safely
+
+Measured timing:
+MEASURED PICKUP: imported clip 4.667s / 1.50x = 3.111s
+MEASURED DROP: 4.167s
+ACTUAL LEVEL SNAPSHOT: nearest reachable hearing-range pair in AORTIC ARSENAL: Terrorist (31) / Terrorist (29), path 8.150m. Starting tuning .65s + path / 2.6m/s - measured pickup 3.111s ≈ 0.674s after pickup. Initial actor positions only; patrol phase, acceleration, sight and geometry still require encounter playtests.
+
+Scope: Unity/NavMesh/physics and real humanoid animations were exercised headlessly.
+Device performance, inspection-marker coverage, storage-volume fit and encounter feel require in-level playtesting.

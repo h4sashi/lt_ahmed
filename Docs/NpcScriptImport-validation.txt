@@ -1,0 +1,20 @@
+NPCController missing-script import fix
+
+Reproduced before fix: MonoScript.GetClass() for NPCcontroller.cs returned GuardIncident.
+Fixed by moving GuardIncident into its own .cs file; original NPCController script GUID and prefab references preserved.
+Also replaced the logged obsolete FindObjectOfType call with FindFirstObjectByType.
+
+Unity 6000.2.6f2: runtime/editor compilation passed.
+
+NpcScriptImportValidation: PASS: 6 import and prefab checks
+Log: /private/tmp/lt-ahmed-npc-fix-NpcScriptImportValidation.log
+EvidenceConcealmentValidation: PASS: 72 checks
+Log: /private/tmp/lt-ahmed-npc-fix-EvidenceConcealmentValidation.log
+PatrolInvestigationValidation: PASS: 32 checks
+Log: /private/tmp/lt-ahmed-npc-fix-PatrolInvestigationValidation.log
+
+SHA256 Assets/Scripts/NPCcontroller.cs: efb689e1b955a6dc342247a17d407c43e2e239f58c1ccd1417c0345916443603
+SHA256 Assets/Scripts/GuardIncident.cs: 1b94f66ba92cd6749f2b8041c188d2406febbe74ff205395b6bd844d6089e82e
+SHA256 Assets/Scripts/BodyCarry.cs: 1630855b1f0458a24b00f16c0bb9f2390cdf72b898253b4f7c25f0f763712746
+SHA256 Assets/Scripts/BodyHidingSpot.cs: 12fa879d63cf3ffcd05f529b05ee47df2aa696e8cc4f734f945a02d5f2f932d0
+SHA256 Assets/Scripts/PlayerScript.cs: 7e0bb5a3c854ffa176ed2c788f208aded6ecb6f64a36c7078db20beec6704c55
