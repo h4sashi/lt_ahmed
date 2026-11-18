@@ -13,7 +13,7 @@ reference layout; each destination retains its authored skill availability.
 - The entire button dims when no eligible target is available. Holding still
   opens skill selection; carrying a body, attacking, pause, death or having no
   enabled skills also disables interaction. Availability restores automatically.
-- The stone button stays dimmed and disabled while it has no throw action wired up.
+- The stone button supports hold, drag and release aiming; see [StoneThrow.md](StoneThrow.md).
 - Hold for **0.35 seconds** to open the four choices: **Head Stomp (2)**,
   **Reverse DDT (3)**, **Sleeper Choke (7)** and **Neck Break (5)**.
 - Drag onto a skill and release to select it. Alternatively, release over the

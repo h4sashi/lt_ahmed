@@ -24,7 +24,7 @@ and 73 for 2x. Paired takedowns are enabled for the skill wheel; existing indivi
 skill toggles remain authored per scene. The older stealth/adrenaline controls are
 replaced with the reference control bar. Tutorial copy in the two `PAPER TRAIL
 PROTOCOL` scenes now describes joystick movement, camera look, and manual takedowns.
-The stone button is dimmed and disabled until a throw action is wired up.
+The stone button is wired automatically for drag-to-aim throwing; see [StoneThrow.md](StoneThrow.md).
 
 Objectives reveal, remain readable for their authored timer, then fade completely
 over 1.2 seconds. Completed objectives show a short confirmation before the next

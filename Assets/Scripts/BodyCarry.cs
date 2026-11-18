@@ -74,7 +74,7 @@ public sealed class BodyCarry : MonoBehaviour
     }
 
     bool CanUse => player != null && player.isActiveAndEnabled && !player.IsCombatPaused &&
-        !player.IsAttacking && !player.IsTakedownSelectionOpen && Time.timeScale > 0f &&
+        !player.IsAttacking && (player.Stones == null || !player.Stones.BlocksMovement) && !player.IsTakedownSelectionOpen && Time.timeScale > 0f &&
         (!TryGetComponent(out PlayerHealth health) || (!health.isDead && health.health > 0f));
 
     public NPCController FindNearbyBody()

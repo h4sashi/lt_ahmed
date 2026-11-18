@@ -92,7 +92,6 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         if (triggerGroup == null) triggerGroup = gameObject.AddComponent<CanvasGroup>();
         triggerAlpha = triggerGroup.alpha;
         triggerInteractable = triggerGroup.interactable;
-        DisableUnwiredStoneButton();
         if (font == null) font = GetComponentInChildren<TMP_Text>(true)?.font;
         Transform icon = transform.Find("_ico");
         if (icon != null) triggerIcon = icon.GetComponent<Image>();
@@ -150,20 +149,6 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         built = true;
         overlay.gameObject.SetActive(false);
         RefreshSkills();
-    }
-
-    void DisableUnwiredStoneButton()
-    {
-        // The current HUD contains stone artwork but no throwing action. Keep
-        // the whole control dim, including its separate icon and label.
-        Transform stone = transform.parent != null ? transform.parent.Find("StoneBtn") : null;
-        if (stone == null || !stone.TryGetComponent(out Button button) ||
-            button.onClick.GetPersistentEventCount() > 0) return;
-        button.interactable = false;
-        CanvasGroup group = stone.GetComponent<CanvasGroup>();
-        if (group == null) group = stone.gameObject.AddComponent<CanvasGroup>();
-        group.alpha *= .35f;
-        group.interactable = false;
     }
 
     bool CanChooseSkill()

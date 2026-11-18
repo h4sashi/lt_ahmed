@@ -29,7 +29,7 @@ def prepare():
     manifest = {"dependencies": {f"com.unity.modules.{module}": "1.0.0" for module in modules}}
     (project / "Packages/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-    scripts = ("PairedTakedownAlignment", "CharacterActivator", "PlayerFootPlacement", "PlayableCharacterCatalog", "WeaponActivator", "CharacterSelector", "WeaponSelector", "CurrencyManager", "PlayerScript", "BodyCarry", "BodyHidingSpot", "PlayerJoystick", "PlayerCameraOrbit", "CameraZoom", "PauseScript", "PairedTakedown", "TakedownCamera", "TakedownCameraPlacement", "TakedownSilhouettes", "TriggerEvent", "PlayerHealth", "NPCcontroller", "GuardAlertCoordinator", "GuardAlertPresentation", "GuardIncident", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective", "ObjectivePresentation")
+    scripts = ("StoneThrow", "StoneThrowButton", "StoneFlight", "PairedTakedownAlignment", "CharacterActivator", "PlayerFootPlacement", "PlayableCharacterCatalog", "WeaponActivator", "CharacterSelector", "WeaponSelector", "CurrencyManager", "PlayerScript", "BodyCarry", "BodyHidingSpot", "PlayerJoystick", "PlayerCameraOrbit", "CameraZoom", "PauseScript", "PairedTakedown", "TakedownCamera", "TakedownCameraPlacement", "TakedownSilhouettes", "TriggerEvent", "PlayerHealth", "NPCcontroller", "GuardAlertCoordinator", "GuardAlertPresentation", "GuardIncident", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective", "ObjectivePresentation")
     for name in scripts:
         for suffix in (".cs", ".cs.meta"):
             shutil.copy2(source_root / f"Assets/Scripts/{name}{suffix}", project / f"Assets/Scripts/{name}{suffix}")
@@ -130,6 +130,7 @@ def prepare():
     shutil.copy2(source_root / "Tools/TakedownValidation.cs", project / "Assets/Editor/TakedownValidation.cs")
     shutil.copy2(source_root / "Tools/AorticCameraValidation.cs", project / "Assets/Editor/AorticCameraValidation.cs")
     shutil.copy2(source_root / "Assets/Editor/PairedTakedownSetupEditor.cs", project / "Assets/Editor/PairedTakedownSetupEditor.cs")
+    shutil.copy2(source_root / "Assets/Editor/PairedTakedownAlignmentSetup.cs", project / "Assets/Editor/PairedTakedownAlignmentSetup.cs")
     shutil.copy2(source_root / "Assets/Editor/PairedTakedownGraphUpgrade.cs", project / "Assets/Editor/PairedTakedownGraphUpgrade.cs")
     version = re.search(r"m_EditorVersion: (\S+)", (source_root / "ProjectSettings/ProjectVersion.txt").read_text())[1]
     unity = f"/Applications/Unity/Hub/Editor/{version}/Unity.app/Contents/MacOS/Unity"

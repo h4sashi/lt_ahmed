@@ -62,6 +62,7 @@ public class PlayerScript : MonoBehaviour
     bool isFollowingEnemy = false;
     public bool IsAttacking { get; private set; }
     public BodyCarry Carry { get; private set; }
+    public StoneThrow Stones { get; private set; }
     public bool IsCarryingBody => Carry != null && Carry.IsActive;
     public bool IsCombatPaused => combatPaused;
     public Vector3 JoystickMoveDirection { get; private set; }
@@ -94,10 +95,10 @@ public class PlayerScript : MonoBehaviour
     public int SelectedTakedownId { get; private set; }
     public bool IsTakedownSelectionOpen => takedownSelectionOpen;
     public bool CanAcceptGameplayInput => CanControlCharacter &&
-        (Carry == null || !Carry.BlocksMovement) && !takedownSelectionOpen && Time.timeScale > 0f;
+        (Carry == null || !Carry.BlocksMovement) && (Stones == null || !Stones.BlocksMovement) && !takedownSelectionOpen && Time.timeScale > 0f;
     public bool CanStartCameraLook(Vector2 position) => !enableClickToMove && CanAcceptGameplayInput && !PointerIsOverUI(position);
     public bool CanUseTakedownControls
-        => CanControlCharacter && !IsCarryingBody;
+        => CanControlCharacter && !IsCarryingBody && (Stones == null || !Stones.BlocksMovement);
 
     bool CanControlCharacter
     {
@@ -205,6 +206,8 @@ public class PlayerScript : MonoBehaviour
         animator = CharacterAnimator;
         Carry = GetComponent<BodyCarry>();
         if (Carry == null) Carry = gameObject.AddComponent<BodyCarry>();
+        Stones = GetComponent<StoneThrow>();
+        if (Stones == null) Stones = gameObject.AddComponent<StoneThrow>();
         defaultSpeed = agent.speed;
         angularSpeed = agent.angularSpeed;
         acceleration = agent.acceleration;
@@ -228,7 +231,7 @@ public class PlayerScript : MonoBehaviour
     void Update()
     {
         UpdateMovementMode();
-        if (combatPaused)
+        if (combatPaused || (Stones != null && Stones.BlocksMovement))
             return;
         if (IsCarryingBody && (enableClickToMove || Carry.BlocksMovement))
             return;
@@ -994,6 +997,7 @@ public class PlayerScript : MonoBehaviour
 
     void OnDisable()
     {
+        if (Stones != null) Stones.Cancel();
         ResetJoystickInput();
         if (combatPaused)
             return;
@@ -1015,6 +1019,7 @@ public class PlayerScript : MonoBehaviour
     {
         if (combatPaused == paused)
             return;
+        if (paused && Stones != null) Stones.Cancel();
         combatPaused = paused;
         if (paused) ResetJoystickInput();
         if (IsCarryingBody)
