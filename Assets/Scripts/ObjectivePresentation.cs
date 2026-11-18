@@ -45,6 +45,7 @@ public sealed class ObjectivePresentation : MonoBehaviour
     Vector3 railScale, reticleScale;
     Quaternion reticleRotation;
     bool initialized;
+    GuardAlertPresentation guardNotice;
 
     void Awake() => Initialize();
 
@@ -84,8 +85,15 @@ public sealed class ObjectivePresentation : MonoBehaviour
         heading.fontSizeMax = heading.fontSize;
         heading.fontSizeMin = Mathf.Min(22f, heading.fontSize);
         visibility.alpha = 0f;
+        if (Application.isPlaying && guardNotice == null)
+            guardNotice = GuardAlertPresentation.Create(panel, heading, body, accentRail, reticle);
         initialized = true;
         return true;
+    }
+
+    void OnDestroy()
+    {
+        if (guardNotice != null) Destroy(guardNotice.gameObject);
     }
 
     public void Present(MissionObjective owner, string objective, float emphasisSeconds)

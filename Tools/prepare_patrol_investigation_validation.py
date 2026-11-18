@@ -10,10 +10,10 @@ project = Path('/private/tmp/lt-ahmed-patrol-investigation-validation')
 # Reuse fixture provisioning without touching another task's disposable project.
 code = base.read_text().replace('/private/tmp/lt-ahmed-takedown-validation', str(project))
 exec(compile(code, str(base), 'exec'), {'__file__': str(base), '__name__': '__main__'})
-for name in ('PatrolInvestigationValidation', 'BodyCarryValidation', 'BodyDiscoveryValidation', 'NearbyGuardAlertValidation', 'EvidenceConcealmentValidation', 'NpcScriptImportValidation'):
+for name in ('PatrolInvestigationValidation', 'BodyCarryValidation', 'BodyDiscoveryValidation', 'NearbyGuardAlertValidation', 'EvidenceConcealmentValidation', 'NpcScriptImportValidation', 'GuardCoordinationValidation'):
     shutil.copy2(root / f'Tools/{name}.cs', project / f'Assets/Editor/{name}.cs')
 shutil.copy2(root / 'Assets/Prefabs/Terrorist.prefab', project / 'Assets/Fixtures/Terrorist.prefab.txt')
-for name in ('BodyCarrySetup', 'PairedTakedownAlignmentSetup', 'GuardResponseTiming', 'BodyHidingSpotEditor'):
+for name in ('BodyCarrySetup', 'PairedTakedownAlignmentSetup', 'GuardResponseTiming', 'BodyHidingSpotEditor', 'GuardAlertCoordinatorEditor', 'GuardHearingDiagnostics'):
     shutil.copy2(root / f'Assets/Editor/{name}.cs', project / f'Assets/Editor/{name}.cs')
 shutil.copy2(root / 'Assets/FOV/Scripts/FieldOfView.cs', project / 'Assets/Scripts/FieldOfView.cs')
 shutil.copy2(root / 'ProjectSettings/TagManager.asset', project / 'ProjectSettings/TagManager.asset')
@@ -37,3 +37,9 @@ manifest.write_text(json.dumps(packages, indent=2) + '\n')
 for name in ('Unity.TextMeshPro.dll', 'UnityEngine.UI.dll'):
     for suffix in ('', '.meta'):
         (project / 'Assets/Plugins' / (name + suffix)).unlink(missing_ok=True)
+
+# Real main-HUD artwork and hierarchy, also used by body-discovery feedback checks.
+objective_base = root / 'Tools/prepare_objective_validation.py'
+objective_code = objective_base.read_text().replace('/private/tmp/lt-ahmed-objective-validation', str(project))
+exec(compile(objective_code, str(objective_base), 'exec'),
+     {'__file__': str(objective_base), '__name__': '__main__', 'reuse_runtime_fixture': True})

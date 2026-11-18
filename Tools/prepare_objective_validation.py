@@ -7,12 +7,20 @@ import shutil
 
 root = Path(__file__).resolve().parent.parent
 project = Path('/private/tmp/lt-ahmed-objective-validation')
+# Use the real coordinator/guard dependencies now shared by the objective HUD.
+base = root / 'Tools/prepare_takedown_validation.py'
+if not globals().get('reuse_runtime_fixture', False):
+    code = base.read_text().replace('/private/tmp/lt-ahmed-takedown-validation', str(project))
+    exec(compile(code, str(base), 'exec'), {'__file__': str(base), '__name__': '__main__'})
+for name in ('Unity.TextMeshPro.dll', 'UnityEngine.UI.dll'):
+    for suffix in ('', '.meta'):
+        (project / 'Assets/Plugins' / (name + suffix)).unlink(missing_ok=True)
 for folder in ('Assets/Editor', 'Assets/Scripts', 'Assets/Fixtures', 'Packages', 'ProjectSettings'):
     (project / folder).mkdir(parents=True, exist_ok=True)
 shutil.copy2(root / 'ProjectSettings/ProjectVersion.txt', project / 'ProjectSettings/ProjectVersion.txt')
 ugui = next((root / 'Library/PackageCache').glob('com.unity.ugui@*'))
 dependencies = {f'com.unity.modules.{name}': '1.0.0' for name in
-                ('ui', 'imgui', 'audio', 'physics', 'animation', 'imageconversion')}
+                ('ui', 'imgui', 'audio', 'physics', 'animation', 'imageconversion', 'ai', 'director', 'particlesystem', 'uielements')}
 dependencies['com.unity.ugui'] = 'file:' + str(ugui)
 (project / 'Packages/manifest.json').write_text(json.dumps({'dependencies': dependencies}, indent=2))
 for name in ('MissionObjective', 'ObjectivePresentation'):

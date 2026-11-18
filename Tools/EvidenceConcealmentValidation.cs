@@ -93,10 +93,16 @@ public static class EvidenceConcealmentValidation
     }
     static IEnumerator Setup(bool perception = true)
     {
+        foreach (var coordinator in Object.FindObjectsByType<GuardAlertCoordinator>(FindObjectsSortMode.None))
+            Object.DestroyImmediate(coordinator.gameObject);
         foreach (var extra in extras) if (extra != null) Object.DestroyImmediate(extra);
         extras.Clear(); Fixture("Cleanup"); Fixture("Setup", true, true, false);
         guard = Field<NPCController>("enemy"); agent = guard.GetComponent<NavMeshAgent>(); player = Field<PlayerScript>("player");
         yield return null;
+        var policy = GuardAlertCoordinator.For(guard);
+        Set(policy, "escalation", GuardEscalation.LocalInvestigation);
+        Set(policy, "postSearchBehaviour", GuardPostSearchBehaviour.NormalPatrol);
+        Set(policy, "searchDuration", 30f);
         player.enabled = false;
         Time.timeScale = 2;
         Set(guard, "reactionDuration", 1.25f);
@@ -254,11 +260,15 @@ public static class EvidenceConcealmentValidation
             "The existing HUD styling exposes removal after a successful hide");
         Check(carry.TryRemoveHiddenBody(spot) && !guard.IsBodyHidden && spot.StoredBody == null,
             "Removal restores exposed detection and places the body at the authored exit");
+        Set(observer, "inspectionDuration", 20f);
         Observe(observer, guard);
         Check(observer.ConfirmedIncidents.Any(record => record.Evidence == GuardEvidence.Body) &&
             observer.CurrentInvestigationOutcome == InvestigationOutcome.BodyConfirmed,
             "A removed body can be discovered without hearing it fall");
         var known = observer.ConfirmedIncidents.Single(record => record.Evidence == GuardEvidence.Body);
+        var shared = GuardAlertCoordinator.For(observer);
+        int knownIncidentCount = shared.KnownIncidentCount;
+        int acceptedReportCount = shared.AcceptedReportCount;
         Check(carry.TryPickup(guard), "The removed body remains compatible with ordinary pickup restrictions");
         yield return Until(() => carry.Phase == BodyCarry.CarryPhase.Carrying);
         Check(carry.TryHide(spot), "A previously discovered body can still be physically hidden");
@@ -267,6 +277,9 @@ public static class EvidenceConcealmentValidation
         Check(guard.IsBodyHidden && observer.ConfirmedIncidents.Single(record => record.Evidence == GuardEvidence.Body).ObservedPosition == known.ObservedPosition &&
             observer.CurrentInvestigationOutcome == InvestigationOutcome.BodyConfirmed,
             "Hiding after discovery does not erase the witness's recorded incident or observed location");
+        Check(shared.KnownIncidentCount == knownIncidentCount && shared.AcceptedReportCount == acceptedReportCount &&
+            shared.ActiveResponderCount > 0,
+            "Hiding a discovered body preserves the active shared search and does not delete or restart its incident");
         Set(observer, "inspectionDuration", .1f);
         yield return Until(() => observer.enemyState == EnemyState.Idle);
         Check(observer.LastInvestigationOutcome == InvestigationOutcome.BodyConfirmed,
@@ -275,6 +288,8 @@ public static class EvidenceConcealmentValidation
         Observe(observer, observer); // Scan safely after the original identity is destroyed.
         Check(observer.ConfirmedIncidents.Any(record => record.SubjectInstanceId == known.SubjectInstanceId) && spot.StoredBody == null,
             "Destroyed bodies leave value-only evidence intact without stale object access");
+        Check(shared.KnownIncidentCount == knownIncidentCount,
+            "Destroying a known body retains shared incident knowledge after its local search completes");
 
         yield return SetupCarry(); spot = Spot(player.transform.position);
         Check(carry.TryHide(spot), "Cancellation case begins the real hiding drop");

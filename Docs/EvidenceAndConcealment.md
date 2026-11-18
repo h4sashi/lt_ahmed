@@ -58,9 +58,10 @@ a completed inspection. The latter fires once after its finite local route,
 before an optional unresolved wait completes. Hostile activity is published
 immediately through `IncidentConfirmed`, regardless of how long combat continues.
 A confirmed body still completes its finite inspection and returns to its own
-route; memory persists afterward. These hooks do not send body alerts or implement
-an alert coordinator. The already implemented nearest-guard assistance for a
-confirmed player sighting is retained. A body seen while approaching a player
+route; memory persists afterward. These hooks now also feed the scene-local coordinator described in
+[GuardCoordination.md](GuardCoordination.md). Confirmed incident responses use
+its level policy and bounded reservations; the original local behaviour remains
+available with LocalInvestigation. A body seen while approaching a player
 report is recorded without diverting that higher-priority movement target.
 
 ## Inspector setup

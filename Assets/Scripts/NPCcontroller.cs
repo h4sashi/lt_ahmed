@@ -112,6 +112,10 @@ public class NPCController : MonoBehaviour, IHear
     public IReadOnlyList<GuardIncident> ConfirmedIncidents => incidentView ?? (incidentView = confirmedIncidents.AsReadOnly());
     private bool investigationActive;
     private Sound lastHeardSound;
+    private Sound lastReceivedSound;
+    public int HearingEventsReceived { get; private set; }
+    public Vector3 LastReceivedSoundPosition { get; private set; }
+    public string LastHearingResponse { get; private set; } = "No sound delivered";
     private Vector3 investigationPosition; // Snapshot of the event, never a corpse Transform.
     private Vector3 movementDestination;
     private Vector3 patrolAnchor;
@@ -136,9 +140,10 @@ public class NPCController : MonoBehaviour, IHear
     private Transform[] bodySamples;
     private readonly RaycastHit[] bodySightHits = new RaycastHit[16];
     private readonly Dictionary<NPCController, Vector3> observedBodies = new Dictionary<NPCController, Vector3>();
+    private readonly HashSet<int> observedBodyCarriers = new HashSet<int>();
     private readonly List<NPCController> staleBodyReferences = new List<NPCController>();
 
-    // Local evidence hook for the next phase. Neither sound nor this event broadcasts an alarm.
+    // Observation hooks retain their original contract; confirmed value records feed coordination.
     // The position is a snapshot. The body reference is identity, not a movement target.
     public event System.Action<NPCController, Vector3> BodyDiscovered;
     public NPCController LastDiscoveredBody { get; private set; }
@@ -173,12 +178,18 @@ public class NPCController : MonoBehaviour, IHear
             allNPCs.Add(this);
     }
 
-    void OnDisable() => allNPCs.Remove(this);
+    void OnDisable()
+    {
+        allNPCs.Remove(this);
+        if (!investigationPaused && searchCoordinator != null)
+            ReleaseSearchJob(false, true);
+    }
 
     void OnDestroy()
     {
         allNPCs.Remove(this);
         DeadBodies.Remove(this);
+        ReleaseSearchJob(false, false);
     }
     private bool resumeAfterExecution;
     private bool fovWasActiveBeforeExecution;
@@ -221,6 +232,7 @@ public class NPCController : MonoBehaviour, IHear
         target = playerObject != null ? playerObject.transform : null;
         cachedHead = animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
         bodyScanTimer = Random.Range(0f, Mathf.Max(.1f, bodyScanInterval));
+        GuardAlertCoordinator.For(this);
 
         waypoints = waypoints == null ? new Waypoint[0] : waypoints.Where(waypoint => waypoint != null).ToArray();
         patrolAnchor = transform.position;
@@ -253,6 +265,7 @@ public class NPCController : MonoBehaviour, IHear
             return;
         if (!navMeshAgent.enabled || !navMeshAgent.isOnNavMesh)
             return;
+        UpdateHeightenedPatrol();
         if (resumeAfterExecution)
         {
             resumeAfterExecution = false;
@@ -321,7 +334,10 @@ public class NPCController : MonoBehaviour, IHear
                 break;
             case EnemyState.Inspecting:
                 navMeshAgent.isStopped = true;
-                transform.Rotate(Vector3.up, Mathf.Min(navMeshAgent.angularSpeed, 90f) * Time.deltaTime, Space.World);
+                if (IsCoordinatedResponder && searchJob.Kind == GuardSearchJobKind.WatchExit && searchJob.FacingDirection.sqrMagnitude > .001f)
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                        Quaternion.LookRotation(searchJob.FacingDirection), navMeshAgent.angularSpeed * Time.deltaTime);
+                else transform.Rotate(Vector3.up, Mathf.Min(navMeshAgent.angularSpeed, 90f) * Time.deltaTime, Space.World);
                 behaviourTimer += Time.deltaTime;
                 if (behaviourTimer >= inspectionDuration)
                     VisitNextInspectionPoint();
@@ -422,7 +438,7 @@ public class NPCController : MonoBehaviour, IHear
             idleTimer = 0f;
         }
         idleTimer += Time.deltaTime;
-        if (idleTimer < currentWaypoint.idleDuration)
+        if (idleTimer < currentWaypoint.idleDuration * (IsHeightenedPatrol ? heightenedIdleMultiplier : 1f))
             return;
         isIdling = false;
         ReleaseCurrentWaypoint();
@@ -470,6 +486,7 @@ public class NPCController : MonoBehaviour, IHear
     {
         if (isDead || IsBeingExecuted || !isActiveAndEnabled)
             return;
+        ReleaseSearchJob(false, false);
         investigationActive = false;
         heardSomething = isFiring = isAlerting = isChasing = false;
         respondingToPlayerAlert = hasAlertedNearbyGuard = false;
@@ -483,7 +500,7 @@ public class NPCController : MonoBehaviour, IHear
         minimapIcon.color = aliveColor;
         alertIcon.SetActive(false);
         chaseTargetIcon.SetActive(false);
-        navMeshAgent.speed = patrolSpeed;
+        navMeshAgent.speed = EffectivePatrolSpeed;
         enemyState = EnemyState.ReturningToPatrol;
         ReleaseCurrentWaypoint();
         TryReturnToRoute();
@@ -527,6 +544,7 @@ public class NPCController : MonoBehaviour, IHear
 
     void StartAlerting()
     {
+        ReleaseSearchJob(false, false, true);
         minimapIcon.color = alertColor;
 
 
@@ -597,7 +615,7 @@ public class NPCController : MonoBehaviour, IHear
             ReturnToPatrol();
             return;
         }
-        navMeshAgent.speed = patrolSpeed;
+        navMeshAgent.speed = EffectivePatrolSpeed;
         animator.SetFloat(BLENDSTATE, .34f);
     }
 
@@ -637,28 +655,9 @@ public class NPCController : MonoBehaviour, IHear
             Time.time < nextNearbyAlertAttempt)
             return;
         nextNearbyAlertAttempt = Time.time + 2f;
-        NPCController nearest = null;
-        float nearestSquaredDistance = nearbyAlertRadius * nearbyAlertRadius;
-        foreach (NPCController candidate in allNPCs)
-        {
-            if (candidate == null || candidate == this || candidate.isDead || candidate.IsBeingExecuted || candidate.resumeAfterExecution ||
-                !candidate.isActiveAndEnabled || candidate.IsInCombat || candidate.respondingToPlayerAlert ||
-                candidate.detectPlayer || candidate.movementPath == null || candidate.navMeshAgent == null ||
-                !candidate.navMeshAgent.enabled || !candidate.navMeshAgent.isOnNavMesh)
-                continue;
-            float distance = (candidate.transform.position - transform.position).sqrMagnitude;
-            if (distance > nearestSquaredDistance || !candidate.CanReachPlayerReport(lastKnownPosition))
-                continue;
-            nearest = candidate;
-            nearestSquaredDistance = distance;
-        }
-        if (nearest == null)
-            return;
-        hasAlertedNearbyGuard = true;
-        nearest.respondingToPlayerAlert = true;
-        // A recruited guard does not relay this report into a chain of alerts.
-        nearest.hasAlertedNearbyGuard = true;
-        nearest.BeginInvestigation(lastKnownPosition, false);
+        var coordinator = GuardAlertCoordinator.For(this);
+        hasAlertedNearbyGuard = coordinator != null && coordinator.Report(this,
+            new GuardIncident(target.GetInstanceID(), GuardEvidence.IdentifiedPlayer, lastKnownPosition));
     }
 
     bool CanReachPlayerReport(Vector3 position)
@@ -689,6 +688,7 @@ public class NPCController : MonoBehaviour, IHear
 
     void SwitchToShooting()
     {
+        ReleaseSearchJob(false, false, true);
         ReleaseCurrentWaypoint();
         heardSomething = isAlerting = isChasing = false;
         alertTimer = 0f;
@@ -712,11 +712,26 @@ public class NPCController : MonoBehaviour, IHear
 
     public void RespondToSound(Sound sound)
     {
-        if (sound == null || isDead || IsBeingExecuted || !isActiveAndEnabled || IsInCombat || respondingToPlayerAlert ||
-            detectPlayer || navMeshAgent == null || !navMeshAgent.enabled || !navMeshAgent.isOnNavMesh)
-            return;
+        if (sound == null) return;
+        if (!ReferenceEquals(lastReceivedSound, sound))
+        {
+            lastReceivedSound = sound;
+            HearingEventsReceived++;
+            LastReceivedSoundPosition = sound.pos;
+        }
+        if (sound != null && sound.SubjectInstanceId != 0 && !isDead && !IsBeingExecuted && isActiveAndEnabled &&
+            (sound.soundType == Sound.SoundType.Interesting || sound.soundType == Sound.SoundType.Danger))
+            GuardAlertCoordinator.For(this)?.RememberBodySound(sound.SubjectInstanceId, sound.pos);
+        if (isDead || IsBeingExecuted || !isActiveAndEnabled)
+        { LastHearingResponse = "Dead, executing or disabled"; return; }
+        if (IsInCombat || respondingToPlayerAlert || detectPlayer)
+        { LastHearingResponse = "Keeping direct player/combat response"; return; }
+        if (IsCoordinatedResponder)
+        { LastHearingResponse = "Keeping assigned incident search job"; return; }
+        if (navMeshAgent == null || !navMeshAgent.enabled || !navMeshAgent.isOnNavMesh)
+        { LastHearingResponse = "Cannot investigate: navigation unavailable"; return; }
         if (sound.soundType != Sound.SoundType.Interesting && sound.soundType != Sound.SoundType.Danger)
-            return;
+        { LastHearingResponse = "Ignoring non-suspicious sound category"; return; }
 
         // Both existing audible categories are evidence of a noise, never body confirmation.
         // Duplicate collider callbacks for this event must not restart inspection.
@@ -724,7 +739,8 @@ public class NPCController : MonoBehaviour, IHear
             return;
         lastHeardSound = sound;
         if (investigationActive && CurrentInvestigationOutcome != InvestigationOutcome.None)
-            return; // An unconfirmed noise cannot discard stronger local evidence.
+        { LastHearingResponse = "Keeping confirmed local evidence"; return; }
+        LastHearingResponse = "Investigating heard position";
         BeginInvestigation(sound.pos, true);
     }
 
@@ -764,14 +780,29 @@ public class NPCController : MonoBehaviour, IHear
         enemyState = respondingToPlayerAlert ? EnemyState.RespondingToPlayerAlert : EnemyState.SoundDetected;
         behaviourTimer = routeRetryTimer = 0f;
         navMeshAgent.speed = respondingToPlayerAlert ? chaseSpeed : Mathf.Max(.1f, investigationSpeed);
-        if (TrySetDestination(investigationPosition))
+        if (TrySetDestination(IsCoordinatedResponder ? searchJob.Destination : investigationPosition))
             animator.SetFloat(BLENDSTATE, respondingToPlayerAlert ? .67f : .34f);
+        else if (IsCoordinatedResponder)
+            FailSearchJob();
         else
             VisitNextInspectionPoint();
     }
 
     void VisitNextInspectionPoint()
     {
+        // A coordinated responder owns one reserved stop until the shared search expires.
+        // Existing local sound investigations retain their original inspection route.
+        if (IsCoordinatedResponder)
+        {
+            int revision = searchJob.Revision;
+            searchCoordinator.RefreshInspection(this);
+            if (!IsCoordinatedResponder || searchJob.Revision != revision || enemyState != EnemyState.Inspecting) return;
+            if (searchJob.IsPatrolRevisit || searchCoordinator.Escalation != GuardEscalation.LocalInvestigation)
+            {
+                behaviourTimer = 0f;
+                return;
+            }
+        }
         while (inspectionPoints != null && inspectionPointIndex < inspectionPoints.Length &&
             visitedInspectionPoints < maxInspectionPoints)
         {
@@ -802,10 +833,12 @@ public class NPCController : MonoBehaviour, IHear
             if ((previous.ObservedPosition - position).sqrMagnitude < 4f) return;
             confirmedIncidents[index] = record;
             IncidentConfirmed?.Invoke(record);
+            ShareIncident(record);
             return;
         }
         confirmedIncidents.Add(record);
         IncidentConfirmed?.Invoke(record);
+        ShareIncident(record);
     }
 
     void SearchLastObservation()
@@ -821,6 +854,11 @@ public class NPCController : MonoBehaviour, IHear
 
     void FinishInvestigation()
     {
+        if (IsCoordinatedResponder)
+        {
+            searchCoordinator.CompleteLocalSearch(this);
+            return;
+        }
         var outcome = CurrentInvestigationOutcome == InvestigationOutcome.None
             ? InvestigationOutcome.Unresolved : CurrentInvestigationOutcome;
         LastInvestigationOutcome = CurrentInvestigationOutcome = outcome;
@@ -856,7 +894,8 @@ public class NPCController : MonoBehaviour, IHear
         foreach (var entry in observedBodies)
             if (entry.Key == null) staleBodyReferences.Add(entry.Key);
         foreach (var stale in staleBodyReferences) observedBodies.Remove(stale);
-        if (bodyViewDistance <= 0f || bodyViewAngle <= 0f)
+        float viewDistance = bodyViewDistance * (IsHeightenedPatrol ? heightenedViewMultiplier : 1f);
+        if (viewDistance <= 0f || bodyViewAngle <= 0f)
             return;
         Vector3 eye = perceptionOrigin != null ? perceptionOrigin.position :
             (cachedHead != null ? cachedHead.position :
@@ -867,10 +906,12 @@ public class NPCController : MonoBehaviour, IHear
             if (body == null || body == this || !body.isDead || !body.gameObject.activeInHierarchy || body.IsBodyHidden)
                 continue;
             Vector3 observedPosition = body.transform.position;
+            bool visibleCarrier = body.Carrier != null && detectPlayer && target == body.Carrier.transform;
+            bool newCarrier = visibleCarrier && !observedBodyCarriers.Contains(body.GetInstanceID());
             // Repeated views of the same stationary body do not restart a completed inspection.
             // A later directly observed relocation of >= 2m is new local evidence.
             if (observedBodies.TryGetValue(body, out Vector3 previous) &&
-                (observedPosition - previous).sqrMagnitude < 4f)
+                (observedPosition - previous).sqrMagnitude < 4f && !newCarrier)
                 continue;
             int samples = body.bodySamples != null ? body.bodySamples.Length : 1;
             for (int index = 0; index < samples; index++)
@@ -880,7 +921,7 @@ public class NPCController : MonoBehaviour, IHear
                     body.transform.position + Vector3.up * .15f * Mathf.Abs(body.transform.lossyScale.y);
                 Vector3 delta = sample - eye;
                 float squaredDistance = delta.sqrMagnitude;
-                if (squaredDistance > bodyViewDistance * bodyViewDistance)
+                if (squaredDistance > viewDistance * viewDistance)
                     continue;
                 // Viewing cone is horizontal; low fallen bodies remain visible from standing eyes.
                 Vector3 flatDirection = new Vector3(delta.x, 0f, delta.z);
@@ -894,11 +935,12 @@ public class NPCController : MonoBehaviour, IHear
                 LastDiscoveredBody = body;
                 LastBodyDiscoveryPosition = observedPosition;
                 // Evidence can be recorded without diverting a higher-priority player report.
-                if (!respondingToPlayerAlert)
-                    BeginInvestigation(observedPosition, false, InvestigationOutcome.BodyConfirmed);
-                if (CurrentInvestigationOutcome != InvestigationOutcome.HostileActivityConfirmed)
-                    CurrentInvestigationOutcome = InvestigationOutcome.BodyConfirmed;
                 RecordIncident(GuardEvidence.Body, body.GetInstanceID(), observedPosition);
+                if (newCarrier && !isDead && !IsBeingExecuted && isActiveAndEnabled)
+                {
+                    observedBodyCarriers.Add(body.GetInstanceID());
+                    RecordIncident(GuardEvidence.BodyCarrying, body.GetInstanceID(), observedPosition);
+                }
                 if (isDead || IsBeingExecuted || !isActiveAndEnabled) return;
                 BodyDiscovered?.Invoke(body, observedPosition);
                 return; // One new discovery per scan; safe even if a subscriber changes the registry.
@@ -946,6 +988,8 @@ public class NPCController : MonoBehaviour, IHear
                 TryReturnToRoute(true);
                 behaviourTimer = routeRetryTimer = 0f;
             }
+            else if (IsCoordinatedResponder)
+                FailSearchJob();
             else
                 VisitNextInspectionPoint();
             return;
@@ -972,7 +1016,10 @@ public class NPCController : MonoBehaviour, IHear
             if (returning)
                 TryReturnToRoute();
             else if (!TrySetDestination(movementDestination))
-                VisitNextInspectionPoint();
+            {
+                if (IsCoordinatedResponder) FailSearchJob();
+                else VisitNextInspectionPoint();
+            }
         }
     }
 
@@ -994,6 +1041,7 @@ public class NPCController : MonoBehaviour, IHear
             return false;
 
         IsBeingExecuted = true;
+        ReleaseSearchJob(false, false);
         if (fovMesh != null)
         {
             fovWasActiveBeforeExecution = fovMesh.activeSelf;
@@ -1089,6 +1137,7 @@ public class NPCController : MonoBehaviour, IHear
         if (deathHandled)
             return;
         deathHandled = true;
+        ReleaseSearchJob(false, false);
         respondingToPlayerAlert = false;
         StopAllCoroutines();
         heardSomething = isFiring = isAlerting = isChasing = false;
@@ -1131,5 +1180,123 @@ public class NPCController : MonoBehaviour, IHear
                 damageTexts[Random.Range(0, damageTexts.Length)], damageTextPos, "default");
     }
 
+
+    // Coordinated search hooks share this component and its legacy MonoScript GUID.
+
+    [Header("Heightened Patrol")]
+    [SerializeField, Min(1f)] float heightenedSpeedMultiplier = 1.1f;
+    [SerializeField, Range(.1f, 1f)] float heightenedIdleMultiplier = .5f;
+    [SerializeField, Min(1f)] float heightenedViewMultiplier = 1.2f;
+    float heightenedRemaining;
+    bool investigationPaused;
+    GuardAlertCoordinator searchCoordinator;
+    GuardSearchJob searchJob;
+    public bool IsCoordinatedResponder => searchCoordinator != null;
+    public GuardSearchJob? ActiveSearchJob => IsCoordinatedResponder ? searchJob : (GuardSearchJob?)null;
+    public bool IsHeightenedPatrol => heightenedRemaining > 0f;
+    float EffectivePatrolSpeed => patrolSpeed * (IsHeightenedPatrol ? heightenedSpeedMultiplier : 1f);
+    internal bool InvestigationPaused => investigationPaused;
+    internal float NearbyResponseRadius => nearbyAlertRadius;
+    internal Transform[] SearchInspectionPoints => inspectionPoints;
+    internal bool SearchNavigationAvailable => navMeshAgent != null && navMeshAgent.enabled && navMeshAgent.isOnNavMesh;
+    internal bool CanAcceptSearchJob => !isDead && !IsBeingExecuted && !resumeAfterExecution &&
+        isActiveAndEnabled && !IsInCombat && !detectPlayer && !respondingToPlayerAlert &&
+        !IsCoordinatedResponder && movementPath != null && navMeshAgent != null &&
+        navMeshAgent.enabled && navMeshAgent.isOnNavMesh;
+    internal bool CanAcceptPatrolRevisit => CanAcceptSearchJob && !investigationActive &&
+        (enemyState == EnemyState.Patrol || enemyState == EnemyState.Idle);
+    internal float SearchClearance => navMeshAgent == null ? .5f :
+        (navMeshAgent.radius + navMeshAgent.stoppingDistance) * Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.z));
+
+    internal bool TrySampleSearchDestination(Vector3 position, out Vector3 destination)
+    {
+        destination = default;
+        if (!CanAcceptSearchJob && !(IsCoordinatedResponder && SearchNavigationAvailable &&
+            isActiveAndEnabled && !isDead && !IsBeingExecuted && !IsInCombat && !detectPlayer)) return false;
+        var filter = new NavMeshQueryFilter { agentTypeID = navMeshAgent.agentTypeID, areaMask = navMeshAgent.areaMask };
+        if (!NavMesh.SamplePosition(position, out NavMeshHit hit, destinationSampleRadius, filter) ||
+            !navMeshAgent.CalculatePath(hit.position, movementPath) || movementPath.status != NavMeshPathStatus.PathComplete)
+            return false;
+        destination = hit.position;
+        return true; // CalculatePath does not replace the agent's current patrol path.
+    }
+
+    internal void AcceptSearchJob(GuardAlertCoordinator owner, GuardSearchJob job, Vector3 observedPosition, bool hostile)
+    {
+        searchCoordinator = owner;
+        searchJob = job;
+        respondingToPlayerAlert = hostile;
+        hasAlertedNearbyGuard = true;
+        BeginInvestigation(observedPosition, false, hostile ?
+            InvestigationOutcome.HostileActivityConfirmed : InvestigationOutcome.BodyConfirmed);
+    }
+
+    // Only the coordinator that issued the reservation may release it.
+    internal void EndSearchJob(GuardAlertCoordinator owner, GuardPostSearchBehaviour policy, float heightenedDuration, bool complete, bool deferReturn = false)
+    {
+        if (searchCoordinator != owner) return;
+        searchCoordinator = null;
+        if (complete)
+        {
+            LastInvestigationOutcome = CurrentInvestigationOutcome;
+            heightenedRemaining = policy == GuardPostSearchBehaviour.HeightenedPatrol ? Mathf.Max(0f, heightenedDuration) : 0f;
+        }
+        if (isDead || IsBeingExecuted) return;
+        if (deferReturn)
+        {
+            // Scene teardown may already have destroyed HUD/weapon dependencies.
+            // A surviving guard restores its route on its next ordinary Update.
+            resumeAfterExecution = true;
+            return;
+        }
+        if (isActiveAndEnabled && navMeshAgent != null && navMeshAgent.enabled && navMeshAgent.isOnNavMesh)
+        {
+            Vector3 observed = investigationPosition;
+            var outcome = CurrentInvestigationOutcome;
+            ReturnToPatrol();
+            if (complete) InvestigationCompleted?.Invoke(outcome, observed);
+        }
+        else resumeAfterExecution = true;
+    }
+
+    void ReleaseSearchJob(bool failed, bool returnOnEnable, bool completed = false)
+    {
+        var owner = searchCoordinator;
+        searchCoordinator = null;
+        if (owner != null) owner.Release(this, failed, completed);
+        if (returnOnEnable && !isDead && !IsBeingExecuted) resumeAfterExecution = true;
+    }
+
+    void FailSearchJob()
+    {
+        ReleaseSearchJob(true, false);
+        ReturnToPatrol();
+    }
+
+    void ShareIncident(GuardIncident incident)
+    {
+        if (isDead || IsBeingExecuted || !isActiveAndEnabled) return;
+        var coordinator = GuardAlertCoordinator.For(this);
+        if (coordinator != null && coordinator.isActiveAndEnabled)
+            coordinator.Report(this, incident);
+        else if (incident.Evidence == GuardEvidence.Body && !IsInCombat && !respondingToPlayerAlert)
+            BeginInvestigation(incident.ObservedPosition, false, InvestigationOutcome.BodyConfirmed);
+    }
+
+    // PauseScript calls this before disabling AI/agents, including its camera transition.
+    public void SetInvestigationPaused(bool paused)
+    {
+        investigationPaused = paused;
+        var coordinator = GuardAlertCoordinator.For(this);
+        if (coordinator != null) coordinator.SetPaused(paused);
+    }
+
+    void UpdateHeightenedPatrol()
+    {
+        if (heightenedRemaining <= 0f) return;
+        heightenedRemaining = Mathf.Max(0f, heightenedRemaining - Time.deltaTime);
+        if (enemyState == EnemyState.Patrol || enemyState == EnemyState.ReturningToPatrol)
+            navMeshAgent.speed = EffectivePatrolSpeed;
+    }
 
 }

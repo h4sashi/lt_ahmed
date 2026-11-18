@@ -1,0 +1,83 @@
+EARLIER HUD/CIRCULATION FOLLOW-UP (before hearing delivery reliability fixes).
+See HearingTroubleshooting-validation.txt for the later focused run.
+Shared result paths may now contain newer results; source digests below record
+the earlier tested version.
+
+Body-discovery feedback follow-up — 2026-11-18 (Africa/Lagos)
+Unity 6000.2.6f2, disposable native Editor fixture:
+/private/tmp/lt-ahmed-patrol-investigation-validation
+
+ACTUALLY RUN: all 1,549 checks passed across nine suites.
+Coordination/HUD and objective suites ran with graphics; other suites ran headless.
+The focused HUD/coordination suites were rerun after UI-layer and disabled-coordinator cleanup fixes.
+
+GuardCoordinationValidation.Run: PASS: 74 checks
+  Log: /private/tmp/lt-ahmed-body-feedback-coordination.log
+  Result: /private/tmp/lt-ahmed-guard-coordination-result.txt
+ObjectivePresentationValidation.Run: PASS: 32 checks
+  Log: /private/tmp/lt-ahmed-body-feedback-objective.log
+  Result: /private/tmp/lt-ahmed-objective-result.txt
+PatrolInvestigationValidation.Run: PASS: 32 checks
+  Log: /private/tmp/lt-ahmed-body-feedback-patrol.log
+  Result: /private/tmp/lt-ahmed-patrol-investigation-result.txt
+BodyDiscoveryValidation.Run: PASS: 35 checks
+  Log: /private/tmp/lt-ahmed-body-feedback-body.log
+  Result: /private/tmp/lt-ahmed-body-discovery-result.txt
+NearbyGuardAlertValidation.Run: PASS: 26 checks
+  Log: /private/tmp/lt-ahmed-body-feedback-nearby.log
+  Result: /private/tmp/lt-ahmed-nearby-alert-result.txt
+EvidenceConcealmentValidation.Run: PASS: 88 checks
+  Log: /private/tmp/lt-ahmed-body-feedback-concealment.log
+  Result: /private/tmp/lt-ahmed-evidence-concealment-result.txt
+BodyCarryValidation.Run: PASS: 74 checks
+  Log: /private/tmp/lt-ahmed-body-feedback-carry.log
+  Result: /private/tmp/lt-ahmed-carry-result.txt
+NpcScriptImportValidation.Run: PASS: 8 import and prefab checks
+  Log: /private/tmp/lt-ahmed-body-feedback-serialization.log
+  Result: /private/tmp/lt-ahmed-npc-import-result.txt
+TakedownValidation.Run: PASS: 1180 checks
+  Log: /private/tmp/lt-ahmed-body-feedback-takedown.log
+  Result: /private/tmp/lt-ahmed-takedown-result.txt
+
+Source comparison: SHA-256 workspace == tested fixture for the files below.
+MATCH b5b1b2c704c42886a58eab6f546866ed6a13250d61d1cf4f484b6bc8ac55d0fc  Assets/Scripts/NPCcontroller.cs
+MATCH 9d4c53ed844a9e85ec9bf497ed952e90e36b424aaaaed9e79eec4e25950ab047  Assets/Scripts/GuardAlertCoordinator.cs
+MATCH fcb800b1714f601fc46c762215a120df06633ff00e2d3ff41f5963f97951f2bd  Assets/Scripts/GuardAlertPresentation.cs
+MATCH a257cfe36a76ec76163bb014d13bff418ceb100f06fc969ce52463a01115730a  Assets/Scripts/ObjectivePresentation.cs
+MATCH 491b429dd7a80055b7513ee3315b13a0ad5cba83c258c238135a92896e4270c2  Assets/Scripts/PauseScript.cs
+MATCH 7e0bb5a3c854ffa176ed2c788f208aded6ecb6f64a36c7078db20beec6704c55  Assets/Scripts/PlayerScript.cs
+MATCH 383568e6c7e341beffe149dd39c05ac7c8cbc76b8af94dd8f0f7f9dd99089dd0  Assets/Scripts/BodyCarry.cs
+MATCH c520cb894be9dc2484481fb60689eb0535064cdd2442ce7453e1291bc05cb003  Assets/Scripts/BodyHidingSpot.cs
+MATCH 1b94f66ba92cd6749f2b8041c188d2406febbe74ff205395b6bd844d6089e82e  Assets/Scripts/GuardIncident.cs
+MATCH cbd8e3cdbab6ab26a8bb1d71ab1aefa31103dbf19782feb980df12a4624da9af  Assets/Scripts/TriggerSound.cs
+MATCH f686f17dc3dc59a0c3c56dd6df40ccb50c2d7f617e93b2d7640551d78c7da9d1  Assets/Scripts/Waypoint.cs
+MATCH 3efedd87ab09076d55274cc11d9873e2887d5aace55a4be4db6a1c2e5dc21dee  Assets/GamePlay/AI Hearing/Sound.cs
+MATCH 2a41357c76ca647a45194c0cc685f57b64c8b8ee989d6cee0d15a0449f334a82  Assets/GamePlay/AI Hearing/Sounds.cs
+MATCH 2c7c6bbbf3a0bc576879837e8ba106f1ea2fd0fb8398e61938bdf95a62125ac3  Assets/FOV/Scripts/FieldOfView.cs
+MATCH 29217a42d8ab48ba99f157789c3af17676d0f1ad4551dbd816ea6b0cd07ab29a  Assets/Editor/GuardAlertCoordinatorEditor.cs
+MATCH a91a68cb152788e4ee43bd3d29579c10cc9c987fb2fe7520c1c52d823b36455a  Tools/GuardCoordinationValidation.cs
+MATCH a041ff9494fa18b3fac3693f4ee1a25521442da3963e141e47e008112b05ee73  Tools/ObjectivePresentationValidation.cs
+MATCH dd5d90c33d7569b8426c7c8eed2dd8c6d2dd1321efa79c93331d0d4dae217f98  Tools/PatrolInvestigationValidation.cs
+MATCH 643d745907a02a154ed9984ad71b1dff286396fb044c58b92aa7381ac35a62c0  Tools/BodyDiscoveryValidation.cs
+MATCH 0afa057abf32d5102653b03ea5fc36fb841622ad33471240f9f1bd47e196e10c  Tools/NearbyGuardAlertValidation.cs
+MATCH ff8121674f42bc289f4b2da3786d298206e182f3205296e50a08587ffc6c4f28  Tools/EvidenceConcealmentValidation.cs
+MATCH 573bd4185151a3f137fb975c10f05a1710780e0834e2f1161588676f60271cce  Tools/BodyCarryValidation.cs
+MATCH 61eb0a21ce98a132014c1ab42ee3e73fd39df6f05b052876aabf769ac6500b6f  Tools/NpcScriptImportValidation.cs
+MATCH 3827fc20d79d2c54732a976f1b2bbd372e452b358573f76ef13d46b9396a8c7e  Tools/TakedownValidation.cs
+
+Original NPC MonoScript metadata is byte-identical to HEAD.
+Original GUID: 74efb3079a38648ddbbf8b9ab053da22.
+Provisioning Python syntax and scoped git diff --check passed.
+
+Rendered and inspected: /private/tmp/lt-ahmed-body-found-hud.png
+Copied preview: Docs/BodyFoundHUD.png (real imported HUD art in isolated fixture).
+The final HUD preview and text bounds/input/layer assertions passed.
+Static scan: 29 scene sources reference the existing ObjectivePresentation presenter.
+
+NOT RUN: full game build, interactive authored-level playthroughs, or phone/device profiling.
+Setup, tuning, scene-dependent checks: Docs/BodyDiscoveryFeedback.md.
+Existing LocalInvestigation remains a finite authored route; 30 s is its maximum.
+Periodic return visits occur during Nearby/Wider body searches, not indefinitely afterward.
+Designer-authored durations retain their serialized values; automatic defaults use 30 s.
+No networked AI was present in the inspected gameplay implementation; no authority changes added.
+An earlier integration baseline had an intermittent cinematic assertion; its historical report remains in Docs/GuardCoordination-validation.txt. This follow-up takedown run passed all 1,180 checks.

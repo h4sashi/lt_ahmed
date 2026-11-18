@@ -89,10 +89,16 @@ public static class BodyDiscoveryValidation
     }
     static IEnumerator Setup(bool perception = true)
     {
+        foreach (var coordinator in Object.FindObjectsByType<GuardAlertCoordinator>(FindObjectsSortMode.None))
+            Object.DestroyImmediate(coordinator.gameObject);
         foreach (var extra in extras) if (extra != null) Object.DestroyImmediate(extra);
         extras.Clear(); Fixture("Cleanup"); Fixture("Setup", true, true, false);
         guard = Field<NPCController>("enemy"); agent = guard.GetComponent<NavMeshAgent>(); player = Field<PlayerScript>("player");
         yield return null;
+        var policy = GuardAlertCoordinator.For(guard);
+        Set(policy, "escalation", GuardEscalation.LocalInvestigation);
+        Set(policy, "postSearchBehaviour", GuardPostSearchBehaviour.NormalPatrol);
+        Set(policy, "searchDuration", 30f);
         player.enabled = false;
         Time.timeScale = 2;
         Set(guard, "reactionDuration", 1.25f);
@@ -144,6 +150,19 @@ public static class BodyDiscoveryValidation
         Check(pickup > 0f && Mathf.Abs(pickup - length / speed) < .001f, "Pickup estimate reads the actual imported clip and existing playback rate");
         results.Add($"MEASURED PICKUP: {length:F3}s / {speed:F2}x = {pickup:F3}s");
         MeasureSavedLayout(pickup);
+
+        yield return Setup();agent.isStopped=true;guard.transform.rotation=Quaternion.identity;
+        Set(guard,"perceptionOrigin",null);
+        var head=guard.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head);
+        var lowBody=Body(new Vector3(0,0,5));
+        Check(head!=null&&head.position.y>lowBody.transform.position.y+.5f,
+            "An unassigned perception origin falls back to a real humanoid head above the fallen body");
+        Scan();
+        Check(guard.LastDiscoveredBody==lowBody&&Mathf.Abs(agent.destination.y-lowBody.transform.position.y)<.5f,
+            "A downward head-to-body sightline discovers the body while navigation targets its ground position");
+        yield return Until(()=>guard.enemyState==EnemyState.Inspecting);
+        Check(Vector3.Distance(guard.transform.position,lowBody.transform.position)<1f,
+            "The guard physically approaches the fallen body without moving toward the head-height sight origin");
 
         yield return Setup(); agent.isStopped = true; guard.transform.rotation = Quaternion.identity;
         var corpse = Body(new Vector3(0, 0, 5));

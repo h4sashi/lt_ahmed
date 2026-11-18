@@ -90,11 +90,17 @@ public static class PatrolInvestigationValidation
     }
     static IEnumerator Setup(bool stationary = false)
     {
+        foreach (var coordinator in Object.FindObjectsByType<GuardAlertCoordinator>(FindObjectsSortMode.None))
+            Object.DestroyImmediate(coordinator.gameObject);
         Fixture("Cleanup");
         Fixture("Setup", true, true, stationary);
         guard = Field<NPCController>("enemy"); agent = guard.GetComponent<NavMeshAgent>();
         player = Field<PlayerScript>("player");
         yield return null;
+        var policy = GuardAlertCoordinator.For(guard);
+        Set(policy, "escalation", GuardEscalation.LocalInvestigation);
+        Set(policy, "postSearchBehaviour", GuardPostSearchBehaviour.NormalPatrol);
+        Set(policy, "searchDuration", 30f);
         player.enabled = false;
         Set(guard, "reactionDuration", 0f); // Prior flow regression; new perception/timing have a separate suite.
         Set(guard, "bodyViewDistance", 0f);

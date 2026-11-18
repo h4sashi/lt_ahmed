@@ -84,10 +84,18 @@ public static class NearbyGuardAlertValidation
     }
     static IEnumerator Setup()
     {
+        foreach (var coordinator in Object.FindObjectsByType<GuardAlertCoordinator>(FindObjectsSortMode.None))
+            Object.DestroyImmediate(coordinator.gameObject);
         foreach (var go in extras) if (go != null) Object.DestroyImmediate(go);
         extras.Clear(); Fixture("Cleanup"); Fixture("Setup", true, true, false);
         source = Field<NPCController>("enemy"); player = Field<PlayerScript>("player");
         yield return null;
+        var policy = GuardAlertCoordinator.For(source);
+        Set(policy, "escalation", GuardEscalation.NearbyResponse);
+        Set(policy, "postSearchBehaviour", GuardPostSearchBehaviour.NormalPatrol);
+        Set(policy, "searchDuration", 30f);
+        Set(policy, "maxResponders", 1); Set(policy, "maxRespondersPerIncident", 1);
+        Set(policy, "searchDuration", 5f);
         player.enabled = false;
         Set(source, "bodyViewDistance", 0f); Set(source, "nearbyAlertRadius", 10f);
         Set(source, "nextTimeToFire", Time.time + 1000);

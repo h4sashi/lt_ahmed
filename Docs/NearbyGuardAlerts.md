@@ -1,5 +1,9 @@
 # Nearest-guard assistance after a player sighting
 
+Current coordinated escalation extends this original behaviour. See
+[GuardCoordination.md](GuardCoordination.md) for setup, defaults and current
+verification; the descriptions and results below record the earlier local phase.
+
 `NPCcontroller.cs` now lets a guard with a confirmed, current player sighting
 recruit **one nearest available guard** within a configurable distance. Ordinary
 sightings still use the existing alert countdown; visible hostile actions bypass

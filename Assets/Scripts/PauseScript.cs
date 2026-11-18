@@ -58,6 +58,7 @@ public class PauseScript : MonoBehaviour
 
     IEnumerator StartPause(float t)
     {
+        GuardAlertCoordinator.SetScenePaused(gameObject.scene, true);
         PlayerScript playerScript = FindObjectOfType<PlayerScript>();
         playerScript.SetCombatPaused(true);
         playerScript.enabled = false;
@@ -72,6 +73,7 @@ public class PauseScript : MonoBehaviour
 
         foreach (var enemy in Enemies)
         {
+            enemy.GetComponent<NPCController>().SetInvestigationPaused(true);
             enemy.GetComponent<NavMeshAgent>().enabled = false;
             enemy.GetComponent<NPCController>().enabled = false;
             enemy.GetComponent<TriggerSound>().enabled = false;
@@ -86,6 +88,7 @@ public class PauseScript : MonoBehaviour
     IEnumerator ResumePause(float t)
     {
         Time.timeScale = 1f;
+        GuardAlertCoordinator.SetScenePaused(gameObject.scene, false);
 
         PlayerScript playerScript = FindObjectOfType<PlayerScript>();
         playerScript.enabled = true;
@@ -103,6 +106,7 @@ public class PauseScript : MonoBehaviour
         {
             enemy.GetComponent<NavMeshAgent>().enabled = true;
             enemy.GetComponent<NPCController>().enabled = true;
+            enemy.GetComponent<NPCController>().SetInvestigationPaused(false);
             enemy.GetComponent<TriggerSound>().enabled = true;
         }
 

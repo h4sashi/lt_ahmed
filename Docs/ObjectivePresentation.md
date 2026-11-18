@@ -49,3 +49,8 @@ input passthrough, reveal, pause, complete fade-out, staying hidden between
 objectives, immediate and single-fire gameplay events, handoff after mission
 deactivation, inactive HUD delivery, stale
 completion calls, reduced motion, rich text, and the older HUD fallback.
+
+Body discoveries now use an independent incident notice below this panel, reusing
+the same imported HUD artwork and fonts. It leaves mission text untouched and
+passes pointer input through. See `Docs/GuardCoordination.md` for its body-found,
+search countdown and post-search guidance states.

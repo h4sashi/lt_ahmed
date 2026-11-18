@@ -1,5 +1,9 @@
 # Death hearing and interruptible patrols
 
+Current coordinated escalation extends this original behaviour. See
+[GuardCoordination.md](GuardCoordination.md) for setup, defaults and current
+verification; the descriptions and results below record the earlier local phase.
+
 This documents the first pass. The current extension and updated settings are in
 [BodyDiscovery.md](BodyDiscovery.md); it adds reaction timing, local body perception
 and optional inspection points while retaining this patrol-resumption behavior.

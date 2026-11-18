@@ -1,0 +1,51 @@
+Hearing reliability and perception-origin follow-up — 2026-11-18 (Africa/Lagos)
+Unity 6000.2.6f2, disposable native fixture:
+/private/tmp/lt-ahmed-patrol-investigation-validation
+
+ACTUALLY REPRODUCED before the fix:
+An already-playing victim AudioSource prevented any nearby guard death notification.
+Baseline focused suite stopped after one fixture check and failed the next hearing assertion.
+Baseline log: /private/tmp/lt-ahmed-hearing-before.log
+
+ACTUALLY RUN after the fix:
+Total: 156 focused checks passed.
+GuardCoordinationValidation.RunHearing: PASS: 13 checks (graphics-enabled native process)
+  Log: /private/tmp/lt-ahmed-hearing-after.log
+  Result: /private/tmp/lt-ahmed-hearing-regression-result.txt
+BodyDiscoveryValidation.Run: PASS: 38 checks (native -nographics)
+  Log: /private/tmp/lt-ahmed-hearing-body-discovery.log
+  Result: /private/tmp/lt-ahmed-body-discovery-result.txt
+PatrolInvestigationValidation.Run: PASS: 32 checks (native -nographics)
+  Log: /private/tmp/lt-ahmed-hearing-patrol-investigation.log
+  Result: /private/tmp/lt-ahmed-patrol-investigation-result.txt
+GuardCoordinationValidation.Run: PASS: 73 checks (native -nographics)
+  Log: /private/tmp/lt-ahmed-hearing-guard-coordination.log
+  Result: /private/tmp/lt-ahmed-guard-coordination-result.txt
+
+The full coordinator suite omits its rendered-preview check in -nographics mode.
+The empty-origin real-head/low-body sightline and physical ground-approach assertions passed.
+
+Final source comparisons (workspace SHA-256 == tested fixture):
+MATCH 9be9bde95dd8fa459186cfd2b22f573ab4cd12bbc8f4b31e653dcc0d82fb0bee  Assets/Scripts/NPCcontroller.cs
+MATCH d7bdac7d37c1b9f27d8cdefd27ffa9f74a19c16c0b0b30cd5104076aa98a9a07  Assets/Scripts/TriggerSound.cs
+MATCH 9d4c53ed844a9e85ec9bf497ed952e90e36b424aaaaed9e79eec4e25950ab047  Assets/Scripts/GuardAlertCoordinator.cs
+MATCH fcb800b1714f601fc46c762215a120df06633ff00e2d3ff41f5963f97951f2bd  Assets/Scripts/GuardAlertPresentation.cs
+MATCH a257cfe36a76ec76163bb014d13bff418ceb100f06fc969ce52463a01115730a  Assets/Scripts/ObjectivePresentation.cs
+MATCH 7e0bb5a3c854ffa176ed2c788f208aded6ecb6f64a36c7078db20beec6704c55  Assets/Scripts/PlayerScript.cs
+MATCH 491b429dd7a80055b7513ee3315b13a0ad5cba83c258c238135a92896e4270c2  Assets/Scripts/PauseScript.cs
+MATCH 3efedd87ab09076d55274cc11d9873e2887d5aace55a4be4db6a1c2e5dc21dee  Assets/GamePlay/AI Hearing/Sound.cs
+MATCH 706ae4426ac2e8196dd42739cb2057590557ea047a5d84a53e3c90bf8248b789  Assets/GamePlay/AI Hearing/Sounds.cs
+MATCH 22318dd3bfc7bc218946bf658a4b26007f92b96fc651ae21c8749160f8f7eddf  Tools/GuardCoordinationValidation.cs
+MATCH b14d6e3f8076f1048951877f28529c41bb6eff407cf224bb1227c4ba1d40a745  Tools/BodyDiscoveryValidation.cs
+MATCH dd5d90c33d7569b8426c7c8eed2dd8c6d2dd1321efa79c93331d0d4dae217f98  Tools/PatrolInvestigationValidation.cs
+MATCH ce5a0a064fda6df8241f8cd6004f36dd72a5c44e92b534b2825f60e9ad998945  Assets/Editor/GuardHearingDiagnostics.cs
+
+Original NPC and TriggerSound MonoScript metadata unchanged from HEAD.
+Serialized source/range/type and existing NPC Inspector references were not renamed.
+No scene, prefab, hearing-radius or network-authority edits in this follow-up.
+Scoped git diff --check and provisioning Python syntax checks passed.
+
+NOT RUN for this follow-up: authored-level interactive reproduction, full game build, phone profiling.
+The exact first-kill failure in the user encounter is not conclusively identified.
+Read-only live diagnosis: Tools > Stealth > Report Hearing State (Play Mode).
+Setup, explanation and interpretation: Docs/HearingTroubleshooting.md.

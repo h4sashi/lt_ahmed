@@ -71,6 +71,16 @@ public class Collectible : MonoBehaviour
             {
                 var go = Instantiate(floatingText, transform.position, Quaternion.identity);
                 go.GetComponent<TextMesh>().text = "+" + cashAmount.ToString();
+                if(CurrencyManager.Instance == null)
+                {
+                    Debug.LogError("CurrencyManager instance is null. Make sure the CurrencyManager script is attached to a GameObject in the scene.");
+                    this.gameObject.SetActive(false); // Disable the collectible to prevent further interactions
+                    return;
+                }else
+                {
+                    Debug.Log("CurrencyManager instance is not null.");
+                      CurrencyManager.Instance.AddCurrency(cashAmount);
+                }
                 CurrencyManager.Instance.AddCurrency(cashAmount);
                 FindObjectOfType<GameManager>().totalCash += cashAmount;
 
