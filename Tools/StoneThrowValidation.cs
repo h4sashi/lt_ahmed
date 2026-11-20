@@ -71,12 +71,34 @@ public static class StoneThrowValidation
         float end = Time.time + timeout;
         while (!condition()) { if (Time.time > end) throw new Exception("Condition timed out"); yield return null; }
     }
+    static IEnumerator VerifyNoiseWait(float duration)
+    {
+        yield return Until(() => enemy.enemyState == EnemyState.Inspecting);
+        var nav = enemy.GetComponent<NavMeshAgent>();
+        float arrived = Time.time - Get<float>(enemy, "behaviourTimer");
+        Vector3 position = enemy.transform.position;
+        while (enemy.enemyState == EnemyState.Inspecting)
+        {
+            if (!nav.isStopped || Vector3.Distance(position, enemy.transform.position) > .05f)
+                throw new Exception("Enemy moved away while waiting at the stone noise");
+            if (Time.time - arrived > duration + .3f)
+                throw new Exception("Enemy exceeded configured noise wait");
+            yield return null;
+        }
+        Check(Time.time - arrived >= duration && Time.time - arrived < duration + .3f,
+            "Enemy waits " + duration + " seconds starting on arrival at the noise");
+        Check(enemy.enemyState == EnemyState.ReturningToPatrol || enemy.enemyState == EnemyState.Patrol || enemy.enemyState == EnemyState.Idle,
+            "Enemy returns directly to patrol after the configured wait");
+    }
     static IEnumerator Tests()
     {
         Fixture("SetupNavigation"); Fixture("Setup", true, false, false);
         player = Field<PlayerScript>("player"); enemy = Field<NPCController>("enemy"); stones = player.Stones;
         player.enableClickToMove = false;
         Set(enemy, "bodyViewDistance", 0f); Set(enemy, "reactionDuration", .05f);
+        Set(enemy, "inspectionDuration", .1f); // Stone setting must override the enemy's own timing.
+        Set(enemy, "unresolvedSuspicionBehaviour", UnresolvedSuspicionBehaviour.WaitThenReturnToPatrol);
+        Set(enemy, "unresolvedWaitDuration", 5f);
         var ground = GameObject.CreatePrimitive(PrimitiveType.Cube); ground.name = "Stone floor";
         ground.transform.position = new Vector3(0, -.1f, 0); ground.transform.localScale = new Vector3(50, .2f, 50);
         var light = new GameObject("Sun", typeof(Light));
@@ -101,6 +123,12 @@ public static class StoneThrowValidation
         var graph = AssetDatabase.LoadAssetAtPath<AnimatorController>("Assets/Animation/playerAnim.controller");
         var state = graph.layers[0].stateMachine.states.Single(child => child.state.name == "Stone Throw").state;
         Check(state.motion is AnimationClip clip && !clip.isLooping, "Saved Stone Throw state references the non-looping imported clip");
+        var throwClip = (AnimationClip)state.motion;
+        Check(AssetDatabase.GetAssetPath(throwClip) == "Assets/Model/Ahmed New Models/grenade.fbx" &&
+            throwClip.name == "Armature|grenade_throw_far" && throwClip.humanMotion && Mathf.Abs(throwClip.length - 1.5f) < .02f,
+            "Stone Throw uses the 1.5-second humanoid grenade far throw, excluding preparation and holding takes");
+        var throwAvatar = AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(throwClip)).OfType<Avatar>().Single();
+        Check(throwAvatar.isValid && throwAvatar.isHuman, "Grenade source avatar supports humanoid retargeting");
         Debug.Log("Stone clip length: " + ((AnimationClip)state.motion).length);
         var ui = control.GetComponent<StoneThrowButton>();
         Check(ui != null && control.GetComponent<Button>().IsInteractable(), "Existing StoneBtn is automatically wired and enabled");
@@ -141,11 +169,27 @@ public static class StoneThrowValidation
         camera.transform.rotation = Quaternion.Euler(40, 0, 0);
         Check(stones.BeginAim(), "Aim can restart after cancellation"); stones.SetAim(Vector2.up * .5f);
         Vector3 expected = stones.LandingPosition;
+        var extraInspection = new GameObject("Optional local inspection point");
+        extraInspection.transform.position = expected + Vector3.right * 2f;
+        Set(enemy, "inspectionPoints", new[] { extraInspection.transform });
         int events = enemy.HearingEventsReceived;
         Check(stones.Release() && stones.IsThrowing, "Release starts the imported throwing animation");
+        Vector3 throwPosition = player.transform.position;
+        Quaternion throwRotation = player.transform.rotation;
         Check(enemy.HearingEventsReceived == events && Object.FindObjectsByType<StoneFlight>(FindObjectsSortMode.None).Length == 0, "Press and animation windup emit no distraction sound");
         yield return Wait(.2f);
         Check(player.CharacterAnimator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Stone Throw"), "The selected character actually plays Stone Throw");
+        Check(Object.FindObjectsByType<StoneFlight>(FindObjectsSortMode.None).Length == 0,
+            "The stone remains held during the grenade animation windup");
+        yield return Until(() => Object.FindObjectsByType<StoneFlight>(FindObjectsSortMode.None).Length > 0);
+        float releasedAt = player.CharacterAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime;
+        Check(releasedAt >= .27f && releasedAt < .37f,
+            "The stone launches during the forward arm swing around frame 12 of 45");
+        Check(Object.FindObjectsByType<StoneFlight>(FindObjectsSortMode.None).Length == 1,
+            "The grenade throw launches exactly one stone");
+        Check(Vector3.Distance(player.transform.position, throwPosition) < .02f &&
+            Quaternion.Angle(player.transform.rotation, throwRotation) < .1f,
+            "The grenade throw preserves the player's aimed position and facing");
         yield return Until(() => enemy.HearingEventsReceived > events);
         Check(Vector3.Distance(enemy.LastReceivedSoundPosition, expected) < .15f, "Stone impact matches the preview landing position");
         Check(enemy.HearingEventsReceived == events + 1, "One landing delivers exactly one hearing event despite child hitboxes");
@@ -159,6 +203,7 @@ public static class StoneThrowValidation
         Check(enemy.LastHearingResponse == "Keeping direct player/combat response" && nav.destination == previousDestination,
             "Confirmed player detection takes priority over a stone distraction");
         Set(enemy, "detectPlayer", false);
+        yield return VerifyNoiseWait(2.5f);
         yield return Until(() => !stones.IsThrowing);
         Check(player.CanAcceptGameplayInput, "Throw completion restores gameplay movement");
         Check(player.CharacterAnimator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Idle") || player.CharacterAnimator.IsInTransition(0), "Throw completion returns to locomotion");
@@ -198,6 +243,14 @@ public static class StoneThrowValidation
         yield return Until(() => !stones.IsThrowing);
         Object.DestroyImmediate(wall);
         yield return Wait(.2f);
+        Set(stones, "enemyWaitDuration", .65f);
+        Check(stones.BeginAim(), "Aim starts with a custom enemy wait duration"); stones.SetAim(Vector2.up * .3f);
+        events = enemy.HearingEventsReceived;
+        stones.Release();
+        yield return Until(() => enemy.HearingEventsReceived > events);
+        yield return VerifyNoiseWait(.65f);
+        yield return Until(() => !stones.IsThrowing);
+        yield return Wait(.2f);
         Check(stones.BeginAim(), "Fresh aim available after obstruction throw"); stones.SetAim(Vector2.up);
         player.enabled = false;
         Check(!stones.BlocksMovement, "Disabling the player cancels aim immediately"); player.enabled = true;
@@ -210,6 +263,16 @@ public static class StoneThrowValidation
         Check(enemy.HearingEventsReceived == events && Object.FindObjectsByType<StoneFlight>(FindObjectsSortMode.None).All(stone => Get<bool>(stone, "landed")),
             "Geometry entering the release point during windup prevents a phantom projectile and sound");
         Object.DestroyImmediate(closeBlocker);
+        Set(enemy, "inspectionPoints", new Transform[0]);
+        Set(enemy, "unresolvedSuspicionBehaviour", UnresolvedSuspicionBehaviour.ReturnToPatrol);
+        Set(enemy, "inspectionDuration", .5f);
+        enemy.RespondToSound(new Sound(new Vector3(3, 0, 3), 14, Sound.SoundType.Interesting));
+        yield return VerifyNoiseWait(.5f);
+        Check(enemy.LastInvestigationOutcome == InvestigationOutcome.Unresolved,
+            "Ordinary noises restore the enemy's own inspection duration after a stone");
+        enemy.RespondToSound(new Sound(new Vector3(2, 0, 3), 14, Sound.SoundType.Interesting, inspectionDuration: 0f));
+        yield return VerifyNoiseWait(0f);
+        Object.DestroyImmediate(extraInspection);
         foreach (var stone in Object.FindObjectsByType<StoneFlight>(FindObjectsSortMode.None)) Object.DestroyImmediate(stone.gameObject);
         Object.DestroyImmediate(distant.gameObject);
         Object.DestroyImmediate(ground); Object.DestroyImmediate(light); Object.DestroyImmediate(camera); Object.DestroyImmediate(canvas); Object.DestroyImmediate(eventSystem);

@@ -72,6 +72,7 @@ public class PlayerScript : MonoBehaviour
     Coroutine followRoutine;
     Coroutine attackRoutine;
     TakedownSilhouettes takedownSilhouettes;
+    TakedownUI takedownUI;
     NPCController activeEnemy;
     Animator victimAnimator;
     bool playingTakedown;
@@ -752,6 +753,7 @@ public class PlayerScript : MonoBehaviour
         activeEnemy = enemy;
         IsAttacking = true;
         takedownSilhouettes = new TakedownSilhouettes();
+        takedownUI = new TakedownUI(this);
         playingTakedown = useTakedown;
         agent.ResetPath();
         agent.isStopped = true;
@@ -840,6 +842,7 @@ public class PlayerScript : MonoBehaviour
 
     void LateUpdate()
     {
+        takedownUI?.Refresh();
         if (playingTakedown && victimAnimator != null)
         {
             SynchronizeTakedownSpeed();
@@ -933,6 +936,8 @@ public class PlayerScript : MonoBehaviour
 
     void RestoreAttackSettings()
     {
+        takedownUI?.Dispose();
+        takedownUI = null;
         takedownSilhouettes?.Dispose();
         takedownSilhouettes = null;
         if (takedownCamera != null)

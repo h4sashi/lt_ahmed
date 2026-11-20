@@ -37,7 +37,18 @@ public static class PairedTakedownAlignmentSetup
     }
 
     [MenuItem("Tools/Combat/Calibrate Takedowns For Character Roster")]
-    public static void Build() => Calibrate(new[] {"Ahmed", "Dial", "Lowtide", "Rook", "Switch", "Yaaz", "Kenji", "Papyrus", "Octane", "Taji", "Kairo", "Insurgent"}, false);
+    public static void Build()
+    {
+        Calibrate(new[] {"Ahmed", "Dial", "Lowtide", "Rook", "Switch", "Yaaz", "Kenji", "Papyrus", "Octane", "Taji", "Kairo", "Insurgent"}, false);
+        EnsureEnemyModels();
+    }
+
+    public static void EnsureEnemyModels()
+    {
+        var catalog = AssetDatabase.LoadAssetAtPath<EnemyModelCatalog>("Assets/Resources/EnemyModels.asset");
+        if (catalog == null || catalog.models.Length == 0) return;
+        Calibrate(catalog.models.Where(entry => entry.model != null).Select(entry => "Enemy:" + entry.model.name).ToArray(), true);
+    }
 
     public static void EnsureCharacter(string model)
     {
@@ -56,8 +67,10 @@ public static class PairedTakedownAlignmentSetup
         var poses = new List<PairedTakedownAlignment.Pose>();
         foreach (string model in models)
         {
-            bool attacker = model != "Insurgent";
-            string path = attacker ? "Assets/Prefabs/PlayableCharacters/" + model + ".prefab" : "Assets/Prefabs/Terrorist.prefab";
+            bool enemyModel = model.StartsWith("Enemy:", StringComparison.Ordinal);
+            bool attacker = model != "Insurgent" && !enemyModel;
+            string path = enemyModel ? "Assets/Prefabs/EnemyModels/" + model.Substring(6) + ".prefab" :
+                attacker ? "Assets/Prefabs/PlayableCharacters/" + model + ".prefab" : "Assets/Prefabs/Terrorist.prefab";
             var instance = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
             try
             {

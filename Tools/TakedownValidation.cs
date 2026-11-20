@@ -71,6 +71,97 @@ public static class TakedownValidation
         routine = CameraRegressions();
     }
 
+    public static void RunWeaponDrop()
+    {
+        Run();
+        routine = WeaponDropTests();
+    }
+
+    static Transform EquipTestRifle()
+    {
+        var gun = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        objects.Add(gun); gun.name = "Execution test rifle"; gun.layer = 8;
+        gun.transform.SetParent(enemy.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.RightHand), false);
+        gun.transform.localPosition = new Vector3(.04f, .08f, .1f);
+        gun.transform.localRotation = Quaternion.Euler(0, 30, 15);
+        gun.transform.localScale = new Vector3(.12f, .15f, .75f);
+        gun.GetComponent<Collider>().enabled = false;
+        var muzzle = new GameObject("Origin"); muzzle.transform.SetParent(gun.transform, false); muzzle.layer = 9;
+        var flash = muzzle.AddComponent<ParticleSystem>();
+        var weapon = enemy.GetComponent<Weapon>(); weapon.origin = muzzle.transform;
+        weapon.muzzleFlash = new[] { flash }; flash.Play(); weapon.isFiring = true;
+        return gun.transform;
+    }
+
+    static IEnumerator WeaponDropTests()
+    {
+        ValidateSilhouetteScopes();
+        SetupNavigation();
+        var floor = GameObject.CreatePrimitive(PrimitiveType.Cube); objects.Add(floor);
+        floor.transform.position = new Vector3(0, -.1f, 0); floor.transform.localScale = new Vector3(50, .2f, 50);
+        foreach (bool paired in new[] { true, false })
+        {
+            Setup(paired); Set(player, "enableTakedownCamera", false);
+            player.transform.localScale = enemy.transform.localScale = Vector3.one * 1.8f;
+            yield return null; yield return null;
+            var gun = EquipTestRifle();
+            Vector3 beforeDrop = gun.position, beforeScale = gun.lossyScale;
+            StartAttack();
+            var drop = gun.GetComponentInParent<Rigidbody>();
+            Check(player.IsAttacking && enemy.IsBeingExecuted && drop != null && !gun.IsChildOf(enemy.transform),
+                "Execution immediately detaches the rifle into an independent physics prop (paired=" + paired + ")");
+            Check(Vector3.Distance(gun.position, beforeDrop) < .001f && Vector3.Distance(gun.lossyScale, beforeScale) < .001f,
+                "Detaching the scaled rifle preserves its world position and size");
+            Check(drop.useGravity && drop.GetComponent<BoxCollider>().enabled && gun.gameObject.layer == 0 &&
+                !enemy.GetComponent<Weapon>().isFiring && !enemy.GetComponent<Weapon>().muzzleFlash[0].isPlaying,
+                "Dropped rifle has gravity and collision, stops muzzle effects and leaves the enemy silhouette layer");
+            enemy.GetComponent<Weapon>().Shoot(null); enemy.GetComponent<Weapon>().AlignWithEnemy(null);
+            Check(!enemy.TryBeginExecution() && gun.GetComponentInParent<Rigidbody>() == drop,
+                "Dropped weapons cannot fire or aim, and duplicate execution cannot create another prop");
+            Time.timeScale = 0f; Vector3 paused = drop.position;
+            double resumeAt = EditorApplication.timeSinceStartup + .15;
+            while (EditorApplication.timeSinceStartup < resumeAt) yield return null;
+            Check(Vector3.Distance(drop.position, paused) < .001f, "Pause freezes the falling rifle");
+            Time.timeScale = 4f;
+            var wait = UntilComplete(); while (wait.MoveNext()) yield return null;
+            float settledAt = Time.time + 2f;
+            while (Time.time < settledAt) yield return null;
+            var groundContact = drop.GetComponent<BoxCollider>();
+            Check(enemy.isDead && drop.gameObject.activeInHierarchy && groundContact.enabled &&
+                groundContact.bounds.min.y >= -.03f && groundContact.bounds.min.y < .06f,
+                "The rifle lands on the floor and retains its collider after enemy death");
+            Vector3 landed = drop.position;
+            enemy.transform.position += Vector3.right * 5;
+            Check(Vector3.Distance(drop.position, landed) < .001f, "Moving the corpse leaves the rifle on the floor");
+            Object.DestroyImmediate(enemy.gameObject);
+            Check(drop != null && drop.gameObject.activeInHierarchy, "Removing the corpse preserves the dropped rifle");
+            Object.DestroyImmediate(drop.gameObject);
+            Cleanup();
+            // Cleanup removes the shared floor, so recreate it for the next scenario.
+            floor = GameObject.CreatePrimitive(PrimitiveType.Cube); objects.Add(floor);
+            floor.transform.position = new Vector3(0, -.1f, 0); floor.transform.localScale = new Vector3(50, .2f, 50);
+        }
+        Setup(true); Set(player, "enableTakedownCamera", false);
+        yield return null; yield return null;
+        var restoredGun = EquipTestRifle(); var parent = restoredGun.parent;
+        Vector3 position = restoredGun.localPosition, scale = restoredGun.localScale;
+        Quaternion rotation = restoredGun.localRotation;
+        StartAttack(); var oldDrop = restoredGun.GetComponentInParent<Rigidbody>();
+        player.enabled = false;
+        Check(!enemy.isDead && !enemy.IsBeingExecuted && restoredGun.parent == parent &&
+            Vector3.Distance(restoredGun.localPosition, position) < .001f &&
+            Vector3.Distance(restoredGun.localScale, scale) < .001f && Quaternion.Angle(restoredGun.localRotation, rotation) < .01f,
+            "Cancellation restores the living enemy's original gun attachment and local pose");
+        Check(!oldDrop.gameObject.activeSelf && !restoredGun.GetComponent<Collider>().enabled &&
+            restoredGun.gameObject.layer == 8 && enemy.GetComponent<Weapon>().origin.gameObject.layer == 9,
+            "Cancellation removes drop physics and restores the original collider and layer settings");
+        player.enabled = true; StartAttack();
+        Check(restoredGun.GetComponentInParent<Rigidbody>() != null && !restoredGun.IsChildOf(enemy.transform),
+            "A retry in the same frame drops the gun cleanly again");
+        player.enabled = false; yield return null;
+        Cleanup(); NavMesh.RemoveAllNavMeshData();
+    }
+
     public static void RunRosterAlignmentRegression()
     {
         Run();

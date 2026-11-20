@@ -17,7 +17,25 @@ following visual body confirmation, with the actual shared search countdown and
 notice explains heightened patrols, then advises careful progress. It does not
 replace mission objectives, intercept touches, or declare the player safe.
 
-No scene edits or new Inspector references are required for levels already using
+The body-found feedback uses this existing screen HUD only. It does not change
+world-space guard dialogue or introduce a replacement overlay.
+
+In **PAPER TRAIL PROTOCOL 1**, the MinimapCanvas used Constant Pixel Size while
+the main imported HUD used Scale With Screen Size at 1280 × 720. The notice's
+fixed top offset (about 393 pixels) put it completely below a 640 × 360 Game view.
+Its CanvasScaler now matches the main HUD (1280 × 720, width/height match 0.5),
+so the minimap, objectives and incident notice resize together. The shared
+objective presenter also repairs older Constant Pixel Size canvases at runtime;
+custom canvases that already scale with the screen keep their settings.
+
+During melee executions, `TakedownUI` suppresses the player's actor canvases
+(including world-space health) and all guards' actor canvases, including inactive
+reaction bubbles and newly spawned guards. Canvas objects and AI continue running.
+Completion or cancellation restores each Canvas's original enabled state; a dead
+guard's bubble remains inactive. Pause keeps suppression in place until the
+execution resumes and finishes. No scene references are required.
+
+No new Inspector references are required for levels already using
 `ObjectivePresentation`. A static source scan found this presenter in 29 scenes;
 that is not a runtime playthrough of those levels. The notice respects its HUD
 parent's scaling and visibility and preserves the UI layer. Legacy text-only HUDs
@@ -47,6 +65,14 @@ python3 Tools/prepare_patrol_investigation_validation.py
   -executeMethod GuardCoordinationValidation.Run \
   -logFile /private/tmp/lt-ahmed-body-feedback-coordination.log
 ```
+
+The focused UI regression uses the same disposable project with
+`-executeMethod StealthFeedbackValidation.Run` after copying
+`Tools/StealthFeedbackValidation.cs` into its `Assets/Editor` directory. It exercises
+actual perception, animation completion/cancellation/pause, actor canvas visibility,
+new guards, actual scene CanvasScaler settings, and rendered viewport bounds. Results are recorded in
+[StealthFeedback-validation.txt](StealthFeedback-validation.txt). The corrected
+640 × 360 panel is shown in [PaperTrailBodyFoundHUD.png](PaperTrailBodyFoundHUD.png).
 
 Use graphics mode as above to produce `/private/tmp/lt-ahmed-body-found-hud.png`;
 `-nographics` runs the behavioural assertions and skips rendering the preview.

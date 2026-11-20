@@ -49,12 +49,29 @@ prefab = prefab.replace('  m_Father: {fileID: 1907681005}', '  m_Father: {fileID
 prefab = prefab.replace('  m_IsActive: 1', '  m_IsActive: 0', 1)
 (project / 'Assets/Fixtures/Objective.prefab').write_text(prefab)
 
+# Preserve PAPER TRAIL PROTOCOL 1's actual parent Canvas and CanvasScaler too.
+# Reconstructing a different scaler around the panel misses off-screen notices.
+paper_scene = (root / 'Assets/Scenes/PAPER TRAIL PROTOCOL 1.unity').read_text()
+blocks = {m[2]: m[0] for m in re.findall(r'(^--- !u!(\d+) &(\d+)\n(.*?))(?=^--- !u!|\Z)', paper_scene, re.M | re.S)}
+selected = []
+visit('1876825504')
+canvas_game = blocks['1907681001'].replace('  m_IsActive: 1', '  m_IsActive: 0', 1)
+canvas_components = []
+for component in re.findall(r'component: \{fileID: (\d+)', canvas_game):
+    block = blocks[component]
+    if component == '1907681005':
+        block = re.sub(r'  m_Children:.*?  m_Father: \{fileID: \d+\}',
+                       '  m_Children:\n  - {fileID: 1876825504}\n  m_Father: {fileID: 0}', block, flags=re.S)
+    canvas_components.append(block)
+paper_prefab = '%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n' + canvas_game + ''.join(canvas_components + selected)
+(project / 'Assets/Fixtures/PaperTrailHud.prefab').write_text(paper_prefab)
+
 guid_paths = {}
 for meta in (root / 'Assets').rglob('*.meta'):
     match = re.search(r'^guid: (\w+)', meta.read_text(errors='replace'), re.M)
     if match:
         guid_paths[match[1]] = Path(str(meta)[:-5])
-pending = re.findall(r'guid: (\w+)', prefab)
+pending = re.findall(r'guid: (\w+)', prefab + paper_prefab)
 copied = set()
 while pending:
     guid = pending.pop()

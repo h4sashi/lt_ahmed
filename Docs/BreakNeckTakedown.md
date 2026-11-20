@@ -32,6 +32,8 @@ During either melee attack, `PlayerScript.IsAttacking` blocks movement input, an
 
 Disabling Player, removing the victim, or interrupting a paired animation cancels the attack without awarding a kill and releases the victim. Missing paired animation states or an unsafe alignment point fall back to the existing stab.
 
+The enemy drops its rifle as soon as either melee execution starts. The rifle falls under gravity with its own collider and stays on the floor independently of the corpse, including when the body is carried or removed. It cannot fire or follow the enemy's aim while dropped. Cancelling an execution restores the surviving enemy's original weapon attachment, scale, collider settings and layers. Pausing freezes the drop with the rest of gameplay.
+
 The existing PauseScript calls `SetCombatPaused(true)` before disabling Player and `SetCombatPaused(false)` after re-enabling both agents. This suspends the attack during the pause-camera transition and resumes it afterwards. Custom pause integrations should use the same calls.
 
 ## Cinematic camera
@@ -58,6 +60,8 @@ Invisible `TriggerEvent` volumes do not obstruct cinematic placement, even in ol
 ## Automated validation
 
 Run `python3 Tools/prepare_takedown_validation.py`, then run the Unity batch command it prints. This prepares an isolated project in `/private/tmp/lt-ahmed-takedown-validation` using the real combat scripts, PlayerHealth, ScoreSystem, controllers and imported animations. Menu, health-bar and floating-text UI dependencies are stand-ins; this does not replace visual testing of the current scene's character rigs.
+
+Use `-executeMethod TakedownValidation.RunWeaponDrop` for focused weapon-drop checks: both melee variants, scaled attachments, gravity and floor contact, pause, corpse movement/removal, cancellation and immediate retry. Results use the same takedown result file below.
 
 The harness checks both attack modes, synchronized playback for a slowed victim, navigation locks, duplicate attacks, score/mission completion, death cleanup, cancellation/retry, target removal, missing-state fallback, pause-menu transitions, and navigation into attacks against moving enemies. It also checks suppression and restoration of both silhouette passes, previously disabled effects, and overlapping executions using real URP Render Objects features in a headless fixture. Rear-approach regressions use the scene's 1.8 character scale, 0.5 agent radii and different character root heights. It also checks that the Player never enters Death, lethal incoming damage is ignored during an attack, stabbing starts from Idle, enemies without waypoints work, and child-hitbox clicks resolve correctly. Camera regressions sample all eight pairs over a solid floor at scales 1 and 1.8 with the scene's negative navigation base offset, and check the push-in/pullback, open and obstructed return paths, corridors, low ceilings, rooms, and invisible solid event volumes. Results are written to `/private/tmp/lt-ahmed-takedown-result.txt`.
 

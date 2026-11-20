@@ -10,7 +10,7 @@ project = Path('/private/tmp/lt-ahmed-patrol-investigation-validation')
 # Reuse fixture provisioning without touching another task's disposable project.
 code = base.read_text().replace('/private/tmp/lt-ahmed-takedown-validation', str(project))
 exec(compile(code, str(base), 'exec'), {'__file__': str(base), '__name__': '__main__'})
-for name in ('PatrolInvestigationValidation', 'BodyCarryValidation', 'BodyDiscoveryValidation', 'NearbyGuardAlertValidation', 'EvidenceConcealmentValidation', 'NpcScriptImportValidation', 'GuardCoordinationValidation'):
+for name in ('PatrolInvestigationValidation', 'BodyCarryValidation', 'BodyDiscoveryValidation', 'NearbyGuardAlertValidation', 'EvidenceConcealmentValidation', 'NpcScriptImportValidation', 'GuardCoordinationValidation', 'StealthFeedbackValidation'):
     shutil.copy2(root / f'Tools/{name}.cs', project / f'Assets/Editor/{name}.cs')
 shutil.copy2(root / 'Assets/Prefabs/Terrorist.prefab', project / 'Assets/Fixtures/Terrorist.prefab.txt')
 for name in ('BodyCarrySetup', 'PairedTakedownAlignmentSetup', 'GuardResponseTiming', 'BodyHidingSpotEditor', 'GuardAlertCoordinatorEditor', 'GuardHearingDiagnostics'):

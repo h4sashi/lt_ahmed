@@ -1,0 +1,48 @@
+Unity 6000.2.6f2 isolated fixture using the actual PAPER TRAIL PROTOCOL 1 objective canvas and imported artwork.
+
+StealthFeedbackValidation.Run: PASS, 87 checks (includes saved graph and shared fixture checks).
+PASS: Execution immediately hides actor health and reaction UI while leaving mission/controls visible
+PASS: Hiding UI preserves disabled visibility, health objects and guard logic
+PASS: Pause keeps health and newly activated dialogue hidden throughout the execution
+PASS: A guard spawned during the takedown also has its reaction UI hidden
+PASS: Completed animation restores the player's health UI and prior canvas states
+PASS: Restoring UI does not reactivate the killed guard's dialogue
+PASS: Normal health damage resumes after completion
+PASS: Committed attacks disable both player and enemy see-through passes
+PASS: Normal actor rendering and unrelated hostage passes stay enabled
+PASS: Cancelling the execution restores UI and releases the living victim
+PASS: The saved PAPER TRAIL PROTOCOL 1 canvas has corrected scaling
+PASS: Runtime initialization repairs older canvas scaling to match the main HUD
+PASS: Hearing an unconfirmed noise keeps the existing body-found notice hidden
+PASS: Visual body confirmation leaves the enemy's world-space dialogue unchanged
+PASS: Actual visual discovery activates the existing Lt. Ahmed screen HUD notice
+PASS: Discovery reuses one imported HUD notice without a replacement overlay
+PASS: Body-found HUD art and text leave gameplay controls usable
+PASS: Repeated observations do not replay the body-found report
+PASS: Imported body-found text fits: Incident heading
+PASS: Imported body-found text fits: Search status
+PASS: Imported body-found text fits: Next action
+PASS: The actual scene body-found notice stays on screen at 640x360
+PASS: The original fixed-pixel canvas reproduces the completely off-screen notice at 640x360
+PASS: The actual scene body-found notice stays on screen at 1280x720
+PASS: The actual scene body-found notice stays on screen at 2340x1080
+
+ObjectivePresentationValidation.Run: PASS, 32 checks.
+Log: /private/tmp/lt-ahmed-paper-trail-objectives.log
+
+GuardCoordinationValidation.Run: PASS, 73 checks.
+Log: /private/tmp/lt-ahmed-paper-trail-guards.log
+
+Reproduction: the original Constant Pixel Size canvas puts all four body-notice
+corners below the 640x360 viewport. The corrected canvas keeps the panel inside
+640x360, 1280x720 and 2340x1080 viewports. The shared presenter also migrates older
+fixed-pixel canvases at runtime, without replacing custom screen-scaled settings.
+
+Render: Docs/PaperTrailBodyFoundHUD.png (640x360).
+Log: /private/tmp/lt-ahmed-paper-trail-feedback.log
+
+All changed runtime scripts match the disposable fixture byte for byte.
+Python fixture syntax and whitespace checks on the changed files passed.
+The fixture uses real animation, perception and HUD scripts; menu, quantity and
+floating-text dependencies are stand-ins. No full authored-level playthrough,
+phone profiling or full game build is claimed.

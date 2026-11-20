@@ -1,4 +1,87 @@
-# Insurgent enemy replacement
+# Enemy visual replacement
+
+## Current four-model runtime roster
+
+The four models in `Assets/Model/Ahmed New Models/Enemies` now replace combat
+enemy visuals when a scene loads: **Asawana**, **Taliban**, **FaceOff**, and
+**Bigman**. `Assets/Resources/EnemyModels.asset` references the generated visual
+prefabs, normalized meshes, humanoid Avatars, materials, and rifle grips.
+
+Each scene has its own shuffled four-entry deck. Every four assignments use
+all four models before another shuffle; scenes with fewer enemies use a subset.
+Inactive waves choose their model when activated. Reloading a scene creates a
+fresh shuffle. The shared Terrorist prefab also carries the replacement
+component, so enemies instantiated from it receive a model before AI starts.
+The scene-load hook covers unpacked NPCs, including GHOSTS & GEARS.
+
+The rollout audit finds 628 shared prefab instances across 32 scene files,
+including recovery/demo scenes. Campfire actors in Game_Menu retain their
+original low-poly soldier bodies, costumes, seated/cooking controllers, and
+bone-parented interaction canvases. Camp actors have no runtime model
+replacement components. The standing hostage and character-selection display
+also retain their authored visuals.
+
+Replacement preserves the original root, Animator component/controller, AI,
+navigation, colliders, patrols, weapons, muzzle effects, minimap layers, view
+cone, and interaction objects. The imported skeletons are converted into unit
+scale rigs with their original bind geometry. Each generated Avatar has eight
+victim contact calibrations; existing player and Insurgent calibrations remain.
+Materials use URP Lit with the supplied base-color and normal textures.
+
+Combat body renderers use the Enemy layer so the existing red through-wall
+silhouette covers the head, torso, arms, and legs on all four models. Camp
+companions retain their authored body layers. The silhouette material has no
+texture mask, giving uniform red transparency across different model UVs.
+Both enemy passes are enabled in every quality renderer.
+
+These source models have one detail tier (4,901–9,301 triangles). The existing
+distant cull remains and includes the rifle; the retired Insurgent's three
+reduced-detail tiers are not used by the new bodies. Check crowded-scene phone
+performance separately. Anti-aliasing and minimap settings are unchanged.
+
+[Combat preview](EnemyRoster.png) ·
+[Full-body silhouette preview](EnemySilhouettes.png) ·
+[Saved validation results](EnemyRoster-validation.txt)
+
+Use **Tools > Lt Ahmed > Build Enemy Model Roster** to rebuild the generated
+assets and victim contacts. Generated asset GUIDs stay stable on rebuild.
+
+Native checks use the actual shared enemy, unpacked enemy, controllers,
+meshes, weapons, and clips in an isolated project:
+
+```sh
+python3 Tools/prepare_enemy_roster_validation.py
+/Applications/Unity/Hub/Editor/6000.2.6f2/Unity.app/Contents/MacOS/Unity \
+  -batchmode -nographics -projectPath /private/tmp/lt-ahmed-takedown-validation \
+  -executeMethod EnemyRosterValidation.Validate \
+  -logFile /private/tmp/lt-ahmed-enemy-assets.log
+/Applications/Unity/Hub/Editor/6000.2.6f2/Unity.app/Contents/MacOS/Unity \
+  -batchmode -nographics -projectPath /private/tmp/lt-ahmed-takedown-validation \
+  -executeMethod EnemyRosterValidation.RunGameplay \
+  -logFile /private/tmp/lt-ahmed-enemy-gameplay.log
+```
+
+Checks cover distribution, retained support objects, native animation skinning,
+all 32 model/takedown combinations, weapon drops, corpse pickup/put-down, and
+active/inactive scene initialization. `RunLivePreview` (without `-nographics`)
+captures the models after normal animation/render frames; an immediate editor
+camera snapshot can contain stale skinning data. Results and captures are in
+`/private/tmp/lt-ahmed-enemy-roster`. This is not an Android device playtest.
+
+`EnemySilhouetteValidation.Run` (without `-nographics`) renders all four bodies
+behind an opaque wall using the project's enemy passes in each quality
+renderer, with MSAA off and at 4x. It checks red coverage in four vertical body
+bands per model. The fixture omits unrelated outline/blur features from this
+focused rendering check.
+
+`EnemyRosterValidation.Build` regenerates the assets before validating them.
+`Tools/install_enemy_roster.py --apply` transfers validated assets from the
+fixture while merging only the new victim contacts.
+`Tools/wire_enemy_roster.py --apply` attaches the shared enemy prefab component
+and removes camp model replacements without resaving unrelated scene records. Both commands back up
+existing files and support a default audit-only run.
+
+## Previous Insurgent migration
 
 The ArtStore3D **Insurgent (Urban)** character replaces the old PolygonMilitary
 terrorist visuals in all 31 scenes that contain those enemies: 622 shared prefab

@@ -8100,6 +8100,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1258276064}
   - {fileID: 449592255}
   - {fileID: 448513344}
   - {fileID: 832049067}
@@ -18817,7 +18818,7 @@ Transform:
   m_GameObject: {fileID: 448513343}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2428.7715, y: -28.316708, z: -32.470806}
+  m_LocalPosition: {x: -2428.7715, y: -30.41, z: -32.470806}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -50410,8 +50411,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1258276063}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 55.9083, y: 0.3, z: -143.8667}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -2316.6633, y: -28.016708, z: -142.71361}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -50428,7 +50429,7 @@ Transform:
   - {fileID: 2126369764}
   - {fileID: 739982378}
   - {fileID: 1012273694}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 227381351}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1259261930
 GameObject:
@@ -77161,12 +77162,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1280, y: 720}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -213595,14 +213596,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StoneThrow
   minimumDistance: 3
   maximumDistance: 18
-  hearingRadius: 22.4
+  hearingRadius: 19
+  enemyWaitDuration: 2.5
   cooldown: 0.8
   collisionMask:
     serializedVersion: 2
     m_Bits: 4294967295
   impactSound: {fileID: 0}
   throwState: Base Layer.Stone Throw
-  releaseTime: 0.137
+  releaseTime: 0.27
   trajectoryColor: {r: 1, g: 0.81, b: 0.27, a: 1}
   blockedColor: {r: 1, g: 0.3, b: 0.2, a: 1}
 --- !u!23 &5866829088007648578
@@ -297686,7 +297688,6 @@ SceneRoots:
   - {fileID: 1425898559}
   - {fileID: 1610378279}
   - {fileID: 1217882490}
-  - {fileID: 1258276064}
   - {fileID: 1422102310}
   - {fileID: 1289702959}
   - {fileID: 227381351}

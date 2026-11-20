@@ -10,13 +10,15 @@ public sealed class StoneThrow : MonoBehaviour
     [SerializeField, Min(.5f)] float minimumDistance = 3f;
     [SerializeField, Min(1f)] float maximumDistance = 18f;
     [SerializeField, Min(1f)] float hearingRadius = 14f;
+    [Tooltip("Seconds an enemy waits after reaching the stone's noise position before returning to patrol.")]
+    [SerializeField, Min(0f)] float enemyWaitDuration = 2.5f;
     [SerializeField, Min(0f)] float cooldown = .8f;
     [SerializeField] LayerMask collisionMask = ~0;
     [SerializeField] AudioClip impactSound;
     [Header("Animation")]
     [SerializeField] string throwState = "Base Layer.Stone Throw";
-    [Tooltip("Fraction of the throw animation at which the stone leaves the player.")]
-    [SerializeField, Range(.05f, .95f)] float releaseTime = .45f;
+    [Tooltip("Fraction of the throw animation at which the stone leaves the player. Grenade throw far releases around frame 12 of 45.")]
+    [SerializeField, Range(.05f, .95f)] float releaseTime = .27f;
     [Header("Aim")]
     [SerializeField] Color trajectoryColor = new Color(1f, .81f, .27f, 1f);
     [SerializeField] Color blockedColor = new Color(1f, .3f, .2f, 1f);
@@ -75,7 +77,8 @@ public sealed class StoneThrow : MonoBehaviour
         {
             // An obstacle entering the release point during windup must not let the stone tunnel out.
             if (!StoneFlight.IsObstructed(origin, transform, collisionMask))
-                StoneFlight.Launch(transform, origin, velocity, flightDuration, hearingRadius, collisionMask, impactSound);
+                StoneFlight.Launch(transform, origin, velocity, flightDuration, hearingRadius, collisionMask, impactSound,
+                    enemyWaitDuration);
             released = true;
         }
         if (state.normalizedTime >= .98f) FinishThrow();

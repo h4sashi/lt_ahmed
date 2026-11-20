@@ -8,7 +8,7 @@ public sealed class StoneFlight : MonoBehaviour
     public static Vector3 Gravity => Vector3.down * 12f;
     Transform owner;
     Vector3 origin, velocity;
-    float age, duration, hearingRange;
+    float age, duration, hearingRange, enemyWaitDuration;
     LayerMask collisionMask;
     AudioClip impactClip;
     bool landed;
@@ -57,7 +57,7 @@ public sealed class StoneFlight : MonoBehaviour
     }
 
     public static StoneFlight Launch(Transform owner, Vector3 origin, Vector3 velocity, float duration,
-        float hearingRange, LayerMask mask, AudioClip clip)
+        float hearingRange, LayerMask mask, AudioClip clip, float enemyWaitDuration = 2.5f)
     {
         GameObject stone = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         stone.name = "Thrown Stone";
@@ -75,6 +75,7 @@ public sealed class StoneFlight : MonoBehaviour
         var flight = stone.AddComponent<StoneFlight>();
         flight.owner = owner; flight.origin = origin; flight.velocity = velocity;
         flight.duration = duration; flight.hearingRange = hearingRange;
+        flight.enemyWaitDuration = Mathf.Max(0f, enemyWaitDuration);
         flight.collisionMask = mask; flight.impactClip = clip;
         return flight;
     }
@@ -106,7 +107,8 @@ public sealed class StoneFlight : MonoBehaviour
     {
         if (landed) return;
         landed = true;
-        Sounds.MakeSound(new Sound(position, hearingRange, Sound.SoundType.Interesting));
+        Sounds.MakeSound(new Sound(position, hearingRange, Sound.SoundType.Interesting,
+            inspectionDuration: enemyWaitDuration));
         var audio = gameObject.AddComponent<AudioSource>();
         audio.spatialBlend = 1f; audio.rolloffMode = AudioRolloffMode.Linear;
         audio.minDistance = 1f; audio.maxDistance = hearingRange;

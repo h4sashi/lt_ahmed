@@ -120,6 +120,7 @@ public class NPCController : MonoBehaviour, IHear
     private Vector3 movementDestination;
     private Vector3 patrolAnchor;
     private float behaviourTimer;
+    private float? noiseInspectionDuration;
     private float routeRetryTimer;
     private bool returningToAnchor;
     private bool hasTravelDestination;
@@ -339,7 +340,7 @@ public class NPCController : MonoBehaviour, IHear
                         Quaternion.LookRotation(searchJob.FacingDirection), navMeshAgent.angularSpeed * Time.deltaTime);
                 else transform.Rotate(Vector3.up, Mathf.Min(navMeshAgent.angularSpeed, 90f) * Time.deltaTime, Space.World);
                 behaviourTimer += Time.deltaTime;
-                if (behaviourTimer >= inspectionDuration)
+                if (behaviourTimer >= (noiseInspectionDuration ?? inspectionDuration))
                     VisitNextInspectionPoint();
                 break;
             case EnemyState.Alert:
@@ -488,6 +489,7 @@ public class NPCController : MonoBehaviour, IHear
             return;
         ReleaseSearchJob(false, false);
         investigationActive = false;
+        noiseInspectionDuration = null;
         heardSomething = isFiring = isAlerting = isChasing = false;
         respondingToPlayerAlert = hasAlertedNearbyGuard = false;
         alertTimer = distanceCovered = behaviourTimer = routeRetryTimer = 0f;
@@ -741,12 +743,14 @@ public class NPCController : MonoBehaviour, IHear
         if (investigationActive && CurrentInvestigationOutcome != InvestigationOutcome.None)
         { LastHearingResponse = "Keeping confirmed local evidence"; return; }
         LastHearingResponse = "Investigating heard position";
-        BeginInvestigation(sound.pos, true);
+        BeginInvestigation(sound.pos, true, inspectionDurationOverride: sound.InspectionDuration);
     }
 
-    void BeginInvestigation(Vector3 position, bool fromSound, InvestigationOutcome outcome = InvestigationOutcome.None)
+    void BeginInvestigation(Vector3 position, bool fromSound, InvestigationOutcome outcome = InvestigationOutcome.None,
+        float? inspectionDurationOverride = null)
     {
         investigationActive = true;
+        noiseInspectionDuration = inspectionDurationOverride;
         CurrentInvestigationOutcome = outcome;
         investigationPosition = position;
         heardSomething = fromSound;
@@ -790,6 +794,11 @@ public class NPCController : MonoBehaviour, IHear
 
     void VisitNextInspectionPoint()
     {
+        if (noiseInspectionDuration.HasValue)
+        {
+            FinishInvestigation();
+            return;
+        }
         // A coordinated responder owns one reserved stop until the shared search expires.
         // Existing local sound investigations retain their original inspection route.
         if (IsCoordinatedResponder)
@@ -863,7 +872,7 @@ public class NPCController : MonoBehaviour, IHear
             ? InvestigationOutcome.Unresolved : CurrentInvestigationOutcome;
         LastInvestigationOutcome = CurrentInvestigationOutcome = outcome;
         investigationActive = false;
-        if (outcome == InvestigationOutcome.Unresolved &&
+        if (!noiseInspectionDuration.HasValue && outcome == InvestigationOutcome.Unresolved &&
             unresolvedSuspicionBehaviour == UnresolvedSuspicionBehaviour.WaitThenReturnToPatrol && unresolvedWaitDuration > 0f)
         {
             navMeshAgent.ResetPath();
@@ -1052,7 +1061,7 @@ public class NPCController : MonoBehaviour, IHear
         isAlerting = false;
         isChasing = false;
         if (weapon != null)
-            weapon.StopShooting();
+            weapon.DropForExecution();
         if (navMeshAgent.enabled && navMeshAgent.isOnNavMesh)
         {
             navMeshAgent.ResetPath();
@@ -1071,6 +1080,8 @@ public class NPCController : MonoBehaviour, IHear
         IsBeingExecuted = false;
         if (fovMesh != null)
             fovMesh.SetActive(fovWasActiveBeforeExecution);
+        if (weapon != null)
+            weapon.RestoreAfterCancelledExecution();
         // Resume AI on its next update; cancellation can also run during scene teardown.
         resumeAfterExecution = true;
         PairedTakedown.SetAnimatorSelection(animator, false);

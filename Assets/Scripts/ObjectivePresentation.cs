@@ -60,6 +60,17 @@ public sealed class ObjectivePresentation : MonoBehaviour
             return false;
         }
 
+        // The imported HUD is authored at 1280x720. Older minimap canvases kept
+        // Constant Pixel Size, placing the incident panel below shorter screens.
+        var canvas = panel.GetComponentInParent<Canvas>();
+        if (canvas != null && canvas.TryGetComponent(out CanvasScaler scaler) &&
+            scaler.uiScaleMode == CanvasScaler.ScaleMode.ConstantPixelSize)
+        {
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1280f, 720f);
+            scaler.matchWidthOrHeight = .5f;
+        }
+
         restingPosition = panel.anchoredPosition;
         if (accentRail != null) railScale = accentRail.localScale;
         if (reticle != null)
