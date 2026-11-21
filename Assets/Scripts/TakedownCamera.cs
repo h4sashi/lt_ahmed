@@ -42,6 +42,7 @@ public class TakedownCamera : MonoBehaviour
 
     Animator attacker, victim;
     Transform[] bones;
+    Transform attackerRoot, victimRoot;
     Camera outputCamera;
     PlayerCameraOrbit directOrbit;
     CinemachineBrain brain;
@@ -110,6 +111,8 @@ public class TakedownCamera : MonoBehaviour
         ConfigureBlends(activeBrain);
         attacker = attackerAnimator;
         victim = victimAnimator;
+        attackerRoot = CollisionRoot(attacker);
+        victimRoot = CollisionRoot(victim);
         carrying = carryView;
         carryAnchor = attacker.transform.position;
         shotAngle = angle == TakedownCameraAngle.Automatic ? TakedownCameraAngle.Standard : angle;
@@ -135,7 +138,7 @@ public class TakedownCamera : MonoBehaviour
         side = 1f;
         if (!UsesGameplayView)
         {
-            placement = new TakedownCameraPlacement(carrying ? transform : attacker.transform, victim.transform, bones,
+            placement = new TakedownCameraPlacement(attackerRoot, victimRoot, bones,
                 obstructionLayers, cameraClearance, virtualCamera.m_Lens.NearClipPlane);
             framingEnvelope = CinematicBounds(bounds);
             Vector3 preferred = ViewDirection(1f, 0f), alternate = ViewDirection(-1f, 0f);
@@ -195,6 +198,7 @@ public class TakedownCamera : MonoBehaviour
         if (virtualCamera != null)
             virtualCamera.gameObject.SetActive(false);
         attacker = victim = null;
+        attackerRoot = victimRoot = null;
         bones = null;
         placement = null;
         confined = false;
@@ -211,20 +215,11 @@ public class TakedownCamera : MonoBehaviour
         paused = value;
         if (!shooting || virtualCamera == null)
             return;
-        if (!paused)
-        {
-            if (attacker == null || victim == null)
-            {
-                End();
-                return;
-            }
-            UpdateShot(true);
-            if (!shooting)
-                return;
-            ConfigureEntryBlend(placement != null && !placement.CanMove(outputCamera.transform.position, virtualCamera.transform.position));
-        }
-        // A suspended shot must not outrank the menu's pause camera.
-        virtualCamera.gameObject.SetActive(!paused);
+        if (!paused && (attacker == null || victim == null))
+            End();
+        // The pause menu blurs the current camera. Keep this shot live while
+        // its animation and camera motion are frozen, so the brain cannot switch
+        // to a stale gameplay view underneath the blur or blend from it on resume.
     }
 
     void LateUpdate()
@@ -477,6 +472,16 @@ public class TakedownCamera : MonoBehaviour
         return bounds;
     }
 
+    static Transform CollisionRoot(Animator actor)
+    {
+        // Playable models have their Animator below the gameplay object. The
+        // navigation capsule and equipment still belong to that outer object.
+        var player = actor.GetComponentInParent<PlayerScript>();
+        if (player != null) return player.transform;
+        var enemy = actor.GetComponentInParent<NPCController>();
+        return enemy != null ? enemy.transform : actor.transform;
+    }
+
     static Transform[] GetFramingBones(Animator first, Animator second)
     {
         var result = new System.Collections.Generic.List<Transform>();
@@ -520,7 +525,7 @@ public class TakedownCamera : MonoBehaviour
             obstructionLayers, QueryTriggerInteraction.Ignore))
         {
             Transform obstacle = hit.collider.transform;
-            if (obstacle.IsChildOf(attacker.transform) || obstacle.IsChildOf(victim.transform))
+            if (obstacle.IsChildOf(attackerRoot) || obstacle.IsChildOf(victimRoot))
                 continue;
             result = Mathf.Min(result, Mathf.Max(0.3f, hit.distance - 0.1f));
         }

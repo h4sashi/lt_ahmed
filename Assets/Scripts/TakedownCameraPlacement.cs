@@ -28,7 +28,10 @@ public sealed class TakedownCameraPlacement
     {
         this.attacker = attacker;
         this.victim = victim;
-        this.subjects = subjects;
+        // Animation roots contribute to framing bounds, but are not visible
+        // body points. A nested model's anchor can lie at or below the floor.
+        this.subjects = System.Array.FindAll(subjects,
+            subject => subject != null && subject.GetComponent<Animator>() == null);
         this.layers = layers;
         this.clearance = clearance;
         this.nearClip = nearClip;

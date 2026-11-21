@@ -110,6 +110,7 @@ public sealed class StoneFlight : MonoBehaviour
         Sounds.MakeSound(new Sound(position, hearingRange, Sound.SoundType.Interesting,
             inspectionDuration: enemyWaitDuration));
         var audio = gameObject.AddComponent<AudioSource>();
+        SixPathStudios.SettingsUI.SettingsPreferences.RouteNewEffect(audio);
         audio.spatialBlend = 1f; audio.rolloffMode = AudioRolloffMode.Linear;
         audio.minDistance = 1f; audio.maxDistance = hearingRange;
         audio.PlayOneShot(impactClip != null ? impactClip : ImpactSound());

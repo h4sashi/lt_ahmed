@@ -1,17 +1,16 @@
-using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using SixPathStudios.PauseUI;
 
 public class ZPauseManager : MonoBehaviour
 {
     public bool isPaused = false;
     public const string IS_OPEN = "isOpen";
     public TextMeshProUGUI levelName;
-
     [SerializeField] private Animator animator;
-
     public GameObject pausePanel;
     public GameObject pauseButton;
 
@@ -19,56 +18,118 @@ public class ZPauseManager : MonoBehaviour
     public GameObject gameplayJoystick;
     public GameObject gameplayHUD, gameplayHUDBottom;
 
+    [Header("Shared pause menu")]
+    public PauseMenuView pauseMenuPrefab;
+    [TextArea] public string objectiveText = "Survive the zombie outbreak.";
 
-    // Start is called before the first frame update
-    void Start()
+    private PauseMenuView pauseView;
+    private readonly Dictionary<GameObject, bool> hiddenHUD = new Dictionary<GameObject, bool>();
+    private bool wasPaused;
+    private float previousTimeScale = 1f;
+
+    private void Start()
     {
-        levelName.text = SceneManager.GetActiveScene().name;
-        animator = pausePanel.GetComponent<Animator>();
-
+        if (levelName != null) levelName.text = gameObject.scene.name;
+        if (pausePanel != null) animator = pausePanel.GetComponent<Animator>();
+        SetupPauseMenu();
     }
 
-    // Update is called once per frame
-    void Update()
+    private void SetupPauseMenu()
     {
-        if (isPaused == true)
+        if (pauseView != null) return;
+        var prefab = pauseMenuPrefab != null ? pauseMenuPrefab.gameObject : Resources.Load<GameObject>("LtAhmedPauseMenu");
+        if (prefab == null) return;
+        pauseView = Instantiate(prefab).GetComponent<PauseMenuView>();
+        pauseView.name = "LtAhmed Pause Menu";
+        SceneManager.MoveGameObjectToScene(pauseView.gameObject, gameObject.scene);
+        pauseView.resumeRequested.AddListener(Resume);
+        pauseView.restartMissionRequested.AddListener(RestartGame);
+        pauseView.mainMenuRequested.AddListener(MainMenu);
+        pauseView.SetMission(gameObject.scene.name.ToUpperInvariant(), objectiveText, null);
+        if (pauseView.controlsText != null)
+            pauseView.controlsText.text = "MOVE   Drag the movement joystick\nAIM   Face nearby zombies automatically\nFIRE   Stand still to shoot at targets in range\nPAUSE / BACK   Pause button or Esc";
+        if (pausePanel != null)
         {
-            Time.timeScale = 0f;
-            animator.SetBool(IS_OPEN, true);
+            var legacy = pausePanel.GetComponentInParent<Canvas>(true);
+            if (legacy != null)
+            {
+                legacy.enabled = false;
+                if (legacy.TryGetComponent(out GraphicRaycaster raycaster)) raycaster.enabled = false;
+            }
+        }
+    }
 
-        }
-        else
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
         {
-            Time.timeScale = 1f;
-            animator.SetBool(IS_OPEN, false);
+            if (isPaused && pauseView != null && pauseView.IsSubmenuOpen) pauseView.CloseSubmenu();
+            else if (isPaused) Resume();
+            else Pause();
         }
+        if (isPaused && !wasPaused) Pause();
+        else if (!isPaused && wasPaused) Resume();
     }
 
     public void Pause()
     {
+        enabled = true;
+        SetupPauseMenu();
         isPaused = true;
-        pauseButton.SetActive(false);
-        gameplayJoystick.SetActive(false);
-        gameplayHUD.SetActive(false);
-         gameplayHUDBottom.SetActive(false);
+        if (wasPaused) return;
+        wasPaused = true;
+        previousTimeScale = Time.timeScale;
+        Time.timeScale = 0f;
+        hiddenHUD.Clear();
+        HideHUD(pauseButton);
+        HideHUD(gameplayJoystick);
+        HideHUD(gameplayHUD);
+        HideHUD(gameplayHUDBottom);
+        if (pauseView != null)
+        {
+            try
+            {
+                if (pauseView.backgroundBlur != null) pauseView.backgroundBlur.Capture(Camera.main);
+            }
+            finally { pauseView.Show(); pauseView.FocusResume(); }
+        }
+        else if (animator != null) animator.SetBool(IS_OPEN, true);
+    }
+
+    private void HideHUD(GameObject hud)
+    {
+        if (hud == null || hiddenHUD.ContainsKey(hud)) return;
+        hiddenHUD.Add(hud, hud.activeSelf);
+        hud.SetActive(false);
     }
 
     public void Resume()
     {
         isPaused = false;
-        pauseButton.SetActive(true);
-        gameplayJoystick.SetActive(true);
-        gameplayHUD.SetActive(true);
-        gameplayHUDBottom.SetActive(true);
+        if (!wasPaused) return;
+        wasPaused = false;
+        if (pauseView != null) pauseView.Hide();
+        else if (animator != null) animator.SetBool(IS_OPEN, false);
+        Time.timeScale = previousTimeScale;
+        foreach (var entry in hiddenHUD)
+            if (entry.Key != null) entry.Key.SetActive(entry.Value);
+        hiddenHUD.Clear();
     }
 
     public void MainMenu()
     {
+        Time.timeScale = 1f;
         SceneManager.LoadScene("ZDOMAINMENU");
     }
 
     public void RestartGame()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(gameObject.scene.name);
+    }
+
+    private void OnDestroy()
+    {
+        if (pauseView != null) Destroy(pauseView.gameObject);
     }
 }

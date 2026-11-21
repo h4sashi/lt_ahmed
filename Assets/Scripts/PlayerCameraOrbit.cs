@@ -33,6 +33,7 @@ public class PlayerCameraOrbit : MonoBehaviour
     float yawVelocity, pitchVelocity;
     bool initialized, ownsCamera;
     Vector3 blendPosition;
+    Quaternion blendRotation;
     float blendFieldOfView, blendElapsed, blendDuration;
 
     public bool UsesDirectControl => isActiveAndEnabled && player != null && !player.enableClickToMove;
@@ -97,6 +98,7 @@ public class PlayerCameraOrbit : MonoBehaviour
         targetYaw = yaw;
         yawVelocity = pitchVelocity = 0f;
         blendPosition = transform.position;
+        blendRotation = transform.rotation;
         blendFieldOfView = output.fieldOfView;
         blendElapsed = 0f;
         blendDuration = duration;
@@ -209,6 +211,7 @@ public class PlayerCameraOrbit : MonoBehaviour
 
     void LateUpdate()
     {
+        if (player != null && player.IsCombatPaused) { CancelLook(); return; }
         // Follow after player movement, and disable other drivers before their camera updates.
         UpdateOwnership();
         if (!ownsCamera) return;
@@ -236,15 +239,11 @@ public class PlayerCameraOrbit : MonoBehaviour
         Vector3 position = focus + rotation * Vector3.back * distance;
         blendElapsed += deltaTime;
         float t = blendDuration <= 0f ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(blendElapsed / blendDuration));
-        // Constrain the rendered position too, including the return from a cinematic.
-        Vector3 offset = Vector3.Lerp(blendPosition, position, t) - focus;
-        float horizontal = new Vector2(offset.x, offset.z).magnitude;
-        float renderedYaw = ClampYaw(Mathf.Atan2(-offset.x, -offset.z) * Mathf.Rad2Deg);
-        float renderedPitch = Mathf.Clamp(Mathf.Atan2(offset.y, horizontal) * Mathf.Rad2Deg,
-            pitchLimits.x, pitchLimits.y);
-        rotation = Quaternion.Euler(renderedPitch, renderedYaw, 0f);
-        position = focus + rotation * Vector3.back * Mathf.Max(1f, offset.magnitude);
-        transform.SetPositionAndRotation(position, rotation);
+        // The gameplay destination obeys the look limits. A cinematic can start
+        // outside them: blend from its actual pose instead of snapping it onto
+        // the gameplay yaw/pitch limits on the first return frame.
+        transform.SetPositionAndRotation(Vector3.Lerp(blendPosition, position, t),
+            Quaternion.Slerp(blendRotation, rotation, t));
         output.fieldOfView = Mathf.Lerp(blendFieldOfView, gameplayFieldOfView, t);
     }
 

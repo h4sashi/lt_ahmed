@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!241 &24100000
+AudioMixerController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: PauseSettings
+  m_OutputGroup: {fileID: 0}
+  m_MasterGroup: {fileID: 24300000}
+  m_Snapshots:
+  - {fileID: 24500000}
+  m_StartSnapshot: {fileID: 24500000}
+  m_SuspendThreshold: -80
+  m_EnableSuspend: 1
+  m_UpdateMode: 1
+  m_ExposedParameters:
+  - guid: fde66c259d024e7286c650b35f1a50b3
+    name: MusicVolume
+  - guid: be3b8c994615415f95cedad5c61bfba6
+    name: SoundEffectsVolume
+  m_AudioMixerGroupViews:
+  - guids:
+    - c98c3e106a1049bfb06d7fedca417051
+    - 90737afcd1ce44dab24e032a3ade93be
+    - bccd8b4ecaff482fbba515f27e4779a9
+    name: View
+  m_CurrentViewIndex: 0
+  m_TargetSnapshot: {fileID: 24500000}
+--- !u!243 &24300000
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Master
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: c98c3e106a1049bfb06d7fedca417051
+  m_Children:
+  - {fileID: 24300001}
+  - {fileID: 24300002}
+  m_Volume: bd0682c9d47f415c93f3ea6bc477394a
+  m_Pitch: 84d6b84be21643729b0f0671ca9ac04a
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: 24400000}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
+--- !u!244 &24400000
+AudioMixerEffectController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name:
+  m_EffectID: b73acce875b0466682778c159b3c7c50
+  m_EffectName: Attenuation
+  m_MixLevel: c6e230378d5a47b59876bb2a6b4a2deb
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!243 &24300001
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Music
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: 90737afcd1ce44dab24e032a3ade93be
+  m_Children: []
+  m_Volume: fde66c259d024e7286c650b35f1a50b3
+  m_Pitch: 00ba7037dc244e669d5b7fb60f9c78e8
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: 24400001}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
+--- !u!244 &24400001
+AudioMixerEffectController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name:
+  m_EffectID: 373f9d09e4984973bcb0a6d6fc020243
+  m_EffectName: Attenuation
+  m_MixLevel: 8032fe0ed6fd48bab1621646fdafb66c
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!243 &24300002
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Sound Effects
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: bccd8b4ecaff482fbba515f27e4779a9
+  m_Children: []
+  m_Volume: be3b8c994615415f95cedad5c61bfba6
+  m_Pitch: 0c68ca9cb52d4bb0ab4a034e5e5861c8
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: 24400002}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
+--- !u!244 &24400002
+AudioMixerEffectController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name:
+  m_EffectID: e7fce13d30d6420e93c71ffac0f16bca
+  m_EffectName: Attenuation
+  m_MixLevel: 7a430f04e7f7443d944c9f3df6e10cde
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!245 &24500000
+AudioMixerSnapshotController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Default
+  m_AudioMixer: {fileID: 24100000}
+  m_SnapshotID: a1145201f21c4ea2b4bc1d246ce60c83
+  m_FloatValues:
+    bd0682c9d47f415c93f3ea6bc477394a: 0
+    84d6b84be21643729b0f0671ca9ac04a: 1
+    c6e230378d5a47b59876bb2a6b4a2deb: 0
+    fde66c259d024e7286c650b35f1a50b3: -6.0206
+    00ba7037dc244e669d5b7fb60f9c78e8: 1
+    8032fe0ed6fd48bab1621646fdafb66c: 0
+    be3b8c994615415f95cedad5c61bfba6: 0
+    0c68ca9cb52d4bb0ab4a034e5e5861c8: 1
+    7a430f04e7f7443d944c9f3df6e10cde: 0
+  m_TransitionOverrides: {}
