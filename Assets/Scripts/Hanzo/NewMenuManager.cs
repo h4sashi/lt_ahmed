@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using TMPro;
+using SixPathStudios.SettingsUI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -20,6 +21,8 @@ public class NewMenuManager : MonoBehaviour
     [SerializeField] GameObject[] legacySections;
     [SerializeField] GameObject[] legacyTitles;
     [SerializeField] RectTransform settingsPanel;
+    [SerializeField] GameObject settingsPage;
+    [SerializeField] SettingsAudioView settingsView;
     [SerializeField] GameObject[] selectedPortraits;
     [SerializeField] TMP_Text characterName;
     [SerializeField] RawImage menuBackdrop;
@@ -56,8 +59,10 @@ public class NewMenuManager : MonoBehaviour
         font = interfaceFont != null ? interfaceFont : GetComponentInChildren<TMP_Text>(true)?.font;
         BuildFrames();
         BuildChrome();
+        if (settingsView != null) AudioListener.volume = 1f;
         foreach (Button button in GetComponentsInChildren<Button>(true))
         {
+            if (settingsPage != null && button.transform.IsChildOf(settingsPage.transform)) continue;
             if (button.GetComponent<TacticalMenuFeedback>() == null)
                 button.gameObject.AddComponent<TacticalMenuFeedback>();
             ColorBlock colors = button.colors;
@@ -107,7 +112,7 @@ public class NewMenuManager : MonoBehaviour
             case "Settings": Open("Settings"); break;
             case "Credits": Open("Credits"); break;
             case "Back": case "Close": Back(); break;
-            case "SaveSettings": Back(); break; // Existing settings exit event saves graphics once.
+            case "SaveSettings": Back(); break;
             case "LoadMission":
                 string mission = missions.CurrentMission;
                 Deploy(mission, missions.LoadCurrentMission); break;
@@ -151,7 +156,9 @@ public class NewMenuManager : MonoBehaviour
             case "Character": menu.TriggerCharacterSelect(); break;
             case "Shop": menu.TriggerShopSelect(); break;
             case "Missions": menu.TriggerMissionSelect(); missions.RefreshMissions(); break;
-            case "Settings": menu.TriggerSettingsSelect(); break;
+            case "Settings":
+                if (settingsView == null) menu.TriggerSettingsSelect();
+                break;
             case "Credits": menu.TriggerCreditSelect(); break;
         }
         // Legacy events also switch these behaviours; only the active selector owns swipes.
@@ -162,14 +169,21 @@ public class NewMenuManager : MonoBehaviour
         bool customCharacter = page == "Character" && characterScreen != null;
         legacySections[0].SetActive(!customCharacter && (page == "Character" || page == "Shop" || page == "Missions"));
         legacySections[1].SetActive(!customCharacter && (page == "Character" || page == "Shop"));
-        legacySections[2].SetActive(page == "Settings");
+        bool customSettings = page == "Settings" && settingsView != null;
+        legacySections[2].SetActive(page == "Settings" && !customSettings);
+        if (settingsPage != null) settingsPage.SetActive(customSettings);
+        if (customSettings)
+        {
+            settingsView.gameObject.SetActive(true);
+            settingsView.Show();
+        }
         legacySections[3].SetActive(page == "Credits");
         for (int i = 5; i < legacyTitles.Length; i++) legacyTitles[i].SetActive(false);
         foreach (var go in legacyHome) go.SetActive(false);
-        backButton.gameObject.SetActive(!customCharacter);
-        if (customCharacter) foreach (var go in legacyTitles) go.SetActive(false);
+        backButton.gameObject.SetActive(!customCharacter && !customSettings);
+        if (customCharacter || customSettings) foreach (var go in legacyTitles) go.SetActive(false);
         status.text = "OPERATIONS / " + page.ToUpperInvariant();
-        status.gameObject.SetActive(!customCharacter);
+        status.gameObject.SetActive(!customCharacter && !customSettings);
         Layout();
         yield return null; // Allow newly enabled selectors to initialize their authored data.
         if (customCharacter) characterScreen.Show(characters, this, portrait);
@@ -189,7 +203,10 @@ public class NewMenuManager : MonoBehaviour
                 menu.TriggerCharacterUnselect(); break;
             case "Shop": menu.TriggerShopUnselect(); break;
             case "Missions": menu.TriggerMissionUnselect(); break;
-            case "Settings": menu.TriggerSettingsUnselect(); break;
+            case "Settings":
+                if (settingsView != null) settingsView.Hide();
+                else menu.TriggerSettingsUnselect();
+                break;
             case "Credits": menu.TriggerCreditUnselect(); break;
         }
     }
@@ -202,6 +219,7 @@ public class NewMenuManager : MonoBehaviour
         menu.SelectPage(0);
         foreach (GameObject go in menu.canvasGO) if (go != null) go.SetActive(false);
         foreach (GameObject go in legacySections) go.SetActive(false);
+        if (settingsPage != null) settingsPage.SetActive(false);
         foreach (GameObject go in legacyTitles) go.SetActive(false);
         foreach (GameObject go in legacyHome) go.SetActive(false);
         sectionGroup.gameObject.SetActive(false);
@@ -259,6 +277,8 @@ public class NewMenuManager : MonoBehaviour
         flow = StartCoroutine(ReturnHome());
     }
 
+    public void BackToOperations() { OnAction("Back"); }
+
     IEnumerator ReturnHome()
     {
         IsTransitioning = true;
@@ -310,6 +330,7 @@ public class NewMenuManager : MonoBehaviour
         Button button = dialog.activeSelf ? closeButton : CurrentPage == "Home"
             ? leftMenu.GetComponentInChildren<Button>() : backButton;
         if (CurrentPage == "Character" && characterScreen != null) button = characterScreen.Roster.GetComponentInChildren<Button>();
+        if (CurrentPage == "Settings" && settingsView != null) button = settingsView.backButton;
         EventSystem.current.SetSelectedGameObject(button != null ? button.gameObject : null);
     }
 
@@ -373,6 +394,11 @@ public class NewMenuManager : MonoBehaviour
         foreach (var go in legacySections) go.transform.SetParent(sections, false);
         // Keep existing heading/back objects in this group so they fade with their page.
         foreach (var go in legacyTitles) go.transform.SetParent(sections, false);
+        if (settingsPage != null)
+        {
+            settingsPage.transform.SetParent(sections, false);
+            Stretch((RectTransform)settingsPage.transform);
+        }
         if (characterScreen != null)
         {
             characterScreen.transform.SetParent(sections, false);

@@ -9,6 +9,8 @@ namespace SixPathStudios.SettingsUI
     {
         public RectTransform designRoot;
         public Vector2 referenceSize = new Vector2(1672f, 941f);
+        [Tooltip("Disable when the parent already fits the screen safe area.")]
+        public bool useScreenSafeArea = true;
 
         private Rect lastSafe;
         private Vector2 lastParentSize;
@@ -22,7 +24,7 @@ namespace SixPathStudios.SettingsUI
             RectTransform rect = (RectTransform)transform;
             RectTransform parent = transform.parent as RectTransform;
             if (parent == null || designRoot == null || Screen.width <= 0 || Screen.height <= 0) return;
-            Rect safe = Screen.safeArea;
+            Rect safe = useScreenSafeArea ? Screen.safeArea : new Rect(0, 0, Screen.width, Screen.height);
             Vector2 size = parent.rect.size;
             Vector2Int screen = new Vector2Int(Screen.width, Screen.height);
             if (!force && safe == lastSafe && size == lastParentSize && screen == lastScreen) return;

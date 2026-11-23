@@ -24,6 +24,12 @@ for name in scripts:
     allowed.add(guid(source))
     dest = PROJECT / 'Assets/Scripts' / source.name
     for suffix in ('', '.meta'): shutil.copy2(str(source) + suffix, str(dest) + suffix)
+for folder in ('LtAhmedSettingsUI', 'LtAhmedControlsUI'):
+    for source in (ROOT / 'Assets' / folder / 'Runtime').glob('*.cs'):
+        allowed.add(guid(source))
+        dest = PROJECT / source.relative_to(ROOT)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        for suffix in ('', '.meta'): shutil.copy2(str(source) + suffix, str(dest) + suffix)
 for package in ('com.unity.ugui@*', 'com.unity.cinemachine@*'):
     cache = next((ROOT / 'Library/PackageCache').glob(package))
     for meta in cache.rglob('*.cs.meta'):

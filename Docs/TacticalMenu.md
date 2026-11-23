@@ -11,7 +11,7 @@
 | Character / squad shortcut / character card | Open the existing character selection, purchase and equip flow. |
 | Three portrait buttons | Open the corresponding character preview. Locked characters remain locked until purchased through the existing shop flow. |
 | Shop / shop card / bag shortcut | Open the existing weapon selector, purchases and equip controls. |
-| Settings / gear shortcut | Open the existing volume and graphics controls. Save and Back use the existing settings exit/save event. |
+| Settings / gear shortcut | Open the pause menu's Audio, Controls and Graphics panels. Changes save automatically; Main Menu or Escape returns Home. |
 | Challenges | Show a field-record brief using the existing completion flags. There is no separate challenge gameplay system in this project. |
 | Operations / Escape | Return to the redesigned home; Escape on home presents an exit confirmation. |
 
@@ -24,6 +24,10 @@ Menu entries fade and settle in a short stagger, pages crossfade, focus and pres
 Run `python3 Tools/wire_tactical_menu.py --check` to validate the saved bindings, or `--apply` to repair them with a backup. Run `python3 Tools/align_menu_reference.py --check` to verify the reference styling, or `--apply` to restore it with a backup. Styling uses separate atlas graphics and live text, so buttons remain individually interactive and animated. Mission titles, equipped character, username and currency remain real data; the reference's Rank 1 / Recruit row is a starting presentation, since no rank progression system is connected. `Tools/build_grunge_menu.py` is an older independent layout generator and is not used by this integration.
 
 ## Validation
+
+The main menu settings are copied from `LtAhmedPauseMenu.prefab` by `Assets/Editor/MainMenuSettingsSetup.cs`, using the same sprites, fonts, mixer and preference keys as gameplay. The copied Back event targets `NewMenuManager.BackToOperations`. The retired sound and graphics components are disabled, and the legacy settings exit event is bypassed so its slider cannot overwrite the shared quality selection. `SettingsPreferences` and `ControlsPreferences` live on the active menu Canvas and apply saved values even before Settings opens. The settings layout fits inside the menu's existing safe frame.
+
+For native checks in the open `Game_Menu` scene, create `Library/MainMenuSettings/Validate.request`. Results and Audio, Controls and Graphics screenshots are written to `Library/MainMenuSettings/`. The checks restore all preferences they change and exit Play mode when finished. The editor setup command is **Tools → Lt. Ahmed → Main Menu → Use Pause Settings**.
 
 Prepare the shared isolated Unity fixture with `python3 Tools/prepare_player_controls_validation.py` if it does not already exist, then run `python3 Tools/prepare_menu_validation.py`. Launch Unity 6000.2.6f2 with `-batchmode -screen-width 1280 -screen-height 720 -projectPath /private/tmp/lt-ahmed-takedown-validation -executeMethod TacticalMenuValidation.Run -logFile /private/tmp/lt-ahmed-menu-validation.log`.
 

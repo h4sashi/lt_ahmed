@@ -17,6 +17,7 @@ public sealed class TakedownCameraPlacement
 
     readonly Transform attacker, victim;
     readonly Transform[] subjects;
+    readonly Transform[] essentialSubjects;
     readonly int layers;
     readonly float clearance, nearClip, surfaceContactTolerance;
     readonly RaycastHit[] hits = new RaycastHit[64];
@@ -32,6 +33,18 @@ public sealed class TakedownCameraPlacement
         // body points. A nested model's anchor can lie at or below the floor.
         this.subjects = System.Array.FindAll(subjects,
             subject => subject != null && subject.GetComponent<Animator>() == null);
+        var essential = new List<Transform>();
+        foreach (Transform root in new[] { attacker, victim })
+        {
+            Animator animator = root.GetComponentInChildren<Animator>();
+            if (animator == null || !animator.isHuman) continue;
+            foreach (HumanBodyBones bone in new[] { HumanBodyBones.Head, HumanBodyBones.Hips })
+            {
+                Transform point = animator.GetBoneTransform(bone);
+                if (point != null) essential.Add(point);
+            }
+        }
+        essentialSubjects = essential.ToArray();
         this.layers = layers;
         this.clearance = clearance;
         this.nearClip = nearClip;
@@ -105,29 +118,39 @@ public sealed class TakedownCameraPlacement
         return result;
     }
 
+    bool SubjectVisible(Vector3 position, Transform subject)
+    {
+        Vector3 delta = subject.position - position;
+        int count = Physics.RaycastNonAlloc(position, delta.normalized, hits,
+            Mathf.Max(0f, delta.magnitude - 0.04f), layers, QueryTriggerInteraction.Ignore);
+        if (count == hits.Length) return false;
+        for (int index = 0; index < count; index++)
+            if (IsObstruction(hits[index].collider) && !IsSurfaceContact(hits[index], subject.position))
+                return false;
+        return true;
+    }
+
     public float Visibility(Vector3 position)
     {
         int visible = 0, total = 0;
         foreach (Transform subject in subjects)
         {
-            // A navigation root can sit below the floor. Frame it, but test line
-            // of sight against the animated body rather than that invisible point.
-            if (subject == null || subject == attacker || subject == victim)
-                continue;
+            if (subject == null || subject == attacker || subject == victim) continue;
             total++;
-            Vector3 delta = subject.position - position;
-            int count = Physics.RaycastNonAlloc(position, delta.normalized, hits,
-                Mathf.Max(0f, delta.magnitude - 0.04f), layers, QueryTriggerInteraction.Ignore);
-            bool blocked = count == hits.Length;
-            for (int index = 0; index < count && !blocked; index++)
-                blocked = IsObstruction(hits[index].collider) && !IsSurfaceContact(hits[index], subject.position);
-            if (!blocked)
-                visible++;
+            if (SubjectVisible(position, subject)) visible++;
         }
         return total == 0 ? 1f : (float)visible / total;
     }
 
-    public bool ViewClear(Vector3 position) => PositionClear(position) && Visibility(position) >= 0.999f;
+    public bool ViewClear(Vector3 position) => ViewClear(position, 0.999f);
+
+    public bool ViewClear(Vector3 position, float minimumVisibility)
+    {
+        if (!PositionClear(position) || Visibility(position) < minimumVisibility) return false;
+        foreach (Transform subject in essentialSubjects)
+            if (subject != null && !SubjectVisible(position, subject)) return false;
+        return true;
+    }
 
     bool IsSurfaceContact(RaycastHit hit, Vector3 subject)
     {
@@ -234,7 +257,7 @@ public sealed class TakedownCameraPlacement
 
     public bool PoseUsable(Vector3 position, Quaternion rotation, float fov, Bounds bounds, float aspect, float minimumVisibility = 0.999f)
     {
-        if (!PositionClear(position) || Visibility(position) < minimumVisibility)
+        if (!ViewClear(position, minimumVisibility))
             return false;
         Quaternion inverse = Quaternion.Inverse(rotation);
         float tangent = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
@@ -258,53 +281,55 @@ public sealed class TakedownCameraPlacement
     public bool FindBest(Bounds bounds, Vector3 preferred, Vector3 alternate, float baseFov,
         float maximumFov, float aspect, out Shot best)
     {
+        // Preserve the cinematic language of the authored shot. Exhaust side
+        // views (including a closer, wider lens) before considering overhead.
+        return FindGrounded(bounds, preferred, alternate, baseFov, maximumFov, aspect, out best) ||
+            FindGrounded(bounds, preferred, alternate, baseFov, maximumFov, aspect, out best, 0.75f) ||
+            FindOverhead(bounds, baseFov, maximumFov, aspect, out best);
+    }
+
+    public bool FindGrounded(Bounds bounds, Vector3 preferred, Vector3 alternate, float baseFov,
+        float maximumFov, float aspect, out Shot best, float minimumVisibility = 0.999f)
+    {
         best = default;
         float bestScore = float.NegativeInfinity;
         bool found = false;
-        // Keep either requested side when it can frame the entire pair without widening.
         for (int index = 0; index < 2; index++)
         {
             Vector3 direction = index == 0 ? preferred : alternate;
-            if (TryPlace(bounds, direction, baseFov, baseFov, aspect, 0f, out Shot direct) && direct.fullyVisible)
+            if (TryPlace(bounds, direction, baseFov, baseFov, aspect, 0f, out Shot direct) &&
+                ViewClear(direct.position, minimumVisibility))
             {
                 best = direct;
                 return true;
             }
         }
-
-        // When the requested low views are obstructed, prefer a clear overhead
-        // shot before searching for another low angle squeezed between props.
-        if (FindOverhead(bounds, baseFov, maximumFov, aspect, out best))
-            return true;
-
         float yaw = Mathf.Atan2(preferred.x, preferred.z) * Mathf.Rad2Deg;
         float requestedPitch = Mathf.Asin(Mathf.Clamp(preferred.y, -1f, 1f)) * Mathf.Rad2Deg;
-        // Search around the pair, including higher views that clear desks/corners.
-        for (int level = 0; level < 5; level++)
+        for (int level = 0; level < 4; level++)
         {
-            float pitch = level == 0 ? requestedPitch : level == 1 ? 13.276f : level == 2 ? 35f : level == 3 ? 55f : 75f;
+            float pitch = level == 0 ? Mathf.Min(55f, requestedPitch) : level == 1 ? 13.276f : level == 2 ? 35f : 55f;
             for (int index = 0; index < 12; index++)
             {
                 float heading = (yaw + index * 30f) * Mathf.Deg2Rad;
                 float elevation = pitch * Mathf.Deg2Rad;
                 Vector3 direction = new Vector3(Mathf.Sin(heading) * Mathf.Cos(elevation),
                     Mathf.Sin(elevation), Mathf.Cos(heading) * Mathf.Cos(elevation));
-                if (!TryPlace(bounds, direction, baseFov, maximumFov, aspect, 0f, out Shot candidate))
-                    continue;
+                if (!TryPlace(bounds, direction, baseFov, maximumFov, aspect, 0f, out Shot candidate) ||
+                    !ViewClear(candidate.position, minimumVisibility)) continue;
                 float deviation = Mathf.Min(Vector3.Angle(direction, preferred), Vector3.Angle(direction, alternate));
                 Vector3 pair = victim.position - attacker.position;
                 float separation = pair.sqrMagnitude > 0.0001f
                     ? Vector3.ProjectOnPlane(pair.normalized, direction).magnitude : 1f;
-                float score = candidate.visibility * 100f + (candidate.fullyVisible ? 1000f : 0f) -
-                    deviation * 0.08f - (candidate.fieldOfView - baseFov) * 0.3f - (1f - separation) * 20f -
-                    Mathf.Max(0f, pitch - Mathf.Max(38f, requestedPitch)) * 1.5f;
-                if (score <= bestScore)
-                    continue;
+                float score = candidate.visibility * 100f - deviation * 0.2f -
+                    (candidate.fieldOfView - baseFov) * 0.3f - (1f - separation) * 20f -
+                    Mathf.Max(0f, pitch - Mathf.Max(38f, requestedPitch)) * 2f;
+                if (score <= bestScore) continue;
                 found = true;
                 bestScore = score;
                 best = candidate;
             }
         }
-        return found && best.fullyVisible;
+        return found;
     }
 }

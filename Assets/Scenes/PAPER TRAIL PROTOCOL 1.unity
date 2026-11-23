@@ -3126,7 +3126,8 @@ MonoBehaviour:
   minimapCanvas: {fileID: 254531052}
   Enemies: []
   levelName: {fileID: 1484856326}
-  pauseMenuPrefab: {fileID: 5809710467477132542, guid: 5db00394671ee48efb013ac22636da14, type: 3}
+  pauseMenuPrefab: {fileID: 5809710467477132542, guid: 5db00394671ee48efb013ac22636da14,
+    type: 3}
 --- !u!4 &92972362 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2185549515478608463, guid: 9658c9a89bc644bb9814ff76b4d21f70,
@@ -44915,7 +44916,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
-      - m_Target: {fileID: 5866666021882417121}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: UnityEngine.Behaviour, UnityEngine
         m_MethodName: set_enabled
         m_Mode: 6
@@ -44927,7 +44928,7 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 1
         m_CallState: 2
-      - m_Target: {fileID: 5866666021882417120}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: UnityEngine.Behaviour, UnityEngine
         m_MethodName: set_enabled
         m_Mode: 6
@@ -106564,8 +106565,6 @@ GameObject:
   - component: {fileID: 5866666021882417118}
   - component: {fileID: 5866666021882417125}
   - component: {fileID: 5866666021882417122}
-  - component: {fileID: 5866666021882417121}
-  - component: {fileID: 5866666021882417120}
   - component: {fileID: 5866666021882417117}
   - component: {fileID: 5866666021882417124}
   - component: {fileID: 5866666021882417119}
@@ -213444,52 +213443,6 @@ MonoBehaviour:
   cameraClearance: 0.18
   animationFramingPadding: 0.2
   obstructionHoldTime: 0.2
---- !u!114 &5866666021882417120
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 919132149186711324}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bb3d111b7273749b4a9a8aae8ad3b2c7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  stealthAura: {fileID: 3036658037922549270}
-  heartbeatAudio: {fileID: 8130257346956137669}
-  stealthBar: {fileID: 0}
-  rampageText: {fileID: 0}
-  rampageButton: {fileID: 0}
-  fillSpeed: 0.03
-  decreaseFillSpeed: 0.09
-  modSpeed: 0.15
-  modChaseSpeed: 0.34
-  modAcceleration: 1.2
-  modAnimatorSpeed: 0.2
-  Enemies: []
-  isChecked: 0
---- !u!114 &5866666021882417121
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 919132149186711324}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 431d2002279774f20b545781529b2ed7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  stealthAura: {fileID: 5841657412462181957}
-  heartbeatAudio: {fileID: 8130257346956137669}
-  stealthBar: {fileID: 0}
-  stealthText: {fileID: 0}
-  stealthButton: {fileID: 0}
-  fillSpeed: 0.045
-  decreaseFillSpeed: 0.099
-  triggerSounds: []
-  fillPercentage: 55
 --- !u!114 &5866666021882417122
 MonoBehaviour:
   m_ObjectHideFlags: 0

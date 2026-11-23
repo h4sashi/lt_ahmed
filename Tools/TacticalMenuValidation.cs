@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using TMPro;
+using SixPathStudios.SettingsUI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -58,6 +59,8 @@ public static class TacticalMenuValidation
         SaveInt("PlayerCurrency", 3000); SaveInt("SelectedCharacterIndex", 0); SaveInt("SelectedWeaponIndex", 0);
         SaveInt("Level_0", 0); SaveInt("Level_1", 0);
         SaveFloat("GraphicsQuality", 0); SaveFloat("MusicVolume", 1);
+        SaveFloat(SettingsPreferences.MusicKey, .5f); SaveFloat(SettingsPreferences.EffectsKey, 1f);
+        SaveInt(SettingsPreferences.FrameRateKey, 60);
         SaveString(MenuCampaignProgress.ResumeKey, "");
         for (int i = 0; i < 16; i++) SaveInt("CharacterPurchased_" + i, i == 0 ? 1 : 0);
         for (int i = 0; i < 12; i++) SaveInt("WeaponPurchased_" + i, i == 0 ? 1 : 0);
@@ -161,10 +164,12 @@ public static class TacticalMenuValidation
             "Mission selector text has a visible parent container");
         if (page == "Settings")
         {
-            var graphics = fixture.GetComponentInChildren<Hanzo.Gfx.GfxSettings>(true);
-            graphics.qualitySlider.value = 2;
-            fixture.GetComponentInChildren<SoundManager>(true).volumeSlider.value = .3f;
-            Named("SaveButton").GetComponent<Button>().onClick.Invoke();
+            var settings = Get<SettingsAudioView>(menu, "settingsView");
+            Check(settings.IsVisible && settings.audioContent.activeInHierarchy, "Settings uses the shared pause Audio panel");
+            settings.musicSlider.value = .3f;
+            settings.tabs[2].button.onClick.Invoke();
+            settings.qualityOptions[2].button.onClick.Invoke();
+            settings.backButton.onClick.Invoke();
         }
         else Get<Button>(menu, "backButton").onClick.Invoke();
         yield return Wait(.7f);
@@ -183,7 +188,7 @@ public static class TacticalMenuValidation
         canvas = menu.GetComponent<Canvas>();
         var cameraObject = new GameObject("UI Validation Camera", typeof(Camera));
         renderCamera = cameraObject.GetComponent<Camera>(); renderCamera.orthographic = true;
-        renderCamera.cullingMask = 1 << 5; renderCamera.clearFlags = CameraClearFlags.SolidColor;
+        renderCamera.cullingMask = (1 << 5) | 1; renderCamera.clearFlags = CameraClearFlags.SolidColor;
         renderCamera.backgroundColor = new Color(.035f, .045f, .035f);
         canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = renderCamera; canvas.planeDistance = 1f;
         Check(Get<RawImage>(menu, "menuBackdrop") != null && Get<RawImage>(menu, "menuBackdrop").texture != null,
@@ -212,8 +217,8 @@ public static class TacticalMenuValidation
         Check(!MenuCampaignProgress.IsMission("Assets/ZDomain/Scenes/ZDOMAINMENU.unity") && !MenuCampaignProgress.IsMission("Assets/Scenes/Game_Menu.unity"), "Menu and alternate-domain scenes cannot overwrite campaign progress");
         foreach (var pair in new[] { ("Character", "Character"), ("Shop", "Shop"), ("Missions", "Missions"), ("Settings", "Settings"), ("Credits", "Credits") })
             yield return RoundTrip(pair.Item1, pair.Item2);
-        Check(Mathf.Abs(PlayerPrefs.GetFloat("GraphicsQuality") - 2f) < .01f && Mathf.Abs(PlayerPrefs.GetFloat("MusicVolume") - .3f) < .01f,
-            "Existing graphics Save and sound slider still persist settings");
+        Check(Mathf.Abs(PlayerPrefs.GetFloat("GraphicsQuality") - 2f) < .01f && Mathf.Abs(PlayerPrefs.GetFloat(SettingsPreferences.MusicKey) - .3f) < .01f,
+            "Shared graphics and audio settings persist when returning Home");
         menu.OnAction("Character1"); yield return Wait(.7f);
         var selector = Get<CharacterSelector>(menu, "characters");
         Check(selector.nameText.text == selector.characters[1].name && selector.purchaseButton.activeSelf &&
