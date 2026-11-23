@@ -3,6 +3,7 @@ using System.IO;
 using TMPro;
 using SixPathStudios.SettingsUI;
 using SixPathStudios.SettingsUI.Editor;
+using SixPathStudios.ControlsUI;
 using UnityEngine.Audio;
 using UnityEditor;
 using UnityEditor.Events;
@@ -111,7 +112,7 @@ namespace SixPathStudios.PauseUI.Editor
                 buttons[0] = MenuButton(home, "Resume", "RESUME", "BACK TO THE OPERATION", "icon_resume", 54, 282, 732, 120, true, view.RequestResume);
                 buttons[1] = MenuButton(home, "Restart Mission", "RESTART MISSION", "START THE MISSION AGAIN", "icon_restart", 62, 415, 707, 104, false, view.RequestRestartMission);
                 buttons[2] = MenuButton(home, "Settings", "SETTINGS", "AUDIO, CONTROLS & GRAPHICS", "icon_settings", 62, 532, 707, 104, false, view.RequestSettings);
-                buttons[3] = MenuButton(home, "Controls", "CONTROLS", "VIEW CONTROL LAYOUT", "icon_controls", 62, 649, 707, 104, false, view.RequestControls);
+                buttons[3] = MenuButton(home, "Controls", "CONTROLS", "CHOOSE YOUR MOVEMENT TYPE", "icon_controls", 62, 649, 707, 104, false, view.RequestControls);
                 buttons[4] = MenuButton(home, "Main Menu", "MAIN MENU", "LEAVE THE OPERATION", "icon_main_menu", 62, 766, 707, 104, false, view.RequestMainMenu);
                 for (int i = 0; i < buttons.Length; i++)
                 {
@@ -161,6 +162,9 @@ namespace SixPathStudios.PauseUI.Editor
             view.submenu = settings.gameObject;
             view.settingsView = settings;
             view.controlsText = settings.controlsText;
+            var controls = view.gameObject.AddComponent<ControlsPreferences>();
+            controls.view = settings.controlsView;
+            settings.controlsPreferences = controls;
             UnityEventTools.AddPersistentListener(settings.backRequested, view.CloseSubmenu);
         }
 

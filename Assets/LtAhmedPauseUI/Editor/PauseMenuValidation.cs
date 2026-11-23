@@ -76,7 +76,8 @@ namespace SixPathStudios.PauseUI.Editor
                     "Graphics switches independently");
                 view.CloseSubmenu();
                 view.RequestControls();
-                Require(view.controlsText.gameObject.activeInHierarchy && !view.settingsView.audioContent.activeSelf, "Controls opens its layout");
+                Require(view.settingsView.controlsView.IsVisible && view.settingsView.controlsView.choices.Length == 2 &&
+                    !view.settingsView.audioContent.activeSelf, "Controls opens the movement choices");
                 view.Hide(); view.Show();
                 Require(!view.IsSubmenuOpen && view.mainContent.activeSelf, "Reopening resets submenus and navigation");
                 camera.Render();

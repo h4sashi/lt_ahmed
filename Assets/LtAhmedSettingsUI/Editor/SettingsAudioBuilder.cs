@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using TMPro;
+using SixPathStudios.ControlsUI.Editor;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.U2D;
@@ -85,6 +86,11 @@ namespace SixPathStudios.SettingsUI.Editor
                 "MOVE   Drag the left joystick\nLOOK   Drag on the right side of the screen\nTAKEDOWN   Tap the takedown button near a guard\nSKILL SELECT   Hold the takedown button\nPAUSE / BACK   Pause button or Esc",
                 557,340,1000,390,32,regular,Paper);
             view.controlsText.textWrappingMode = TextWrappingModes.Normal;
+            // Fixed-control game modes can opt into the instruction page instead.
+            view.controlsText.gameObject.SetActive(false);
+            view.controlsView = ControlsSettingsBuilder.BuildContent(controls, bold, italic, regular);
+            ControlsSettingsBuilder.LinkNavigation(view.controlsView, view.backButton,
+                view.tabs[0].button, view.tabs[1].button, view.tabs[2].button);
             view.resetButton = UtilityButton(design,"Reset Settings","RESET AUDIO","icon_reset",541,758,433,78,view.ResetCurrent);
             view.resetLabel = view.resetButton.transform.Find("Label").GetComponent<TMP_Text>();
 

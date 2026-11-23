@@ -32,6 +32,13 @@ namespace SixPathStudios.PauseUI.Editor
 
         private static void Tick()
         {
+            const string request = "Library/PauseUI/Play.request";
+            if (!EditorApplication.isCompiling && !EditorApplication.isUpdating &&
+                !EditorApplication.isPlayingOrWillChangePlaymode && File.Exists(request))
+            {
+                File.Delete(request);
+                Begin();
+            }
             int stage = SessionState.GetInt(StageKey, 0);
             if (stage == 0 || !EditorApplication.isPlaying || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
             if (lastStage != stage) { lastStage = stage; since = EditorApplication.timeSinceStartup; }
@@ -65,7 +72,8 @@ namespace SixPathStudios.PauseUI.Editor
                     view.RequestSettings();
                     Check(view.IsSubmenuOpen && Time.timeScale == 0, "Settings works while paused");
                     view.CloseSubmenu(); view.RequestControls();
-                    Check(view.controlsText.gameObject.activeInHierarchy, "Controls works while paused");
+                    Check(view.settingsView.controlsView.IsVisible && view.settingsView.controlsContent.activeInHierarchy,
+                        "Controls movement choices work while paused");
                     view.CloseSubmenu();
                     ScreenCapture.CaptureScreenshot("Library/PauseUI/InGame.png");
                     SessionState.SetInt(StageKey, 3);

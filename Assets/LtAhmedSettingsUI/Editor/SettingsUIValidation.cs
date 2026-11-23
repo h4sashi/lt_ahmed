@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using TMPro;
+using SixPathStudios.ControlsUI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -23,9 +24,9 @@ namespace SixPathStudios.SettingsUI.Editor
         private static GameObject fixture;
         [Serializable] private class PreferencesBackup
         {
-            public bool musicExists, effectsExists, qualityExists, fpsExists;
+            public bool musicExists, effectsExists, qualityExists, fpsExists, movementExists;
             public float music, effects, quality;
-            public int fps;
+            public int fps, movement;
         }
         static SettingsUIValidation() { EditorApplication.update += Tick; EditorApplication.playModeStateChanged += OnPlayMode; }
 
@@ -99,6 +100,7 @@ namespace SixPathStudios.SettingsUI.Editor
                 foreach (SettingsAudioView.Section section in Enum.GetValues(typeof(SettingsAudioView.Section)))
                 {
                     pause.settingsView.ShowSection(section);
+                    if (section == SettingsAudioView.Section.Controls) pause.settingsView.controlsView.SetValueWithoutNotify(1);
                     pause.settingsView.SetValuesWithoutNotify(.5f,1);
                     pause.settingsView.SetGraphicsWithoutNotify(1,60);
                     Canvas.ForceUpdateCanvases();
@@ -131,7 +133,8 @@ namespace SixPathStudios.SettingsUI.Editor
                 musicExists = PlayerPrefs.HasKey(SettingsPreferences.MusicKey), music = PlayerPrefs.GetFloat(SettingsPreferences.MusicKey),
                 effectsExists = PlayerPrefs.HasKey(SettingsPreferences.EffectsKey), effects = PlayerPrefs.GetFloat(SettingsPreferences.EffectsKey),
                 qualityExists = PlayerPrefs.HasKey(SettingsPreferences.QualityKey), quality = PlayerPrefs.GetFloat(SettingsPreferences.QualityKey),
-                fpsExists = PlayerPrefs.HasKey(SettingsPreferences.FrameRateKey), fps = PlayerPrefs.GetInt(SettingsPreferences.FrameRateKey)
+                fpsExists = PlayerPrefs.HasKey(SettingsPreferences.FrameRateKey), fps = PlayerPrefs.GetInt(SettingsPreferences.FrameRateKey),
+                movementExists = PlayerPrefs.HasKey(ControlsPreferences.MovementKey), movement = PlayerPrefs.GetInt(ControlsPreferences.MovementKey)
             };
             SessionState.SetString(BackupKey,JsonUtility.ToJson(backup));
             File.WriteAllText(Folder + "/Play.txt", "Starting native settings runtime validation.\n");
@@ -182,7 +185,42 @@ namespace SixPathStudios.SettingsUI.Editor
             view.ResetCurrent();
             Check(QualitySettings.GetQualityLevel() == 1 && Application.targetFrameRate == 60, "Reset Graphics restores Medium / 60 FPS");
             view.RequestControls();
-            Check(view.controlsText.gameObject.activeInHierarchy && !view.resetButton.gameObject.activeSelf, "Controls tab shows its instructions");
+            var controls = view.controlsView;
+            var movementPreferences = pause.GetComponent<ControlsPreferences>();
+            Check(controls.IsVisible && controls.gameObject.activeInHierarchy && !view.resetButton.gameObject.activeSelf &&
+                controls.resetButton.gameObject.activeInHierarchy, "Controls tab shows movement cards and Reset Controls");
+            // Start from Joystick so both card clicks exercise an actual change.
+            movementPreferences.SetMovement(1);
+            controls.choices[0].button.onClick.Invoke();
+            Check(controls.CurrentMovement == ControlsSettingsView.MovementType.ClickToMove &&
+                PlayerPrefs.GetInt(ControlsPreferences.MovementKey) == 0 &&
+                controls.choices[0].indicator.sprite == controls.checkedIcon && controls.choices[1].indicator.sprite == controls.emptyIcon,
+                "Click to Move updates the card state and saves the choice");
+            var player = Object.FindFirstObjectByType<PlayerScript>();
+            PlayerJoystick joystick = player != null
+                ? new SerializedObject(player).FindProperty("joystick").objectReferenceValue as PlayerJoystick : null;
+            if (player != null) Check(player.enableClickToMove && joystick != null && !joystick.gameObject.activeSelf,
+                "Click to Move applies immediately and hides the gameplay joystick");
+            controls.choices[1].button.onClick.Invoke();
+            Check(controls.CurrentMovement == ControlsSettingsView.MovementType.Joystick &&
+                PlayerPrefs.GetInt(ControlsPreferences.MovementKey) == 1, "Joystick applies and saves immediately");
+            if (player != null) Check(!player.enableClickToMove && joystick.gameObject.activeSelf,
+                "Joystick applies immediately and restores the gameplay joystick");
+            controls.choices[0].button.onClick.Invoke();
+            controls.resetButton.onClick.Invoke();
+            Check(controls.CurrentMovement == ControlsSettingsView.MovementType.Joystick &&
+                movementPreferences.Movement == ControlsSettingsView.MovementType.Joystick, "Reset Controls restores Joystick");
+            Check(view.backButton.navigation.selectOnRight == controls.choices[0].button &&
+                controls.choices[0].button.navigation.selectOnRight == controls.choices[1].button &&
+                controls.resetButton.navigation.selectOnUp == controls.choices[0].button,
+                "Directional navigation reaches both cards and Reset Controls");
+            view.tabs[0].button.onClick.Invoke();
+            Check(view.audioContent.activeInHierarchy && !view.controlsContent.activeSelf, "Audio tab returns from movement choices");
+            view.RequestControls();
+            view.tabs[2].button.onClick.Invoke();
+            Check(view.graphicsContent.activeInHierarchy && !view.controlsContent.activeSelf, "Graphics tab returns from movement choices");
+            pause.CloseSubmenu(); pause.RequestControls();
+            Check(controls.IsVisible && !view.audioContent.activeSelf, "Pause home Controls opens the movement page directly");
             Check(Time.timeScale == 0, "Changing settings and tabs keeps gameplay paused");
             view.backButton.onClick.Invoke();
             Check(!pause.IsSubmenuOpen && pause.mainContent.activeSelf && Time.timeScale == 0, "Back returns to the paused menu");
@@ -198,6 +236,8 @@ namespace SixPathStudios.SettingsUI.Editor
             var loaded = reopened.GetComponent<SettingsPreferences>();
             Check(loaded.MusicVolume == .5f && loaded.EffectsVolume == 1 && loaded.Quality == 1 && loaded.FrameRate == 60,
                 "A fresh pause menu reloads saved settings");
+            Check(reopened.GetComponent<ControlsPreferences>().Movement == ControlsSettingsView.MovementType.Joystick,
+                "A fresh pause menu reloads the saved movement selection");
             Object.Destroy(reopened);
         }
         private static void Check(bool passed,string message)
@@ -224,6 +264,7 @@ namespace SixPathStudios.SettingsUI.Editor
             Restore(SettingsPreferences.EffectsKey,b.effectsExists,b.effects);
             Restore(SettingsPreferences.QualityKey,b.qualityExists,b.quality);
             if (b.fpsExists) PlayerPrefs.SetInt(SettingsPreferences.FrameRateKey,b.fps); else PlayerPrefs.DeleteKey(SettingsPreferences.FrameRateKey);
+            if (b.movementExists) PlayerPrefs.SetInt(ControlsPreferences.MovementKey,b.movement); else PlayerPrefs.DeleteKey(ControlsPreferences.MovementKey);
             PlayerPrefs.Save(); SessionState.EraseString(BackupKey);
         }
         private static void Restore(string key,bool exists,float value)

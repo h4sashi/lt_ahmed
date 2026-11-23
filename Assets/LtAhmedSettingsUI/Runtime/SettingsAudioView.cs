@@ -1,5 +1,6 @@
 using System;
 using TMPro;
+using SixPathStudios.ControlsUI;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -34,6 +35,8 @@ namespace SixPathStudios.SettingsUI
         public Choice[] tabs, qualityOptions, frameRateOptions;
         public Sprite normalSkin, selectedSkin;
         public SettingsPreferences preferences;
+        public ControlsSettingsView controlsView;
+        public ControlsPreferences controlsPreferences;
         public bool startVisible;
         [Range(0, 1)] public float defaultMusic = .5f;
         [Range(0, 1)] public float defaultSoundEffects = 1f;
@@ -69,6 +72,7 @@ namespace SixPathStudios.SettingsUI
             visibility.alpha = visible ? 1 : 0;
             visibility.interactable = visible;
             visibility.blocksRaycasts = visible;
+            if (!visible && controlsView != null) controlsView.Hide();
         }
         public void ShowSection(Section section)
         {
@@ -77,14 +81,22 @@ namespace SixPathStudios.SettingsUI
             audioContent.SetActive(section == Section.Audio);
             controlsContent.SetActive(section == Section.Controls);
             graphicsContent.SetActive(section == Section.Graphics);
+            bool movementChoices = controlsView != null && controlsView.gameObject.activeSelf;
+            if (controlsView != null)
+            {
+                if (section == Section.Controls && movementChoices) controlsView.Show();
+                else controlsView.Hide();
+            }
             sectionHeading.text = section.ToString().ToUpperInvariant();
             sectionUnderline.sizeDelta = new Vector2(section == Section.Audio ? 176 : 260, 10);
             resetButton.gameObject.SetActive(section != Section.Controls);
             resetLabel.text = section == Section.Audio ? "RESET AUDIO" : "RESET GRAPHICS";
             for (int i = 0; i < tabs.Length; i++) tabs[i].SetSelected(i == (int)section, normalSkin, selectedSkin);
             if (preferences != null) preferences.RefreshView();
+            if (controlsPreferences != null) controlsPreferences.RefreshView();
             // Sliders retain left/right for value adjustment. Tabs lead into the active page.
-            Selectable first = section == Section.Audio ? musicSlider : section == Section.Graphics ? qualityOptions[0].button : backButton;
+            Selectable first = section == Section.Audio ? musicSlider : section == Section.Graphics ? qualityOptions[0].button :
+                movementChoices ? controlsView.choices[0].button : backButton;
             foreach (var tab in tabs)
             {
                 var n = tab.button.navigation; n.selectOnRight = first; tab.button.navigation = n;
@@ -98,6 +110,12 @@ namespace SixPathStudios.SettingsUI
         public void RequestControls() { ShowSection(Section.Controls); controlsRequested.Invoke(); }
         public void RequestGraphics() { ShowSection(Section.Graphics); graphicsRequested.Invoke(); }
         public void RequestBack() { backRequested.Invoke(); }
+        public void SetControlsInstructions(string text)
+        {
+            controlsText.text = text;
+            controlsText.gameObject.SetActive(true);
+            if (controlsView != null) controlsView.gameObject.SetActive(false);
+        }
         public void ResetCurrent()
         {
             if (CurrentSection == Section.Audio) ResetAudio();

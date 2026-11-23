@@ -46,8 +46,8 @@ public class ZPauseManager : MonoBehaviour
         pauseView.restartMissionRequested.AddListener(RestartGame);
         pauseView.mainMenuRequested.AddListener(MainMenu);
         pauseView.SetMission(gameObject.scene.name.ToUpperInvariant(), objectiveText, null);
-        if (pauseView.controlsText != null)
-            pauseView.controlsText.text = "MOVE   Drag the movement joystick\nAIM   Face nearby zombies automatically\nFIRE   Stand still to shoot at targets in range\nPAUSE / BACK   Pause button or Esc";
+        if (pauseView.settingsView != null)
+            pauseView.settingsView.SetControlsInstructions("MOVE   Drag the movement joystick\nAIM   Face nearby zombies automatically\nFIRE   Stand still to shoot at targets in range\nPAUSE / BACK   Pause button or Esc");
         if (pausePanel != null)
         {
             var legacy = pausePanel.GetComponentInParent<Canvas>(true);

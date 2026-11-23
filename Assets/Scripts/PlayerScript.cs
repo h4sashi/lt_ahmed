@@ -213,7 +213,11 @@ public class PlayerScript : MonoBehaviour
         angularSpeed = agent.angularSpeed;
         acceleration = agent.acceleration;
         defaultUpdateRotation = agent.updateRotation;
+        if (PlayerPrefs.HasKey(SixPathStudios.ControlsUI.ControlsPreferences.MovementKey))
+            enableClickToMove = SixPathStudios.ControlsUI.ControlsPreferences.LoadMovement() ==
+                SixPathStudios.ControlsUI.ControlsSettingsView.MovementType.ClickToMove;
         previousClickToMove = enableClickToMove;
+        if (joystick != null) joystick.gameObject.SetActive(!enableClickToMove);
         if (!enableClickToMove)
             agent.updateRotation = false;
         if (enableTakedownCamera && takedownCamera == null)
@@ -234,7 +238,7 @@ public class PlayerScript : MonoBehaviour
         UpdateMovementMode();
         if (combatPaused || (Stones != null && Stones.BlocksMovement))
             return;
-        if (IsCarryingBody && (enableClickToMove || Carry.BlocksMovement))
+        if (Carry != null && Carry.BlocksMovement)
             return;
         if (!enableClickToMove)
         {
@@ -261,7 +265,8 @@ public class PlayerScript : MonoBehaviour
 
         // Manually update the agent's position using unscaled delta time
         float timeScale = Mathf.Max(Time.timeScale, 0.0001f);
-        float adjustedSpeed = IsAttacking ? 0f : defaultSpeed / timeScale;
+        float moveSpeed = IsCarryingBody ? Mathf.Min(defaultSpeed, Carry.MoveSpeed) : defaultSpeed;
+        float adjustedSpeed = IsAttacking ? 0f : moveSpeed / timeScale;
         agent.speed = adjustedSpeed;
         float adjustedAngularSpeed = angularSpeed / timeScale;
         agent.angularSpeed = adjustedAngularSpeed;
@@ -269,6 +274,13 @@ public class PlayerScript : MonoBehaviour
         agent.acceleration = adjustedAcceleration;
 
 
+    }
+
+    public void SetClickToMove(bool value)
+    {
+        enableClickToMove = value;
+        if (agent != null) UpdateMovementMode();
+        if (joystick != null) joystick.gameObject.SetActive(!enableClickToMove);
     }
 
     void UpdateMovementMode()
@@ -284,7 +296,7 @@ public class PlayerScript : MonoBehaviour
         {
             agent.ResetPath();
             agent.velocity = Vector3.zero;
-            agent.isStopped = IsAttacking || takedownSelectionOpen || combatPaused;
+            agent.isStopped = IsAttacking || takedownSelectionOpen || combatPaused || (Carry != null && Carry.BlocksMovement);
         }
         if (lineRenderer != null)
             Destroy(lineRenderer);
@@ -471,8 +483,8 @@ public class PlayerScript : MonoBehaviour
 
     void ClickToMove(Vector2 inputPosition)
     {
-        // Both melee variants own input until completion or cancellation.
-        if (!enableClickToMove || IsAttacking || !agent.enabled || !agent.isOnNavMesh || Camera.main == null)
+        // Pickup/drop transitions and combat retain ownership of input.
+        if (!enableClickToMove || !CanAcceptGameplayInput || !agent.enabled || !agent.isOnNavMesh || Camera.main == null)
             return;
 
         RaycastHit hit;
@@ -484,7 +496,7 @@ public class PlayerScript : MonoBehaviour
             NPCController enemy = hit.collider.GetComponentInParent<NPCController>();
             if (enemy != null)
             {
-                if (enemy.isDead || enemy.IsBeingExecuted || !enemy.isActiveAndEnabled)
+                if (IsCarryingBody || enemy.isDead || enemy.IsBeingExecuted || !enemy.isActiveAndEnabled)
                     return;
 
                 StopFollowing();
@@ -1046,7 +1058,7 @@ public class PlayerScript : MonoBehaviour
             if (playingTakedown && victimAnimator != null)
                 SynchronizeTakedownSpeed();
             if (agent.enabled && agent.isOnNavMesh)
-                agent.isStopped = IsAttacking;
+                agent.isStopped = IsAttacking || (Carry != null && Carry.BlocksMovement);
             if (IsAttacking && activeEnemy != null)
             {
                 NavMeshAgent enemyAgent = activeEnemy.GetComponent<NavMeshAgent>();
