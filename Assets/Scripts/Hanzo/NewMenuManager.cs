@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using TMPro;
 using SixPathStudios.SettingsUI;
+using SixPathStudios.MainMenuUI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -12,6 +13,7 @@ using UnityEngine.SceneManagement;
 public class NewMenuManager : MonoBehaviour
 {
     [SerializeField] MenuSelect menu;
+    [SerializeField] MainMenuView revampedHome;
     [SerializeField] CharacterSelector characters;
     [SerializeField] CharacterSelectionScreen characterScreen;
     [SerializeField] WeaponSelector weapons;
@@ -37,6 +39,7 @@ public class NewMenuManager : MonoBehaviour
     public bool IsTransitioning { get; private set; }
     public bool IsDeparting { get; private set; }
     public bool ReducedMotion { get => reducedMotion; set => reducedMotion = value; }
+    public MainMenuView RevampedHome => revampedHome;
 
     CanvasGroup homeGroup, sectionGroup, veil;
     RectTransform safeFrame, homeContent;
@@ -123,6 +126,8 @@ public class NewMenuManager : MonoBehaviour
                 ShowInformation("FIELD RECORD", complete + " operations recorded.\nReplay unlocked operations from Missions. New challenges will appear when available."); break;
             case "Profile":
                 ShowInformation("OPERATIVE DOSSIER", "Active operative: " + SelectedCharacterName() + "\nUse Character Select to equip an unlocked operative."); break;
+            case "Friends":
+                ShowInformation("FRIENDS", "Friends and squad invites are not available yet."); break;
             case "Quit":
                 ShowInformation("END SESSION", "Leave the operations room?", menu.Quit); break;
             default:
@@ -232,8 +237,13 @@ public class NewMenuManager : MonoBehaviour
 
     void SetHomeVisible(bool visible)
     {
-        homeScroll.gameObject.SetActive(visible);
-        header.gameObject.SetActive(visible || CurrentPage != "Character" || characterScreen == null);
+        homeScroll.gameObject.SetActive(visible && revampedHome == null);
+        if (revampedHome != null)
+        {
+            if (visible) revampedHome.Show(); else revampedHome.Hide();
+            revampedHome.SetStaticBackground(false);
+        }
+        header.gameObject.SetActive(revampedHome == null && (visible || CurrentPage != "Character" || characterScreen == null));
         if (menuBackdrop != null)
             menuBackdrop.gameObject.SetActive(visible || CurrentPage == "Settings" || CurrentPage == "Credits");
         // The header holds the existing live account and currency displays.
@@ -253,6 +263,12 @@ public class NewMenuManager : MonoBehaviour
         continueStatus.text = resume == null ? "NO OPERATION AVAILABLE" : resume;
         if (featuredTitle != null) featuredTitle.text = featuredMissionScene;
         if (featuredBody != null) featuredBody.text = featuredMissionDescription;
+        if (revampedHome != null)
+        {
+            revampedHome.SetContinueAvailable(resume != null);
+            revampedHome.SetContinueLabel(resume == null ? "NO OPERATION AVAILABLE" : resume + " | RESTART MISSION");
+            revampedHome.SetFeatured(featuredMissionScene, featuredMissionDescription, null, 0);
+        }
     }
 
     string SelectedCharacterName()
@@ -298,6 +314,12 @@ public class NewMenuManager : MonoBehaviour
     void RevealHome()
     {
         homeGroup.alpha = 1f;
+        if (revampedHome != null)
+        {
+            int order = 0;
+            foreach (var item in revampedHome.GetComponentsInChildren<TacticalMenuFeedback>()) item.Reveal(order++ * .02f);
+            return;
+        }
         int i = 0;
         foreach (var item in leftMenu.GetComponentsInChildren<TacticalMenuFeedback>()) item.Reveal(i++ * .045f);
         foreach (var item in bottomCards.GetComponentsInChildren<TacticalMenuFeedback>()) item.Reveal(.14f + i++ * .025f);
@@ -328,7 +350,7 @@ public class NewMenuManager : MonoBehaviour
     {
         if (EventSystem.current == null) return;
         Button button = dialog.activeSelf ? closeButton : CurrentPage == "Home"
-            ? leftMenu.GetComponentInChildren<Button>() : backButton;
+            ? (revampedHome != null ? revampedHome.firstButton : leftMenu.GetComponentInChildren<Button>()) : backButton;
         if (CurrentPage == "Character" && characterScreen != null) button = characterScreen.Roster.GetComponentInChildren<Button>();
         if (CurrentPage == "Settings" && settingsView != null) button = settingsView.backButton;
         EventSystem.current.SetSelectedGameObject(button != null ? button.gameObject : null);
@@ -346,6 +368,11 @@ public class NewMenuManager : MonoBehaviour
         dialog.SetActive(true);
         closeButton.Select();
         foreach (var item in dialog.GetComponentsInChildren<TacticalMenuFeedback>()) item.Reveal(0f);
+    }
+
+    public void ShowNotice(string title, string body)
+    {
+        if (!IsDeparting && !IsTransitioning && CurrentPage == "Home") ShowInformation(title, body);
     }
 
     void Deploy(string mission, Action load)
@@ -404,6 +431,19 @@ public class NewMenuManager : MonoBehaviour
             characterScreen.transform.SetParent(sections, false);
             Stretch((RectTransform)characterScreen.transform);
             characterScreen.gameObject.SetActive(false);
+        }
+        if (revampedHome != null)
+        {
+            revampedHome.transform.SetParent(safeFrame, false);
+            // A standalone overlay prefab can serialize a zero scale before its first render.
+            // Nested canvases need an explicit unit scale to render under the scene Canvas.
+            revampedHome.transform.localScale = Vector3.one;
+            Stretch((RectTransform)revampedHome.transform);
+            // The parent safe frame already applies the device cutout insets.
+            revampedHome.GetComponentInChildren<MainMenuSafeArea>(true).useScreenSafeArea = false;
+            var nestedCanvas = revampedHome.GetComponent<Canvas>();
+            if (nestedCanvas != null) nestedCanvas.overrideSorting = false;
+            homeGroup = revampedHome.visibility;
         }
         header.SetAsLastSibling();
     }
