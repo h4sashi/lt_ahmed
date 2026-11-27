@@ -33,8 +33,6 @@ public class PlayFabManager : MonoBehaviour
 
     private void Awake()
     {
-        PlayerPrefs.DeleteAll(); // For testing only, remove in production
-        
         // Singleton setup
         if (Instance == null)
         {

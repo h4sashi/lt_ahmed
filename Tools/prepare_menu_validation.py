@@ -31,6 +31,14 @@ for folder in ('LtAhmedSettingsUI', 'LtAhmedControlsUI', 'LtAhmedMainMenuUI', 'L
         dest = PROJECT / source.relative_to(ROOT)
         dest.parent.mkdir(parents=True, exist_ok=True)
         for suffix in ('', '.meta'): shutil.copy2(str(source) + suffix, str(dest) + suffix)
+# The shared menu controller and wallet now depend on the account reward runtime.
+for source in (ROOT / 'Assets/LtAhmedDailyRewardsUI/Runtime').glob('*.cs'):
+    dest = PROJECT / source.relative_to(ROOT); dest.parent.mkdir(parents=True, exist_ok=True)
+    for suffix in ('', '.meta'): shutil.copy2(str(source) + suffix, str(dest) + suffix)
+for source in (ROOT / 'Library/ScriptAssemblies/PlayFab.dll',
+               next((ROOT / 'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll'))):
+    dest = PROJECT / 'Assets/Plugins' / source.name; dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, dest)
 for package in ('com.unity.ugui@*', 'com.unity.cinemachine@*'):
     cache = next((ROOT / 'Library/PackageCache').glob(package))
     for meta in cache.rglob('*.cs.meta'):

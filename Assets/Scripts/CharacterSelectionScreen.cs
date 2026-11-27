@@ -217,7 +217,19 @@ public class CharacterSelectionScreen : MonoBehaviour
         if (manager.IsTransitioning) return;
         if (!selector.IsPurchased(selector.CurrentIndex))
         {
-            if (!selector.TryPurchaseCurrent()) { ShowNotice("INSUFFICIENT CREDITS  /  Visit the shop to view available supplies."); return; }
+            int index = selector.CurrentIndex;
+            ShowNotice("CONFIRMING PURCHASE…");
+            selector.PurchaseCurrent((success, message) => {
+                if (this == null || selector == null) return;
+                if (!success) { ShowNotice(message); return; }
+                if (selector.CurrentIndex == index)
+                {
+                    selector.SaveSelectedCharacter();
+                    ShowNotice("OPERATIVE EQUIPPED  /  Ready for deployment.");
+                }
+                Refresh();
+            });
+            return;
         }
         selector.SaveSelectedCharacter();
         ShowNotice("OPERATIVE EQUIPPED  /  Ready for deployment.");

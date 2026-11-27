@@ -3,6 +3,7 @@ using System.Collections;
 using TMPro;
 using SixPathStudios.SettingsUI;
 using SixPathStudios.MainMenuUI;
+using SixPathStudios.DailyRewards;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -25,6 +26,7 @@ public class NewMenuManager : MonoBehaviour
     [SerializeField] RectTransform settingsPanel;
     [SerializeField] GameObject settingsPage;
     [SerializeField] SettingsAudioView settingsView;
+    [SerializeField] DailyRewardsView rewardsView;
     [SerializeField] GameObject[] selectedPortraits;
     [SerializeField] TMP_Text characterName;
     [SerializeField] RawImage menuBackdrop;
@@ -113,6 +115,7 @@ public class NewMenuManager : MonoBehaviour
             case "Character": case "Squad": Open("Character"); break;
             case "Shop": Open("Shop"); break;
             case "Settings": Open("Settings"); break;
+            case "Rewards": Open("Rewards"); break;
             case "Credits": Open("Credits"); break;
             case "Back": case "Close": Back(); break;
             case "SaveSettings": Back(); break;
@@ -177,6 +180,7 @@ public class NewMenuManager : MonoBehaviour
         bool customSettings = page == "Settings" && settingsView != null;
         legacySections[2].SetActive(page == "Settings" && !customSettings);
         if (settingsPage != null) settingsPage.SetActive(customSettings);
+        if (rewardsView != null) rewardsView.gameObject.SetActive(page == "Rewards");
         if (customSettings)
         {
             settingsView.gameObject.SetActive(true);
@@ -185,10 +189,11 @@ public class NewMenuManager : MonoBehaviour
         legacySections[3].SetActive(page == "Credits");
         for (int i = 5; i < legacyTitles.Length; i++) legacyTitles[i].SetActive(false);
         foreach (var go in legacyHome) go.SetActive(false);
-        backButton.gameObject.SetActive(!customCharacter && !customSettings);
-        if (customCharacter || customSettings) foreach (var go in legacyTitles) go.SetActive(false);
+        bool customRewards = page == "Rewards" && rewardsView != null;
+        backButton.gameObject.SetActive(!customCharacter && !customSettings && !customRewards);
+        if (customCharacter || customSettings || customRewards) foreach (var go in legacyTitles) go.SetActive(false);
         status.text = "OPERATIONS / " + page.ToUpperInvariant();
-        status.gameObject.SetActive(!customCharacter && !customSettings);
+        status.gameObject.SetActive(!customCharacter && !customSettings && !customRewards);
         Layout();
         yield return null; // Allow newly enabled selectors to initialize their authored data.
         if (customCharacter) characterScreen.Show(characters, this, portrait);
@@ -225,6 +230,7 @@ public class NewMenuManager : MonoBehaviour
         foreach (GameObject go in menu.canvasGO) if (go != null) go.SetActive(false);
         foreach (GameObject go in legacySections) go.SetActive(false);
         if (settingsPage != null) settingsPage.SetActive(false);
+        if (rewardsView != null) rewardsView.gameObject.SetActive(false);
         foreach (GameObject go in legacyTitles) go.SetActive(false);
         foreach (GameObject go in legacyHome) go.SetActive(false);
         sectionGroup.gameObject.SetActive(false);
@@ -356,6 +362,7 @@ public class NewMenuManager : MonoBehaviour
             ? (revampedHome != null ? revampedHome.firstButton : leftMenu.GetComponentInChildren<Button>()) : backButton;
         if (CurrentPage == "Character" && characterScreen != null) button = characterScreen.Roster.GetComponentInChildren<Button>();
         if (CurrentPage == "Settings" && settingsView != null) button = settingsView.backButton;
+        if (CurrentPage == "Rewards" && rewardsView != null) button = rewardsView.backButton;
         EventSystem.current.SetSelectedGameObject(button != null ? button.gameObject : null);
     }
 
@@ -428,6 +435,11 @@ public class NewMenuManager : MonoBehaviour
         {
             settingsPage.transform.SetParent(sections, false);
             Stretch((RectTransform)settingsPage.transform);
+        }
+        if (rewardsView != null)
+        {
+            rewardsView.transform.SetParent(sections, false);
+            Stretch((RectTransform)rewardsView.transform);
         }
         if (characterScreen != null)
         {

@@ -1,0 +1,16 @@
+[
+  {
+    "Resource": "pfrn:api--/Object/SetObjects",
+    "Action": "*",
+    "Effect": "Deny",
+    "Principal": { "title_player_account": "*" },
+    "Comment": "Account economy objects are written by title CloudScript only."
+  },
+  {
+    "Resource": "pfrn:api--/Object/SetObjects",
+    "Action": "*",
+    "Effect": "Deny",
+    "Principal": { "master_player_account": "*" },
+    "Comment": "Prevent player tokens from editing account economy objects."
+  }
+]

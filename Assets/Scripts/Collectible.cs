@@ -79,7 +79,6 @@ public class Collectible : MonoBehaviour
                 }else
                 {
                     Debug.Log("CurrencyManager instance is not null.");
-                      CurrencyManager.Instance.AddCurrency(cashAmount);
                 }
                 CurrencyManager.Instance.AddCurrency(cashAmount);
                 FindObjectOfType<GameManager>().totalCash += cashAmount;

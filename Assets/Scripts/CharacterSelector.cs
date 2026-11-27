@@ -235,7 +235,32 @@ public class CharacterSelector : MonoBehaviour
         PlayerPrefs.Save();
     }
 
-    public void OnPurchaseButton() => TryPurchaseCurrent();
+    bool purchasePending;
+    public void OnPurchaseButton() => PurchaseCurrent((success, message) => {
+        if (!success) Debug.LogWarning(message);
+    });
+
+    public void PurchaseCurrent(System.Action<bool, string> completed)
+    {
+        EnsureInitialized();
+        if (purchasePending || characters == null || characters.Length == 0 || CurrencyManager.Instance == null)
+        { completed?.Invoke(false, "Your wallet is unavailable or a purchase is pending."); return; }
+        int index = currentIndex;
+        if (IsPurchased(index)) { completed?.Invoke(true, ""); return; }
+        purchasePending = true;
+        CurrencyManager.Instance.Purchase(characters[index].price, (success, message) => {
+            purchasePending = false;
+            if (this == null) return;
+            if (success)
+            {
+                purchasedCharacters[index] = true;
+                SavePurchasedCharacters();
+                UpdatePurchaseUI();
+                Changed?.Invoke();
+            }
+            completed?.Invoke(success, message);
+        });
+    }
 
     public bool TryPurchaseCurrent()
     {

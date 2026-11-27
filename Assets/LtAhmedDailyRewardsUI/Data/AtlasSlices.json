@@ -1,0 +1,609 @@
+{
+  "image": "Atlas/DailyRewards_2048x1024.png",
+  "width": 2048,
+  "height": 1024,
+  "padding": 8,
+  "extrusion": 2,
+  "frames": [
+    {
+      "name": "panel_main",
+      "file": "Sprites/panel_main.png",
+      "width": 818,
+      "height": 356,
+      "kind": "skin",
+      "border": [
+        26,
+        26,
+        26,
+        26
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 8,
+        "y": 8,
+        "w": 818,
+        "h": 356
+      },
+      "rectUnity": {
+        "x": 8,
+        "y": 660,
+        "w": 818,
+        "h": 356
+      }
+    },
+    {
+      "name": "coin_stack",
+      "file": "Sprites/coin_stack.png",
+      "width": 512,
+      "height": 311,
+      "kind": "coin_art",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 842,
+        "y": 8,
+        "w": 512,
+        "h": 311
+      },
+      "rectUnity": {
+        "x": 842,
+        "y": 705,
+        "w": 512,
+        "h": 311
+      }
+    },
+    {
+      "name": "card_default",
+      "file": "Sprites/card_default.png",
+      "width": 310,
+      "height": 166,
+      "kind": "skin",
+      "border": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 1370,
+        "y": 8,
+        "w": 310,
+        "h": 166
+      },
+      "rectUnity": {
+        "x": 1370,
+        "y": 850,
+        "w": 310,
+        "h": 166
+      }
+    },
+    {
+      "name": "card_available",
+      "file": "Sprites/card_available.png",
+      "width": 310,
+      "height": 166,
+      "kind": "skin",
+      "border": [
+        25,
+        25,
+        25,
+        25
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 1696,
+        "y": 8,
+        "w": 310,
+        "h": 166
+      },
+      "rectUnity": {
+        "x": 1696,
+        "y": 850,
+        "w": 310,
+        "h": 166
+      }
+    },
+    {
+      "name": "card_bonus",
+      "file": "Sprites/card_bonus.png",
+      "width": 970,
+      "height": 162,
+      "kind": "skin",
+      "border": [
+        28,
+        20,
+        28,
+        20
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 8,
+        "y": 380,
+        "w": 970,
+        "h": 162
+      },
+      "rectUnity": {
+        "x": 8,
+        "y": 482,
+        "w": 970,
+        "h": 162
+      }
+    },
+    {
+      "name": "button_claim",
+      "file": "Sprites/button_claim.png",
+      "width": 528,
+      "height": 92,
+      "kind": "skin",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 994,
+        "y": 380,
+        "w": 528,
+        "h": 92
+      },
+      "rectUnity": {
+        "x": 994,
+        "y": 552,
+        "w": 528,
+        "h": 92
+      }
+    },
+    {
+      "name": "header_section",
+      "file": "Sprites/header_section.png",
+      "width": 500,
+      "height": 80,
+      "kind": "overlay",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 1538,
+        "y": 380,
+        "w": 500,
+        "h": 80
+      },
+      "rectUnity": {
+        "x": 1538,
+        "y": 564,
+        "w": 500,
+        "h": 80
+      }
+    },
+    {
+      "name": "coin_single",
+      "file": "Sprites/coin_single.png",
+      "width": 68,
+      "height": 58,
+      "kind": "coin_art",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 8,
+        "y": 558,
+        "w": 68,
+        "h": 58
+      },
+      "rectUnity": {
+        "x": 8,
+        "y": 408,
+        "w": 68,
+        "h": 58
+      }
+    },
+    {
+      "name": "button_back",
+      "file": "Sprites/button_back.png",
+      "width": 275,
+      "height": 56,
+      "kind": "skin",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 92,
+        "y": 558,
+        "w": 275,
+        "h": 56
+      },
+      "rectUnity": {
+        "x": 92,
+        "y": 410,
+        "w": 275,
+        "h": 56
+      }
+    },
+    {
+      "name": "icon_chevron",
+      "file": "Sprites/icon_chevron.png",
+      "width": 34,
+      "height": 49,
+      "kind": "icon",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 383,
+        "y": 558,
+        "w": 34,
+        "h": 49
+      },
+      "rectUnity": {
+        "x": 383,
+        "y": 417,
+        "w": 34,
+        "h": 49
+      }
+    },
+    {
+      "name": "header_day_default",
+      "file": "Sprites/header_day_default.png",
+      "width": 274,
+      "height": 44,
+      "kind": "overlay",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 433,
+        "y": 558,
+        "w": 274,
+        "h": 44
+      },
+      "rectUnity": {
+        "x": 433,
+        "y": 422,
+        "w": 274,
+        "h": 44
+      }
+    },
+    {
+      "name": "header_day_available",
+      "file": "Sprites/header_day_available.png",
+      "width": 274,
+      "height": 44,
+      "kind": "overlay",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 723,
+        "y": 558,
+        "w": 274,
+        "h": 44
+      },
+      "rectUnity": {
+        "x": 723,
+        "y": 422,
+        "w": 274,
+        "h": 44
+      }
+    },
+    {
+      "name": "header_day_bonus",
+      "file": "Sprites/header_day_bonus.png",
+      "width": 310,
+      "height": 44,
+      "kind": "overlay",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 1013,
+        "y": 558,
+        "w": 310,
+        "h": 44
+      },
+      "rectUnity": {
+        "x": 1013,
+        "y": 422,
+        "w": 310,
+        "h": 44
+      }
+    },
+    {
+      "name": "status_default",
+      "file": "Sprites/status_default.png",
+      "width": 286,
+      "height": 40,
+      "kind": "overlay",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 1339,
+        "y": 558,
+        "w": 286,
+        "h": 40
+      },
+      "rectUnity": {
+        "x": 1339,
+        "y": 426,
+        "w": 286,
+        "h": 40
+      }
+    },
+    {
+      "name": "status_available",
+      "file": "Sprites/status_available.png",
+      "width": 286,
+      "height": 40,
+      "kind": "overlay",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 1641,
+        "y": 558,
+        "w": 286,
+        "h": 40
+      },
+      "rectUnity": {
+        "x": 1641,
+        "y": 426,
+        "w": 286,
+        "h": 40
+      }
+    },
+    {
+      "name": "icon_check",
+      "file": "Sprites/icon_check.png",
+      "width": 40,
+      "height": 33,
+      "kind": "icon",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 1943,
+        "y": 558,
+        "w": 40,
+        "h": 33
+      },
+      "rectUnity": {
+        "x": 1943,
+        "y": 433,
+        "w": 40,
+        "h": 33
+      }
+    },
+    {
+      "name": "divider",
+      "file": "Sprites/divider.png",
+      "width": 4,
+      "height": 32,
+      "kind": "reconstructed_divider",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 1999,
+        "y": 558,
+        "w": 4,
+        "h": 32
+      },
+      "rectUnity": {
+        "x": 1999,
+        "y": 434,
+        "w": 4,
+        "h": 32
+      }
+    },
+    {
+      "name": "icon_back",
+      "file": "Sprites/icon_back.png",
+      "width": 39,
+      "height": 31,
+      "kind": "icon",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 8,
+        "y": 632,
+        "w": 39,
+        "h": 31
+      },
+      "rectUnity": {
+        "x": 8,
+        "y": 361,
+        "w": 39,
+        "h": 31
+      }
+    },
+    {
+      "name": "accent_underline",
+      "file": "Sprites/accent_underline.png",
+      "width": 129,
+      "height": 13,
+      "kind": "coin_art",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 63,
+        "y": 632,
+        "w": 129,
+        "h": 13
+      },
+      "rectUnity": {
+        "x": 63,
+        "y": 379,
+        "w": 129,
+        "h": 13
+      }
+    },
+    {
+      "name": "white_pixel",
+      "file": "Sprites/white_pixel.png",
+      "width": 8,
+      "height": 8,
+      "kind": "reconstructed_utility",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "rectTopLeft": {
+        "x": 208,
+        "y": 632,
+        "w": 8,
+        "h": 8
+      },
+      "rectUnity": {
+        "x": 208,
+        "y": 384,
+        "w": 8,
+        "h": 8
+      }
+    }
+  ]
+}

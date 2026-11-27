@@ -192,12 +192,18 @@ public class WeaponSelector : MonoBehaviour
         Debug.Log($"Saved selected weapon index: {currentIndex}");
     }
 
+    bool purchasePending;
     public void OnPurchaseButton()
     {
+        if (purchasePending || purchasedWeapons[currentIndex] || CurrencyManager.Instance == null) return;
+        int index = currentIndex;
         WeaponDetails currentWeapon = weapons[currentIndex];
-        if (CurrencyManager.Instance.TryPurchase(currentWeapon.price))
-        {
-            purchasedWeapons[currentIndex] = true;
+        purchasePending = true;
+        CurrencyManager.Instance.Purchase(currentWeapon.price, (success, message) => {
+            purchasePending = false;
+            if (this == null) return;
+            if (!success) { Debug.LogWarning(message); return; }
+            purchasedWeapons[index] = true;
             SavePurchasedWeapons(); // Save the purchased status
 
             // Update currency display after successful purchase
@@ -205,11 +211,7 @@ public class WeaponSelector : MonoBehaviour
 
             Debug.Log($"Purchased weapon: {currentWeapon.name}");
             UpdatePurchaseUI();
-        }
-        else
-        {
-            Debug.Log("Not enough currency to purchase this weapon.");
-        }
+        });
     }
 
     void HandleSwipe()

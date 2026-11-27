@@ -20,7 +20,7 @@ PlayerSettings:
   companyName: LtAhmedValidation
   productName: IsolatedShopDebugChecks
 ''')
-modules = ('animation', 'audio', 'physics', 'physics2d', 'ui', 'imgui', 'jsonserialize')
+modules = ('animation', 'audio', 'physics', 'physics2d', 'ui', 'imgui', 'jsonserialize', 'unitywebrequest')
 (PROJECT / 'Packages/manifest.json').write_text(json.dumps({
     'dependencies': {f'com.unity.modules.{name}': '1.0.0' for name in modules}
 }, indent=2) + '\n')
@@ -29,5 +29,11 @@ for name in ('CharacterSelector', 'PlayableCharacterCatalog', 'CurrencyManager')
         shutil.copy2(ROOT / f'Assets/Scripts/{name}{suffix}', PROJECT / f'Assets/Scripts/{name}{suffix}')
 for name in ('Unity.TextMeshPro.dll', 'UnityEngine.UI.dll'):
     shutil.copy2(ROOT / 'Library/ScriptAssemblies' / name, PROJECT / 'Assets/Plugins' / name)
+for suffix in ('.cs', '.cs.meta'):
+    shutil.copy2(ROOT / ('Assets/LtAhmedDailyRewardsUI/Runtime/DailyRewardsService' + suffix),
+                 PROJECT / ('Assets/Scripts/DailyRewardsService' + suffix))
+shutil.copy2(ROOT / 'Library/ScriptAssemblies/PlayFab.dll', PROJECT / 'Assets/Plugins/PlayFab.dll')
+newtonsoft = next((ROOT / 'Library/PackageCache').glob('com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll'))
+shutil.copy2(newtonsoft, PROJECT / 'Assets/Plugins/Newtonsoft.Json.dll')
 shutil.copy2(ROOT / 'Tools/ShopDebugValidation.cs', PROJECT / 'Assets/Editor/ShopDebugValidation.cs')
 print(f'Prepared {PROJECT}')
