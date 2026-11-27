@@ -1,0 +1,180 @@
+Unity 6000.2.6f2 — 3D takedown shop preview
+Verified 2026-11-27 in the open Unity editor, Game_Menu, 1280 × 720 game view.
+PASS: 148 native UI, paired-animation, contact, camera, looping and navigation checks.
+Purchase/ownership flow unchanged; existing isolated result: 9 checks passed.
+No purchases were invoked by the native visual checks.
+
+Visual review: all eight move captures and the Reverse DDT timeline captures.
+The scene uses existing Polygon Battle Royale / Polygon Military props, a textured
+concrete apron, local lighting and a camera-specific sunset sky. No Los Santos
+asset set is present in the project. Original UI artwork and control geometry are
+retained. The original outpost backdrop PNG is no longer referenced by the prefab.
+
+Saved review images:
+Docs/TakedownShop-preview.png — Sleeper Choke, both actors and complete shop UI.
+Docs/TakedownShop-reverse-ddt.png — Reverse DDT during the airborne portion.
+
+Performance: editor functional/visual verification only; mobile-device FPS was not
+benchmarked. Rendering continues to honor the project's graphics-quality settings.
+
+PASS: Existing menu starts at Home
+PASS: Shop opens the imported takedown screen (page=Shop, transition=False, view=True)
+PASS: Coin catalog preserves 600 coins and leaves both unconfigured prices unavailable
+PASS: Unconfigured pack cannot charge sample dollar price
+PASS: Wallet matches the existing shop balance
+PASS: Weapon swipes are disabled while takedown controls are active
+PASS: Switching packs reuses actors and the outpost
+PASS: Real paired preview loads: HEAD STOMP
+PASS: Full-scene perspective preview uses a 1920-pixel render target
+PASS: Characters share the real 3D outpost and its lighting
+PASS: Retargeted actors retain comparable human proportions
+CONTACT HEAD STOMP distance=0.143
+PASS: The paired action keeps its anatomical contact
+PASS: Timeline seeks both animations
+PASS: Outpost stage excludes gameplay markers and particles
+PASS: Preview samples moving actor bones
+PASS: Preview samples moving actor bones
+PASS: Pause stops the preview
+PASS: Pause freezes animation and cinematic camera
+PASS: Seeking returns to the same pose and camera without drift
+PASS: Replay restarts the pair
+PASS: Continuous animation advances with cinematic camera movement
+PASS: Entire action stays above playback controls and clear of the purchase panel
+PASS: Playback and seeking retain the stage and render target
+PASS: Real paired preview loads: NECK BREAK
+PASS: Full-scene perspective preview uses a 1920-pixel render target
+PASS: Characters share the real 3D outpost and its lighting
+PASS: Retargeted actors retain comparable human proportions
+CONTACT NECK BREAK distance=0.098
+PASS: The paired action keeps its anatomical contact
+PASS: Timeline seeks both animations
+PASS: Outpost stage excludes gameplay markers and particles
+PASS: Preview samples moving actor bones
+PASS: Preview samples moving actor bones
+PASS: Pause stops the preview
+PASS: Pause freezes animation and cinematic camera
+PASS: Seeking returns to the same pose and camera without drift
+PASS: Replay restarts the pair
+PASS: Continuous animation advances with cinematic camera movement
+PASS: Entire action stays above playback controls and clear of the purchase panel
+PASS: Playback and seeking retain the stage and render target
+PASS: Switching packs reuses actors and the outpost
+PASS: Real paired preview loads: REVERSE DDT
+PASS: Full-scene perspective preview uses a 1920-pixel render target
+PASS: Characters share the real 3D outpost and its lighting
+PASS: Retargeted actors retain comparable human proportions
+CONTACT REVERSE DDT distance=0.076
+PASS: The paired action keeps its anatomical contact
+PASS: Timeline seeks both animations
+PASS: Outpost stage excludes gameplay markers and particles
+PASS: Preview samples moving actor bones
+PASS: Preview samples moving actor bones
+PASS: Pause stops the preview
+PASS: Pause freezes animation and cinematic camera
+PASS: Seeking returns to the same pose and camera without drift
+PASS: Replay restarts the pair
+PASS: Continuous animation advances with cinematic camera movement
+PASS: Entire action stays above playback controls and clear of the purchase panel
+PASS: Playback and seeking retain the stage and render target
+PASS: Real paired preview loads: KARATE CHOP KO
+PASS: Full-scene perspective preview uses a 1920-pixel render target
+PASS: Characters share the real 3D outpost and its lighting
+PASS: Retargeted actors retain comparable human proportions
+CONTACT KARATE CHOP KO distance=0.054
+PASS: The paired action keeps its anatomical contact
+PASS: Timeline seeks both animations
+PASS: Outpost stage excludes gameplay markers and particles
+PASS: Preview samples moving actor bones
+PASS: Preview samples moving actor bones
+PASS: Pause stops the preview
+PASS: Pause freezes animation and cinematic camera
+PASS: Seeking returns to the same pose and camera without drift
+PASS: Replay restarts the pair
+PASS: Continuous animation advances with cinematic camera movement
+PASS: Entire action stays above playback controls and clear of the purchase panel
+PASS: Playback and seeking retain the stage and render target
+PASS: Real paired preview loads: SLEEPER CHOKE
+PASS: Full-scene perspective preview uses a 1920-pixel render target
+PASS: Characters share the real 3D outpost and its lighting
+PASS: Retargeted actors retain comparable human proportions
+CONTACT SLEEPER CHOKE distance=0.017
+PASS: The paired action keeps its anatomical contact
+PASS: Timeline seeks both animations
+PASS: Outpost stage excludes gameplay markers and particles
+PASS: Preview samples moving actor bones
+PASS: Preview samples moving actor bones
+PASS: Pause stops the preview
+PASS: Pause freezes animation and cinematic camera
+PASS: Seeking returns to the same pose and camera without drift
+PASS: Replay restarts the pair
+PASS: Continuous animation advances with cinematic camera movement
+PASS: Entire action stays above playback controls and clear of the purchase panel
+PASS: Playback and seeking retain the stage and render target
+PASS: Switching packs reuses actors and the outpost
+PASS: Real paired preview loads: GRAB FLIP STAB
+PASS: Full-scene perspective preview uses a 1920-pixel render target
+PASS: Characters share the real 3D outpost and its lighting
+PASS: Retargeted actors retain comparable human proportions
+CONTACT GRAB FLIP STAB distance=0.130
+PASS: The paired action keeps its anatomical contact
+PASS: Timeline seeks both animations
+PASS: Outpost stage excludes gameplay markers and particles
+PASS: Preview samples moving actor bones
+PASS: Preview samples moving actor bones
+PASS: Pause stops the preview
+PASS: Pause freezes animation and cinematic camera
+PASS: Seeking returns to the same pose and camera without drift
+PASS: Replay restarts the pair
+PASS: Continuous animation advances with cinematic camera movement
+PASS: Entire action stays above playback controls and clear of the purchase panel
+PASS: Playback and seeking retain the stage and render target
+PASS: Real paired preview loads: SPIN STAB
+PASS: Full-scene perspective preview uses a 1920-pixel render target
+PASS: Characters share the real 3D outpost and its lighting
+PASS: Retargeted actors retain comparable human proportions
+CONTACT SPIN STAB distance=0.263
+PASS: The paired action keeps its anatomical contact
+PASS: Timeline seeks both animations
+PASS: Outpost stage excludes gameplay markers and particles
+PASS: Preview samples moving actor bones
+PASS: Preview samples moving actor bones
+PASS: Pause stops the preview
+PASS: Pause freezes animation and cinematic camera
+PASS: Seeking returns to the same pose and camera without drift
+PASS: Replay restarts the pair
+PASS: Continuous animation advances with cinematic camera movement
+PASS: Entire action stays above playback controls and clear of the purchase panel
+PASS: Playback and seeking retain the stage and render target
+PASS: Real paired preview loads: CLAVICLE STAB
+PASS: Full-scene perspective preview uses a 1920-pixel render target
+PASS: Characters share the real 3D outpost and its lighting
+PASS: Retargeted actors retain comparable human proportions
+CONTACT CLAVICLE STAB distance=0.307
+PASS: The paired action keeps its anatomical contact
+PASS: Timeline seeks both animations
+PASS: Outpost stage excludes gameplay markers and particles
+PASS: Preview samples moving actor bones
+PASS: Preview samples moving actor bones
+PASS: Pause stops the preview
+PASS: Pause freezes animation and cinematic camera
+PASS: Seeking returns to the same pose and camera without drift
+PASS: Replay restarts the pair
+PASS: Continuous animation advances with cinematic camera movement
+PASS: Entire action stays above playback controls and clear of the purchase panel
+PASS: Playback and seeking retain the stage and render target
+PASS: One preview owns the product stage
+PASS: Automatic playback holds the finished action
+PASS: Automatic playback repeats after its finishing hold
+PASS: Manual pause and scrub suppress automatic looping
+PASS: Pointer reaches the move row through decorative artwork
+POSE 0: Ahmed head=(0.429, 0.612, 5.868) foot=(0.395, 0.338, 6.169) TakedownPreviewGuard(Clone) head=(0.522, 0.806, 5.819) foot=(0.519, 0.349, 6.419) 
+POSE 0.25: Ahmed head=(0.409, 0.795, 7.268) foot=(0.435, 0.561, 7.166) TakedownPreviewGuard(Clone) head=(0.434, 0.736, 6.964) foot=(0.442, 0.354, 7.367) 
+POSE 0.5: Ahmed head=(0.482, 0.351, 7.764) foot=(0.428, 0.555, 7.957) TakedownPreviewGuard(Clone) head=(0.445, 0.316, 8.038) foot=(0.403, 0.542, 8.193) 
+POSE 0.75: Ahmed head=(0.433, 0.508, 8.515) foot=(0.359, 0.466, 9.428) TakedownPreviewGuard(Clone) head=(0.440, 0.426, 8.112) foot=(0.433, 0.395, 6.364) 
+POSE 1: Ahmed head=(0.367, 0.657, 9.670) foot=(0.346, 0.485, 9.940) TakedownPreviewGuard(Clone) head=(0.468, 0.409, 8.053) foot=(0.469, 0.319, 6.218) 
+PASS: Weapons tab reuses the existing shop selector
+PASS: Leaving takedowns releases preview resources and reveals the weapon shop
+PASS: Leaving the stage restores every menu light mask
+PASS: Takedowns tab restores its preview
+PASS: Bundles reports its availability
+PASS: Main Menu returns home and releases previews

@@ -37,6 +37,7 @@
 
 ## 📖 Documentation
 
+- [Imported takedown shop](Docs/TakedownShop.md) — coin pack purchases, preview controls, catalog setup and validation.
 - [Daily rewards and PlayFab setup](Docs/DailyRewards.md) — rotating rewards, account wallet, server deployment and validation.
 - [Body carry controls and animation sequence](Docs/BodyCarry.md) — pick up dead enemies, move with the joystick, and drop them.
 - [Paired takedown setup and configuration](Tools/TAKEDOWNS.md) — enable takedowns, configure animations and camera angles, and add new types.

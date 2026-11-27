@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4716768e4da412aa9b6bf930c2b4c43, type: 3}
+  m_Name: TakedownShopCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::SixPathStudios.TakedownsUI.TakedownShopCatalog
+  packs:
+  - id: silent_approach
+    title: SILENT APPROACH
+    coinPrice: 600
+    moves:
+    - animatorId: 2
+      title: HEAD STOMP
+      attackerState: Paired_H2H_Stealth_GrabFlipHeadStomp_Att
+      victimState: Paired_H2H_Stealth_GrabFlipHeadStomp_Vic
+      thumbnail: {fileID: 21300000, guid: 2478e87d815151419a6a02fa40ed7a76, type: 3}
+      attackerClip: {fileID: 1827226128182048838, guid: ac501c68d85533a4cb51a9a0172649f1,
+        type: 3}
+      victimClip: {fileID: 1827226128182048838, guid: 1eab03c2b2b46d444b7241e1488816d2,
+        type: 3}
+    - animatorId: 5
+      title: NECK BREAK
+      attackerState: Paired_H2H_Stealth_NeckBreak_Att
+      victimState: Paired_H2H_Stealth_NeckBreak_Vic
+      thumbnail: {fileID: 21300000, guid: 2478e87d815151419a6a02fa40ed7a76, type: 3}
+      attackerClip: {fileID: 1827226128182048838, guid: aaa874ada2d6fb342b15e29d01b41cf8,
+        type: 3}
+      victimClip: {fileID: 1827226128182048838, guid: fa309ba79cb1051449a5e1f9d12efbe6,
+        type: 3}
+  - id: close_quarters
+    title: CLOSE QUARTERS
+    coinPrice: -1
+    moves:
+    - animatorId: 3
+      title: REVERSE DDT
+      attackerState: Paired_H2H_Stealth_ReverseDDT_Att
+      victimState: Paired_H2H_Stealth_ReverseDDT_Vic
+      thumbnail: {fileID: 21300000, guid: 2478e87d815151419a6a02fa40ed7a76, type: 3}
+      attackerClip: {fileID: 1827226128182048838, guid: 4a9679742d0b4da499024fa28561416c,
+        type: 3}
+      victimClip: {fileID: 1827226128182048838, guid: 6831b0a2b9c78494c9262eb840dddda6,
+        type: 3}
+    - animatorId: 6
+      title: KARATE CHOP KO
+      attackerState: Paired_H2H_Stealth_KarateChopKO_Att
+      victimState: Paired_H2H_Stealth_KarateChopKO_Vic
+      thumbnail: {fileID: 21300000, guid: a3af39bdaaa25f629ca6cc93ea097dec, type: 3}
+      attackerClip: {fileID: 1827226128182048838, guid: cadb1abd78bc8834da95130b02e61861,
+        type: 3}
+      victimClip: {fileID: 1827226128182048838, guid: 08b03c2ecab9e3548ba9f396a2fbb222,
+        type: 3}
+    - animatorId: 7
+      title: SLEEPER CHOKE
+      attackerState: Paired_H2H_Stealth_SleeperChoke_Att
+      victimState: Paired_H2H_Stealth_SleeperChoke_Vic
+      thumbnail: {fileID: 21300000, guid: 7cbeb05ad7d6501988c75277d461ecd4, type: 3}
+      attackerClip: {fileID: 1827226128182048838, guid: d34eef1be5c8dc54ebb28745a9723843,
+        type: 3}
+      victimClip: {fileID: 1827226128182048838, guid: 18d2107f09faf884086939af3824a0b8,
+        type: 3}
+  - id: blade_work
+    title: BLADE WORK
+    coinPrice: -1
+    moves:
+    - animatorId: 1
+      title: GRAB FLIP STAB
+      attackerState: Paired_Knife_Stealth_GrabFlipStab_Att
+      victimState: Paired_Knife_Stealth_GrabFlipStab_Vic
+      thumbnail: {fileID: 21300000, guid: 8aa47e1c45945b74ab2a90f0c3d7bb7c, type: 3}
+      attackerClip: {fileID: 1827226128182048838, guid: 215c9f465a5c22b4e8b999cca89c3cfb,
+        type: 3}
+      victimClip: {fileID: 1827226128182048838, guid: 03cf0455dbe45574abf9c99d746626f2,
+        type: 3}
+    - animatorId: 4
+      title: SPIN STAB
+      attackerState: Paired_Knife_Stealth_SpinStab_Att
+      victimState: Paired_Knife_Stealth_SpinStab_Vic
+      thumbnail: {fileID: 21300000, guid: 8aa47e1c45945b74ab2a90f0c3d7bb7c, type: 3}
+      attackerClip: {fileID: 1827226128182048838, guid: 7bfe627335ce44f42bd254c0948c2386,
+        type: 3}
+      victimClip: {fileID: 1827226128182048838, guid: 0f742325c6113a948b8fb27232061cb0,
+        type: 3}
+    - animatorId: 8
+      title: CLAVICLE STAB
+      attackerState: Paired_Knife_Stealth_ClavicleStabDown_Att
+      victimState: Paired_Knife_Stealth_ClavicleStabDown_Vic
+      thumbnail: {fileID: 21300000, guid: 8aa47e1c45945b74ab2a90f0c3d7bb7c, type: 3}
+      attackerClip: {fileID: 1827226128182048838, guid: d10e9a3e465ae8242b36399785ee4d00,
+        type: 3}
+      victimClip: {fileID: 1827226128182048838, guid: 9aaec406a3a3a784ca990fee12bfc738,
+        type: 3}

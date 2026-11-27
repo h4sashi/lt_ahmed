@@ -1,0 +1,1058 @@
+{
+  "referenceResolution": [
+    1672,
+    941
+  ],
+  "coordinateSystem": "top-left pixels; Unity top-left anchors use anchoredPosition=(x,-y)",
+  "scaleMode": "Scale With Screen Size",
+  "matchWidthOrHeight": 0.5,
+  "safeArea": "Apply device safe area to interactive content, not full-bleed backdrop. Coordinates below are design reference, not fixed device pixels.",
+  "colors": {
+    "accent": "#FFD21A",
+    "text": "#F5F0E4",
+    "outline": "#8D877B",
+    "darkText": "#161512"
+  },
+  "elements": [
+    {
+      "name": "Backdrop",
+      "rect": [
+        0,
+        0,
+        1672,
+        941
+      ],
+      "sprite": "outpost_backdrop",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Full bleed, preserve aspect with cover crop; no raycast."
+    },
+    {
+      "name": "PurchasePanel",
+      "rect": [
+        1138,
+        64,
+        534,
+        877
+      ],
+      "sprite": "purchase_panel",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "MainMenuButton",
+      "rect": [
+        38,
+        16,
+        226,
+        46
+      ],
+      "sprite": "button_secondary",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "BackIcon",
+      "rect": [
+        53,
+        25,
+        30,
+        28
+      ],
+      "sprite": "icon_back",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "MainMenuLabel",
+      "rect": [
+        98,
+        23,
+        145,
+        30
+      ],
+      "sprite": null,
+      "text": "MAIN MENU",
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "ShopTitle",
+      "rect": [
+        317,
+        11,
+        106,
+        48
+      ],
+      "sprite": null,
+      "text": "SHOP",
+      "font": "ExtraBold",
+      "fontSize": 46,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "ShopUnderline",
+      "rect": [
+        319,
+        60,
+        59,
+        5
+      ],
+      "sprite": "accent_underline",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "TabWEAPONS",
+      "rect": [
+        537,
+        14,
+        281,
+        50
+      ],
+      "sprite": "tab_inactive",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "LabelWEAPONS",
+      "rect": [
+        575,
+        23,
+        215,
+        31
+      ],
+      "sprite": null,
+      "text": "WEAPONS",
+      "font": "Bold",
+      "fontSize": 30,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "TabBUNDLES",
+      "rect": [
+        813,
+        14,
+        281,
+        50
+      ],
+      "sprite": "tab_inactive",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "LabelBUNDLES",
+      "rect": [
+        851,
+        23,
+        215,
+        31
+      ],
+      "sprite": null,
+      "text": "BUNDLES",
+      "font": "Bold",
+      "fontSize": 30,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "TabTAKEDOWNS",
+      "rect": [
+        1072,
+        14,
+        281,
+        50
+      ],
+      "sprite": "tab_selected",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "LabelTAKEDOWNS",
+      "rect": [
+        1110,
+        23,
+        215,
+        31
+      ],
+      "sprite": null,
+      "text": "TAKEDOWNS",
+      "font": "Bold",
+      "fontSize": 30,
+      "color": "#161512",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "Wallet",
+      "rect": [
+        1446,
+        16,
+        200,
+        46
+      ],
+      "sprite": "wallet_plate",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "WalletCoin",
+      "rect": [
+        1461,
+        25,
+        36,
+        30
+      ],
+      "sprite": "coin_single",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "WalletBalance",
+      "rect": [
+        1511,
+        23,
+        112,
+        32
+      ],
+      "sprite": null,
+      "text": "1,200",
+      "font": "Bold",
+      "fontSize": 32,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Dynamic PlayFab balance; sample value only."
+    },
+    {
+      "name": "PackEyebrow",
+      "rect": [
+        63,
+        108,
+        350,
+        30
+      ],
+      "sprite": null,
+      "text": "TAKEDOWN PACK",
+      "font": "SemiBold",
+      "fontSize": 28,
+      "color": "#FFD21A",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "FeatureTitle",
+      "rect": [
+        54,
+        143,
+        420,
+        199
+      ],
+      "sprite": null,
+      "text": "CLOSE\nQUARTERS",
+      "font": "ExtraBoldItalic",
+      "fontSize": 100,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "FeatureUnderline",
+      "rect": [
+        60,
+        350,
+        181,
+        14
+      ],
+      "sprite": "accent_underline",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "Tagline",
+      "rect": [
+        60,
+        380,
+        430,
+        42
+      ],
+      "sprite": null,
+      "text": "Finish with your own style.",
+      "font": "MediumItalic",
+      "fontSize": 32,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "AnimationStage",
+      "rect": [
+        320,
+        78,
+        817,
+        648
+      ],
+      "sprite": null,
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Reserved for real 3D preview camera/RenderTexture. No character/animation asset is included."
+    },
+    {
+      "name": "RightTitle",
+      "rect": [
+        1178,
+        99,
+        452,
+        68
+      ],
+      "sprite": null,
+      "text": "CLOSE QUARTERS",
+      "font": "ExtraBoldItalic",
+      "fontSize": 54,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "RightUnderline",
+      "rect": [
+        1179,
+        169,
+        152,
+        12
+      ],
+      "sprite": "accent_underline",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "Includes",
+      "rect": [
+        1178,
+        201,
+        448,
+        34
+      ],
+      "sprite": null,
+      "text": "3 TAKEDOWNS INCLUDED",
+      "font": "SemiBold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "MoveRow0",
+      "rect": [
+        1174,
+        249,
+        469,
+        105
+      ],
+      "sprite": "move_row",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "MoveThumb0",
+      "rect": [
+        1206,
+        254,
+        194,
+        95
+      ],
+      "sprite": "thumb_reverse_ddt",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Concept art; replace with runtime capture. Preserve aspect and clip inside row."
+    },
+    {
+      "name": "MoveLabel0",
+      "rect": [
+        1440,
+        272,
+        182,
+        69
+      ],
+      "sprite": null,
+      "text": "REVERSE DDT",
+      "font": "Bold",
+      "fontSize": 32,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "SelectedMoveStripe",
+      "rect": [
+        1174,
+        249,
+        32,
+        105
+      ],
+      "sprite": "move_selected_stripe",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "MoveRow1",
+      "rect": [
+        1174,
+        367,
+        469,
+        105
+      ],
+      "sprite": "move_row",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "MoveThumb1",
+      "rect": [
+        1206,
+        372,
+        194,
+        95
+      ],
+      "sprite": "thumb_karate_chop",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Concept art; replace with runtime capture. Preserve aspect and clip inside row."
+    },
+    {
+      "name": "MoveLabel1",
+      "rect": [
+        1440,
+        390,
+        182,
+        69
+      ],
+      "sprite": null,
+      "text": "KARATE\nCHOP KO",
+      "font": "Bold",
+      "fontSize": 32,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "MoveRow2",
+      "rect": [
+        1174,
+        485,
+        469,
+        105
+      ],
+      "sprite": "move_row",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "MoveThumb2",
+      "rect": [
+        1206,
+        490,
+        194,
+        95
+      ],
+      "sprite": "thumb_sleeper_choke",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Concept art; replace with runtime capture. Preserve aspect and clip inside row."
+    },
+    {
+      "name": "MoveLabel2",
+      "rect": [
+        1440,
+        508,
+        182,
+        69
+      ],
+      "sprite": null,
+      "text": "SLEEPER\nCHOKE",
+      "font": "Bold",
+      "fontSize": 32,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PreviewHelp",
+      "rect": [
+        1195,
+        604,
+        435,
+        36
+      ],
+      "sprite": null,
+      "text": "Select a takedown to preview.",
+      "font": "MediumItalic",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PreviewButton",
+      "rect": [
+        1184,
+        649,
+        453,
+        53
+      ],
+      "sprite": "button_secondary",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "PreviewIcon",
+      "rect": [
+        1248,
+        658,
+        32,
+        32
+      ],
+      "sprite": "icon_play",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PreviewLabel",
+      "rect": [
+        1331,
+        660,
+        279,
+        31
+      ],
+      "sprite": null,
+      "text": "PREVIEW ANIMATION",
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "Price",
+      "rect": [
+        1323,
+        719,
+        273,
+        65
+      ],
+      "sprite": null,
+      "text": "$3.99",
+      "font": "ExtraBold",
+      "fontSize": 64,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Example only; localized trusted store price at runtime."
+    },
+    {
+      "name": "BuyButton",
+      "rect": [
+        1167,
+        797,
+        479,
+        90
+      ],
+      "sprite": "button_primary",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "BuyLabel",
+      "rect": [
+        1262,
+        813,
+        247,
+        56
+      ],
+      "sprite": null,
+      "text": "BUY PACK",
+      "font": "Bold",
+      "fontSize": 52,
+      "color": "#161512",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "BuyArrow",
+      "rect": [
+        1522,
+        822,
+        40,
+        40
+      ],
+      "sprite": "icon_chevron_right",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#161512",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PlaybackPlate",
+      "rect": [
+        76,
+        732,
+        1007,
+        54
+      ],
+      "sprite": "playback_plate",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "PlaybackPlay",
+      "rect": [
+        107,
+        742,
+        32,
+        32
+      ],
+      "sprite": "icon_play",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PlaybackName",
+      "rect": [
+        164,
+        744,
+        168,
+        32
+      ],
+      "sprite": null,
+      "text": "REVERSE DDT",
+      "font": "ExtraBoldItalic",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "SliderTrack",
+      "rect": [
+        343,
+        752,
+        640,
+        12
+      ],
+      "sprite": "slider_track",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "SliderFill",
+      "rect": [
+        343,
+        752,
+        352,
+        12
+      ],
+      "sprite": "slider_fill",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": "Drive width via Slider fillRect; image remains Sliced."
+    },
+    {
+      "name": "SliderHandle",
+      "rect": [
+        680,
+        742,
+        32,
+        32
+      ],
+      "sprite": "slider_handle",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "Replay",
+      "rect": [
+        1025,
+        740,
+        36,
+        36
+      ],
+      "sprite": "icon_replay",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PackCard0",
+      "rect": [
+        78,
+        809,
+        319,
+        108
+      ],
+      "sprite": "carousel_card",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "PackArt0",
+      "rect": [
+        85,
+        815,
+        140,
+        96
+      ],
+      "sprite": "thumb_sleeper_choke",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Reference thumbnail."
+    },
+    {
+      "name": "PackName0",
+      "rect": [
+        263,
+        816,
+        123,
+        55
+      ],
+      "sprite": null,
+      "text": "SILENT\nAPPROACH",
+      "font": "Bold",
+      "fontSize": 27,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PackPrice0",
+      "rect": [
+        279,
+        875,
+        105,
+        31
+      ],
+      "sprite": null,
+      "text": "600",
+      "font": "Bold",
+      "fontSize": 27,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PackCoin0",
+      "rect": [
+        246,
+        878,
+        28,
+        24
+      ],
+      "sprite": "coin_single",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PackCard1",
+      "rect": [
+        417,
+        809,
+        319,
+        108
+      ],
+      "sprite": "carousel_card",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "PackArt1",
+      "rect": [
+        424,
+        815,
+        140,
+        96
+      ],
+      "sprite": "thumb_reverse_ddt",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Reference thumbnail."
+    },
+    {
+      "name": "PackName1",
+      "rect": [
+        602,
+        816,
+        123,
+        55
+      ],
+      "sprite": null,
+      "text": "CLOSE\nQUARTERS",
+      "font": "Bold",
+      "fontSize": 27,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PackPrice1",
+      "rect": [
+        618,
+        875,
+        105,
+        31
+      ],
+      "sprite": null,
+      "text": "$3.99",
+      "font": "Bold",
+      "fontSize": 27,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PackSelection",
+      "rect": [
+        417,
+        809,
+        319,
+        108
+      ],
+      "sprite": "carousel_selected_outline",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "PackCard2",
+      "rect": [
+        756,
+        809,
+        319,
+        108
+      ],
+      "sprite": "carousel_card",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "PackArt2",
+      "rect": [
+        763,
+        815,
+        140,
+        96
+      ],
+      "sprite": "thumb_blade_work",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Reference thumbnail."
+    },
+    {
+      "name": "PackName2",
+      "rect": [
+        941,
+        816,
+        123,
+        55
+      ],
+      "sprite": null,
+      "text": "BLADE\nWORK",
+      "font": "Bold",
+      "fontSize": 27,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PackPrice2",
+      "rect": [
+        957,
+        875,
+        105,
+        31
+      ],
+      "sprite": null,
+      "text": "$4.99",
+      "font": "Bold",
+      "fontSize": 27,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "CarouselPrevious",
+      "rect": [
+        27,
+        840,
+        32,
+        36
+      ],
+      "sprite": "icon_chevron_left",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "CarouselNext",
+      "rect": [
+        1094,
+        840,
+        32,
+        36
+      ],
+      "sprite": "icon_chevron_right",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "primaryButton": {
+    "normal": "button_primary",
+    "pressed": "button_primary_pressed",
+    "disabled": "button_disabled",
+    "highlighted": "button_primary",
+    "selected": "button_primary"
+  },
+  "secondaryButton": {
+    "normal": "button_secondary",
+    "pressed": "button_secondary_pressed",
+    "disabled": "button_disabled"
+  },
+  "navigation": {
+    "inactive": "tab_inactive",
+    "active": "tab_selected"
+  },
+  "moveRow": {
+    "normal": "move_row",
+    "highlighted": "move_row_hover",
+    "selectedLayers": [
+      "move_row",
+      "move_selected_stripe"
+    ],
+    "optionalFocusOutline": "move_selected_outline"
+  },
+  "carousel": {
+    "normal": "carousel_card",
+    "selectedLayers": [
+      "carousel_card",
+      "carousel_selected_outline"
+    ]
+  },
+  "purchaseStates": {
+    "unowned": "BUY PACK",
+    "pending": "PROCESSING...",
+    "owned": "OWNED",
+    "insufficientCoins": "NOT ENOUGH COINS",
+    "offline": "RECONNECT"
+  },
+  "previewStates": {
+    "loading": "icon_loading",
+    "playing": "icon_pause",
+    "paused": "icon_play",
+    "replay": "icon_replay"
+  },
+  "iconTint": {
+    "onDark": "#F5F0E4",
+    "onYellow": "#161512",
+    "highlight": "#FFD21A"
+  },
+  "note": "All labels are TMP text. Owned/processing/offline buttons must not initiate another purchase. These are integration states, not implemented backend behavior."
+}

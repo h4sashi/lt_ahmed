@@ -231,6 +231,8 @@ public class PlayerScript : MonoBehaviour
     void Start()
     {
         Time.timeScale = 1;
+        var shop = Resources.Load<SixPathStudios.TakedownsUI.TakedownShopCatalog>("TakedownShopCatalog");
+        if (shop != null) shop.ApplyOwnedMoves(takedowns);
     }
 
     void Update()

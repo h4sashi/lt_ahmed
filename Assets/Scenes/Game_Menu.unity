@@ -1617,6 +1617,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6188284430906546181, guid: f757c15470e3df2478075e7bc730e8bc,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9033,11 +9038,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 310e5fde3771a42fcb394434d3017e72, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  environmentModel: {fileID: 1305795837}
+  NPCModel: {fileID: 281092812}
   menu: {fileID: 162049790}
   revampedHome: {fileID: 1340732394}
   characters: {fileID: 162049789}
   characterScreen: {fileID: 1930010117}
   weapons: {fileID: 162049792}
+  takedownShop: {fileID: 0}
   missions: {fileID: 162049793}
   leftMenu: {fileID: 1307162225}
   bottomCards: {fileID: 1218663200}
@@ -9351,7 +9359,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &165098092
 Transform:
   m_ObjectHideFlags: 0
@@ -41772,7 +41780,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!136 &838844101
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -47972,7 +47980,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1003544818
 Transform:
   m_ObjectHideFlags: 0
@@ -77362,6 +77370,11 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6188284430906546181, guid: f757c15470e3df2478075e7bc730e8bc,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -82144,7 +82157,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1525932509
 Transform:
   m_ObjectHideFlags: 0
@@ -93495,7 +93508,7 @@ PrefabInstance:
     - target: {fileID: 2025149702066579621, guid: d3dfa6306c0ce40a1992fb38f9342993,
         type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value:
+      value: 
       objectReference: {fileID: 162049794}
     - target: {fileID: 2025149702066579621, guid: d3dfa6306c0ce40a1992fb38f9342993,
         type: 3}
@@ -93643,7 +93656,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7f5a99b458c248e19e2b5778c2da8c7a, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SixPathStudios.DailyRewards.DailyRewardsView
 --- !u!1 &1810052169
 GameObject:

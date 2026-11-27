@@ -24,7 +24,7 @@ for name in scripts:
     allowed.add(guid(source))
     dest = PROJECT / 'Assets/Scripts' / source.name
     for suffix in ('', '.meta'): shutil.copy2(str(source) + suffix, str(dest) + suffix)
-for folder in ('LtAhmedSettingsUI', 'LtAhmedControlsUI', 'LtAhmedMainMenuUI', 'LtAhmedPauseUI'):
+for folder in ('LtAhmedSettingsUI', 'LtAhmedControlsUI', 'LtAhmedMainMenuUI', 'LtAhmedPauseUI', 'LtAhmedTakedownsUI'):
     for source in (ROOT / 'Assets' / folder / 'Runtime').glob('*.cs'):
         if source.name == 'MainMenuGameBridge.cs': continue  # Login/rewards SDKs are outside this fixture.
         allowed.add(guid(source))

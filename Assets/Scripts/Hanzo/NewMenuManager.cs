@@ -13,11 +13,14 @@ using UnityEngine.SceneManagement;
 [DefaultExecutionOrder(-100)]
 public class NewMenuManager : MonoBehaviour
 {
+    public GameObject environmentModel;
+    public GameObject NPCModel;
     [SerializeField] MenuSelect menu;
     [SerializeField] MainMenuView revampedHome;
     [SerializeField] CharacterSelector characters;
     [SerializeField] CharacterSelectionScreen characterScreen;
     [SerializeField] WeaponSelector weapons;
+    [SerializeField] SixPathStudios.TakedownsUI.TakedownShopView takedownShop;
     [SerializeField] MissionSelector missions;
     [SerializeField] RectTransform leftMenu, bottomCards, featuredMission, header;
     [SerializeField] GameObject[] legacyHome;
@@ -62,6 +65,11 @@ public class NewMenuManager : MonoBehaviour
         Time.timeScale = 1f;
         if (menu != null) menu.enabled = false;
         font = interfaceFont != null ? interfaceFont : GetComponentInChildren<TMP_Text>(true)?.font;
+        if (takedownShop == null)
+        {
+            var prefab = Resources.Load<GameObject>("LtAhmedTakedownShop");
+            if (prefab != null) takedownShop = Instantiate(prefab, transform, false).GetComponent<SixPathStudios.TakedownsUI.TakedownShopView>();
+        }
         BuildFrames();
         BuildChrome();
         if (settingsView != null) AudioListener.volume = 1f;
@@ -114,6 +122,10 @@ public class NewMenuManager : MonoBehaviour
             case "Missions": Open("Missions"); break;
             case "Character": case "Squad": Open("Character"); break;
             case "Shop": Open("Shop"); break;
+            case "ShopWeapons": Open("Weapons"); break;
+            case "ShopBundles":
+                if (takedownShop != null) takedownShop.ShowBundlesNotice();
+                Open("Shop"); break;
             case "Settings": Open("Settings"); break;
             case "Rewards": Open("Rewards"); break;
             case "Credits": Open("Credits"); break;
@@ -158,11 +170,11 @@ public class NewMenuManager : MonoBehaviour
         SetHomeVisible(false);
         sectionGroup.gameObject.SetActive(true);
         sectionGroup.alpha = 0f;
-        menu.SelectPage(page == "Character" ? 2 : page == "Shop" ? 3 : page == "Missions" ? 1 : 0);
+        menu.SelectPage(page == "Character" ? 2 : (page == "Shop" || page == "Weapons") ? 3 : page == "Missions" ? 1 : 0);
         switch (page)
         {
             case "Character": menu.TriggerCharacterSelect(); break;
-            case "Shop": menu.TriggerShopSelect(); break;
+            case "Shop": case "Weapons": menu.TriggerShopSelect(); break;
             case "Missions": menu.TriggerMissionSelect(); missions.RefreshMissions(); break;
             case "Settings":
                 if (settingsView == null) menu.TriggerSettingsSelect();
@@ -172,11 +184,13 @@ public class NewMenuManager : MonoBehaviour
         // Legacy events also switch these behaviours; only the active selector owns swipes.
         menu.enabled = false;
         characters.enabled = page == "Character";
-        weapons.enabled = page == "Shop";
+        bool customShop = takedownShop != null && (page == "Shop" || page == "Weapons");
+        bool weaponShop = page == "Weapons" || (page == "Shop" && takedownShop == null);
+        weapons.enabled = weaponShop;
         missions.enabled = page == "Missions";
         bool customCharacter = page == "Character" && characterScreen != null;
-        legacySections[0].SetActive(!customCharacter && (page == "Character" || page == "Shop" || page == "Missions"));
-        legacySections[1].SetActive(!customCharacter && (page == "Character" || page == "Shop"));
+        legacySections[0].SetActive(!customCharacter && (page == "Character" || weaponShop || page == "Missions"));
+        legacySections[1].SetActive(!customCharacter && (page == "Character" || weaponShop));
         bool customSettings = page == "Settings" && settingsView != null;
         legacySections[2].SetActive(page == "Settings" && !customSettings);
         if (settingsPage != null) settingsPage.SetActive(customSettings);
@@ -190,10 +204,14 @@ public class NewMenuManager : MonoBehaviour
         for (int i = 5; i < legacyTitles.Length; i++) legacyTitles[i].SetActive(false);
         foreach (var go in legacyHome) go.SetActive(false);
         bool customRewards = page == "Rewards" && rewardsView != null;
-        backButton.gameObject.SetActive(!customCharacter && !customSettings && !customRewards);
-        if (customCharacter || customSettings || customRewards) foreach (var go in legacyTitles) go.SetActive(false);
+        if (takedownShop != null)
+        {
+            if (customShop) takedownShop.Show(this, weaponShop); else takedownShop.Hide();
+        }
+        backButton.gameObject.SetActive(!customCharacter && !customSettings && !customRewards && !customShop);
+        if (customCharacter || customSettings || customRewards || customShop) foreach (var go in legacyTitles) go.SetActive(false);
         status.text = "OPERATIONS / " + page.ToUpperInvariant();
-        status.gameObject.SetActive(!customCharacter && !customSettings && !customRewards);
+        status.gameObject.SetActive(!customCharacter && !customSettings && !customRewards && !customShop);
         Layout();
         yield return null; // Allow newly enabled selectors to initialize their authored data.
         if (customCharacter) characterScreen.Show(characters, this, portrait);
@@ -211,7 +229,10 @@ public class NewMenuManager : MonoBehaviour
             case "Character":
                 if (characterScreen != null) characterScreen.Hide();
                 menu.TriggerCharacterUnselect(); break;
-            case "Shop": menu.TriggerShopUnselect(); break;
+            case "Shop":
+            case "Weapons":
+                if (takedownShop != null) takedownShop.Hide();
+                menu.TriggerShopUnselect(); break;
             case "Missions": menu.TriggerMissionUnselect(); break;
             case "Settings":
                 if (settingsView != null) settingsView.Hide();
@@ -231,6 +252,7 @@ public class NewMenuManager : MonoBehaviour
         foreach (GameObject go in legacySections) go.SetActive(false);
         if (settingsPage != null) settingsPage.SetActive(false);
         if (rewardsView != null) rewardsView.gameObject.SetActive(false);
+        if (takedownShop != null) takedownShop.Hide();
         foreach (GameObject go in legacyTitles) go.SetActive(false);
         foreach (GameObject go in legacyHome) go.SetActive(false);
         sectionGroup.gameObject.SetActive(false);
@@ -299,7 +321,12 @@ public class NewMenuManager : MonoBehaviour
         flow = StartCoroutine(ReturnHome());
     }
 
-    public void BackToOperations() { OnAction("Back"); }
+    public void BackToOperations()
+    {
+        environmentModel.SetActive(true);
+        NPCModel.SetActive(true);
+        OnAction("Back");
+    }
 
     IEnumerator ReturnHome()
     {
@@ -361,6 +388,11 @@ public class NewMenuManager : MonoBehaviour
         Button button = dialog.activeSelf ? closeButton : CurrentPage == "Home"
             ? (revampedHome != null ? revampedHome.firstButton : leftMenu.GetComponentInChildren<Button>()) : backButton;
         if (CurrentPage == "Character" && characterScreen != null) button = characterScreen.Roster.GetComponentInChildren<Button>();
+        if ((CurrentPage == "Shop" || CurrentPage == "Weapons") && takedownShop != null)
+        {
+            environmentModel.SetActive(false);
+            NPCModel.SetActive(false); button = takedownShop.backButton;
+        }
         if (CurrentPage == "Settings" && settingsView != null) button = settingsView.backButton;
         if (CurrentPage == "Rewards" && rewardsView != null) button = rewardsView.backButton;
         EventSystem.current.SetSelectedGameObject(button != null ? button.gameObject : null);
@@ -440,6 +472,13 @@ public class NewMenuManager : MonoBehaviour
         {
             rewardsView.transform.SetParent(sections, false);
             Stretch((RectTransform)rewardsView.transform);
+        }
+        if (takedownShop != null)
+        {
+            takedownShop.transform.SetParent(sections, false);
+            Stretch((RectTransform)takedownShop.transform);
+            takedownShop.GetComponentInChildren<MainMenuSafeArea>(true).useScreenSafeArea = false;
+            takedownShop.gameObject.SetActive(false);
         }
         if (characterScreen != null)
         {

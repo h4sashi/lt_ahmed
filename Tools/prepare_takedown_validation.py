@@ -33,6 +33,10 @@ def prepare():
     for name in scripts:
         for suffix in (".cs", ".cs.meta"):
             shutil.copy2(source_root / f"Assets/Scripts/{name}{suffix}", project / f"Assets/Scripts/{name}{suffix}")
+    (project / "Assets/LtAhmedTakedownsUI/Runtime").mkdir(parents=True, exist_ok=True)
+    for suffix in (".cs", ".cs.meta"):
+        shutil.copy2(source_root / f"Assets/LtAhmedTakedownsUI/Runtime/TakedownShopCatalog{suffix}",
+                     project / f"Assets/LtAhmedTakedownsUI/Runtime/TakedownShopCatalog{suffix}")
     for name in ("Sound", "Sounds", "IHear"):
         shutil.copy2(source_root / f"Assets/GamePlay/AI Hearing/{name}.cs", project / f"Assets/Scripts/{name}.cs")
     for name in ("Unity.TextMeshPro.dll", "UnityEngine.UI.dll"):
