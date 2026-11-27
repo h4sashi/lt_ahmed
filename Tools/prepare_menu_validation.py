@@ -16,7 +16,7 @@ assert (PROJECT / 'Assets/Plugins/CinemachineRuntime').exists(), 'Run prepare_pl
 def guid(path):
     return re.search(r'^guid: (\w+)', Path(str(path) + '.meta').read_text(), re.M)[1]
 
-scripts = ['PlayableCharacterCatalog', 'PlayerScript', 'PlayerHealth', 'WeaponActivator', 'MenuSelect', 'MissionSelector', 'CharacterSelector', 'CharacterActivator', 'WeaponSelector', 'CurrencyManager',
+scripts = ['PlayableCharacterCatalog', 'PlayerScript', 'PlayerHealth', 'WeaponActivator', 'MenuSelect', 'MissionSelector', 'CharacterSelector', 'CharacterActivator', 'WeaponSelector', 'CurrencyManager', 'SpringBoneRig', 'SpringBoneProfile',
            'GfxSettings', 'SettingsManager', 'SoundManager', 'MenuCampaignProgress', 'TacticalMenuFeedback', 'MenuResponsiveLayout', 'Hanzo/NewMenuManager', 'CharacterSelectionScreen', 'CharacterModelPreview', 'CharacterArtworkMask', 'CharacterScreenVeil']
 allowed = set()
 for name in scripts:
@@ -24,8 +24,9 @@ for name in scripts:
     allowed.add(guid(source))
     dest = PROJECT / 'Assets/Scripts' / source.name
     for suffix in ('', '.meta'): shutil.copy2(str(source) + suffix, str(dest) + suffix)
-for folder in ('LtAhmedSettingsUI', 'LtAhmedControlsUI'):
+for folder in ('LtAhmedSettingsUI', 'LtAhmedControlsUI', 'LtAhmedMainMenuUI', 'LtAhmedPauseUI'):
     for source in (ROOT / 'Assets' / folder / 'Runtime').glob('*.cs'):
+        if source.name == 'MainMenuGameBridge.cs': continue  # Login/rewards SDKs are outside this fixture.
         allowed.add(guid(source))
         dest = PROJECT / source.relative_to(ROOT)
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -131,6 +132,7 @@ for meta in (ROOT/'Assets').rglob('*.meta'):
     if match: guid_paths[match[1]]=Path(str(meta)[:-5])
 pending = re.findall(r'guid: (\w+)',content)
 pending.append(guid(ROOT/'Assets/Sprites/All New/Outpost Menu Background.png'))
+pending.append(guid(ROOT/'Assets/LtAhmedMainMenuUI/Generated/LtAhmedMainMenu.prefab'))
 copied = set()
 while pending:
     path = guid_paths.get(pending.pop())

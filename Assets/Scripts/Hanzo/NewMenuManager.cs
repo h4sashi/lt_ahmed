@@ -341,8 +341,11 @@ public class NewMenuManager : MonoBehaviour
 
     void SetInteraction(bool enabled)
     {
-        homeGroup.interactable = homeGroup.blocksRaycasts = enabled;
-        sectionGroup.interactable = sectionGroup.blocksRaycasts = enabled;
+        // The transparent modern home stays active behind section pages. Ending
+        // a fade must not let its invisible controls intercept section input.
+        bool homeActive = enabled && CurrentPage == "Home";
+        homeGroup.interactable = homeGroup.blocksRaycasts = homeActive;
+        sectionGroup.interactable = sectionGroup.blocksRaycasts = enabled && CurrentPage != "Home";
         backButton.interactable = enabled;
     }
 

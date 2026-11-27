@@ -29,6 +29,11 @@ while pending_packages:
     manifest['dependencies'][name] = 'file:'+str(cache)
     pending_packages.extend(json.loads((cache/'package.json').read_text()).get('dependencies', {}))
 manifest_path.write_text(json.dumps(manifest, indent=2)+'\n')
+# UI is compiled from the cached package; a combat-fixture refresh may have
+# restored precompiled copies, which otherwise produce duplicate TMP types.
+for name in ('Unity.TextMeshPro.dll', 'UnityEngine.UI.dll'):
+    for suffix in ('', '.meta'):
+        (PROJECT / 'Assets/Plugins' / (name + suffix)).unlink(missing_ok=True)
 cinemachine_path = PROJECT/'Assets/Plugins/CinemachineRuntime/com.unity.cinemachine.asmdef'
 cinemachine = json.loads(cinemachine_path.read_text())
 cinemachine['references'] = ['Unity.RenderPipelines.Core.Runtime',
@@ -68,4 +73,5 @@ for suffix in ('', '.meta'):
     shutil.copy2(str(ROOT/'Assets/Resources/PairedTakedownAlignment.asset')+suffix,
                  str(PROJECT/'Assets/Resources/PairedTakedownAlignment.asset')+suffix)
 shutil.copy2(ROOT/'Tools/CharacterSelectionValidation.cs',PROJECT/'Assets/Editor/CharacterSelectionValidation.cs')
+shutil.copy2(ROOT/'Tools/AhmedMenuRegressionValidation.cs',PROJECT/'Assets/Editor/AhmedMenuRegressionValidation.cs')
 print('Prepared native character-selection validation.')

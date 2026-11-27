@@ -8,6 +8,14 @@ The roster supports pointer/touch scrolling, a draggable scrollbar, role filters
 keyboard arrows, preview, purchase, and persistent selection. Shop and Settings
 use the existing destinations. Skills reveal informational fieldcraft notes.
 
+For testing, select **Menu Manager** in `Game_Menu`, find its `CharacterSelector`
+component, and enable **Shop Debugging > Free Characters For Testing** in the
+Inspector. Every character can then be equipped without credits or saved purchase
+unlocks. The toggle works before Play and live during Play, including the dossier
+screen. Turning it off restores normal ownership and prices; existing purchases
+are preserved. It applies only in the Editor and Development Builds and defaults
+to off. Equipped selections still save normally so you can test them in missions.
+
 The selectable roster is **LT. AHMED**, **DIAL**, **LOWTIDE**, **ROOK**, **SWITCH**, **YAAZ**, **KENJI**, **PAPYRUS**, **OCTANE**, **TAJI**, and **KAIRO**, sourced from
 `Assets/Model/Ahmed New Models`. Both the legacy CharacterSelect controls and the
 Character Selection dossier use the same eleven entries. Home shortcuts, roster
@@ -60,6 +68,12 @@ PlayerHealth, and hostage interactions use the selected model's Animator. Legacy
 activators on non-gameplay objects keep their original behavior.
 
 The live preview follows humanoid head/neck bones across the source skeleton naming schemes.
+The modern home CanvasGroup remains non-interactive while a section page is open,
+so invisible home controls cannot intercept roster clicks after page transitions.
+The focused native pointer regression is `AhmedMenuRegressionValidation.Run`,
+prepared with the same character-selection fixture below. It uses the actual
+modern home prefab and authored roster, clicks and equips all eleven entries,
+then verifies that returning home restores its input. It can run with `-nographics`.
 Layer 30 is reserved for previews and is included in the Performant, Balanced and
 High Fidelity URP renderer masks. Leaving the screen restores renderer layers and
 Animator culling settings. Dossier ratings describe the UI and do not alter gameplay.

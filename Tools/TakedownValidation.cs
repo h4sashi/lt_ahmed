@@ -169,12 +169,19 @@ public static class TakedownValidation
         deadline = EditorApplication.timeSinceStartup + 240;
     }
 
+    static bool ahmedReplacementRegression;
+    public static void RunAhmedReplacementRegression()
+    {
+        RunRosterAlignmentRegression();
+        ahmedReplacementRegression = true;
+    }
+
     static IEnumerator RosterAlignmentRegressions()
     {
         yield return null;
         ValidateSilhouetteScopes();
         SetupNavigation();
-        foreach (string model in new[] {"Ahmed", "Dial", "Lowtide", "Rook", "Switch", "Yaaz"})
+        foreach (string model in ahmedReplacementRegression ? new[] {"Ahmed"} : new[] {"Ahmed", "Dial", "Lowtide", "Rook", "Switch", "Yaaz"})
         for (int index = 0; index < pairs.Length; index++)
         {
             Setup(true); yield return null;
@@ -209,7 +216,32 @@ public static class TakedownValidation
             Check(CharacterActivator.TryGetVisibleBounds(activator.ActiveModel.GetComponentsInChildren<Renderer>(), out Bounds bounds) &&
                 Mathf.Abs(bounds.min.y - floor.position.y) < .025f, "Visible player feet meet the navigation floor: " + model);
             Vector3 visualPosition = a.transform.localPosition;
-            StartAttack();
+            if (ahmedReplacementRegression)
+            {
+                // Exercise the real click chase with an explicit selected pair,
+                // rather than starting the animation directly at contact range.
+                Set(player, "enableTakedownCamera", false);
+                player.SetClickToMove(true);
+                if (index == 0)
+                {
+                    // At the walkable boundary, the old cached contact places the
+                    // attacker off-mesh even though the rear approach is reachable.
+                    // This reproduces waiting behind the enemy without committing.
+                    enemy.GetComponent<NavMeshAgent>().Warp(new Vector3(0, 0, -12.7f));
+                    player.GetComponent<NavMeshAgent>().Warp(new Vector3(0, 0, -14));
+                }
+                else player.GetComponent<NavMeshAgent>().Warp(new Vector3(0, 0, -5));
+                player.StartCoroutine((IEnumerator)Call(player, "FollowEnemy", enemy));
+                double approachDeadline = EditorApplication.timeSinceStartup + 8;
+                while (!player.IsAttacking)
+                {
+                    if (EditorApplication.timeSinceStartup > approachDeadline)
+                        throw new Exception("Ahmed click chase never starts pair " + (index + 1) + "; position=" + player.transform.position);
+                    yield return null;
+                }
+                Check(enemy.IsBeingExecuted, "Click chase commits selected Ahmed pair " + (index + 1));
+            }
+            else StartAttack();
             if (index == 0)
             {
                 player.enabled = false;
@@ -217,6 +249,7 @@ public static class TakedownValidation
                     Vector3.Distance(a.transform.localPosition, visualPosition) < .001f,
                     "Cancelling restores the new visual and releases the enemy: " + model);
                 player.enabled = true;
+                if (ahmedReplacementRegression) enemy.GetComponent<NavMeshAgent>().Warp(Vector3.zero);
                 player.GetComponent<NavMeshAgent>().Warp(new Vector3(0, 0, -1.2f));
                 StartAttack();
             }
@@ -242,19 +275,20 @@ public static class TakedownValidation
             Vector2 window = PairedTakedownAlignmentSetup.ContactWindow(index);
             Vector3 originalOffset = new Vector3(0, 0, -.7f) - (player.transform.position - enemy.transform.position);
             originalOffset.y = 0;
-            float alignedError = 0, previousError = 0;
+            float alignedError = 0, previousError = 0, verticalError = 0;
             for (int sample = 0; sample < 9; sample++)
             {
                 float time = Mathf.Lerp(window.x, window.y, sample / 8f);
                 a.Play(pairs[index] + "_Att", 0, time); v.Play(pairs[index] + "_Vic", 0, time);
                 a.Update(0f); v.Update(0f);
                 Vector3 delta = PairedTakedownAlignmentSetup.Contact(a, index, true) - PairedTakedownAlignmentSetup.Contact(v, index, false);
+                verticalError += delta.y * delta.y;
                 delta.y = 0;
                 alignedError += delta.sqrMagnitude;
                 previousError += (delta + originalOffset).sqrMagnitude;
             }
             Debug.Log("CONTACT " + model + " / " + pairs[index] + " rms=" + Mathf.Sqrt(alignedError / 9f) +
-                " previous=" + Mathf.Sqrt(previousError / 9f) + " roots=" + (player.transform.position - enemy.transform.position));
+                " vertical=" + Mathf.Sqrt(verticalError / 9f) + " previous=" + Mathf.Sqrt(previousError / 9f) + " roots=" + (player.transform.position - enemy.transform.position));
             Check(Mathf.Sqrt(alignedError / 9f) < .25f && alignedError < previousError,
                 "Contact error improves over fixed spacing: " + model + " / " + pairs[index]);
             a.Play(pairs[index] + "_Att", 0, paused); v.Play(pairs[index] + "_Vic", 0, paused);

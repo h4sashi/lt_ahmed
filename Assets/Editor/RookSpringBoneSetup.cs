@@ -1,0 +1,89 @@
+using System;
+using System.Linq;
+using LtAhmed.SecondaryMotion;
+using UnityEditor;
+using UnityEngine;
+
+public static class RookSpringBoneSetup
+{
+    public const string PrefabPath = "Assets/Prefabs/PlayableCharacters/Rook.prefab";
+    public const string ModelPath = "Assets/Model/Ahmed New Models/Rook/Rook.fbx";
+
+    [MenuItem("Tools/Lt Ahmed/Secondary Motion/Set Up Rook Hair")]
+    public static void Setup()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            throw new InvalidOperationException("Set up Rook's hair outside Play mode.");
+        KeepHairOutsideAvatar();
+        var root = PrefabUtility.LoadPrefabContents(PrefabPath);
+        try
+        {
+            var animator = root.GetComponentInChildren<Animator>(true);
+            if (animator == null || !animator.isHuman || !animator.avatar.isValid)
+                throw new InvalidOperationException("Rook requires a valid humanoid Animator.");
+            string sourcePath = AssetDatabase.GetAssetPath(animator.avatar);
+            var importer = AssetImporter.GetAtPath(sourcePath) as ModelImporter;
+            if (importer == null || importer.optimizeGameObjects)
+                throw new InvalidOperationException("Keep Rook's imported bone transforms accessible.");
+
+            var rig = root.GetComponent<SpringBoneRig>();
+            if (rig == null) rig = root.AddComponent<SpringBoneRig>();
+            rig.animator = animator;
+            rig.motionRoot = root.transform;
+            SpringBoneAuthoring.DiscoverHair(rig, SpringBoneAuthoring.Profile("Locs"));
+            if (rig.chains.Length == 0 || rig.chains.Any(chain => chain.profile == null))
+                throw new InvalidOperationException("Rook's hair chains or Locs profile are missing.");
+
+            // Start with imported bounds on every run so padding never accumulates.
+            // Keep the existing FBX instance and all inherited menu references.
+            var source = AssetDatabase.LoadAssetAtPath<GameObject>(sourcePath);
+            animator.transform.localScale = source.transform.localScale;
+            animator.transform.localPosition = source.transform.localPosition;
+            var sourceSkins = source.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            Bounds sourceBounds = sourceSkins[0].bounds;
+            foreach (var skin in sourceSkins) sourceBounds.Encapsulate(skin.bounds);
+            float normalizedScale = 2.2f / sourceBounds.size.y;
+            foreach (var skin in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var original = sourceSkins.Single(renderer => renderer.name == skin.name);
+                Bounds bounds = original.localBounds;
+                float scale = Mathf.Max(.001f, Mathf.Abs(original.transform.lossyScale.x) * normalizedScale);
+                bounds.Expand(new Vector3(.2f / scale, 0, .2f / scale));
+                skin.localBounds = bounds;
+            }
+            var renderers = root.GetComponentsInChildren<Renderer>(true);
+            Bounds visual = renderers[0].bounds;
+            foreach (var renderer in renderers) visual.Encapsulate(renderer.bounds);
+            animator.transform.localScale *= 2.2f / visual.size.y;
+            visual = renderers[0].bounds;
+            foreach (var renderer in renderers) visual.Encapsulate(renderer.bounds);
+            animator.transform.localPosition -= Vector3.up * (visual.min.y - root.transform.position.y);
+            SpringBoneAuthoring.FitVolumes(rig);
+            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
+        AssetDatabase.SaveAssets();
+        PairedTakedownAlignmentSetup.EnsureCharacter("Rook");
+        Debug.Log("Connected Rook's hair spring chains, Locs profile, and head/shoulder collision volumes.");
+    }
+
+    static void KeepHairOutsideAvatar()
+    {
+        var source = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
+        if (source == null) throw new InvalidOperationException("Missing " + ModelPath);
+        var animator = source.GetComponentInChildren<Animator>(true);
+        if (animator == null || !animator.isHuman)
+            throw new InvalidOperationException("Rook requires a humanoid Avatar.");
+        var head = animator.GetBoneTransform(HumanBodyBones.Head);
+        var scalp = head.GetComponentsInChildren<Transform>(true).Single(t => t.name == "Hair");
+        var hairNames = scalp.GetComponentsInChildren<Transform>(true).Select(t => t.name).ToHashSet();
+        var importer = (ModelImporter)AssetImporter.GetAtPath(ModelPath);
+        var description = importer.humanDescription;
+        // Unity's automatic mapper guessed Bone.015/Bone.001 as eyes. An explicit
+        // mapping leaves every hair bone outside the Avatar's animation ownership.
+        if (!description.human.Any(bone => hairNames.Contains(bone.boneName))) return;
+        description.human = description.human.Where(bone => !hairNames.Contains(bone.boneName)).ToArray();
+        importer.humanDescription = description;
+        importer.SaveAndReimport();
+    }
+}

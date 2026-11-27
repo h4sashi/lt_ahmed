@@ -8,6 +8,10 @@ import prepare_takedown_validation
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = Path('/private/tmp/lt-ahmed-takedown-validation')
 prepare_takedown_validation.prepare()
+for name in ('SpringBoneRig', 'SpringBoneProfile'):
+    source = ROOT / f'Assets/Scripts/{name}.cs'
+    destination = PROJECT / f'Assets/Scripts/{name}.cs'
+    for suffix in ('', '.meta'): shutil.copy2(str(source) + suffix, str(destination) + suffix)
 guid_paths = {}
 for meta in (ROOT / 'Assets').rglob('*.meta'):
     match = re.search(r'^guid: (\w+)', meta.read_text(errors='replace'), re.M)

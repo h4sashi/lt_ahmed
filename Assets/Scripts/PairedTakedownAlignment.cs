@@ -15,6 +15,15 @@ public sealed class PairedTakedownAlignment : ScriptableObject
         public Vector3 openingFoot;
     }
     public Pose[] poses = Array.Empty<Pose>();
+    [Serializable]
+    public sealed class CalibrationSource
+    {
+        public Avatar avatar;
+        public string dependencyHash;
+    }
+    // Editor provenance: an FBX replacement can retain its Avatar GUID while
+    // changing every cached contact. Presence of eight poses alone is insufficient.
+    public CalibrationSource[] sources = Array.Empty<CalibrationSource>();
     static PairedTakedownAlignment shared;
 
     public static bool TryGetOffset(Animator attacker, Animator victim, PairedTakedown pair,

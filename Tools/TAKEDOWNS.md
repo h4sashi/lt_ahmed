@@ -121,6 +121,19 @@ heading are accounted for. **Override Alignment** continues to use the entry's
 explicit world-space offset. Avatars and states without calibration retain the
 existing Takedown Offset behavior.
 
+Replacing Ahmed's FBX can preserve the Avatar GUID while changing its bone
+measurements. Calibration now records the Avatar source dependency hash, and
+`EnsureCharacter` rebuilds contacts when that source changes. **Tools > Combat >
+Calibrate Ahmed Takedowns** forces a targeted refresh; **Refresh Ahmed Model and
+Hair** also checks calibration. Other characters' existing contact entries retain
+their values and ordering.
+
+The replacement regression is `TakedownValidation.RunAhmedReplacementRegression`.
+It exercises each of Ahmed's eight selected pairs through the actual click chase,
+including an enemy near the NavMesh boundary where obsolete contact data caused
+the player to reach the rear approach and wait indefinitely. It also checks
+contact placement, phase recovery, pause, cancellation, completion and scoring.
+
 The playable model is grounded using evaluated skinned vertices, including skin
 scale, rather than the importer's padded renderer bounds. Its floor is the
 navigation surface: the player's negative agent base offset lowers the root and

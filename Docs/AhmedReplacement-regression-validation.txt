@@ -1,0 +1,43 @@
+Ahmed replacement regression validation — 2026-11-26
+Unity 6000.2.6f2, isolated native Unity fixtures using the project's real assets/scripts.
+
+Character Select: PASS — 68 checks
+Entry point: AhmedMenuRegressionValidation.Run
+Uses the authored menu UI and modern home prefab, EventSystem pointer raycasts,
+all 11 roster rows, preview exclusivity, equip/save and return-to-home interaction.
+Before the fix, the hidden home CanvasGroup intercepted roster input.
+After the fix, section input works and returning home restores home interaction.
+
+Ahmed takedowns: PASS — 151 checks
+Entry point: TakedownValidation.RunAhmedReplacementRegression
+Uses the current Ahmed FBX/prefab, actual PlayerScript click-to-move chase,
+CharacterActivator, NPCController, live Animator evaluation, all eight paired
+animation clips and an Insurgent victim on a baked NavMesh.
+Checks attack initiation, victim reservation, alignment, phase drift recovery,
+pause, cancellation/retry, completion/scoring and restored visual transforms.
+
+Reproduced the old click-to-move stall with an enemy near a NavMesh boundary:
+the obsolete alignment target fell outside the reachable surface. The same
+case starts and completes after rebaking Ahmed's eight calibration entries.
+The old calibration used contacts roughly 3.4 times the current skeleton's size.
+The Avatar GUID survived the FBX replacement, so an entry-count cache check
+incorrectly kept the old measurements. Source dependency hashes now invalidate
+stale contacts during model setup; a targeted editor rebake is also available.
+
+Horizontal contact RMS in Unity units, nine samples per calibrated window:
+GrabFlipStab 0.11744
+HeadStomp 0.08315
+ReverseDDT 0.17571
+SpinStab 0.03526
+NeckBreak 0.03168
+KarateChop 0.18869
+SleeperChoke 0.04891
+ClavicleStab 0.08061
+All are below the 0.25 horizontal RMS limit and improve on fixed spacing.
+Measurements validate anatomical contact alignment; they do not guarantee
+zero mesh intersection throughout every frame. Existing foot grounding remains.
+
+Only Ahmed's eight pose entries were rebaked. Other characters' stored pose
+entries are unchanged. No Animator Controller, locomotion implementation,
+networking system or takedown runtime code was changed for this fix.
+These are focused regressions, not a complete playthrough of every mission.

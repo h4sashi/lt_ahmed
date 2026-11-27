@@ -35,14 +35,37 @@ public class CharacterSelector : MonoBehaviour
     public GameObject purchaseButton;
     public GameObject selectButton;
 
+    [Header("Shop Debugging")]
+    [SerializeField, Tooltip("Allow every character to be selected without spending credits or saving purchases. Editor and Development Builds only.")]
+    private bool freeCharactersForTesting;
+
     private bool[] purchasedCharacters;
     private bool swipeStarted;
     private bool initialized;
+    private bool lastFreeCharactersForTesting;
     public int CurrentIndex => currentIndex;
     public bool PresentationOwnsInput { get; set; }
     public event System.Action Changed;
 
+    public bool FreeCharactersForTesting
+    {
+        get
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            return freeCharactersForTesting;
+#else
+            return false;
+#endif
+        }
+    }
+
     public bool IsPurchased(int index)
+    {
+        return characters != null && index >= 0 && index < characters.Length &&
+            (FreeCharactersForTesting || HasSavedPurchase(index));
+    }
+
+    bool HasSavedPurchase(int index)
     {
         return characters != null && index >= 0 && index < characters.Length &&
             (characters[index].price <= 0 || (catalog == null && index == 11) ||
@@ -93,6 +116,7 @@ public class CharacterSelector : MonoBehaviour
     {
         if (initialized || characters == null || characters.Length == 0) return;
         initialized = true;
+        lastFreeCharactersForTesting = FreeCharactersForTesting;
         LoadPurchasedCharacters();
         purchasedCharacters[0] = true;
         if (catalog == null && purchasedCharacters.Length > 11) purchasedCharacters[11] = true;
@@ -114,6 +138,14 @@ public class CharacterSelector : MonoBehaviour
 
     void Update()
     {
+        // Inspector changes also refresh the dossier while it owns input.
+        if (initialized && lastFreeCharactersForTesting != FreeCharactersForTesting)
+        {
+            lastFreeCharactersForTesting = FreeCharactersForTesting;
+            UpdateUI(currentIndex);
+            UpdatePurchaseUI();
+            Changed?.Invoke();
+        }
         if (PresentationOwnsInput) return;
         HandleSwipe();
         if (characterParent != null) RotateCharacter(characterParent);
@@ -169,7 +201,7 @@ public class CharacterSelector : MonoBehaviour
 
     void UpdatePurchaseUI()
     {
-        bool isPurchased = purchasedCharacters[currentIndex];
+        bool isPurchased = IsPurchased(currentIndex);
         if (purchaseButton != null) purchaseButton.SetActive(!isPurchased);
         if (selectButton != null) selectButton.SetActive(isPurchased);
     }
@@ -189,7 +221,8 @@ public class CharacterSelector : MonoBehaviour
         for (int i = 0; i < characters.Length; i++)
         {
             // Load the purchase status from PlayerPrefs
-            purchasedCharacters[i] = IsPurchased(i);
+            // Debug access must never be written back as a purchase.
+            purchasedCharacters[i] = HasSavedPurchase(i);
         }
     }
 
@@ -270,7 +303,7 @@ public class CharacterSelector : MonoBehaviour
 
         if (priceText != null)
         {
-            priceText.text = $"{currentCharacter.price}";
+            priceText.text = FreeCharactersForTesting ? "FREE" : $"{currentCharacter.price}";
         }
         else
         {

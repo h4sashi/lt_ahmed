@@ -50,13 +50,18 @@ public static class PairedTakedownAlignmentSetup
         Calibrate(catalog.models.Where(entry => entry.model != null).Select(entry => "Enemy:" + entry.model.name).ToArray(), true);
     }
 
-    public static void EnsureCharacter(string model)
+    [MenuItem("Tools/Combat/Calibrate Ahmed Takedowns")]
+    public static void CalibrateAhmed() => EnsureCharacter("Ahmed", true);
+
+    public static void EnsureCharacter(string model, bool force = false)
     {
         var asset = AssetDatabase.LoadAssetAtPath<PairedTakedownAlignment>(AssetPath);
         if (asset == null) return;
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/PlayableCharacters/" + model + ".prefab");
         var avatar = prefab.GetComponentInChildren<Animator>(true).avatar;
-        if (Pairs.All(pair => asset.poses.Any(pose => pose.avatar == avatar && pose.state == pair + "_Att"))) return;
+        string hash = AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(avatar)).ToString();
+        if (!force && asset.sources.Any(source => source.avatar == avatar && source.dependencyHash == hash) &&
+            Pairs.All(pair => asset.poses.Any(pose => pose.avatar == avatar && pose.state == pair + "_Att"))) return;
         Calibrate(new[] {model}, true);
     }
 
@@ -65,6 +70,7 @@ public static class PairedTakedownAlignmentSetup
         if (EditorApplication.isPlayingOrWillChangePlaymode)
             throw new InvalidOperationException("Calibrate takedown contacts outside Play mode.");
         var poses = new List<PairedTakedownAlignment.Pose>();
+        var sources = new List<PairedTakedownAlignment.CalibrationSource>();
         foreach (string model in models)
         {
             bool enemyModel = model.StartsWith("Enemy:", StringComparison.Ordinal);
@@ -82,6 +88,8 @@ public static class PairedTakedownAlignmentSetup
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
                     "Assets/Animation/" + (attacker ? "player" : "enemy") + "Anim.controller");
+                sources.Add(new PairedTakedownAlignment.CalibrationSource { avatar = animator.avatar,
+                    dependencyHash = AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(animator.avatar)).ToString() });
                 for (int pair = 0; pair < Pairs.Length; pair++)
                 {
                     string state = Pairs[pair] + (attacker ? "_Att" : "_Vic");
@@ -112,8 +120,12 @@ public static class PairedTakedownAlignmentSetup
             AssetDatabase.CreateAsset(asset, AssetPath);
         }
         asset.poses = append
-            ? asset.poses.Where(pose => pose.avatar != null && !poses.Any(added => added.avatar == pose.avatar)).Concat(poses).ToArray()
+            ? asset.poses.Select(pose => poses.FirstOrDefault(added => added.avatar == pose.avatar && added.state == pose.state) ?? pose)
+                .Concat(poses.Where(added => !asset.poses.Any(pose => pose.avatar == added.avatar && pose.state == added.state))).ToArray()
             : poses.ToArray();
+        asset.sources = append
+            ? asset.sources.Where(source => !sources.Any(added => added.avatar == source.avatar)).Concat(sources).ToArray()
+            : sources.ToArray();
         EditorUtility.SetDirty(asset); AssetDatabase.SaveAssets();
         Debug.Log("Calibrated " + poses.Count + " humanoid contacts for " + string.Join(", ", models) + ".");
     }
