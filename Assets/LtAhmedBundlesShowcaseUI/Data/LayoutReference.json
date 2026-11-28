@@ -1,0 +1,1010 @@
+{
+  "referenceResolution": [
+    1672,
+    941
+  ],
+  "coordinateSystem": "top-left pixels; anchoredPosition=(x,-y) for top-left anchors/pivot",
+  "scaleMode": "Scale With Screen Size",
+  "matchWidthOrHeight": 0.5,
+  "safeArea": "Interactive content respects Screen.safeArea; background remains full bleed.",
+  "colors": {
+    "accent": "#FFD21A",
+    "text": "#F5F0E4",
+    "outline": "#8D877B",
+    "darkText": "#161512"
+  },
+  "elements": [
+    {
+      "name": "Backdrop",
+      "rect": [
+        0,
+        0,
+        1672,
+        941
+      ],
+      "sprite": "outpost_backdrop",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Full bleed; cover crop and no raycast."
+    },
+    {
+      "name": "PurchasePanel",
+      "rect": [
+        1138,
+        64,
+        534,
+        877
+      ],
+      "sprite": "purchase_panel",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "HeroArtwork",
+      "rect": [
+        420,
+        65,
+        420,
+        720
+      ],
+      "sprite": "operative_covert",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "PreserveAspect",
+      "notes": "Optional static concept sprite. Actual model preview uses a dedicated camera/RenderTexture instead."
+    },
+    {
+      "name": "MainMenuButton",
+      "rect": [
+        38,
+        16,
+        226,
+        46
+      ],
+      "sprite": "button_secondary",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "BackIcon",
+      "rect": [
+        53,
+        25,
+        30,
+        28
+      ],
+      "sprite": "icon_back",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "MainMenuLabel",
+      "rect": [
+        98,
+        23,
+        145,
+        30
+      ],
+      "sprite": null,
+      "text": "MAIN MENU",
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "ShopTitle",
+      "rect": [
+        317,
+        11,
+        106,
+        48
+      ],
+      "sprite": null,
+      "text": "SHOP",
+      "font": "ExtraBold",
+      "fontSize": 46,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "ShopUnderline",
+      "rect": [
+        319,
+        60,
+        59,
+        5
+      ],
+      "sprite": "accent_underline",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "TabWEAPONS",
+      "rect": [
+        537,
+        14,
+        281,
+        50
+      ],
+      "sprite": "tab_inactive",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "LabelWEAPONS",
+      "rect": [
+        575,
+        23,
+        215,
+        31
+      ],
+      "sprite": null,
+      "text": "WEAPONS",
+      "font": "Bold",
+      "fontSize": 30,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "TabBUNDLES",
+      "rect": [
+        813,
+        14,
+        281,
+        50
+      ],
+      "sprite": "tab_selected",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "LabelBUNDLES",
+      "rect": [
+        851,
+        23,
+        215,
+        31
+      ],
+      "sprite": null,
+      "text": "BUNDLES",
+      "font": "Bold",
+      "fontSize": 30,
+      "color": "#161512",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "TabTAKEDOWNS",
+      "rect": [
+        1072,
+        14,
+        281,
+        50
+      ],
+      "sprite": "tab_inactive",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "LabelTAKEDOWNS",
+      "rect": [
+        1110,
+        23,
+        215,
+        31
+      ],
+      "sprite": null,
+      "text": "TAKEDOWNS",
+      "font": "Bold",
+      "fontSize": 30,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "Wallet",
+      "rect": [
+        1446,
+        16,
+        200,
+        46
+      ],
+      "sprite": "wallet_plate",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "WalletCoin",
+      "rect": [
+        1461,
+        25,
+        36,
+        30
+      ],
+      "sprite": "coin_single",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "WalletBalance",
+      "rect": [
+        1511,
+        23,
+        112,
+        32
+      ],
+      "sprite": null,
+      "text": "1,200",
+      "font": "Bold",
+      "fontSize": 32,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Dynamic account balance; sample only."
+    },
+    {
+      "name": "BundleEyebrow",
+      "rect": [
+        63,
+        108,
+        350,
+        30
+      ],
+      "sprite": null,
+      "text": "FEATURED BUNDLE",
+      "font": "SemiBold",
+      "fontSize": 28,
+      "color": "#FFD21A",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "FeatureTitle",
+      "rect": [
+        54,
+        143,
+        420,
+        223
+      ],
+      "sprite": null,
+      "text": "COVERT\nPACK",
+      "font": "ExtraBoldItalic",
+      "fontSize": 112,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "FeatureUnderline",
+      "rect": [
+        60,
+        381,
+        181,
+        14
+      ],
+      "sprite": "accent_underline",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "Tagline",
+      "rect": [
+        60,
+        420,
+        355,
+        80
+      ],
+      "sprite": null,
+      "text": "Make your entrance\nunseen.",
+      "font": "MediumItalic",
+      "fontSize": 32,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "RightTitle",
+      "rect": [
+        1178,
+        105,
+        452,
+        65
+      ],
+      "sprite": null,
+      "text": "COVERT PACK",
+      "font": "ExtraBold",
+      "fontSize": 54,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "RightUnderline",
+      "rect": [
+        1179,
+        170,
+        152,
+        12
+      ],
+      "sprite": "accent_underline",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "Includes",
+      "rect": [
+        1178,
+        205,
+        448,
+        34
+      ],
+      "sprite": null,
+      "text": "INCLUDED IN THIS BUNDLE",
+      "font": "SemiBold",
+      "fontSize": 27,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "InclusionRow0",
+      "rect": [
+        1175,
+        250,
+        468,
+        108
+      ],
+      "sprite": "inclusion_row",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "InclusionArt0",
+      "rect": [
+        1199,
+        255,
+        184,
+        98
+      ],
+      "sprite": "thumb_covert",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Use actual catalog imagery when available."
+    },
+    {
+      "name": "InclusionDivider0",
+      "rect": [
+        1393,
+        270,
+        4,
+        67
+      ],
+      "sprite": "divider_vertical",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "InclusionName0",
+      "rect": [
+        1412,
+        269,
+        222,
+        36
+      ],
+      "sprite": null,
+      "text": "PREMIUM OPERATIVE",
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "InclusionType0",
+      "rect": [
+        1412,
+        311,
+        220,
+        29
+      ],
+      "sprite": null,
+      "text": "Character",
+      "font": "MediumItalic",
+      "fontSize": 24,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "InclusionRow1",
+      "rect": [
+        1175,
+        372,
+        468,
+        108
+      ],
+      "sprite": "inclusion_row",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "InclusionArt1",
+      "rect": [
+        1199,
+        377,
+        184,
+        98
+      ],
+      "sprite": "weapon_kunai",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "PreserveAspect",
+      "notes": "Use actual catalog imagery when available."
+    },
+    {
+      "name": "InclusionDivider1",
+      "rect": [
+        1393,
+        392,
+        4,
+        67
+      ],
+      "sprite": "divider_vertical",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "InclusionName1",
+      "rect": [
+        1412,
+        391,
+        222,
+        36
+      ],
+      "sprite": null,
+      "text": "KUNAI",
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "InclusionType1",
+      "rect": [
+        1412,
+        433,
+        220,
+        29
+      ],
+      "sprite": null,
+      "text": "Cosmetic weapon",
+      "font": "MediumItalic",
+      "fontSize": 24,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "InclusionRow2",
+      "rect": [
+        1175,
+        494,
+        468,
+        108
+      ],
+      "sprite": "inclusion_row",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "InclusionArt2",
+      "rect": [
+        1199,
+        499,
+        184,
+        98
+      ],
+      "sprite": "coins_stack",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "PreserveAspect",
+      "notes": "Use actual catalog imagery when available."
+    },
+    {
+      "name": "InclusionDivider2",
+      "rect": [
+        1393,
+        514,
+        4,
+        67
+      ],
+      "sprite": "divider_vertical",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "InclusionName2",
+      "rect": [
+        1412,
+        513,
+        222,
+        36
+      ],
+      "sprite": null,
+      "text": "500 COINS",
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "InclusionType2",
+      "rect": [
+        1412,
+        555,
+        220,
+        29
+      ],
+      "sprite": null,
+      "text": "Currency",
+      "font": "MediumItalic",
+      "fontSize": 24,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PreviewButton",
+      "rect": [
+        1184,
+        630,
+        453,
+        55
+      ],
+      "sprite": "button_secondary",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "PreviewIcon",
+      "rect": [
+        1244,
+        638,
+        35,
+        35
+      ],
+      "sprite": "icon_rotate",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "PreviewLabel",
+      "rect": [
+        1340,
+        642,
+        277,
+        32
+      ],
+      "sprite": null,
+      "text": "PREVIEW CHARACTER",
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "Price",
+      "rect": [
+        1323,
+        711,
+        273,
+        65
+      ],
+      "sprite": null,
+      "text": "$4.99",
+      "font": "ExtraBold",
+      "fontSize": 64,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Sample only; render store-localized price or configured coin price."
+    },
+    {
+      "name": "BuyButton",
+      "rect": [
+        1167,
+        794,
+        479,
+        93
+      ],
+      "sprite": "button_primary",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "BuyLabel",
+      "rect": [
+        1238,
+        815,
+        282,
+        56
+      ],
+      "sprite": null,
+      "text": "BUY BUNDLE",
+      "font": "Bold",
+      "fontSize": 50,
+      "color": "#161512",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "BuyArrow",
+      "rect": [
+        1522,
+        822,
+        40,
+        40
+      ],
+      "sprite": "icon_chevron_right",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#161512",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "BundleCard0",
+      "rect": [
+        78,
+        809,
+        319,
+        108
+      ],
+      "sprite": "carousel_card",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "BundleArt0",
+      "rect": [
+        85,
+        815,
+        140,
+        96
+      ],
+      "sprite": "thumb_scout",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Concept crop; replace with game model capture."
+    },
+    {
+      "name": "BundleName0",
+      "rect": [
+        260,
+        829,
+        132,
+        40
+      ],
+      "sprite": null,
+      "text": "SCOUT KIT",
+      "font": "Bold",
+      "fontSize": 26,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "BundlePrice0",
+      "rect": [
+        279,
+        875,
+        105,
+        31
+      ],
+      "sprite": null,
+      "text": "800",
+      "font": "Bold",
+      "fontSize": 27,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "BundleCoin0",
+      "rect": [
+        246,
+        878,
+        28,
+        24
+      ],
+      "sprite": "coin_single",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "BundleCard1",
+      "rect": [
+        417,
+        809,
+        319,
+        108
+      ],
+      "sprite": "carousel_card",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "BundleArt1",
+      "rect": [
+        424,
+        815,
+        140,
+        96
+      ],
+      "sprite": "thumb_covert",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Concept crop; replace with game model capture."
+    },
+    {
+      "name": "BundleName1",
+      "rect": [
+        599,
+        829,
+        132,
+        40
+      ],
+      "sprite": null,
+      "text": "COVERT PACK",
+      "font": "Bold",
+      "fontSize": 26,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "BundlePrice1",
+      "rect": [
+        618,
+        875,
+        105,
+        31
+      ],
+      "sprite": null,
+      "text": "$4.99",
+      "font": "Bold",
+      "fontSize": 27,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "BundleSelection",
+      "rect": [
+        417,
+        809,
+        319,
+        108
+      ],
+      "sprite": "carousel_selected_outline",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "BundleCard2",
+      "rect": [
+        756,
+        809,
+        319,
+        108
+      ],
+      "sprite": "carousel_card",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Sliced",
+      "notes": ""
+    },
+    {
+      "name": "BundleArt2",
+      "rect": [
+        763,
+        815,
+        140,
+        96
+      ],
+      "sprite": "thumb_operator",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": "Concept crop; replace with game model capture."
+    },
+    {
+      "name": "BundleName2",
+      "rect": [
+        938,
+        829,
+        132,
+        40
+      ],
+      "sprite": null,
+      "text": "OPERATOR PACK",
+      "font": "Bold",
+      "fontSize": 26,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "BundlePrice2",
+      "rect": [
+        957,
+        875,
+        105,
+        31
+      ],
+      "sprite": null,
+      "text": "$7.99",
+      "font": "Bold",
+      "fontSize": 27,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "CarouselPrevious",
+      "rect": [
+        27,
+        840,
+        32,
+        36
+      ],
+      "sprite": "icon_chevron_left",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    },
+    {
+      "name": "CarouselNext",
+      "rect": [
+        1094,
+        840,
+        32,
+        36
+      ],
+      "sprite": "icon_chevron_right",
+      "text": null,
+      "font": "Bold",
+      "fontSize": 28,
+      "color": "#F5F0E4",
+      "imageType": "Simple",
+      "notes": ""
+    }
+  ]
+}

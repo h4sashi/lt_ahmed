@@ -152,6 +152,7 @@ public class WeaponSelector : MonoBehaviour
 
     void UpdatePurchaseUI()
     {
+        LoadPurchasedWeapons();
         bool isPurchased = purchasedWeapons[currentIndex];
         purchaseButton.SetActive(!isPurchased);
         selectButton.SetActive(isPurchased);
@@ -180,6 +181,7 @@ public class WeaponSelector : MonoBehaviour
     {
         for (int i = 0; i < weapons.Length; i++)
         {
+            purchasedWeapons[i] |= PlayerPrefs.GetInt($"WeaponPurchased_{i}", i == 0 ? 1 : 0) == 1;
             PlayerPrefs.SetInt($"WeaponPurchased_{i}", purchasedWeapons[i] ? 1 : 0);
         }
         PlayerPrefs.Save();
@@ -195,6 +197,7 @@ public class WeaponSelector : MonoBehaviour
     bool purchasePending;
     public void OnPurchaseButton()
     {
+        LoadPurchasedWeapons();
         if (purchasePending || purchasedWeapons[currentIndex] || CurrencyManager.Instance == null) return;
         int index = currentIndex;
         WeaponDetails currentWeapon = weapons[currentIndex];

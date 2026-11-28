@@ -1,0 +1,809 @@
+{
+  "image": "Atlas/Bundles_2048x1024.png",
+  "width": 2048,
+  "height": 1024,
+  "padding": 8,
+  "extrusion": 2,
+  "frames": [
+    {
+      "name": "purchase_panel",
+      "file": "Sprites/purchase_panel.png",
+      "width": 256,
+      "height": 256,
+      "kind": "tile",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 8,
+        "y": 8,
+        "w": 256,
+        "h": 256
+      },
+      "rectUnity": {
+        "x": 8,
+        "y": 760,
+        "w": 256,
+        "h": 256
+      }
+    },
+    {
+      "name": "carousel_card",
+      "file": "Sprites/carousel_card.png",
+      "width": 352,
+      "height": 120,
+      "kind": "skin",
+      "border": [
+        18,
+        18,
+        18,
+        18
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 280,
+        "y": 8,
+        "w": 352,
+        "h": 120
+      },
+      "rectUnity": {
+        "x": 280,
+        "y": 896,
+        "w": 352,
+        "h": 120
+      }
+    },
+    {
+      "name": "carousel_selected_outline",
+      "file": "Sprites/carousel_selected_outline.png",
+      "width": 352,
+      "height": 120,
+      "kind": "overlay",
+      "border": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 648,
+        "y": 8,
+        "w": 352,
+        "h": 120
+      },
+      "rectUnity": {
+        "x": 648,
+        "y": 896,
+        "w": 352,
+        "h": 120
+      }
+    },
+    {
+      "name": "inclusion_row",
+      "file": "Sprites/inclusion_row.png",
+      "width": 512,
+      "height": 112,
+      "kind": "skin",
+      "border": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 1016,
+        "y": 8,
+        "w": 512,
+        "h": 112
+      },
+      "rectUnity": {
+        "x": 1016,
+        "y": 904,
+        "w": 512,
+        "h": 112
+      }
+    },
+    {
+      "name": "button_primary",
+      "file": "Sprites/button_primary.png",
+      "width": 512,
+      "height": 96,
+      "kind": "skin",
+      "border": [
+        40,
+        4,
+        40,
+        4
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 8,
+        "y": 280,
+        "w": 512,
+        "h": 96
+      },
+      "rectUnity": {
+        "x": 8,
+        "y": 648,
+        "w": 512,
+        "h": 96
+      }
+    },
+    {
+      "name": "button_primary_pressed",
+      "file": "Sprites/button_primary_pressed.png",
+      "width": 512,
+      "height": 96,
+      "kind": "skin",
+      "border": [
+        40,
+        4,
+        40,
+        4
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 536,
+        "y": 280,
+        "w": 512,
+        "h": 96
+      },
+      "rectUnity": {
+        "x": 536,
+        "y": 648,
+        "w": 512,
+        "h": 96
+      }
+    },
+    {
+      "name": "button_secondary",
+      "file": "Sprites/button_secondary.png",
+      "width": 512,
+      "height": 96,
+      "kind": "skin",
+      "border": [
+        40,
+        4,
+        40,
+        4
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 1064,
+        "y": 280,
+        "w": 512,
+        "h": 96
+      },
+      "rectUnity": {
+        "x": 1064,
+        "y": 648,
+        "w": 512,
+        "h": 96
+      }
+    },
+    {
+      "name": "button_secondary_pressed",
+      "file": "Sprites/button_secondary_pressed.png",
+      "width": 512,
+      "height": 96,
+      "kind": "skin",
+      "border": [
+        40,
+        4,
+        40,
+        4
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 8,
+        "y": 392,
+        "w": 512,
+        "h": 96
+      },
+      "rectUnity": {
+        "x": 8,
+        "y": 536,
+        "w": 512,
+        "h": 96
+      }
+    },
+    {
+      "name": "button_disabled",
+      "file": "Sprites/button_disabled.png",
+      "width": 512,
+      "height": 96,
+      "kind": "skin",
+      "border": [
+        40,
+        4,
+        40,
+        4
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 536,
+        "y": 392,
+        "w": 512,
+        "h": 96
+      },
+      "rectUnity": {
+        "x": 536,
+        "y": 536,
+        "w": 512,
+        "h": 96
+      }
+    },
+    {
+      "name": "tab_inactive",
+      "file": "Sprites/tab_inactive.png",
+      "width": 320,
+      "height": 64,
+      "kind": "skin",
+      "border": [
+        28,
+        4,
+        28,
+        4
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 1064,
+        "y": 392,
+        "w": 320,
+        "h": 64
+      },
+      "rectUnity": {
+        "x": 1064,
+        "y": 568,
+        "w": 320,
+        "h": 64
+      }
+    },
+    {
+      "name": "tab_selected",
+      "file": "Sprites/tab_selected.png",
+      "width": 320,
+      "height": 64,
+      "kind": "skin",
+      "border": [
+        28,
+        4,
+        28,
+        4
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 1400,
+        "y": 392,
+        "w": 320,
+        "h": 64
+      },
+      "rectUnity": {
+        "x": 1400,
+        "y": 568,
+        "w": 320,
+        "h": 64
+      }
+    },
+    {
+      "name": "wallet_plate",
+      "file": "Sprites/wallet_plate.png",
+      "width": 240,
+      "height": 64,
+      "kind": "skin",
+      "border": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 1736,
+        "y": 392,
+        "w": 240,
+        "h": 64
+      },
+      "rectUnity": {
+        "x": 1736,
+        "y": 568,
+        "w": 240,
+        "h": 64
+      }
+    },
+    {
+      "name": "icon_chevron_right",
+      "file": "Sprites/icon_chevron_right.png",
+      "width": 64,
+      "height": 64,
+      "kind": "icon",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 8,
+        "y": 504,
+        "w": 64,
+        "h": 64
+      },
+      "rectUnity": {
+        "x": 8,
+        "y": 456,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "name": "icon_chevron_left",
+      "file": "Sprites/icon_chevron_left.png",
+      "width": 64,
+      "height": 64,
+      "kind": "icon",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 88,
+        "y": 504,
+        "w": 64,
+        "h": 64
+      },
+      "rectUnity": {
+        "x": 88,
+        "y": 456,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "name": "icon_back",
+      "file": "Sprites/icon_back.png",
+      "width": 64,
+      "height": 64,
+      "kind": "icon",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 168,
+        "y": 504,
+        "w": 64,
+        "h": 64
+      },
+      "rectUnity": {
+        "x": 168,
+        "y": 456,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "name": "icon_check",
+      "file": "Sprites/icon_check.png",
+      "width": 64,
+      "height": 64,
+      "kind": "icon",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 248,
+        "y": 504,
+        "w": 64,
+        "h": 64
+      },
+      "rectUnity": {
+        "x": 248,
+        "y": 456,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "name": "icon_lock",
+      "file": "Sprites/icon_lock.png",
+      "width": 64,
+      "height": 64,
+      "kind": "icon",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 328,
+        "y": 504,
+        "w": 64,
+        "h": 64
+      },
+      "rectUnity": {
+        "x": 328,
+        "y": 456,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "name": "icon_loading",
+      "file": "Sprites/icon_loading.png",
+      "width": 64,
+      "height": 64,
+      "kind": "icon",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 408,
+        "y": 504,
+        "w": 64,
+        "h": 64
+      },
+      "rectUnity": {
+        "x": 408,
+        "y": 456,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "name": "icon_rotate",
+      "file": "Sprites/icon_rotate.png",
+      "width": 64,
+      "height": 64,
+      "kind": "icon",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 488,
+        "y": 504,
+        "w": 64,
+        "h": 64
+      },
+      "rectUnity": {
+        "x": 488,
+        "y": 456,
+        "w": 64,
+        "h": 64
+      }
+    },
+    {
+      "name": "divider_slanted",
+      "file": "Sprites/divider_slanted.png",
+      "width": 24,
+      "height": 64,
+      "kind": "utility",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 568,
+        "y": 504,
+        "w": 24,
+        "h": 64
+      },
+      "rectUnity": {
+        "x": 568,
+        "y": 456,
+        "w": 24,
+        "h": 64
+      }
+    },
+    {
+      "name": "divider_vertical",
+      "file": "Sprites/divider_vertical.png",
+      "width": 4,
+      "height": 64,
+      "kind": "utility",
+      "border": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 608,
+        "y": 504,
+        "w": 4,
+        "h": 64
+      },
+      "rectUnity": {
+        "x": 608,
+        "y": 456,
+        "w": 4,
+        "h": 64
+      }
+    },
+    {
+      "name": "coin_single",
+      "file": "Sprites/coin_single.png",
+      "width": 68,
+      "height": 58,
+      "kind": "coin",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 628,
+        "y": 504,
+        "w": 68,
+        "h": 58
+      },
+      "rectUnity": {
+        "x": 628,
+        "y": 462,
+        "w": 68,
+        "h": 58
+      }
+    },
+    {
+      "name": "accent_underline",
+      "file": "Sprites/accent_underline.png",
+      "width": 160,
+      "height": 10,
+      "kind": "accent",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 712,
+        "y": 504,
+        "w": 160,
+        "h": 10
+      },
+      "rectUnity": {
+        "x": 712,
+        "y": 510,
+        "w": 160,
+        "h": 10
+      }
+    },
+    {
+      "name": "white_pixel",
+      "file": "Sprites/white_pixel.png",
+      "width": 8,
+      "height": 8,
+      "kind": "utility",
+      "border": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 888,
+        "y": 504,
+        "w": 8,
+        "h": 8
+      },
+      "rectUnity": {
+        "x": 888,
+        "y": 512,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "name": "divider_horizontal",
+      "file": "Sprites/divider_horizontal.png",
+      "width": 64,
+      "height": 4,
+      "kind": "utility",
+      "border": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 100,
+      "atlas": true,
+      "note": "",
+      "rectTopLeft": {
+        "x": 912,
+        "y": 504,
+        "w": 64,
+        "h": 4
+      },
+      "rectUnity": {
+        "x": 912,
+        "y": 516,
+        "w": 64,
+        "h": 4
+      }
+    }
+  ]
+}

@@ -14,7 +14,7 @@ namespace SixPathStudios.TakedownsUI
         public Slider progress;
         NewMenuManager controller;
         int packIndex = 1, moveIndex;
-        bool weaponsPage, bundlesNotice;
+        bool weaponsPage;
         float nextRefresh;
         string message;
         Transform Node(string name) => design.Find(name);
@@ -27,10 +27,7 @@ namespace SixPathStudios.TakedownsUI
             backButton.onClick.AddListener(() => controller.BackToOperations());
             Control("TabWEAPONS").onClick.AddListener(() => controller.OnAction("ShopWeapons"));
             Control("TabTAKEDOWNS").onClick.AddListener(() => controller.OnAction("Shop"));
-            Control("TabBUNDLES").onClick.AddListener(() => {
-                if (!weaponsPage) { message = "BUNDLES ARE NOT AVAILABLE YET"; Refresh(); }
-                else controller.OnAction("ShopBundles");
-            });
+            Control("TabBUNDLES").onClick.AddListener(() => controller.OnAction("ShopBundles"));
             for (int i = 0; i < 3; i++)
             {
                 int index = i;
@@ -61,13 +58,11 @@ namespace SixPathStudios.TakedownsUI
             if (!showWeapons)
             {
                 SelectPack(packIndex);
-                if (bundlesNotice) { message = "BUNDLES ARE NOT AVAILABLE YET"; bundlesNotice = false; }
             }
             Refresh();
         }
         static bool IsHeader(string name) => name.StartsWith("Tab") || name.StartsWith("Label") ||
             name.StartsWith("Wallet") || name.StartsWith("Shop") || name.StartsWith("MainMenu") || name == "BackIcon";
-        public void ShowBundlesNotice() { bundlesNotice = true; message = "BUNDLES ARE NOT AVAILABLE YET"; Refresh(); }
         public void Hide() { preview.Clear(); gameObject.SetActive(false); }
         public void SelectPack(int index)
         {

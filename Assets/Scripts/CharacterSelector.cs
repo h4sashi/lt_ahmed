@@ -230,6 +230,7 @@ public class CharacterSelector : MonoBehaviour
     {
         for (int i = 0; i < characters.Length; i++)
         {
+            purchasedCharacters[i] |= HasSavedPurchase(i);
             PlayerPrefs.SetInt(PurchaseKey(i), purchasedCharacters[i] ? 1 : 0);
         }
         PlayerPrefs.Save();

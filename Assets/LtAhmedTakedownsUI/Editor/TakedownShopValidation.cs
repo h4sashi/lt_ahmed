@@ -181,7 +181,14 @@ public static class TakedownShopValidation
         for (int wait = 0; wait < 100 && (menu.CurrentPage != "Shop" || menu.IsTransitioning); wait++) yield return .1f;
         Check(menu.CurrentPage == "Shop" && view.preview.output.texture != null, "Takedowns tab restores its preview");
         Button(view, "TabBUNDLES").onClick.Invoke();
-        Check(view.design.Find("PreviewHelp").GetComponent<TMP_Text>().text.Contains("NOT AVAILABLE"), "Bundles reports its availability");
+        for (int wait = 0; wait < 100 && (menu.CurrentPage != "Bundles" || menu.IsTransitioning); wait++) yield return .1f;
+        var bundles = Object.FindFirstObjectByType<SixPathStudios.BundlesUI.BundleShopView>();
+        Check(menu.CurrentPage == "Bundles" && bundles != null && bundles.gameObject.activeInHierarchy, "Bundles tab opens the imported Bundles screen");
+        Check(view.preview.output.texture == null, "Bundles releases the takedown stage");
+        bundles.backButton.onClick.Invoke();
+        for (int wait = 0; wait < 100 && (menu.CurrentPage != "Home" || menu.IsTransitioning); wait++) yield return .1f;
+        menu.OnAction("Shop");
+        for (int wait = 0; wait < 100 && (menu.CurrentPage != "Shop" || menu.IsTransitioning); wait++) yield return .1f;
         view.backButton.onClick.Invoke();
         for (int wait = 0; wait < 100 && (menu.CurrentPage != "Home" || menu.IsTransitioning); wait++) yield return .1f;
         Check(menu.CurrentPage == "Home" && !view.gameObject.activeInHierarchy && view.preview.output.texture == null, "Main Menu returns home and releases previews");

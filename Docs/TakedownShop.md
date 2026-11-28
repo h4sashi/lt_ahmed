@@ -3,7 +3,7 @@
 `Game_Menu` loads `Assets/LtAhmedTakedownsUI/Resources/LtAhmedTakedownShop.prefab`
 through `NewMenuManager`. Shop opens the imported takedown layout; Weapons opens
 the existing weapon selector with the imported navigation bar. Main Menu and Escape
-return home. Bundles displays an availability message.
+return home. Bundles opens the [imported bundle shop](BundleShop.md).
 
 The original artwork, Barlow Condensed fonts, 1672 × 941 composition, pack cards,
 move rows and playback bar come from the imported layout reference. The screen
@@ -104,5 +104,5 @@ and restores the previous start scene afterward. These checks
 never purchase anything. They cover menu routing, live wallet text, all eight
 paired previews, continuous playback, pause/replay/scrubbing, deterministic camera
 seeking, stage reuse, pointer input, Weapons/Takedowns navigation,
-unavailable Bundles feedback and cleanup. Results and screenshots are under
+Bundles navigation and cleanup. Results and screenshots are under
 `Library/TakedownShopValidation*`.
