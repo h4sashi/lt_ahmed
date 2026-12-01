@@ -44,6 +44,7 @@ namespace LtAhmed.SecondaryMotion
 
         [Header("Simulation")]
         [Range(30, 240)] public int simulationHz = 120;
+        [Tooltip("Maximum fixed steps per update. Excess time is dropped while preserving motion on slow frames.")]
         [Range(1, 16)] public int maxSubsteps = 8;
         [Range(1, 8)] public int collisionIterations = 4;
         [Tooltip("Reset rather than integrating a long frame or resuming after a stall.")]
@@ -208,12 +209,10 @@ namespace LtAhmed.SecondaryMotion
                 return;
             }
             int count = Mathf.FloorToInt(accumulator / step);
-            if (count > Mathf.Max(1, maxSubsteps))
-            {
-                // Drop backlog instead of producing a large impulse after a hitch.
-                SeedParticles(); accumulator = 0; return;
-            }
+            // Drop excess whole steps, keeping the fractional remainder and particle
+            // history. Resetting here pins the hair to rest during sustained low FPS.
             accumulator -= count * step;
+            count = Mathf.Min(count, Mathf.Max(1, maxSubsteps));
             float radiusScale = MaxScale(root);
             for (int iteration = 0; iteration < count; iteration++)
                 for (int i = 0; i < nodes.Length; i++) Solve(ref nodes[i], step, radiusScale);

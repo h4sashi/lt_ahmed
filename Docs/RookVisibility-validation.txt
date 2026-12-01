@@ -1,0 +1,44 @@
+Rook startup visibility — 2026-12-01
+Unity 6000.2.6f2; PAPER TRAIL PROTOCOL 1
+
+The scene's CharacterActivator.characters array contains one authored Ahmed
+fallback. The shared PlayableCharacterCatalog contains eleven playable models.
+Saved ID rook resolves to index 3 and correctly spawns Rook independently of
+the fallback array's length. The Inspector now labels that array Legacy Scene
+Characters and explains that catalog entries do not belong in it.
+
+Reproduced the rendering failure using the real Rook prefab and production
+CharacterActivator in an isolated preview scene: activation succeeded, the old
+scene model was disabled, and Rook's humanoid Animator and 120 skin bones were
+connected. Performant and Balanced rendered Rook; High Fidelity rendered zero
+character pixels. High Fidelity's PlayerVisible and PlayerHidden Render Objects
+features both had empty layer masks.
+
+Correction: set those two High Fidelity feature masks to 128 (Player layer),
+matching Performant and Balanced. The existing Render Objects configuration,
+normal opaque masks, catalog, saved selection, prefabs and gameplay scene remain
+unchanged. This correction uses the current authored player rendering passes.
+
+GPU verification after correction:
+- Performant: 40,714 Rook pixels against an empty-scene reference.
+- Balanced: 40,715 Rook pixels.
+- High Fidelity: 40,715 Rook pixels (previously zero).
+- Through-wall player and enemy highlights pass in all three profiles.
+- Suppressing hidden passes does not change unoccluded character appearance;
+  disposing overlapping suppression scopes restores the original image.
+
+Actual Play-mode startup in the working PAPER TRAIL PROTOCOL 1 scene:
+- Saved ID rook; ROOK Model active; eleven catalog entries; one legacy model.
+- Active pipeline: URP-HighFidelity.
+- One connected skin with 120 bones.
+- Gameplay camera: 2,592 pixels differ when Rook's renderers are temporarily
+  hidden, confirming the selected character contributes to the rendered image.
+- Returned to Edit mode without saving gameplay scene changes or changing the
+  selected character.
+
+Harness: Tools/CharacterVisibilityValidation.cs
+Additional highlight checks: Tools/ThroughWallRenderValidation.cs
+Evidence: Logs/character-visibility-baseline.txt,
+Logs/character-visibility-validation.txt, Logs/character-startup-validation.txt,
+Logs/through-wall-render-validation.txt, Logs/rook-startup.png.
+Temporary Editor copies of the validation scripts were removed afterward.

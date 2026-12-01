@@ -181,6 +181,10 @@ prefab, FBX metadata, and portrait; merge only its calibration entries. Results:
     beyond 35 units. Zero distances disable the respective threshold. Waking or
     changing tiers resets velocity. Choose max substeps sufficient for the
     desired update interval (`simulationHz / reducedHz`, plus frame-time margin).
+    When slow frames exceed that budget, the rig runs the allowed fixed steps
+    and drops excess time while preserving particle history. Motion can slow
+    under sustained load, but does not repeatedly snap to rest. Frames longer
+    than **Reset After Seconds** still reset safely after a stall.
 11. Save the prefab. Test idle, running, stopping, turns, teleports, deactivation,
     replacement, and both distance boundaries in Play mode. Cyan gizmos show
     bone links/tip radii, yellow shows collision volumes, green shows simulated

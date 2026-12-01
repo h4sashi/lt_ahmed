@@ -1,7 +1,7 @@
 namespace Gley.DailyRewards
 {
-	public enum TimerButtonIDs
-	{
-		RewardButton,
-	}
+	// public enum TimerButtonIDs
+	// {
+	// 	RewardButton,
+	// }
 }

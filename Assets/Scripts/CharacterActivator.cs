@@ -4,7 +4,10 @@ using UnityEngine.AI;
 [DefaultExecutionOrder(-200)]
 public class CharacterActivator : MonoBehaviour
 {
+    [InspectorName("Legacy Scene Characters")]
+    [Tooltip("Existing scene models to deactivate when a catalog character spawns. This array does not need an entry for every catalog character.")]
     public Character[] characters;
+    [Tooltip("Gameplay roster. The saved character is instantiated from this catalog; the legacy scene array is only a fallback when no catalog is available.")]
     public PlayableCharacterCatalog catalog;
     public GameObject ActiveModel { get; private set; }
     bool catalogApplied;

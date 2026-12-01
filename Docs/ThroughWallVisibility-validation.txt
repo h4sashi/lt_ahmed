@@ -1,0 +1,38 @@
+Through-wall visibility validation — 2026-12-01
+Unity 6000.2.6f2
+
+Actual GPU pixel comparisons in an isolated scene: opaque targets on the
+Player (7) and Enemy (8) layers, with a solid wall between them and a Game
+camera. Uses the project's real URP assets, silhouette materials and
+TakedownSilhouettes implementation. This is a controlled rendering regression,
+not a complete playthrough of every mission.
+
+Before the correction, High Fidelity's PlayerHidden feature was enabled but
+its layer mask was 0. Player silhouette pixels were 0 in that profile; enemy
+silhouettes and both layers in Performant/Balanced already passed.
+Corrected High Fidelity's PlayerHidden mask to 128 (Player layer).
+
+Final results:
+Performant PlayerHidden mask=128 enabled=True
+Performant EnemyHidden mask=256 enabled=True
+Performant: PASS player silhouette pixels=4396, enemy silhouette pixels=7292, unoccluded overlay changes=0, restored-frame changes=0
+Balanced PlayerHidden mask=128 enabled=True
+Balanced EnemyHidden mask=256 enabled=True
+Balanced: PASS player silhouette pixels=4396, enemy silhouette pixels=7292, unoccluded overlay changes=0, restored-frame changes=0
+HighFidelity PlayerHidden mask=128 enabled=True
+HighFidelity EnemyHidden mask=256 enabled=True
+HighFidelity: PASS player silhouette pixels=4396, enemy silhouette pixels=7292, unoccluded overlay changes=0, restored-frame changes=0
+RESULT: PASS; failing profiles=0
+
+Unoccluded overlay changes=0: normal character appearance is unchanged by
+enabling/disabling the hidden-character passes when the wall is absent.
+Silhouette pixels: actor-region differences between highlights enabled and
+suppressed while a wall fully covers both targets.
+Restored-frame changes=0: after two overlapping suppression scopes, disposing
+the first leaves highlights suppressed; disposing the second restores the
+original image exactly. This covers the scope used by takedowns/body carrying.
+
+Harness: Tools/ThroughWallRenderValidation.cs
+Example output: Logs/xray-verified-HighFidelity-wall.png
+Temporary scene, camera, meshes, materials and render texture were destroyed.
+The original quality pipeline was restored. No gameplay scene was edited.

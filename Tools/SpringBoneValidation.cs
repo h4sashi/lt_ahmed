@@ -159,6 +159,7 @@ public static class SpringBoneValidation
         Object.DestroyImmediate(observer.gameObject); Object.DestroyImmediate(rig.gameObject); Object.DestroyImmediate(profile);
         CollisionChecks(false); CollisionChecks(true);
         FrameRateChecks();
+        SlowFrameChecks();
     }
 
     static void CollisionChecks(bool capsule)
@@ -201,6 +202,46 @@ public static class SpringBoneValidation
             Object.DestroyImmediate(rig.gameObject); Object.DestroyImmediate(profile);
         }
         results.Add("Frame rates: matching 30/60/120 FPS under constant acceleration.");
+    }
+
+    static void SlowFrameChecks()
+    {
+        foreach (int hz in new[] { 6, 8, 10, 12 })
+        {
+            var rig = Fixture(out var first, out var second, out var profile);
+            Quaternion rest = first.localRotation;
+            profile.gravity = new Vector3(5, -2, 0);
+            for (int i = 0; i < 120; i++)
+            {
+                rig.Simulate(1f / hz);
+                Check(Quaternion.Angle(first.localRotation, rest) <= profile.maxAngle + .02f,
+                    "Slow-frame motion stays within the angle limit");
+            }
+            Check(Quaternion.Angle(first.localRotation, rest) > 1,
+                "Hair keeps simulating during sustained " + hz + " FPS instead of resetting");
+            Object.DestroyImmediate(rig.gameObject); Object.DestroyImmediate(profile);
+        }
+
+        var slow = Fixture(out var slowBone, out var slowTip, out var slowProfile);
+        var reference = Fixture(out var referenceBone, out var referenceTip, out var referenceProfile);
+        slowProfile.gravity = referenceProfile.gravity = new Vector3(5, -2, 0);
+        for (int frame = 0; frame < 30; frame++)
+        {
+            slow.transform.position = reference.transform.position = Vector3.right * (Mathf.Sin(frame * .2f) * .3f);
+            slow.Simulate(.1f);
+            for (int substep = 0; substep < reference.maxSubsteps; substep++)
+                reference.Simulate(1f / reference.simulationHz);
+            Check(Quaternion.Angle(slowBone.localRotation, referenceBone.localRotation) < .02f &&
+                Quaternion.Angle(slowTip.localRotation, referenceTip.localRotation) < .02f,
+                "Slow frames run exactly the configured budget of fixed steps");
+            Quaternion solved = slowBone.localRotation;
+            slow.Simulate(0);
+            Check(Quaternion.Angle(solved, slowBone.localRotation) < .02f,
+                "Excess whole steps are discarded without leaving a catch-up backlog");
+        }
+        Object.DestroyImmediate(slow.gameObject); Object.DestroyImmediate(slowProfile);
+        Object.DestroyImmediate(reference.gameObject); Object.DestroyImmediate(referenceProfile);
+        results.Add("Slow frames: sustained 6/8/10/12 FPS retains motion and angle limits; bounded fixed steps match an explicit reference without a backlog.");
     }
 
     static IEnumerator PlayChecks()

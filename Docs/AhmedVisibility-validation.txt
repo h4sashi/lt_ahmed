@@ -1,0 +1,34 @@
+Ahmed gameplay visibility — 2026-12-01
+Unity 6000.2.6f2
+
+Reproduced in the actual PAPER TRAIL PROTOCOL 1 scene: the runtime Ahmed
+model was active, its skin had all 87 bones, and the camera included its
+layer and bounds, but the Game view image contained no visible character.
+
+The shared URP renderers excluded Player (layer 7) from their standard
+opaque/depth passes and relied on a separate PlayerVisible Render Objects
+feature. The fix includes Player in the standard opaque/depth masks for
+Performant, Balanced and High Fidelity. The redundant PlayerVisible feature
+is disabled. PlayerHidden and other layers' render features are retained.
+
+Validation:
+- PAPER TRAIL PROTOCOL 1: actual Play-mode screenshot at 2556 x 1179 now
+  shows Ahmed with his original material, normal camera and normal culling.
+  This capture precedes the temporary unlit and occlusion diagnostic changes.
+- GENESIS OF BREATH: actual Play-mode startup successfully adds the legacy
+  scene's CharacterActivator and instantiates Ahmed with an enabled, active
+  87-bone skin. The main camera reports the renderer visible. Its capture is
+  during the helicopter introduction; this was not a complete mission run.
+- All 12 enabled gameplay scenes use the default URP renderer, so the shared
+  renderer fix applies throughout the enabled campaign.
+- Reviewed all three renderer assets: only Player is added to opaque/depth
+  masks; hidden-player silhouette configuration remains enabled.
+- No gameplay scene, model prefab, animation or character selection code
+  was changed. The user's saved character selection was retained.
+
+Evidence in Logs/:
+  ahmed-baseline-play.png
+  ahmed-fixed-paper-trail-play.png
+  ahmed-fixed-paper-trail-ahmed.txt
+  ahmed-fixed-genesis-ahmed.txt
+  ahmed-scene-renderer-audit.txt
