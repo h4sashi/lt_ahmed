@@ -15,6 +15,7 @@ public class MissionObjective : MonoBehaviour
     public UnityEvent onComplete;
     bool started;
     bool completed;
+    public bool IsCompleted => completed;
     Coroutine legacyRoutine;
 
     void Start()
@@ -52,7 +53,7 @@ public class MissionObjective : MonoBehaviour
 
     public void TaskComplete()
     {
-        if (completed) return;
+        if (completed || !GameManager.CanProgressInScene(gameObject.scene)) return;
         completed = true;
         if (legacyRoutine != null) StopCoroutine(legacyRoutine);
         legacyRoutine = null;

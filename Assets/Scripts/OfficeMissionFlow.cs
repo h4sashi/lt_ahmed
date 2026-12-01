@@ -18,7 +18,7 @@ public sealed class OfficeMissionFlow : MonoBehaviour
 
     public void EnableExtraction()
     {
-        if (ExtractionReady || Completed) return;
+        if (ExtractionReady || Completed || !GameManager.CanProgressInScene(gameObject.scene)) return;
         // Score events cannot unlock extraction while a living guard remains.
         foreach (var guard in guards)
             if (guard != null && !guard.isDead) return;

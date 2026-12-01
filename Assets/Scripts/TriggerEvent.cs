@@ -5,6 +5,15 @@ using UnityEngine.Events;
 
 public class TriggerEvent : MonoBehaviour
 {
+    private GameManager mission;
+
+    bool CanInvoke(Collider other)
+    {
+        if (!other.CompareTag("Player")) return false;
+        if (other.TryGetComponent(out PlayerHealth health) && (health.isDead || health.health <= 0f)) return false;
+        if (mission == null) mission = GameManager.ForScene(gameObject.scene);
+        return mission == null || !mission.MissionFailed;
+    }
     public UnityEvent stayTrigger;
     public UnityEvent exitTrigger;
 
@@ -12,7 +21,7 @@ public class TriggerEvent : MonoBehaviour
 
     private void OnTriggerStay(Collider other)
     {
-        if (other.CompareTag("Player"))
+        if (CanInvoke(other))
         {
             stayTrigger?.Invoke();
         }
@@ -21,7 +30,7 @@ public class TriggerEvent : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (other.CompareTag("Player"))
+        if (CanInvoke(other))
         {
             exitTrigger?.Invoke();
         }
@@ -31,7 +40,7 @@ public class TriggerEvent : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
+        if (CanInvoke(other))
         {
              enterTrigger?.Invoke();
         }

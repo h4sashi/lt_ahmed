@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class GameManager : MonoBehaviour
+public partial class GameManager : MonoBehaviour
 {
     public int missionIndex;
     public GameObject minimapCanvas;
@@ -26,6 +26,7 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        SetupMissionFailureUI();
         fpsStyle = new GUIStyle();
         fpsStyle.fontSize = 60;
         fpsStyle.fontStyle = FontStyle.Italic;
@@ -54,16 +55,17 @@ public class GameManager : MonoBehaviour
     public void Restart()
     {
         // AdsManager.Instance.ShowInterstitial();
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        NavigateAfterMission(gameObject.scene.path);
     }
 
     public void MainMenu()
     {
-        SceneManager.LoadScene("Game_Menu");
+        NavigateAfterMission("Game_Menu");
     }
 
     public void NextLevel()
     {
+        if (MissionFailed) return;
         if (SceneManager.GetActiveScene().name == "MEMO MELTDOWN")
         {
             SceneManager.LoadScene("Game_Menu");
@@ -77,8 +79,11 @@ public class GameManager : MonoBehaviour
 
     public void MissionComplete()
     {
-        GameObject.Find("cashAmountText").GetComponent<TextMeshProUGUI>().text = totalCash.ToString();
-        missionCompleteCanvas.GetComponent<Animator>().SetBool("isOpen", true);
+        if (MissionEnded || !CanProgressInScene(gameObject.scene)) return;
+        MissionSucceeded = true;
+        var cash = GameObject.Find("cashAmountText");
+        if (cash != null) cash.GetComponent<TextMeshProUGUI>().text = totalCash.ToString();
+        if (missionCompleteCanvas != null) missionCompleteCanvas.GetComponent<Animator>().SetBool("isOpen", true);
         // AdsManager.Instance.ShowInterstitial();
 
     }

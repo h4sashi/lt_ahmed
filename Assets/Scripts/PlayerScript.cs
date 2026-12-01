@@ -87,6 +87,7 @@ public class PlayerScript : MonoBehaviour
     AnimatorCullingMode playerCulling, victimCulling;
     AnimatorUpdateMode victimUpdateMode;
     bool combatPaused;
+    bool missionEnded;
     float pausedAnimationSpeed;
     bool takedownSelectionOpen;
     bool stoppedBeforeSelection;
@@ -106,7 +107,7 @@ public class PlayerScript : MonoBehaviour
         get
         {
             PlayerHealth health = GetComponent<PlayerHealth>();
-            return isActiveAndEnabled && !combatPaused && !IsAttacking &&
+            return isActiveAndEnabled && !missionEnded && !combatPaused && !IsAttacking &&
                 (health == null || (!health.isDead && health.health > 0f));
         }
     }
@@ -237,6 +238,7 @@ public class PlayerScript : MonoBehaviour
 
     void Update()
     {
+        if (missionEnded) return;
         UpdateMovementMode();
         if (combatPaused || (Stones != null && Stones.BlocksMovement))
             return;
@@ -1032,6 +1034,15 @@ public class PlayerScript : MonoBehaviour
             activeEnemy.CancelExecution();
         activeEnemy = null;
         ResetAttack();
+    }
+
+    public void EndMission()
+    {
+        SetCombatPaused(false);
+        if (Carry != null) Carry.Cancel();
+        if (Stones != null) Stones.Cancel();
+        missionEnded = true;
+        enabled = false;
     }
 
     public void SetCombatPaused(bool paused)

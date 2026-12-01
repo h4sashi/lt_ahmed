@@ -53,7 +53,7 @@ public class ScoreSystem : MonoBehaviour
     {
         TaskComplete = task;
 
-        if (TaskComplete == true)
+        if (TaskComplete == true && GameManager.CanProgressInScene(gameObject.scene))
         {
             eventTaskHandler?.Invoke();
         }

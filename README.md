@@ -37,6 +37,7 @@
 
 ## 📖 Documentation
 
+- [Mission Failed UI](Docs/MissionFailedUI.txt) — shared failure overlay, mission state, retry/menu routes and validation.
 - [Imported bundle shop](Docs/BundleShop.md) — bundle characters, previews, coin purchases and catalog setup.
 - [Imported takedown shop](Docs/TakedownShop.md) — coin pack purchases, preview controls, catalog setup and validation.
 - [Daily rewards and PlayFab setup](Docs/DailyRewards.md) — rotating rewards, account wallet, server deployment and validation.

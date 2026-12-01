@@ -1,0 +1,130 @@
+Mission Failed UI integration
+
+Source handoff read:
+Downloads/LtAhmed_MissionFailed_Unity/Documentation/Unity_Integration.md
+Downloads/LtAhmed_MissionFailed_Unity/Documentation/Codex_Integration.md
+Downloads/LtAhmed_MissionFailed_Unity/Documentation/QA_Checklist.md
+Revision notes, asset provenance, and Approved_Reference.png were also reviewed.
+
+Shared presentation
+
+Assets/LtAhmedMissionFailedUI/Resources/LtAhmedMissionFailed.prefab is the runtime
+variant of Assets/LtAhmedMissionFailedUI/Prefabs/MissionFailedCanvas.prefab.
+It reuses the project's Barlow Condensed TMP fonts and the imported kit artwork.
+The existing GameManager loads it once per mission, outside the gameplay HUD.
+The old Assets/Prefabs/GamOverCanvas.prefab retains its IDs and callbacks, with
+its Canvas and GraphicRaycaster disabled. Runtime setup also suppresses legacy
+scene overrides. All 31 scenes in Logs/mission-failed-install.txt share this path,
+including missions outside the enabled Build Settings and VEILED SURGE 1.
+Menu scenes and vendor example scenes are not migrated.
+
+Run Tools > Lt. Ahmed > Install Mission Failed UI to repeat setup. Existing
+generated prefabs are preserved. The original builder still creates a unique
+prefab when rerun, so authored edits are not overwritten.
+
+Terminal state
+
+The existing GameManager owns MissionFailed/MissionSucceeded. Its implementation
+is split between Assets/Scripts/GameManager.cs and GameManagerFailure.cs.
+PlayerHealth commits lethal damage once, stops controls through PlayerScript's
+existing cancellation paths, and requests the overlay after its authored timer.
+The wait and UI fade use unscaled time. Pause exits before the terminal lock;
+pause buttons cannot resume the attempt. Existing body carry, aiming, skill-wheel
+and takedown cleanup APIs are reused. Guards and navigation stop. After the death
+delay, the scene's existing PlayerHealth.gameOverCam activates alongside the UI
+and playerCam deactivates. Direct camera gestures stop, while the Cinemachine
+Brain runs the authored failure framing and blend using unscaled time. The
+failure shot takes priority over any interrupted intro/execution shot. Objective
+failures use the same camera route. Retry reloads the original camera settings.
+This camera behavior follows the requested failure-camera transition in place
+of the handoff's original instruction to preserve gameplay framing.
+
+Late trigger, dialogue, and camera events are gated after failure, and HUD Canvas
+components stay disabled even if an older callback reactivates their objects.
+Mission objective, extraction, score-completion and level-progress callbacks
+cannot advance a failed attempt. A committed victory cannot become failure.
+The existing protection against damage during an execution is retained.
+
+An actual objective failure can call the existing manager's FailMission(reason)
+or TryFailMission(reason, report, presentationDelay). The latter returns false
+after a terminal result. Enemy detection never calls this route automatically.
+No new objective failure conditions, checkpoints, rewards, economy, authentication
+or save policies are introduced.
+
+Mission data and visuals
+
+GameManager.missionDisplayName defaults to the scene name with a trailing stage
+number removed, matching the pause menu. missionThumbnail accepts real mission
+artwork as an optional override. Otherwise GetMissionThumbnail loads the matching
+scene snapshot from Resources/MissionSnapshots/<exact scene name>. Every gameplay
+scene has its own captured sprite, including the three Paper Trail stages and
+missions outside the enabled Build Settings. Only the current mission image is
+loaded by the production failure flow. The kit's reference image is not used.
+Reports contain the confirmed death fact and an incomplete objective only when
+an active, unfinished MissionObjective actually exists.
+
+Snapshot maintenance: use Tools > Lt. Ahmed > Capture Mission Snapshots after
+changing level geometry. Assets/Editor/MissionSnapshotSetup.cs renders isolated
+preview scenes at 1024x432, fits the playable floor layout, and imports each PNG
+as a compressed full-rect UI sprite without mipmaps or CPU-readable pixel data.
+Characters and ceilings are omitted in these previews, and distance fog is
+temporarily suppressed using Unity's editor preview API and restored afterward.
+The saved gameplay scenes and their failure-camera shots are not rewritten.
+Progress and the captured scene list are recorded in Logs/mission-snapshots.txt.
+
+This integration uses the documented dimmer-only option. It adds no camera,
+render texture, post-processing volume, or frozen backdrop. Existing lighting
+and grading remain in effect. The prefab exposes reducedMotion and fadeSeconds.
+The existing EventSystem is reused, and safe-area fitting remains in the kit.
+
+Navigation
+
+useSceneManagerFallback is false. Retry and Main Menu call the real GameManager
+Restart and MainMenu routes. Retry resets the whole attempt by reloading its
+scene; Main Menu loads Game_Menu. Both reset time through the existing manager.
+Only one submission is accepted while loading. Unavailable scene requests call
+NavigationFailed and re-enable both actions. As before, a scene must be included
+in Build Settings for runtime scene reload to succeed.
+
+Validation
+
+Tools/MissionFailedValidation.cs is a native Editor/Play-mode harness. To rerun,
+copy it temporarily to Assets/Editor, allow compilation, open a gameplay scene,
+then create Library/MissionFailedUI-Validate.request. It tests that mission,
+retries it, visits Game_Menu, and returns to the original editing scene. It
+keeps the original Game view size and restores Campaign.ResumeScene. Background
+AI is suspended in the harness so it can inject controlled damage. Layout captures
+use temporary render targets and the existing rendering camera at fixed dimensions;
+those render targets exist only in the test, not in the production overlay.
+Remove the temporary Editor copy and its generated meta file afterward.
+The installer audits the actual scene list; the additional structural audit is
+Logs/mission-failed-scene-audit.json. Results are in MissionFailedUI-validation.txt.
+Logs/mission-failed-camera-audit.json checks the existing failure-camera references
+in all 31 gameplay scenes, including cameras inherited from the player prefab.
+
+Physical-device touch/notch behavior and Android/iOS profiling remain device QA.
+The Editor checks are not a clean device build or a complete campaign playthrough.
+
+Changed implementation files
+
+Assets/Editor/MissionFailedSetup.cs
+Assets/Scripts/GameManager.cs
+Assets/Scripts/GameManagerFailure.cs
+Assets/Scripts/PlayerHealth.cs
+Assets/Scripts/PlayerScript.cs
+Assets/Scripts/PauseScript.cs
+Assets/Scripts/MissionObjective.cs
+Assets/Scripts/ScoreSystem.cs
+Assets/Scripts/LevelManager.cs
+Assets/Scripts/OfficeMissionFlow.cs
+Assets/Scripts/CameraTrigger.cs
+Assets/Scripts/DialogueManager.cs
+Assets/Scripts/TriggerEvent.cs
+Assets/Prefabs/GamOverCanvas.prefab
+Assets/LtAhmedMissionFailedUI/Editor/MissionFailedPrefabBuilder.cs
+Assets/LtAhmedMissionFailedUI/Runtime/MissionFailedLayout.cs
+Tools/MissionFailedValidation.cs
+
+The imported kit's other runtime scripts, artwork and metadata are retained.
+Generated source/Resources prefabs and their metadata are under the kit folder.
+Existing unrelated font-asset changes were present before this integration.

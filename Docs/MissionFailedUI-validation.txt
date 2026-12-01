@@ -1,0 +1,56 @@
+Mission Failed integration — 2026-12-01
+Unity 6000.2.6f2
+
+PASS: 84 assertions
+Scene: Assets/Scenes/PAPER TRAIL PROTOCOL 1.unity; model: Rook
+Camera checks: authored death delay, assigned failure shot, interrupted intro priority, unscaled Cinemachine blend, direct look disabled.
+View checks: two actions, missing art, unscaled fade, reduced motion, duplicate events, navigation recovery, 16:9/19.5:9/4:3 bounds.
+Gameplay checks: lethal damage while paused, delayed death, objective gate, victory race, duplicate failure, actual retry and main menu.
+
+Mission Failed shared UI rollout
+Prefab: Assets/LtAhmedMissionFailedUI/Resources/LtAhmedMissionFailed.prefab
+Assets/Scenes/ALVEOLI ABYSS.unity
+Assets/Scenes/AORTIC ARSENAL.unity
+Assets/Scenes/ARCANE BREEZE.unity
+Assets/Scenes/BOARDROOM BREACH.unity
+Assets/Scenes/CRYPTIC AIRFLOW.unity
+Assets/Scenes/GENESIS OF BREATH.unity
+Assets/Scenes/GHOSTS & GEARS.unity
+Assets/Scenes/KEYBOARD KAMIKAZE 1.unity
+Assets/Scenes/KEYBOARD KAMIKAZE.unity
+Assets/Scenes/LARYNX LABYRINTH.unity
+Assets/Scenes/MAILBOX INFILTRATION.unity
+Assets/Scenes/MEMO MELTDOWN.unity
+Assets/Scenes/OFFICE PARTY OPS.unity
+Assets/Scenes/PAPER TRAIL PROTOCOL 1.unity
+Assets/Scenes/PAPER TRAIL PROTOCOL 2.unity
+Assets/Scenes/PAPER TRAIL PROTOCOL.unity
+Assets/Scenes/PERFORMANCE REVIEW PANIC.unity
+Assets/Scenes/RAGE DIFFERENTIAL.unity
+Assets/Scenes/RIBCAGE REALM.unity
+Assets/Scenes/SERENE PASSAGE.unity
+Assets/Scenes/SILENT WHIRLWIND.unity
+Assets/Scenes/SINUS SECRETS.unity
+Assets/Scenes/VEIL OF MIST.unity
+Assets/Scenes/VEILED SURGE.unity
+Assets/Scenes/VEIN VOYAGE.unity
+Assets/Scenes/VISIONS & VAPOUR.unity
+Assets/Scenes/VOCAL CORD VORTEX.unity
+Assets/Scenes/Voicebox Vale.unity
+Assets/Scenes/WINDPIPE SURREAL II.unity
+Assets/Scenes/WINDPIPE SURREAL.unity
+Assets/ZDomain/Scenes/VEILED SURGE 1.unity
+PASS: 31 gameplay scenes use the existing GameManager and shared failure resource. Menu scenes unchanged.
+
+Structural audit: all 31 GameManagers are active and outside disabled HUD canvases.
+Camera audit: all 31 gameplay scenes retain an assigned failure camera, directly
+or inherited from Player.prefab (Logs/mission-failed-camera-audit.json).
+Imported kit GUID collisions: 0.
+
+Final captures: Logs/mission-failed-1920x1080.png,
+Logs/mission-failed-2340x1080.png, Logs/mission-failed-1440x1080.png.
+Before failure: Logs/mission-failed-before.png.
+These use the actual PAPER TRAIL PROTOCOL 1 scene and selected Rook model.
+
+Physical-device touch/notch checks, mobile profiling, clean device builds,
+and a full campaign playthrough remain device/release QA.

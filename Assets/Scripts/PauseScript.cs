@@ -25,6 +25,7 @@ public class PauseScript : MonoBehaviour
 
 
     private bool wasPaused = false;
+    private bool missionEnded;
     public const string IS_OPEN = "isOpen";
 
     private CinemachineBrain cinemachineBrain;
@@ -114,6 +115,7 @@ public class PauseScript : MonoBehaviour
 
     public void Resume()
     {
+        if (missionEnded) return;
         isPaused = false;
         if (!wasPaused) return;
         wasPaused = false;
@@ -122,6 +124,7 @@ public class PauseScript : MonoBehaviour
 
     public void Pause()
     {
+        if (missionEnded) return;
         // Some campaign scenes have this component disabled in their saved setup.
         enabled = true;
         SetupPauseMenu();
@@ -276,6 +279,21 @@ public class PauseScript : MonoBehaviour
         GuardAlertCoordinator.SetScenePaused(gameObject.scene, false);
         SceneManager.LoadScene("Game_Menu");
         // AdsManager.Instance.LoadInterstitial();
+    }
+
+    public void BlockForMissionEnd()
+    {
+        StopAllCoroutines();
+        if (isPaused)
+        {
+            if (pauseView != null) ResumeFromBlur();
+            else Time.timeScale = 1f;
+        }
+        isPaused = wasPaused = false;
+        missionEnded = true;
+        SetMenuVisible(false);
+        if (pauseCanvas != null && pauseCanvas.TryGetComponent(out Animator legacy)) legacy.SetBool(IS_OPEN, false);
+        enabled = false;
     }
 
     private void OnDestroy()

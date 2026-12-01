@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.AI;
@@ -12,8 +11,9 @@ public class PlayerHealth : MonoBehaviour
     public float health = 100f;
     public float maxHealth = 100f;
     public float timer = 1.4f;
-    [HideInInspector] public bool isDead = false;
+    [HideInInspector] public bool isDead;
 
+    // Retained for existing scene/prefab references; presentation now belongs to GameManager.
     public GameObject gameOverUI;
     public GameObject gameOverCam, playerCam, abilityUI, topContainer;
     public QuantityBhv healthBhv;
@@ -22,136 +22,89 @@ public class PlayerHealth : MonoBehaviour
     public Image damageOverlay;
     public float splashDuration = 0.3f;
     public float fadeSpeed = 5f;
-    private bool isTakingDamage = false;
-
+    private bool isTakingDamage;
     private GameManager gameManager;
     private TutorialManager tutorialManager;
+    private bool tutorialHudRestored;
 
-    private void Start()
+    void Start()
     {
         currentHealth = health;
-
-        if (SceneManager.GetActiveScene().name == "PAPER TRAIL PROTOCOL")
+        gameManager = GameManager.ForScene(gameObject.scene);
+        if (gameObject.scene.name == "PAPER TRAIL PROTOCOL")
+            tutorialManager = FindFirstObjectByType<TutorialManager>();
+        else if (gameManager != null && !gameManager.MissionEnded)
         {
-            tutorialManager = GameObject.FindObjectOfType<TutorialManager>();
-            return;
+            if (gameManager.topContainer != null) gameManager.topContainer.SetActive(true);
+            if (gameManager.minimapCanvas != null) gameManager.minimapCanvas.SetActive(true);
         }
-        else
-        {
-            gameManager = FindObjectOfType<GameManager>();
-            gameManager.topContainer.SetActive(true);
-            gameManager.minimapCanvas.SetActive(true);
-        }
-
-         if (damageOverlay != null)
-        {
-            damageOverlay.color = new Color(1f, 1f, 1f, 0f);
-        }
+        if (damageOverlay != null) damageOverlay.color = Color.clear;
     }
 
     public void TakeDamage(float amount)
     {
-        if (isDead)
-            return;
-        PlayerScript player = GetComponent<PlayerScript>();
-        // Once a melee execution starts, the attacker must finish it alive.
-        if (player != null && player.IsAttacking)
-            return;
-
+        if (isDead || (gameManager != null && gameManager.MissionEnded)) return;
+        var player = GetComponent<PlayerScript>();
+        // Preserve the existing execution protection rule.
+        if (player != null && player.IsAttacking) return;
         health -= amount;
-        healthBhv.Amount -= amount;
-
-        // Debug.Log($"Current Health = {currentHealth = health}");
-
+        if (healthBhv != null) healthBhv.Amount = health;
         StartCoroutine(DamageFlash());
-
-        if (health <= 0f)
-        {
-            isDead = true;
-            topContainer.SetActive(false);
-            abilityUI.SetActive(false);
-
-            GetComponent<NavMeshAgent>().enabled = false;
-            GetComponent<PlayerScript>().enabled = false;
-
-            GetComponent<PlayerScript>().CharacterAnimator.SetBool("Death", true);
-            StartCoroutine(StartCountdown(timer));
-        }
+        if (health <= 0f) CommitDeath();
     }
 
-    IEnumerator StartCountdown(float time)
+    void CommitDeath()
     {
-        yield return new WaitForSeconds(time);
-
-        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
-        foreach (var enemy in enemies)
+        if (isDead) return;
+        if (gameManager == null) gameManager = GameManager.ForScene(gameObject.scene);
+        if (gameManager != null && gameManager.MissionEnded) return;
+        isDead = true;
+        if (gameManager != null)
+            gameManager.TryFailMission("Operative killed in action.", new[] { "Operative killed in action" }, timer);
+        else
         {
-            enemy.GetComponent<NPCController>().enabled = false;
-            enemy.GetComponent<NavMeshAgent>().enabled = false;
+            // Standalone player prefabs stop safely without a mission coordinator.
+            if (topContainer != null) topContainer.SetActive(false);
+            if (abilityUI != null) abilityUI.SetActive(false);
+            if (TryGetComponent(out PlayerScript player))
+            {
+                player.SetCombatPaused(false);
+                player.enabled = false;
+                if (player.CharacterAnimator != null) player.CharacterAnimator.SetBool("Death", true);
+            }
+            if (TryGetComponent(out NavMeshAgent navigation)) navigation.enabled = false;
         }
-
-        gameManager.minimapCanvas.SetActive(false);
-        gameManager.topContainer.SetActive(false);
-
-        gameOverUI.GetComponent<Animator>().SetBool("isOpen", true);
-        gameOverCam.SetActive(true);
-        playerCam.SetActive(false);
     }
 
     IEnumerator DamageFlash()
     {
         isTakingDamage = true;
-        if (damageOverlay != null)
-        {
-            damageOverlay.color = new Color(1f, 1f, 1f, 0.1f); // red with 50% alpha
-        }
-
+        if (damageOverlay != null) damageOverlay.color = new Color(1f, 1f, 1f, .1f);
         yield return new WaitForSeconds(splashDuration);
         isTakingDamage = false;
     }
 
-    private void Update()
+    void Update()
     {
-        if (tutorialManager != null && tutorialManager.isTutorialEnded == true)
+        if (tutorialManager != null && tutorialManager.isTutorialEnded && !tutorialHudRestored)
         {
-            if (gameManager == null)
+            if (gameManager == null) gameManager = GameManager.ForScene(gameObject.scene);
+            if (gameManager != null)
             {
-                gameManager = GameObject.FindObjectOfType<GameManager>();
-                gameManager.minimapCanvas.SetActive(true);
-            }
-            else
-            {
-                return;
+                if (!isDead && !gameManager.MissionEnded && gameManager.minimapCanvas != null)
+                    gameManager.minimapCanvas.SetActive(true);
+                tutorialHudRestored = true;
             }
         }
-
-        if (!isDead && health <= 0f)
-        {
-            isDead = true;
-            topContainer.SetActive(false);
-            abilityUI.SetActive(false);
-
-            GetComponent<NavMeshAgent>().enabled = false;
-            GetComponent<PlayerScript>().enabled = false;
-
-            GetComponent<PlayerScript>().CharacterAnimator.SetBool("Death", true);
-            StartCoroutine(StartCountdown(timer));
-        }
-
-        // Fade out the damage overlay
+        if (!isDead && health <= 0f) CommitDeath();
         if (damageOverlay != null && !isTakingDamage)
-        {
-            damageOverlay.color = Color.Lerp(
-                damageOverlay.color,
-                new Color(1f, 1f, 1f, 0f), // fully transparent red
-                Time.deltaTime * fadeSpeed
-            );
-        }
+            damageOverlay.color = Color.Lerp(damageOverlay.color, Color.clear, Time.deltaTime * fadeSpeed);
     }
 
     public void UpdateHealth(int healthAmount)
     {
+        if (isDead || (gameManager != null && gameManager.MissionEnded)) return;
         health += healthAmount;
-        healthBhv.Amount = health;
+        if (healthBhv != null) healthBhv.Amount = health;
     }
 }

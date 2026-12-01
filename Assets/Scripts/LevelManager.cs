@@ -11,6 +11,7 @@ public class LevelManager : MonoBehaviour
     
     public void CompleteLevel()
     {
+        if (!GameManager.CanProgressInScene(gameObject.scene, true)) return;
         int currentLevelIndex = SceneManager.GetActiveScene().buildIndex;
         MarkLevelAsCompleted(currentLevelIndex);
 
