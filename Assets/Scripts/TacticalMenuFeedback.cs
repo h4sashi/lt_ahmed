@@ -46,7 +46,8 @@ public class TacticalMenuFeedback : MonoBehaviour, IPointerEnterHandler, IPointe
         group.alpha = ReducedMotion ? 1f : 1f - Mathf.Pow(1f - reveal, 3f);
         float target = !button.IsInteractable() || ReducedMotion ? 1f : pressed ? .985f : hover || selected ? 1.015f : 1f;
         emphasis = Mathf.Lerp(emphasis, target, 1f - Mathf.Exp(-22f * dt));
-        rect.localScale = layoutScale * emphasis * (ReducedMotion ? 1f : Mathf.Lerp(.98f, 1f, group.alpha));
+        // Fade pages in without changing their authored control sizes.
+        rect.localScale = layoutScale * emphasis;
     }
 
     void OnDisable()

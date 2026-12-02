@@ -19,7 +19,9 @@ namespace SixPathStudios.ControlsUI
         {
             Movement = LoadMovement();
             view.movementChanged.AddListener(SetMovement);
-            RefreshView();
+            // The layout editor now configures joystick controls rather than offering tap-to-move.
+            if (Movement == ControlsSettingsView.MovementType.ClickToMove) SetMovement(1);
+            else RefreshView();
         }
 
         public void SetMovement(int value)

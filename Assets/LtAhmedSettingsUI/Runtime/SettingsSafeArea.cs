@@ -16,7 +16,13 @@ namespace SixPathStudios.SettingsUI
         private Vector2 lastParentSize;
         private Vector2Int lastScreen;
 
-        private void OnEnable() { Apply(true); }
+        private void OnEnable()
+        {
+            Canvas.preWillRenderCanvases += FitBeforeRender;
+            Apply(true);
+        }
+        private void OnDisable() { Canvas.preWillRenderCanvases -= FitBeforeRender; }
+        private void FitBeforeRender() { Apply(false); }
         private void Update() { Apply(false); }
 
         private void Apply(bool force)

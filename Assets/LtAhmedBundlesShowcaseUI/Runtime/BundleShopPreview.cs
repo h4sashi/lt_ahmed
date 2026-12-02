@@ -63,6 +63,7 @@ namespace SixPathStudios.BundlesUI
         }
         void LateUpdate()
         {
+            if (previewCamera != null) UpdateProjection();
             // Track the idle's foot height using a sole thickness measured from its actual skinned mesh.
             foreach (var item in grounded)
             {
@@ -71,6 +72,13 @@ namespace SixPathStudios.BundlesUI
                     item.animator.GetBoneTransform(HumanBodyBones.RightFoot).position.y);
                 item.actor.transform.position += Vector3.up * (stage.transform.position.y + .005f + item.soleOffset - feet);
             }
+        }
+        void UpdateProjection()
+        {
+            var projection = Matrix4x4.Perspective(35, SixPathStudios.MainMenuUI.ShopScreenLayout.ReferenceAspect, .1f, 180);
+            projection[0, 2] = 1 - 2 * .45f;
+            projection[1, 2] = 1 - 2 * .53f;
+            SixPathStudios.MainMenuUI.ShopScreenLayout.Project(previewCamera, output, projection);
         }
         void EnsureStage()
         {
@@ -103,10 +111,7 @@ namespace SixPathStudios.BundlesUI
             const float distance = 5.4f;
             Vector3 focus = stage.transform.position + Vector3.up * 1.05f;
             previewCamera.transform.SetPositionAndRotation(focus - rotation * Vector3.forward * distance, rotation);
-            var projection = Matrix4x4.Perspective(35, aspect, .1f, 180);
-            projection[0, 2] = 1 - 2 * .45f;
-            projection[1, 2] = 1 - 2 * .53f;
-            previewCamera.projectionMatrix = projection;
+            UpdateProjection();
             var data = previewCamera.GetUniversalAdditionalCameraData();
             data.volumeLayerMask = 1 << PreviewLayer;
             data.renderPostProcessing = true; data.requiresDepthTexture = true;

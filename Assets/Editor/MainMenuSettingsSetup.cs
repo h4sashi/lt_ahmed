@@ -147,6 +147,8 @@ public static class MainMenuSettingsSetup
         var oldInt = intKeys.Select(k => PlayerPrefs.GetInt(k)).ToArray();
         float music = prefs.MusicVolume, effects = prefs.EffectsVolume;
         int quality = prefs.Quality, fps = prefs.FrameRate, movement = (int)controls.Movement;
+        bool hadLayout = PlayerPrefs.HasKey(HudControlSettings.SaveKey);
+        string oldLayout = PlayerPrefs.GetString(HudControlSettings.SaveKey);
         try
         {
             Check(menu.CurrentPage == "Home" && !view.gameObject.activeInHierarchy, "Settings are hidden on Home and preferences are active");
@@ -162,11 +164,15 @@ public static class MainMenuSettingsSetup
             yield return .3f;
             ScreenCapture.CaptureScreenshot(Folder + "/Audio.png"); yield return .3f;
             view.tabs[1].button.onClick.Invoke();
-            Check(view.CurrentSection == SettingsAudioView.Section.Controls && view.controlsView.IsVisible, "Controls tab shows both movement choices");
-            view.controlsView.choices[0].button.onClick.Invoke();
-            Check(PlayerPrefs.GetInt(ControlsPreferences.MovementKey) == 0, "Click to Move is saved for gameplay");
-            view.controlsView.choices[1].button.onClick.Invoke();
-            Check(PlayerPrefs.GetInt(ControlsPreferences.MovementKey) == 1, "Joystick is saved for gameplay");
+            Check(view.CurrentSection == SettingsAudioView.Section.Controls && view.controlsView.IsVisible &&
+                view.controlsView.LayoutPanel != null, "Controls tab shows the HUD layout editor");
+            var layout = view.controlsView.LayoutPanel;
+            layout.Select(HudControl.Zoom); layout.SizeSlider.value = 1.2f; layout.HorizontalSlider.value = .85f;
+            Check(Mathf.Approximately(HudControlSettings.Get(HudControl.Zoom).scale, 1.2f) &&
+                HudControlSettings.Get(HudControl.Zoom).positioned, "Camera zoom size and position are saved");
+            view.controlsView.resetButton.onClick.Invoke();
+            Check(!HudControlSettings.Get(HudControl.Zoom).positioned && HudControlSettings.Get(HudControl.Zoom).scale == 1,
+                "Reset Controls restores the original HUD layout");
             yield return .3f;
             ScreenCapture.CaptureScreenshot(Folder + "/Controls.png"); yield return .3f;
             view.tabs[2].button.onClick.Invoke();
@@ -195,6 +201,7 @@ public static class MainMenuSettingsSetup
             prefs.SetMusic(music); prefs.SetEffects(effects); prefs.SetQuality(quality); prefs.SetFrameRate(fps); controls.SetMovement(movement);
             for (int i = 0; i < floatKeys.Length; i++) { if (hadFloat[i]) PlayerPrefs.SetFloat(floatKeys[i], oldFloat[i]); else PlayerPrefs.DeleteKey(floatKeys[i]); }
             for (int i = 0; i < intKeys.Length; i++) { if (hadInt[i]) PlayerPrefs.SetInt(intKeys[i], oldInt[i]); else PlayerPrefs.DeleteKey(intKeys[i]); }
+            if (hadLayout) PlayerPrefs.SetString(HudControlSettings.SaveKey, oldLayout); else PlayerPrefs.DeleteKey(HudControlSettings.SaveKey);
             PlayerPrefs.Save();
         }
     }

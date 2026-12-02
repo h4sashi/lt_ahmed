@@ -81,8 +81,7 @@ namespace SixPathStudios.ControlsUI.Editor
             {
                 Canvas canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 110;
                 CanvasScaler scaler = root.GetComponent<CanvasScaler>();
-                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-                scaler.referenceResolution = new Vector2(1672, 941); scaler.matchWidthOrHeight = 0.5f; scaler.referencePixelsPerUnit = 100;
+                UICanvasScaling.Configure(scaler);
                 ControlsSettingsView view = root.GetComponent<ControlsSettingsView>();
                 view.visibility = root.GetComponent<CanvasGroup>(); view.startVisible = false;
                 FullImage("Screen Dimmer", root.transform, new Color(0,0,0,0.60f)).raycastTarget = true;

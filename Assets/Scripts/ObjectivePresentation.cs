@@ -66,9 +66,7 @@ public sealed class ObjectivePresentation : MonoBehaviour
         if (canvas != null && canvas.TryGetComponent(out CanvasScaler scaler) &&
             scaler.uiScaleMode == CanvasScaler.ScaleMode.ConstantPixelSize)
         {
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
-            scaler.matchWidthOrHeight = .5f;
+            UICanvasScaling.Configure(scaler);
         }
 
         restingPosition = panel.anchoredPosition;

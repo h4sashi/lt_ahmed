@@ -36,6 +36,8 @@ namespace SixPathStudios.ControlsUI
         public MovementType CurrentMovement => movement;
         public bool IsVisible { get; private set; }
         private bool initialized;
+        public ControlLayoutPanel LayoutPanel { get; private set; }
+        public Selectable FirstControl => LayoutPanel != null ? LayoutPanel.FirstSelectable : choices[0].button;
 
         private void Awake() { EnsureInitialized(); }
         private void EnsureInitialized()
@@ -43,9 +45,14 @@ namespace SixPathStudios.ControlsUI
             if(initialized)return;
             initialized=true;
             if(visibility==null)visibility=GetComponent<CanvasGroup>();
+            if (Application.isPlaying)
+            {
+                LayoutPanel = gameObject.AddComponent<ControlLayoutPanel>();
+                LayoutPanel.Build(this);
+            }
             SetVisible(startVisible);RefreshVisuals();
         }
-        public void Show() { EnsureInitialized();SetVisible(true);RefreshVisuals(); }
+        public void Show() { EnsureInitialized();SetVisible(true);RefreshVisuals(); if (LayoutPanel != null) LayoutPanel.Refresh(); }
         public void Hide() { EnsureInitialized();SetVisible(false); }
         public void FocusBack() { if(IsVisible && backButton!=null)backButton.Select(); }
         private void SetVisible(bool visible)
@@ -73,6 +80,7 @@ namespace SixPathStudios.ControlsUI
         }
         public void ResetControls()
         {
+            HudControlSettings.Reset();
             int value=defaultMovement==MovementType.ClickToMove?0:1;
             SetValueWithoutNotify(value);movementChanged.Invoke(value);
         }

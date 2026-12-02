@@ -96,7 +96,7 @@ namespace SixPathStudios.SettingsUI
             if (controlsPreferences != null) controlsPreferences.RefreshView();
             // Sliders retain left/right for value adjustment. Tabs lead into the active page.
             Selectable first = section == Section.Audio ? musicSlider : section == Section.Graphics ? qualityOptions[0].button :
-                movementChoices ? controlsView.choices[0].button : backButton;
+                movementChoices ? controlsView.FirstControl : backButton;
             foreach (var tab in tabs)
             {
                 var n = tab.button.navigation; n.selectOnRight = first; tab.button.navigation = n;

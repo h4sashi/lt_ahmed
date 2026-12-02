@@ -38,7 +38,7 @@ namespace SixPathStudios.MainMenuUI.Editor
             try
             {
                 var canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=100;
-                var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(layout.width,layout.height);scaler.matchWidthOrHeight=.5f;
+                var scaler=root.GetComponent<CanvasScaler>();UICanvasScaling.Configure(scaler);
                 var view=root.GetComponent<MainMenuView>();view.visibility=root.GetComponent<CanvasGroup>();
                 var bg=FullImage("Optional Static Background",root.transform,Color.white);bg.sprite=Load("Art/menu_background");bg.raycastTarget=false;
                 var fit=bg.gameObject.AddComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;fit.aspectRatio=(float)layout.width/layout.height;bg.enabled=false;view.optionalBackground=bg;

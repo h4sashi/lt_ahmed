@@ -22,6 +22,7 @@ namespace SixPathStudios.BundlesUI
 
         void Awake()
         {
+            SixPathStudios.MainMenuUI.ShopScreenLayout.Install(gameObject, design);
             backButton.onClick.AddListener(() => controller.BackToOperations());
             Control("TabWEAPONS").onClick.AddListener(() => controller.OnAction("ShopWeapons"));
             Control("TabTAKEDOWNS").onClick.AddListener(() => controller.OnAction("Shop"));

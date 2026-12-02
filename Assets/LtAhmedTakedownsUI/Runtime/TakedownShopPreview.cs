@@ -223,7 +223,7 @@ namespace SixPathStudios.TakedownsUI
                         {
                             Vector3 p = inverse * (point - focus);
                             distance = Mathf.Max(distance,
-                                (Mathf.Abs(p.x) + .2f) / (tangent * previewCamera.aspect * .46f) - p.z,
+                                (Mathf.Abs(p.x) + .2f) / (tangent * SixPathStudios.MainMenuUI.ShopScreenLayout.ReferenceAspect * .46f) - p.z,
                                 (Mathf.Abs(p.y) + .2f) / (tangent * .65f) - p.z);
                         }
                 }
@@ -243,18 +243,23 @@ namespace SixPathStudios.TakedownsUI
             float distance = distanceCurve.Evaluate(phase) * (1 - .02f * Mathf.Sin(eased * Mathf.PI));
             Vector3 focus = new Vector3(focusX.Evaluate(phase), focusY.Evaluate(phase), focusZ.Evaluate(phase));
             previewCamera.transform.SetPositionAndRotation(focus - rotation * Vector3.forward * distance, rotation);
-            var projection = Matrix4x4.Perspective(fieldOfView, previewCamera.aspect, previewCamera.nearClipPlane, previewCamera.farClipPlane);
-            projection[0, 2] = 1 - 2 * compositionCenter.x;
-            projection[1, 2] = 1 - 2 * compositionCenter.y;
-            previewCamera.projectionMatrix = projection;
+            UpdateProjection();
             depthOfField.gaussianStart.value = distance + 5;
             depthOfField.gaussianEnd.value = distance + 28;
+        }
+        void UpdateProjection()
+        {
+            var projection = Matrix4x4.Perspective(fieldOfView, SixPathStudios.MainMenuUI.ShopScreenLayout.ReferenceAspect, previewCamera.nearClipPlane, previewCamera.farClipPlane);
+            projection[0, 2] = 1 - 2 * compositionCenter.x;
+            projection[1, 2] = 1 - 2 * compositionCenter.y;
+            SixPathStudios.MainMenuUI.ShopScreenLayout.Project(previewCamera, output, projection);
         }
         void LateUpdate()
         {
             if (!ready) return;
             if (!Playing)
             {
+                UpdateProjection();
                 if (loopAt >= 0 && Time.unscaledTime >= loopAt) Replay();
                 return;
             }

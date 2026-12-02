@@ -50,9 +50,11 @@ public sealed class StoneThrowButton : MonoBehaviour, IPointerDownHandler, IPoin
     public void OnDrag(PointerEventData data)
     {
         if (pointer != data.pointerId || thrower == null) return;
-        Canvas canvas = GetComponentInParent<Canvas>();
-        float scale = canvas != null ? canvas.rootCanvas.scaleFactor : 1f;
-        value = Vector2.ClampMagnitude((data.position - pressPosition) / (dragRadius * Mathf.Max(.01f, scale)), 1f);
+        // Work in button space so the aiming radius follows the player's chosen HUD size.
+        var rect = (RectTransform)transform;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, data.position, data.pressEventCamera, out var current) ||
+            !RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, pressPosition, data.pressEventCamera, out var start)) return;
+        value = Vector2.ClampMagnitude((current - start) / Mathf.Max(1f, dragRadius), 1f);
         thrower.SetAim(value.magnitude >= deadZone ? value : Vector2.zero);
         if (icon != null) icon.anchoredPosition = iconRest + value * 32f;
         hint.text = value.magnitude < deadZone ? "DRAG TO AIM\nCENTRE TO CANCEL" :

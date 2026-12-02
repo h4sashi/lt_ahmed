@@ -67,11 +67,7 @@ namespace SixPathStudios.PauseUI.Editor
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder = 100;
                 CanvasScaler scaler = root.GetComponent<CanvasScaler>();
-                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-                scaler.referenceResolution = new Vector2(1671, 941);
-                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-                scaler.matchWidthOrHeight = 0.5f;
-                scaler.referencePixelsPerUnit = 100;
+                UICanvasScaling.Configure(scaler);
                 PauseMenuView view = root.GetComponent<PauseMenuView>();
                 view.visibility = root.GetComponent<CanvasGroup>();
                 view.startVisible = false;
@@ -108,12 +104,11 @@ namespace SixPathStudios.PauseUI.Editor
                 view.mainContent = home.gameObject;
                 Label(home, "Heading", "PAUSED", 82, 158, 500, 110, 80, headingFont, Paper, FontStyles.Italic);
                 Picture(home, "Heading Underline", "accent_underline", 82, 244, 303, 14, Yellow, true);
-                Button[] buttons = new Button[5];
+                Button[] buttons = new Button[4];
                 buttons[0] = MenuButton(home, "Resume", "RESUME", "BACK TO THE OPERATION", "icon_resume", 54, 282, 732, 120, true, view.RequestResume);
                 buttons[1] = MenuButton(home, "Restart Mission", "RESTART MISSION", "START THE MISSION AGAIN", "icon_restart", 62, 415, 707, 104, false, view.RequestRestartMission);
                 buttons[2] = MenuButton(home, "Settings", "SETTINGS", "AUDIO, CONTROLS & GRAPHICS", "icon_settings", 62, 532, 707, 104, false, view.RequestSettings);
-                buttons[3] = MenuButton(home, "Controls", "CONTROLS", "CHOOSE YOUR MOVEMENT TYPE", "icon_controls", 62, 649, 707, 104, false, view.RequestControls);
-                buttons[4] = MenuButton(home, "Main Menu", "MAIN MENU", "LEAVE THE OPERATION", "icon_main_menu", 62, 766, 707, 104, false, view.RequestMainMenu);
+                buttons[3] = MenuButton(home, "Main Menu", "MAIN MENU", "LEAVE THE OPERATION", "icon_main_menu", 62, 649, 707, 104, false, view.RequestMainMenu);
                 for (int i = 0; i < buttons.Length; i++)
                 {
                     Navigation n = new Navigation { mode = Navigation.Mode.Explicit,

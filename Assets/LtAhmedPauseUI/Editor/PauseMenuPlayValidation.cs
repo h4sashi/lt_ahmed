@@ -71,9 +71,9 @@ namespace SixPathStudios.PauseUI.Editor
                         "Gameplay camera keeps its pose while paused");
                     view.RequestSettings();
                     Check(view.IsSubmenuOpen && Time.timeScale == 0, "Settings works while paused");
-                    view.CloseSubmenu(); view.RequestControls();
+                    view.settingsView.tabs[1].button.onClick.Invoke();
                     Check(view.settingsView.controlsView.IsVisible && view.settingsView.controlsContent.activeInHierarchy,
-                        "Controls movement choices work while paused");
+                        "HUD layout controls work while paused");
                     view.CloseSubmenu();
                     ScreenCapture.CaptureScreenshot("Library/PauseUI/InGame.png");
                     SessionState.SetInt(StageKey, 3);
@@ -127,9 +127,9 @@ namespace SixPathStudios.PauseUI.Editor
                 Check(view.IsVisible && Time.timeScale == 0 && !controller.pauseButton.activeSelf,
                     "ZDomain opens the shared menu and suspends its HUD");
                 Check(view.backgroundBlur.IsCaptured, "ZDomain captures the gameplay blur");
-                view.RequestControls();
-                Check(view.IsSubmenuOpen && view.controlsText.text.Contains("Stand still"),
-                    "ZDomain shows controls for its shooting mode");
+                view.RequestSettings(); view.settingsView.tabs[1].button.onClick.Invoke();
+                Check(view.IsSubmenuOpen && view.settingsView.controlsView.LayoutPanel != null,
+                    "ZDomain opens the shared HUD layout editor");
                 view.CloseSubmenu();
                 view.resumeButton.onClick.Invoke();
                 Check(!view.IsVisible && !view.backgroundBlur.IsCaptured && Time.timeScale == 1 &&

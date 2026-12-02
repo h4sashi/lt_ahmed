@@ -46,6 +46,7 @@ public class PauseScript : MonoBehaviour
 
     private void SetupPauseMenu()
     {
+        SixPathStudios.ControlsUI.HudControlLayout.Install(gameObject);
         if (pauseView != null) return;
         var prefab = pauseMenuPrefab != null ? pauseMenuPrefab.gameObject : Resources.Load<GameObject>("LtAhmedPauseMenu");
         if (prefab == null) return;

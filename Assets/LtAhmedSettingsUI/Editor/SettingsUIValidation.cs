@@ -26,6 +26,8 @@ namespace SixPathStudios.SettingsUI.Editor
         {
             public bool musicExists, effectsExists, qualityExists, fpsExists, movementExists;
             public float music, effects, quality;
+            public bool layoutExists;
+            public string layout;
             public int fps, movement;
         }
         static SettingsUIValidation() { EditorApplication.update += Tick; EditorApplication.playModeStateChanged += OnPlayMode; }
@@ -134,7 +136,8 @@ namespace SixPathStudios.SettingsUI.Editor
                 effectsExists = PlayerPrefs.HasKey(SettingsPreferences.EffectsKey), effects = PlayerPrefs.GetFloat(SettingsPreferences.EffectsKey),
                 qualityExists = PlayerPrefs.HasKey(SettingsPreferences.QualityKey), quality = PlayerPrefs.GetFloat(SettingsPreferences.QualityKey),
                 fpsExists = PlayerPrefs.HasKey(SettingsPreferences.FrameRateKey), fps = PlayerPrefs.GetInt(SettingsPreferences.FrameRateKey),
-                movementExists = PlayerPrefs.HasKey(ControlsPreferences.MovementKey), movement = PlayerPrefs.GetInt(ControlsPreferences.MovementKey)
+                movementExists = PlayerPrefs.HasKey(ControlsPreferences.MovementKey), movement = PlayerPrefs.GetInt(ControlsPreferences.MovementKey),
+                layoutExists = PlayerPrefs.HasKey(HudControlSettings.SaveKey), layout = PlayerPrefs.GetString(HudControlSettings.SaveKey)
             };
             SessionState.SetString(BackupKey,JsonUtility.ToJson(backup));
             File.WriteAllText(Folder + "/Play.txt", "Starting native settings runtime validation.\n");
@@ -186,41 +189,26 @@ namespace SixPathStudios.SettingsUI.Editor
             Check(QualitySettings.GetQualityLevel() == 1 && Application.targetFrameRate == 60, "Reset Graphics restores Medium / 60 FPS");
             view.RequestControls();
             var controls = view.controlsView;
-            var movementPreferences = pause.GetComponent<ControlsPreferences>();
-            Check(controls.IsVisible && controls.gameObject.activeInHierarchy && !view.resetButton.gameObject.activeSelf &&
-                controls.resetButton.gameObject.activeInHierarchy, "Controls tab shows movement cards and Reset Controls");
-            // Start from Joystick so both card clicks exercise an actual change.
-            movementPreferences.SetMovement(1);
-            controls.choices[0].button.onClick.Invoke();
-            Check(controls.CurrentMovement == ControlsSettingsView.MovementType.ClickToMove &&
-                PlayerPrefs.GetInt(ControlsPreferences.MovementKey) == 0 &&
-                controls.choices[0].indicator.sprite == controls.checkedIcon && controls.choices[1].indicator.sprite == controls.emptyIcon,
-                "Click to Move updates the card state and saves the choice");
-            var player = Object.FindFirstObjectByType<PlayerScript>();
-            PlayerJoystick joystick = player != null
-                ? new SerializedObject(player).FindProperty("joystick").objectReferenceValue as PlayerJoystick : null;
-            if (player != null) Check(player.enableClickToMove && joystick != null && !joystick.gameObject.activeSelf,
-                "Click to Move applies immediately and hides the gameplay joystick");
-            controls.choices[1].button.onClick.Invoke();
-            Check(controls.CurrentMovement == ControlsSettingsView.MovementType.Joystick &&
-                PlayerPrefs.GetInt(ControlsPreferences.MovementKey) == 1, "Joystick applies and saves immediately");
-            if (player != null) Check(!player.enableClickToMove && joystick.gameObject.activeSelf,
-                "Joystick applies immediately and restores the gameplay joystick");
-            controls.choices[0].button.onClick.Invoke();
+            var layout = controls.LayoutPanel;
+            Check(controls.IsVisible && controls.gameObject.activeInHierarchy && layout != null &&
+                controls.resetButton.gameObject.activeInHierarchy, "Controls opens the HUD layout editor and reset action");
+            layout.Select(HudControl.Stone);
+            layout.SizeSlider.value = 1.25f;
+            layout.HorizontalSlider.value = .73f;
+            Check(Mathf.Approximately(HudControlSettings.Get(HudControl.Stone).scale, 1.25f) &&
+                HudControlSettings.Get(HudControl.Stone).positioned, "Stone layout changes save through the controls panel");
             controls.resetButton.onClick.Invoke();
-            Check(controls.CurrentMovement == ControlsSettingsView.MovementType.Joystick &&
-                movementPreferences.Movement == ControlsSettingsView.MovementType.Joystick, "Reset Controls restores Joystick");
-            Check(view.backButton.navigation.selectOnRight == controls.choices[0].button &&
-                controls.choices[0].button.navigation.selectOnRight == controls.choices[1].button &&
-                controls.resetButton.navigation.selectOnUp == controls.choices[0].button,
-                "Directional navigation reaches both cards and Reset Controls");
+            Check(HudControlSettings.Get(HudControl.Stone).scale == 1 && !HudControlSettings.Get(HudControl.Stone).positioned,
+                "Reset Controls restores authored HUD placement and size");
+            Check(view.backButton.navigation.selectOnRight == controls.FirstControl && controls.FirstControl.gameObject.activeInHierarchy,
+                "Directional navigation reaches the active layout editor");
             view.tabs[0].button.onClick.Invoke();
-            Check(view.audioContent.activeInHierarchy && !view.controlsContent.activeSelf, "Audio tab returns from movement choices");
+            Check(view.audioContent.activeInHierarchy && !view.controlsContent.activeSelf, "Audio tab returns from the layout editor");
             view.RequestControls();
             view.tabs[2].button.onClick.Invoke();
-            Check(view.graphicsContent.activeInHierarchy && !view.controlsContent.activeSelf, "Graphics tab returns from movement choices");
+            Check(view.graphicsContent.activeInHierarchy && !view.controlsContent.activeSelf, "Graphics tab returns from the layout editor");
             pause.CloseSubmenu(); pause.RequestControls();
-            Check(controls.IsVisible && !view.audioContent.activeSelf, "Pause home Controls opens the movement page directly");
+            Check(controls.IsVisible && !view.audioContent.activeSelf, "Pause home Controls opens the layout editor directly");
             Check(Time.timeScale == 0, "Changing settings and tabs keeps gameplay paused");
             view.backButton.onClick.Invoke();
             Check(!pause.IsSubmenuOpen && pause.mainContent.activeSelf && Time.timeScale == 0, "Back returns to the paused menu");
@@ -265,6 +253,7 @@ namespace SixPathStudios.SettingsUI.Editor
             Restore(SettingsPreferences.QualityKey,b.qualityExists,b.quality);
             if (b.fpsExists) PlayerPrefs.SetInt(SettingsPreferences.FrameRateKey,b.fps); else PlayerPrefs.DeleteKey(SettingsPreferences.FrameRateKey);
             if (b.movementExists) PlayerPrefs.SetInt(ControlsPreferences.MovementKey,b.movement); else PlayerPrefs.DeleteKey(ControlsPreferences.MovementKey);
+            if (b.layoutExists) PlayerPrefs.SetString(HudControlSettings.SaveKey,b.layout); else PlayerPrefs.DeleteKey(HudControlSettings.SaveKey);
             PlayerPrefs.Save(); SessionState.EraseString(BackupKey);
         }
         private static void Restore(string key,bool exists,float value)

@@ -49,7 +49,7 @@ namespace SixPathStudios.PauseUI.Editor
                 foreach (var label in root.GetComponentsInChildren<TMP_Text>()) label.ForceMeshUpdate();
                 var menuButtons = view.resumeButton.transform.parent.GetComponentsInChildren<Button>()
                     .Where(b => !b.transform.IsChildOf(view.submenu.transform)).ToArray();
-                Require(menuButtons.Length == 5, "Five main menu buttons");
+                Require(menuButtons.Length == 4, "Four main menu buttons");
                 foreach (var button in menuButtons)
                 {
                     Require(button.onClick.GetPersistentEventCount() == 1, button.name + " has a wired action");
@@ -74,10 +74,10 @@ namespace SixPathStudios.PauseUI.Editor
                 view.settingsView.RequestGraphics();
                 Require(view.settingsView.graphicsContent.activeSelf && !view.settingsView.audioContent.activeSelf,
                     "Graphics switches independently");
-                view.CloseSubmenu();
-                view.RequestControls();
+                view.settingsView.tabs[1].button.onClick.SetPersistentListenerState(0, UnityEngine.Events.UnityEventCallState.EditorAndRuntime);
+                view.settingsView.tabs[1].button.onClick.Invoke();
                 Require(view.settingsView.controlsView.IsVisible && view.settingsView.controlsView.choices.Length == 2 &&
-                    !view.settingsView.audioContent.activeSelf, "Controls opens the movement choices");
+                    !view.settingsView.audioContent.activeSelf, "Settings opens its Controls tab");
                 view.Hide(); view.Show();
                 Require(!view.IsSubmenuOpen && view.mainContent.activeSelf, "Reopening resets submenus and navigation");
                 camera.Render();
@@ -87,7 +87,7 @@ namespace SixPathStudios.PauseUI.Editor
                 pixels.Apply();
                 Directory.CreateDirectory("Library/PauseUI");
                 File.WriteAllBytes("Library/PauseUI/Preview.png", pixels.EncodeToPNG());
-                File.WriteAllText("Library/PauseUI/Validation.txt", "PASS: Layout, all five actions, navigation, title/text fit, Settings, volume, Controls and reopen state.\nPreview: Library/PauseUI/Preview.png\n");
+                File.WriteAllText("Library/PauseUI/Validation.txt", "PASS: Layout, all four actions, navigation, title/text fit, Settings, volume, Controls and reopen state.\nPreview: Library/PauseUI/Preview.png\n");
                 Debug.Log("Pause menu native validation passed. Preview: Library/PauseUI/Preview.png");
             }
             finally

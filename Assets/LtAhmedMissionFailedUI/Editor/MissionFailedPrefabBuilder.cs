@@ -46,7 +46,7 @@ namespace LtAhmed.MissionFailedUI.Editor {
    var go=new GameObject("MissionFailedCanvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
    try {
     var cv=go.GetComponent<Canvas>();cv.renderMode=RenderMode.ScreenSpaceOverlay;cv.sortingOrder=300;
-    var scaler=go.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
+    var scaler=go.GetComponent<CanvasScaler>();UICanvasScaling.Configure(scaler);
     var ctl=go.AddComponent<MissionFailedController>();var overlay=Stretch(go.transform,"Overlay");ctl.overlay=overlay.gameObject.AddComponent<CanvasGroup>();
     ctl.overlay.alpha=0;ctl.overlay.interactable=false;ctl.overlay.blocksRaycasts=false;
     Img(Stretch(overlay,"Dimmer"),null,new Color(0,0,0,.38f),true);
