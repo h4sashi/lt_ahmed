@@ -1,5 +1,7 @@
 # Daily rewards
 
+The separate [player XP integration](PlayerXP.md) uses a transactional entity ledger, a private read-only Player Data projection and classic `ExecuteCloudScript`. Its handler must be appended alongside the existing handlers when approved for deployment. It does not change the wallet, signup/daily amounts, or coin endpoints.
+
 The Rewards tile in `Game_Menu` opens the imported panel. The player claims 20, 25, 30, 35, 40, 50 and 100 coins in order, then starts again at day 1. One reward is available per UTC calendar day. Missing days preserves progress. The completed day 7 remains visible until the next UTC reset. A new cloud wallet starts with the panel's 400 signup coins, initialized once per account.
 
 The runtime uses the existing authenticated PlayFab session and its `title_player_account` entity. It does not create a second account or an anonymous identity. Signed-out players can view the panel but cannot claim. It shows loading, connection retry, available, upcoming, claimed, balance and reset countdown states. The badge on the home screen uses the same service. Local device time never authorizes a claim.

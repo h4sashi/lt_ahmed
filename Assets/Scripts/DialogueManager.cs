@@ -25,7 +25,7 @@ public class DialogueManager : MonoBehaviour
 
     public void StartDialogue(Dialogue dialogue)
     {
-        if (!GameManager.CanProgressInScene(gameObject.scene, true)) return;
+        if (!GameManager.CanProgressInScene(gameObject.scene)) return;
         nameText.text = dialogue.name;
 
         sentences.Clear();
@@ -40,7 +40,7 @@ public class DialogueManager : MonoBehaviour
 
     public void DisplayNextSentence()
     {
-        if (!GameManager.CanProgressInScene(gameObject.scene, true)) return;
+        if (!GameManager.CanProgressInScene(gameObject.scene)) return;
         if (sentences.Count == 0)
         {
             EndDialogue();

@@ -1,3 +1,4 @@
+using LtAhmed.Progression;
 using System;
 using System.Collections;
 using TMPro;
@@ -23,6 +24,7 @@ public class NewMenuManager : MonoBehaviour
     [SerializeField] SixPathStudios.TakedownsUI.TakedownShopView takedownShop;
     [SerializeField] SixPathStudios.BundlesUI.BundleShopView bundleShop;
     [SerializeField] MissionSelector missions;
+    [SerializeField] MissionSelectScreen missionScreen;
     [SerializeField] RectTransform leftMenu, bottomCards, featuredMission, header;
     [SerializeField] GameObject[] legacyHome;
     [SerializeField] GameObject[] legacySections;
@@ -46,6 +48,7 @@ public class NewMenuManager : MonoBehaviour
     public bool IsDeparting { get; private set; }
     public bool ReducedMotion { get => reducedMotion; set => reducedMotion = value; }
     public MainMenuView RevampedHome => revampedHome;
+    public MissionSelectScreen MissionScreen => missionScreen;
 
     CanvasGroup homeGroup, sectionGroup, veil;
     RectTransform safeFrame, homeContent;
@@ -76,12 +79,18 @@ public class NewMenuManager : MonoBehaviour
             var prefab = Resources.Load<GameObject>("LtAhmedBundleShop");
             if (prefab != null) bundleShop = Instantiate(prefab, transform, false).GetComponent<SixPathStudios.BundlesUI.BundleShopView>();
         }
+        if (missionScreen == null)
+        {
+            var prefab = Resources.Load<GameObject>(MissionSelectScreen.Resource);
+            if (prefab != null) missionScreen = Instantiate(prefab, transform, false).GetComponent<MissionSelectScreen>();
+        }
         BuildFrames();
         BuildChrome();
         if (settingsView != null) AudioListener.volume = 1f;
         foreach (Button button in GetComponentsInChildren<Button>(true))
         {
             if (settingsPage != null && button.transform.IsChildOf(settingsPage.transform)) continue;
+            if (missionScreen != null && button.transform.IsChildOf(missionScreen.transform)) continue;
             if (button.GetComponent<TacticalMenuFeedback>() == null)
                 button.gameObject.AddComponent<TacticalMenuFeedback>();
             ColorBlock colors = button.colors;
@@ -100,6 +109,7 @@ public class NewMenuManager : MonoBehaviour
     {
         menu.gfxManager.EnableGFX();
         RevealHome();
+        if (GameManager.ConsumeMissionSelectionRequest()) OnAction("Missions");
     }
 
     void Update()
@@ -123,8 +133,11 @@ public class NewMenuManager : MonoBehaviour
             case "NewGame": Deploy(MenuCampaignProgress.FirstMission, menu.Play); break;
             case "Continue":
                 string resume = MenuCampaignProgress.ResumeMission;
-                Deploy(resume, () => SceneManager.LoadScene(resume)); break;
-            case "FeaturedMission": Deploy(featuredMissionScene, () => SceneManager.LoadScene(featuredMissionScene)); break;
+                if (resume == null && CampaignProgressionManager.Current.CampaignCompleted) Open("Missions");
+                else Deploy(resume, () => CampaignProgressionManager.LaunchScene(resume)); break;
+            case "FeaturedMission":
+                string featured = ResolvedFeaturedMission();
+                Deploy(featured, () => CampaignProgressionManager.LaunchScene(featured)); break;
             case "Missions": Open("Missions"); break;
             case "Character": case "Squad": Open("Character"); break;
             case "Shop": Open("Shop"); break;
@@ -136,12 +149,13 @@ public class NewMenuManager : MonoBehaviour
             case "Back": case "Close": Back(); break;
             case "SaveSettings": Back(); break;
             case "LoadMission":
+                if (missionScreen != null) break; // Only the imported carousel may deploy its selected card.
                 string mission = missions.CurrentMission;
                 Deploy(mission, missions.LoadCurrentMission); break;
             case "Challenges":
                 int complete = 0;
-                for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
-                    if (MenuCampaignProgress.IsMission(SceneUtility.GetScenePathByBuildIndex(i)) && PlayerPrefs.GetInt("Level_" + i, 0) == 1) complete++;
+                foreach (var entry in CampaignProgressionManager.Current.ReleaseMissions)
+                    if (CampaignProgressionManager.Current.GetMissionState(entry.missionId) == MissionState.Completed) complete++;
                 ShowInformation("FIELD RECORD", complete + " operations recorded.\nReplay unlocked operations from Missions. New challenges will appear when available."); break;
             case "Profile":
                 ShowInformation("OPERATIVE DOSSIER", "Active operative: " + SelectedCharacterName() + "\nUse Character Select to equip an unlocked operative."); break;
@@ -179,7 +193,9 @@ public class NewMenuManager : MonoBehaviour
         {
             case "Character": menu.TriggerCharacterSelect(); break;
             case "Shop": case "Weapons": case "Bundles": menu.TriggerShopSelect(); break;
-            case "Missions": menu.TriggerMissionSelect(); missions.RefreshMissions(); break;
+            case "Missions":
+                if (missionScreen == null) { menu.TriggerMissionSelect(); missions.RefreshMissions(); }
+                break;
             case "Settings":
                 if (settingsView == null) menu.TriggerSettingsSelect();
                 break;
@@ -193,14 +209,19 @@ public class NewMenuManager : MonoBehaviour
         bool customShop = customTakedowns || customBundles;
         bool weaponShop = page == "Weapons" || (page == "Shop" && takedownShop == null);
         weapons.enabled = weaponShop;
-        missions.enabled = page == "Missions";
+        bool customMissions = page == "Missions" && missionScreen != null;
+        missions.enabled = page == "Missions" && !customMissions;
         bool customCharacter = page == "Character" && characterScreen != null;
-        legacySections[0].SetActive(!customCharacter && (page == "Character" || weaponShop || page == "Missions"));
+        legacySections[0].SetActive(!customCharacter && (page == "Character" || weaponShop || (page == "Missions" && !customMissions)));
         legacySections[1].SetActive(!customCharacter && (page == "Character" || weaponShop));
         bool customSettings = page == "Settings" && settingsView != null;
         legacySections[2].SetActive(page == "Settings" && !customSettings);
         if (settingsPage != null) settingsPage.SetActive(customSettings);
         if (rewardsView != null) rewardsView.gameObject.SetActive(page == "Rewards");
+        if (missionScreen != null)
+        {
+            if (customMissions) missionScreen.Show(this); else missionScreen.Hide();
+        }
         if (customSettings)
         {
             settingsView.gameObject.SetActive(true);
@@ -218,10 +239,10 @@ public class NewMenuManager : MonoBehaviour
         {
             if (customBundles) bundleShop.Show(this); else bundleShop.Hide();
         }
-        backButton.gameObject.SetActive(!customCharacter && !customSettings && !customRewards && !customShop);
-        if (customCharacter || customSettings || customRewards || customShop) foreach (var go in legacyTitles) go.SetActive(false);
+        backButton.gameObject.SetActive(!customCharacter && !customSettings && !customRewards && !customShop && !customMissions);
+        if (customCharacter || customSettings || customRewards || customShop || customMissions) foreach (var go in legacyTitles) go.SetActive(false);
         status.text = "OPERATIONS / " + page.ToUpperInvariant();
-        status.gameObject.SetActive(!customCharacter && !customSettings && !customRewards && !customShop);
+        status.gameObject.SetActive(!customCharacter && !customSettings && !customRewards && !customShop && !customMissions);
         Layout();
         yield return null; // Allow newly enabled selectors to initialize their authored data.
         if (customCharacter) characterScreen.Show(characters, this, portrait);
@@ -245,7 +266,9 @@ public class NewMenuManager : MonoBehaviour
                 if (bundleShop != null) bundleShop.Hide();
                 if (takedownShop != null) takedownShop.Hide();
                 menu.TriggerShopUnselect(); break;
-            case "Missions": menu.TriggerMissionUnselect(); break;
+            case "Missions":
+                if (missionScreen != null) missionScreen.Hide(); else menu.TriggerMissionUnselect();
+                break;
             case "Settings":
                 if (settingsView != null) settingsView.Hide();
                 else menu.TriggerSettingsUnselect();
@@ -268,6 +291,7 @@ public class NewMenuManager : MonoBehaviour
         if (rewardsView != null) rewardsView.gameObject.SetActive(false);
         if (takedownShop != null) takedownShop.Hide();
         if (bundleShop != null) bundleShop.Hide();
+        if (missionScreen != null) missionScreen.Hide();
         foreach (GameObject go in legacyTitles) go.SetActive(false);
         foreach (GameObject go in legacyHome) go.SetActive(false);
         sectionGroup.gameObject.SetActive(false);
@@ -303,14 +327,17 @@ public class NewMenuManager : MonoBehaviour
         for (int i = 0; i < selectedPortraits.Length; i++) selectedPortraits[i].SetActive(i == selected);
         if (characterName != null) characterName.text = SelectedCharacterName();
         string resume = MenuCampaignProgress.ResumeMission;
-        continueStatus.text = resume == null ? "NO OPERATION AVAILABLE" : resume;
-        if (featuredTitle != null) featuredTitle.text = featuredMissionScene;
-        if (featuredBody != null) featuredBody.text = featuredMissionDescription;
+        continueStatus.text = resume == null ? (CampaignProgressionManager.Current.CampaignCompleted ? "CAMPAIGN COMPLETE" : "NO OPERATION AVAILABLE") : resume;
+        string featured = ResolvedFeaturedMission();
+        var featuredEntry = CampaignProgressionManager.Catalog?.ForScene(featured);
+        string featuredName = featuredEntry?.displayName ?? "NO OPERATION AVAILABLE";
+        if (featuredTitle != null) featuredTitle.text = featuredName;
+        if (featuredBody != null) featuredBody.text = featuredEntry?.description ?? featuredMissionDescription;
         if (revampedHome != null)
         {
-            revampedHome.SetContinueAvailable(resume != null);
-            revampedHome.SetContinueLabel(resume == null ? "NO OPERATION AVAILABLE" : resume + " | RESTART MISSION");
-            revampedHome.SetFeatured(featuredMissionScene, featuredMissionDescription, null, 0);
+            revampedHome.SetContinueAvailable(resume != null || CampaignProgressionManager.Current.CampaignCompleted);
+            revampedHome.SetContinueLabel(resume == null ? (CampaignProgressionManager.Current.CampaignCompleted ? "CAMPAIGN COMPLETE | REPLAY MISSIONS" : "NO OPERATION AVAILABLE") : resume + " | RESTART MISSION");
+            revampedHome.SetFeatured(featuredName, featuredEntry?.description ?? featuredMissionDescription, featuredEntry?.Thumbnail, 0);
         }
     }
 
@@ -414,6 +441,7 @@ public class NewMenuManager : MonoBehaviour
         }
         if (CurrentPage == "Settings" && settingsView != null) button = settingsView.backButton;
         if (CurrentPage == "Rewards" && rewardsView != null) button = rewardsView.backButton;
+        if (CurrentPage == "Missions" && missionScreen != null) button = missionScreen.Controller.back;
         EventSystem.current.SetSelectedGameObject(button != null ? button.gameObject : null);
     }
 
@@ -436,11 +464,24 @@ public class NewMenuManager : MonoBehaviour
         if (!IsDeparting && !IsTransitioning && CurrentPage == "Home") ShowInformation(title, body);
     }
 
+    public void DeploySelectedMission(string scene)
+    {
+        if (CurrentPage != "Missions" || IsDeparting || IsTransitioning) return;
+        Deploy(scene, () => CampaignProgressionManager.LaunchScene(scene));
+    }
+
+    string ResolvedFeaturedMission()
+    {
+        if (CampaignProgressionManager.CanLaunchScene(featuredMissionScene)) return featuredMissionScene;
+        return MenuCampaignProgress.ResumeMission ?? MenuCampaignProgress.FirstMission;
+    }
+
     void Deploy(string mission, Action load)
     {
-        if (string.IsNullOrEmpty(mission) || !Application.CanStreamedLevelBeLoaded(mission))
+        if (!CampaignProgressionManager.CanLaunchScene(mission))
         {
-            ShowInformation("OPERATION UNAVAILABLE", "This operation is not included in the current build. Choose an available operation from Missions.");
+            if (missionScreen != null) missionScreen.Controller.NavigationFailed("MISSION LOCKED OR UNAVAILABLE");
+            ShowInformation("OPERATION UNAVAILABLE", CampaignProgressionManager.Current.Ready ? "This operation is locked or unavailable. Choose an available operation from Missions." : "Saved campaign progress is unavailable. Check local storage and relaunch.");
             return;
         }
         IsDeparting = true; // Set before the first yield: repeated presses cannot load twice.
@@ -452,7 +493,16 @@ public class NewMenuManager : MonoBehaviour
     {
         veil.gameObject.SetActive(true);
         yield return Fade(veil, 1f);
-        load();
+        try { load(); }
+        catch (Exception error)
+        {
+            IsDeparting = false;
+            veil.alpha = 0f; veil.gameObject.SetActive(false);
+            SetInteraction(true);
+            if (missionScreen != null) missionScreen.Controller.NavigationFailed("UNABLE TO LOAD — TRY AGAIN");
+            status.text = "Unable to load operation. Try again.";
+            Debug.LogException(error, this);
+        }
     }
 
     void BuildFrames()
@@ -511,6 +561,16 @@ public class NewMenuManager : MonoBehaviour
             characterScreen.transform.SetParent(sections, false);
             Stretch((RectTransform)characterScreen.transform);
             characterScreen.gameObject.SetActive(false);
+        }
+        if (missionScreen != null)
+        {
+            missionScreen.transform.SetParent(sections, false);
+            missionScreen.transform.localScale = Vector3.one;
+            Stretch((RectTransform)missionScreen.transform);
+            missionScreen.GetComponentInChildren<LtAhmed.MissionSelectUI.MissionSelectSafeFrame>(true).useScreenSafeArea = false;
+            var nestedCanvas = missionScreen.GetComponent<Canvas>();
+            if (nestedCanvas != null) nestedCanvas.overrideSorting = false;
+            missionScreen.Hide();
         }
         if (revampedHome != null)
         {

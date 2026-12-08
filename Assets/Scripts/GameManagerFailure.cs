@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Cinemachine;
 using LtAhmed.MissionFailedUI;
+using LtAhmed.Progression;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
@@ -30,6 +31,13 @@ public partial class GameManager
         if (missionThumbnail == null)
             missionThumbnail = Resources.Load<Sprite>(MissionSnapshotResourceFolder + "/" + gameObject.scene.name);
         return missionThumbnail;
+    }
+
+    public static Sprite SnapshotForScene(Scene scene)
+    {
+        var manager = ForScene(scene);
+        return manager != null ? manager.GetMissionThumbnail() :
+            Resources.Load<Sprite>(MissionSnapshotResourceFolder + "/" + scene.name);
     }
 
     public static GameManager ForScene(Scene scene)
@@ -76,6 +84,8 @@ public partial class GameManager
     public bool TryFailMission(string reason, string[] report = null, float presentationDelay = 0f)
     {
         if (MissionEnded) return false;
+        BeginMissionAttempt();
+        if (missionSession != null && !missionProgression.TryCommitFailure(missionSession)) return false;
         MissionFailed = true;
         var facts = new List<string>();
         if (report != null)
@@ -134,7 +144,8 @@ public partial class GameManager
         foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             if (canvas.gameObject.scene != gameObject.scene ||
-                (FailureView != null && canvas.transform.IsChildOf(FailureView.transform))) continue;
+                ((FailureView != null && canvas.transform.IsChildOf(FailureView.transform)) ||
+                 (CompletionView != null && canvas.transform.IsChildOf(CompletionView.transform)))) continue;
             // Disable the component too: delayed legacy events may reactivate its object.
             canvas.enabled = false;
             if (canvas.TryGetComponent(out GraphicRaycaster raycaster)) raycaster.enabled = false;
@@ -152,7 +163,8 @@ public partial class GameManager
 
     void HideHud(GameObject hud)
     {
-        if (hud != null && (FailureView == null || !FailureView.transform.IsChildOf(hud.transform))) hud.SetActive(false);
+        if (hud != null && (FailureView == null || !FailureView.transform.IsChildOf(hud.transform)) &&
+            (CompletionView == null || !CompletionView.transform.IsChildOf(hud.transform))) hud.SetActive(false);
     }
 
     IEnumerator PresentFailure(MissionFailedController.FailureData data, float delay)
@@ -196,28 +208,44 @@ public partial class GameManager
         }
     }
 
-    void NavigateAfterMission(string scene)
+    bool NavigateAfterMission(string scene)
     {
+        if (navigationPending) return false;
         float previousScale = Time.timeScale;
         try
         {
-            if (string.IsNullOrEmpty(scene) || !Application.CanStreamedLevelBeLoaded(scene))
+            bool validationRetry = Application.isEditor && missionSession != null && missionSession.Mode == LaunchMode.Validation && scene == gameObject.scene.path;
+            if (string.IsNullOrEmpty(scene) || (!Application.CanStreamedLevelBeLoaded(scene) && !(validationRetry && System.IO.File.Exists(scene))))
                 throw new InvalidOperationException("Scene is unavailable: " + scene);
+            if (scene != "Game_Menu" && !CampaignProgressionManager.CanLaunchScene(scene) &&
+                !(Application.isEditor && missionSession != null && missionSession.Mode == LaunchMode.Validation && scene == gameObject.scene.path))
+                throw new InvalidOperationException("Mission is locked or unavailable.");
+            navigationPending = true;
             Time.timeScale = 1f;
             GuardAlertCoordinator.SetScenePaused(gameObject.scene, false);
-            SceneManager.LoadScene(scene);
+#if UNITY_EDITOR
+            if (validationRetry) UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene, new LoadSceneParameters(LoadSceneMode.Single));
+            else
+#endif
+                SceneManager.LoadScene(scene);
+            return true;
         }
         catch (Exception error)
         {
+            navigationPending = false;
             Time.timeScale = previousScale;
-            if (MissionFailed) GuardAlertCoordinator.SetScenePaused(gameObject.scene, true);
+            if (MissionEnded) GuardAlertCoordinator.SetScenePaused(gameObject.scene, true);
             if (FailureView != null) FailureView.NavigationFailed("Unable to load scene. Try again.");
+            if (CompletionView != null) CompletionView.NavigationFailed("Unable to load scene. Try again.");
             Debug.LogException(error, this);
+            return false;
         }
     }
 
     void OnDestroy()
     {
+        missionProgression?.Abandon(missionSession);
         if (FailureView != null) Destroy(FailureView.gameObject);
+        if (CompletionView != null) Destroy(CompletionView.gameObject);
     }
 }

@@ -107,7 +107,7 @@ public class MenuSelect : MonoBehaviour
     public void Play()
     {
         string mission = MenuCampaignProgress.FirstMission;
-        if (!string.IsNullOrEmpty(mission)) SceneManager.LoadScene(mission);
+        if (!string.IsNullOrEmpty(mission)) LtAhmed.Progression.CampaignProgressionManager.LaunchScene(mission);
     }
 
     public void LoadZDomain()

@@ -1,3 +1,4 @@
+using LtAhmed.Progression;
 using System;
 using System.Collections;
 using System.IO;
@@ -13,13 +14,13 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-// Copy into Assets/Editor temporarily, then create Library/MissionFailedUI-Validate.request.
+// Copy into Assets/Editor temporarily, then create Library/MissionFailedProgression-Validate.request.
 // Exercises the open mission, reloads that attempt, visits Game_Menu, and exits Play
 // mode. The original editing scene and campaign resume preference return.
 [InitializeOnLoad]
 public static class MissionFailedValidation
 {
-    const string Request = "Library/MissionFailedUI-Validate.request";
+    const string Request = "Library/MissionFailedProgression-Validate.request";
     const string Running = "MissionFailedValidation.Running";
     const string Resume = "Campaign.ResumeScene";
     static IEnumerator routine;
@@ -37,6 +38,7 @@ public static class MissionFailedValidation
                 PlayerPrefs.SetString(Resume, SessionState.GetString(Running + ".Resume", ""));
             else PlayerPrefs.DeleteKey(Resume);
             PlayerPrefs.Save();
+            CampaignProgressionManager.ClearValidationProfile();
             Application.runInBackground = PlayerSettings.runInBackground;
             SessionState.SetBool(Running, false);
         };
@@ -60,6 +62,7 @@ public static class MissionFailedValidation
                 File.WriteAllText("Logs/mission-failed-validation.txt", "FAIL: Open a gameplay scene before running this check.");
                 return;
             }
+            CampaignProgressionManager.UseValidationProfile(Path.Combine(Path.GetTempPath(), "lt-ahmed-failure-" + Guid.NewGuid().ToString("N")), "MissionFailedValidation");
             report.Clear(); assertions = 0;
             EditorWindow.GetWindow(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView")).Focus();
             PlayModeWindow.SetViewType(PlayModeWindow.PlayModeViewTypes.GameView);
@@ -82,6 +85,7 @@ public static class MissionFailedValidation
             var ready = GameManager.ForScene(SceneManager.GetActiveScene());
             if (ready == null || ready.FailureView == null) return;
             EditorWindow.GetWindow(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView")).Focus();
+            CampaignProgressionManager.UseValidationProfile(Path.Combine(Path.GetTempPath(), "lt-ahmed-failure-" + Guid.NewGuid().ToString("N")), "MissionFailedValidation");
             report.Clear(); assertions = 0;
             routine = PlayChecks(); deadline = EditorApplication.timeSinceStartup + 180;
         }
@@ -277,8 +281,8 @@ public static class MissionFailedValidation
         completedObject.SetActive(false);
         var completed = completedObject.AddComponent<GameManager>();
         completed.MissionComplete();
-        Check(completed.MissionSucceeded && !completed.TryFailMission("Late failure"),
-            "A committed victory cannot be overwritten by failure.");
+        Check(!completed.MissionSucceeded,
+            "An unknown menu scene cannot manufacture an authorized campaign victory.");
         Object.Destroy(completedObject);
         report.AppendLine("Gameplay checks: lethal damage while paused, delayed death, objective gate, victory race, duplicate failure, actual retry and main menu.");
     }

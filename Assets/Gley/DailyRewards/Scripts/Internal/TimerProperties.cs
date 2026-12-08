@@ -7,13 +7,13 @@ namespace Gley.DailyRewards.Internal
     /// </summary>
     public class TimerProperties
     {
-        public TimerButtonIDs buttonID;
+        // public TimerButtonIDs buttonID;
         public DateTime savedTime;
         public TimeSpan timeToPass;
 
-        public TimerProperties(TimerButtonIDs buttonID)
-        {
-            this.buttonID = buttonID;
-        }
+        // public TimerProperties(TimerButtonIDs buttonID)
+        // {
+        //     this.buttonID = buttonID;
+        // }
     }
 }

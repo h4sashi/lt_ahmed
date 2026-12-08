@@ -13,7 +13,7 @@ namespace Gley.DailyRewards
     public class TimerButtonScript : MonoBehaviour
 #endif
     {
-        public TimerButtonIDs buttonID;
+        // public TimerButtonIDs buttonID;
         public Button buttonScript;
         public Text buttonText;
 
@@ -26,7 +26,7 @@ namespace Gley.DailyRewards
         void Start()
         {
             //Initialize the current button
-            TimerButtonManager.Instance.Initialize(buttonID, InitializationComplete);
+            // TimerButtonManager.Instance.Initialize(buttonID, InitializationComplete);
         }
 
 
@@ -79,18 +79,18 @@ namespace Gley.DailyRewards
         /// </summary>
         private void RefreshButton()
         {
-            buttonText.text = TimerButtonManager.Instance.GetRemainingTime(buttonID);
-            if (TimerButtonManager.Instance.TimeExpired(buttonID))
-            {
-                Refresh();
-                buttonText.text = completeText;
-                buttonScript.interactable = true;
-                initialized = false;
-            }
-            else
-            {
-                initialized = true;
-            }
+            // buttonText.text = TimerButtonManager.Instance.GetRemainingTime(buttonID);
+            // if (TimerButtonManager.Instance.TimeExpired(buttonID))
+            // {
+            //     Refresh();
+            //     buttonText.text = completeText;
+            //     buttonScript.interactable = true;
+            //     initialized = false;
+            // }
+            // else
+            // {
+            //     initialized = true;
+            // }
         }
 
 
@@ -99,7 +99,7 @@ namespace Gley.DailyRewards
         /// </summary>
         public void RewardButtonClicked()
         {
-            TimerButtonManager.Instance.ButtonClicked(buttonID, ClickResult);
+            // TimerButtonManager.Instance.ButtonClicked(buttonID, ClickResult);
         }
 
 
@@ -111,7 +111,7 @@ namespace Gley.DailyRewards
         {
             if (timeExpired)
             {
-                TimerButtonManager.Instance.Initialize(buttonID, InitializationComplete);
+                // TimerButtonManager.Instance.Initialize(buttonID, InitializationComplete);
             }
         }
     }

@@ -69,6 +69,7 @@ public class NPCController : MonoBehaviour, IHear
     private Transform target;
     private bool isChasing = false;
     private bool detectPlayer = false;
+    public int PlayerDetectionCount { get; private set; }
     private bool observedHostileActivity;
     private GuardEvidence observedHostileEvidence;
     [HideInInspector] public float patrolSpeed;
@@ -636,6 +637,7 @@ public class NPCController : MonoBehaviour, IHear
     {
         if (isDead || IsBeingExecuted)
             return;
+        if (_detectPlayer && !detectPlayer && target != null) PlayerDetectionCount++;
         detectPlayer = _detectPlayer;
         observedHostileActivity = false;
         if (detectPlayer && target != null)

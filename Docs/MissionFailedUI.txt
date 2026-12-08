@@ -90,9 +90,11 @@ Validation
 
 Tools/MissionFailedValidation.cs is a native Editor/Play-mode harness. To rerun,
 copy it temporarily to Assets/Editor, allow compilation, open a gameplay scene,
-then create Library/MissionFailedUI-Validate.request. It tests that mission,
+then create Library/MissionFailedProgression-Validate.request. It tests that mission,
 retries it, visits Game_Menu, and returns to the original editing scene. It
-keeps the original Game view size and restores Campaign.ResumeScene. Background
+uses an isolated temporary campaign profile, keeps the original Game view size,
+and restores Campaign.ResumeScene. See Docs/MissionProgression.md for the shared
+progression and validation setup. Background
 AI is suspended in the harness so it can inject controlled damage. Layout captures
 use temporary render targets and the existing rendering camera at fixed dimensions;
 those render targets exist only in the test, not in the production overlay.

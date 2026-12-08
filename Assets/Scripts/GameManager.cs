@@ -27,6 +27,8 @@ public partial class GameManager : MonoBehaviour
     private void Start()
     {
         SetupMissionFailureUI();
+        SetupMissionCompletionUI();
+        BeginMissionAttempt();
         fpsStyle = new GUIStyle();
         fpsStyle.fontSize = 60;
         fpsStyle.fontStyle = FontStyle.Italic;
@@ -40,6 +42,8 @@ public partial class GameManager : MonoBehaviour
 
     private void Update()
     {
+        if (!MissionEnded) missionElapsedSeconds += Time.deltaTime;
+        RefreshCompletionXP();
 
         // if (fpsText == null)
         // {
@@ -65,27 +69,17 @@ public partial class GameManager : MonoBehaviour
 
     public void NextLevel()
     {
-        if (MissionFailed) return;
-        if (SceneManager.GetActiveScene().name == "MEMO MELTDOWN")
-        {
-            SceneManager.LoadScene("Game_Menu");
-            return;
-        }
-        else
-        {
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
-        }
+        if (!MissionSucceeded || !SuccessSaved) return;
+        string next = NextMissionScene();
+        NavigateAfterMission(string.IsNullOrEmpty(next) ? "Game_Menu" : next);
     }
 
     public void MissionComplete()
     {
-        if (MissionEnded || !CanProgressInScene(gameObject.scene)) return;
+        if (MissionEnded || !completionAuthorized || !RequiredObjectivesSatisfied() || !CanProgressInScene(gameObject.scene)) return;
         MissionSucceeded = true;
-        var cash = GameObject.Find("cashAmountText");
-        if (cash != null) cash.GetComponent<TextMeshProUGUI>().text = totalCash.ToString();
-        if (missionCompleteCanvas != null) missionCompleteCanvas.GetComponent<Animator>().SetBool("isOpen", true);
-        // AdsManager.Instance.ShowInterstitial();
-
+        StopMissionGameplay();
+        PresentMissionComplete();
     }
 
 }

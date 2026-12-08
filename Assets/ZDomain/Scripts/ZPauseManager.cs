@@ -46,7 +46,7 @@ public class ZPauseManager : MonoBehaviour
         pauseView.resumeRequested.AddListener(Resume);
         pauseView.restartMissionRequested.AddListener(RestartGame);
         pauseView.mainMenuRequested.AddListener(MainMenu);
-        pauseView.SetMission(gameObject.scene.name.ToUpperInvariant(), objectiveText, null);
+        pauseView.SetMission(gameObject.scene.name.ToUpperInvariant(), objectiveText, GameManager.SnapshotForScene(gameObject.scene));
         if (pausePanel != null)
         {
             var legacy = pausePanel.GetComponentInParent<Canvas>(true);

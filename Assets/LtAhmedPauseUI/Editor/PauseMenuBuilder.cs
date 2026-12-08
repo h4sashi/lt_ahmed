@@ -56,7 +56,7 @@ namespace SixPathStudios.PauseUI.Editor
             bold = GetFont("BarlowCondensed-ExtraBold", "Assets/Sprites/All New/Desktop Fonts/Barlow Condensed");
             italic = GetFont("BarlowCondensed-MediumItalic", "Assets/Sprites/All New/Desktop Fonts/Barlow Condensed");
             regular = GetFont("BarlowCondensed-Medium", "Assets/Sprites/All New/Desktop Fonts/Barlow Condensed");
-            headingFont = GetFont("Barlow-Black", "Assets/Sprites/All New/Desktop Fonts/Barlow");
+            headingFont = GetFont("BarlowCondensed-Black", "Assets/Sprites/All New/Desktop Fonts/Barlow Condensed");
             BuildAtlas();
 
             GameObject root = new GameObject("LtAhmed Pause Menu", typeof(RectTransform), typeof(Canvas),

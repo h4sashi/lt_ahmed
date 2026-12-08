@@ -5,11 +5,19 @@ using UnityEngine.Events;
 public class ArrowTrigger : MonoBehaviour
 {
     public UnityEvent onTrigger;
+    bool fired;
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
+        if (onTrigger == null) return;
+        if (!fired && other.CompareTag("Player") && GameManager.CanProgressInScene(gameObject.scene))
         {
+            var manager = GameManager.ForScene(gameObject.scene);
+            // Preserve serialized UnityEvents, authorizing only their authored terminal trigger.
+            for (int i = 0; i < onTrigger.GetPersistentEventCount(); i++)
+                if (onTrigger.GetPersistentMethodName(i) == "MissionComplete" && onTrigger.GetPersistentTarget(i) == manager &&
+                    manager != null && !manager.AuthorizeCompletionTrigger(this)) return;
+            fired = true;
             onTrigger?.Invoke();
         }
     }

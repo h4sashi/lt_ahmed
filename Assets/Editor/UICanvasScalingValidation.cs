@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using TMPro;
 using SixPathStudios.MainMenuUI;
 using SixPathStudios.TakedownsUI;
 using SixPathStudios.BundlesUI;
@@ -63,15 +64,23 @@ public static class UICanvasScalingValidation
 
     static void AuditAssets()
     {
+        Check(TMP_Settings.defaultFontAsset != null && BarlowTypographyFonts.IsCondensed(TMP_Settings.defaultFontAsset.name),
+            "New TMP labels default to Barlow Condensed.");
         var scenes = AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes", "Assets/ZDomain/Scenes" })
             .Select(AssetDatabase.GUIDToAssetPath).ToArray();
         var assets = new HashSet<string>(AssetDatabase.GetDependencies(scenes, true)
             .Where(path => path.EndsWith(".unity") || path.EndsWith(".prefab")));
         foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/LtAhmedMainMenuUI", "Assets/LtAhmedPauseUI",
-            "Assets/LtAhmedControlsUI", "Assets/LtAhmedMissionFailedUI" })) assets.Add(AssetDatabase.GUIDToAssetPath(guid));
+            "Assets/LtAhmedControlsUI", "Assets/LtAhmedMissionFailedUI", "Assets/LtAhmedMissionCompleteUI", "Assets/LtAhmedMissionSelectUI" })) assets.Add(AssetDatabase.GUIDToAssetPath(guid));
         foreach (var path in assets.OrderBy(path => path))
         {
             string text = File.ReadAllText(path);
+            foreach (Match reference in Regex.Matches(text, @"m_fontAsset: \{fileID: (-?\d+), guid: ([a-f0-9]{32})"))
+            {
+                var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(AssetDatabase.GUIDToAssetPath(reference.Groups[2].Value));
+                Check(font != null && (BarlowTypographyFonts.IsCondensed(font.name) || BarlowTypographyFonts.IsIcon(font.name)),
+                    path + " uses Barlow Condensed for text.");
+            }
             foreach (Match doc in Regex.Matches(text, @"^--- !u!114 &[^\n]+\n.*?(?=^--- !u!|\z)", RegexOptions.Multiline | RegexOptions.Singleline))
             {
                 if (!doc.Value.Contains("  m_UiScaleMode:")) continue;
@@ -106,6 +115,7 @@ public static class UICanvasScalingValidation
         }
         if (!EditorApplication.isPlaying || !SessionState.GetBool(Key, false) || SessionState.GetBool(Key + ".finishing", false)) return;
         Application.runInBackground = true;
+        EditorApplication.isPaused = false;
         EditorWindow.GetWindow(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView")).Repaint();
         EditorApplication.QueuePlayerLoopUpdate();
         if (routine != null) return;
@@ -136,8 +146,19 @@ public static class UICanvasScalingValidation
         int end = Time.frameCount + count;
         while (Time.frameCount < end) yield return null;
     }
-    static void ValidateLiveScalers()
+    static void ValidateLiveScalers(bool typography = true)
     {
+        foreach (var label in typography ? Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None) : Array.Empty<TMP_Text>())
+        {
+            Check(label.font != null && (BarlowTypographyFonts.IsCondensed(label.font.name) || BarlowTypographyFonts.IsIcon(label.font.name)),
+                "Live Barlow Condensed: " + label.name);
+            if (label.fontSharedMaterial != null && label.fontSharedMaterial.HasProperty("_MainTex"))
+                Check(label.font.atlasTextures.Contains(label.fontSharedMaterial.GetTexture("_MainTex")),
+                    "Glyph atlas matches the font: " + label.name);
+        }
+        foreach (var label in typography ? Object.FindObjectsByType<Text>(FindObjectsInactive.Include, FindObjectsSortMode.None) : Array.Empty<Text>())
+            Check(label.font != null && (BarlowTypographyFonts.IsCondensed(label.font.name) || BarlowTypographyFonts.IsIcon(label.font.name)),
+                "Legacy UI uses Barlow Condensed: " + label.name);
         foreach (var scaler in Object.FindObjectsByType<CanvasScaler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             var canvas = scaler.GetComponent<Canvas>();
@@ -151,7 +172,7 @@ public static class UICanvasScalingValidation
     static IEnumerator Run()
     {
         foreach (var tick in Frames(3)) yield return null;
-        ValidateLiveScalers();
+        ValidateLiveScalers(false); // The editing scene can still hold its pre-import font references.
         var loading = SceneManager.LoadSceneAsync("Assets/Scenes/Game_Menu.unity");
         while (!loading.isDone) yield return null;
         foreach (var tick in Frames(5)) yield return null;

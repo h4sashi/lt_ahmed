@@ -179,7 +179,7 @@ public static class CampusLevelValidation
         Check(!flow.Completed,"Extraction stays blocked while paused");Time.timeScale=1;
         yield return Wait(.2f);
         Check(flow.Completed && !player.CanAcceptGameplayInput,"Returning to the helipad completes the mission and stops player input");
-        Check(flow.gameManager.missionCompleteCanvas.GetComponent<Animator>().GetBool("isOpen"),"The existing mission-complete screen opens after extraction");
+        Check(flow.gameManager.CompletionView != null && flow.gameManager.CompletionView.IsShown,"The shared mission-complete screen opens after extraction");
         flow.CompleteExtraction();Check(flow.Completed,"Repeated extraction is harmless");
         CampusLevelBuilder.RenderCampus("/private/tmp/lt-ahmed-campus-cleared.png",new Vector3(65,85,-85),new Vector3(0,0,1),true);
     }

@@ -1,0 +1,303 @@
+Mission progression validation — 2026-12-08 (Africa/Lagos)
+Unity: 6000.2.6f2
+Branch: Solana
+HEAD: 2776465532363bdb86b3c14c64dcdd47c021e683 (not committed/pushed by this task)
+Baseline: extensive pre-existing uncommitted UI, scene, scripts, fonts and Build Settings edits.
+Current release: 11 enabled missions; LTA_011 Keyboard Kamikaze 1 is disabled by the pre-existing working tree. Build Settings was preserved.
+
+Executed validation:
+1. Native isolated production progression/store tests: PASS, 58 checks.
+   python3 Tools/prepare_campaign_progression_validation.py
+   /Applications/Unity/Hub/Editor/6000.2.6f2/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath /private/tmp/lt-ahmed-campaign-validation -executeMethod CampaignProgressionValidation.RunLogicBatch -logFile /private/tmp/lt-ahmed-campaign-unity-final.log
+   Tests use MemoryStore and unique temporary disk directories. Actual production catalog included.
+2. Native isolated production result/carousel presentation: PASS, 102 checks.
+   python3 Tools/prepare_campaign_presentation_validation.py
+   /Applications/Unity/Hub/Editor/6000.2.6f2/Unity.app/Contents/MacOS/Unity -batchmode -projectPath /private/tmp/lt-ahmed-campaign-presentation -executeMethod CampaignPresentationValidation.Run -logFile /private/tmp/lt-ahmed-campaign-presentation-final.log
+   Real view scripts, prefabs, fonts and sprite dependencies; fixture-only carousel gameplay bridge removed.
+   Save-pending retry/confirmation, duplicate submissions, load-failure recovery API, final-mission focus/hiding, unknown metrics, missing art, access states, ordinals, unscaled snap, empty catalog.
+   Native screenshots inspected for 4:3 completion and wide carousel. Bounds/text tests executed at 1920x1080, 2340x1080, 1440x1080.
+3. Main-project native preview-scene audit: PASS, 281 executed checks in initial run.
+   Library/CampaignProgression-Validate.request -> CampaignProgressionValidation.Run
+   Includes 39 original logic checks plus actual serialized scenes, inactive terminal callbacks, local objective references, snapshots, production Resources prefabs, and absence of runtime legacy writers.
+   Later logic additions are covered by the separate 58-check run; scene bindings have not changed since the preview audit.
+4. Serialized Python audit: PASS.
+   python3 Tools/audit_campaign_progression.py
+   12 stable mappings; 11 enabled release entries; objective references; original completion targets; exact-name artwork; no Level_ runtime writers.
+5. Full runtime/editor managed assembly compilation using Unity 6 Roslyn and project response-file references: PASS, zero compiler errors. Existing third-party/deprecation warnings remain.
+   NetCoreRuntime/dotnet DotNetSdkRoslyn/csc.dll @/private/tmp/lt-ahmed-progression-runtime.rsp
+   NetCoreRuntime/dotnet DotNetSdkRoslyn/csc.dll @/private/tmp/lt-ahmed-progression-editor.rsp
+   Player managed response compile: PASS, zero compiler errors, excluding one absent stale generated Visual Scripting AotStubs.cs entry. This is not a player build.
+6. git diff --check on affected scripts and docs; Python validation-tool syntax compile with temporary cache: PASS.
+
+Live project UI integration attempt:
+An initial profiled native completion run reached 282 assertions and failed at Genesis test callback injection: "Authored terminal gate refused completion."
+The completed assertions include real Paper Trail result UI, pause/terminal locks, three layouts, duplicate/load recovery, and actual Next loading Genesis.
+The helper now starts authored prerequisite stages before completion and accepts an already-successful physics-triggered exfil. The production gate was not weakened.
+Reruns were interrupted by script reimports/domain reloads and did not produce a newer complete report. Final live integration status: NOT PASSED / rerun required. The earlier failure is retained, not relabeled as a pass.
+
+Profile isolation correction:
+The very first live request ran an older compiled harness before temporary-profile changes were imported. It initialized only new guest CampaignV1 files; verification found zero receipts and zero completed missions.
+That run was stopped. Only those newly initialized files were moved to /private/tmp/lt-ahmed-progression-initial-ui-run for recovery. Original Level_/resume PlayerPrefs were retained/restored; no original progress was reset.
+Updated harnesses use editor-only temporary profile/directory overrides across domain reloads and distinguish their request filenames. Subsequent checks confirmed no production CampaignV1 files were left by validation.
+
+Per-mission matrix (structural audit is not a mission playthrough):
+ID | Scene | Enabled | Structure | Full objectives/extraction/retry/menu/next gameplay playthrough
+LTA_001 | PAPER TRAIL PROTOCOL 1 | True | PASS | NOT RUN
+LTA_002 | GENESIS OF BREATH | True | PASS | NOT RUN
+LTA_003 | WINDPIPE SURREAL | True | PASS | NOT RUN
+LTA_004 | LARYNX LABYRINTH | True | PASS | NOT RUN
+LTA_005 | MEMO MELTDOWN | True | PASS | NOT RUN
+LTA_006 | SINUS SECRETS | True | PASS | NOT RUN
+LTA_007 | Voicebox Vale | True | PASS | NOT RUN
+LTA_008 | VOCAL CORD VORTEX | True | PASS | NOT RUN
+LTA_009 | SILENT WHIRLWIND | True | PASS | NOT RUN
+LTA_010 | ARCANE BREEZE | True | PASS | NOT RUN
+LTA_011 | KEYBOARD KAMIKAZE 1 | False | PASS | NOT RUN
+LTA_012 | ALVEOLI ABYSS | True | PASS | NOT RUN
+
+Acceptance coverage and remaining gates:
+P0-01/02/03/04/06/07/08/09/11/12/13/14/15: deterministic authority/store tests passed; production-level gameplay scenarios are not thereby certified.
+P0-05: actual catalog Memo->Sinus authority test passed; physical scene transition after real Memo objectives NOT RUN.
+P0-10: terminal exclusion covered by logic and existing health/manager guards; actual lethal-damage/victory same-frame scenario NOT RUN in this task.
+P0-16: real presentation recovery APIs passed; actual failed scene-load integration NOT RUN.
+P0-17: injected failed writes, frozen receipt retry, flushed pending-file recovery, backup fallback, future-schema block and all-corrupt protection passed. Actual OS disk-full/process-kill tests NOT RUN.
+P0-18: one-shot menu intent implemented; full live Missions-return route remains dependent on completion of the native integration harness.
+P0-19: all 12 scenes structurally audited; complete per-mission gameplay playthroughs NOT RUN.
+P0-20: completion/carousel layouts and pause/terminal checks executed as described. Mission Failed assigned-camera/retry live regression and physical-device touch checks NOT RUN in the final campaign configuration.
+P1: metrics/reward policy intentionally unavailable; no fabricated zero values, XP, rank thresholds or completion grants. P1 milestone NOT COMPLETE.
+P2: no server deployment, guest upload, account sync or two-device verification. P2 milestone NOT COMPLETE.
+Signed Android/iOS builds, physical-device swipe/notch feel, profiling/performance: NOT RUN.
+Core progression release signoff remains OPEN until the outstanding P0 gameplay/regression gates are executed.
+
+Additional observed environment limitations:
+Unity initially required permission to use local IPC sockets and editor cache access; the isolated runs succeeded with that access.
+The main editor emitted Visual Scripting cache deserialization errors for Gley types; the related Gley source files were already modified at task entry. No unrelated Gley changes were made here.
+
+Final logic evidence:
+PASS: P0-01 fresh profile first mission only
+PASS: P0-02 entry grants no completion/unlock
+PASS: P0-03 atomic win and next unlock
+PASS: P0-09 duplicate success and delayed failure write nothing
+PASS: Exposed results cannot mutate committed receipts
+PASS: One completion and receipt per attempt
+PASS: P0-04 failure blocks victory/unlock
+PASS: Retry creates a fresh attempt ID
+PASS: Retry can complete
+PASS: P0-06 replay does not move Continue
+PASS: P0-07 failed replay preserves progress
+PASS: P0-08 relaunch restores commits
+PASS: P0-11 list/build order does not reinterpret stable records
+PASS: Commit T3
+PASS: P0-13 campaign ends with replay available
+PASS: P0-14 appended mission unlocks after completed predecessor
+PASS: Insertion never revokes previously granted access
+PASS: P0-17 save failure retains last committed data and pending result
+PASS: Pending victory cannot become a failure
+PASS: Retry save commits the same result exactly once
+PASS: Abandoned callback is stale
+PASS: New entry invalidates old playing attempt
+PASS: Mismatched mission result rejected
+PASS: Account scopes and attempt ownership are isolated
+PASS: P1-01 unavailable metrics stay unknown
+PASS: Unknown editor mission cannot persist progression
+PASS: P0-15 unavailable/locked mission cannot launch
+PASS: Commit T1
+PASS: Disabled entries are skipped without granting access
+PASS: Commit T1
+PASS: Build availability is validated independently of ordering
+PASS: P0-12 ambiguous flags preserve access without verified completion
+PASS: Legacy resume seeds metadata only, not continuation
+PASS: Legacy import is idempotent
+PASS: Guest legacy flags never import into authenticated profile
+PASS: Unsupported schema blocks without resetting progress
+PASS: Presentation observer failure cannot undo or hide a committed transaction
+PASS: Production catalog contains all twelve stable identities
+PASS: Commit LTA_001
+PASS: Commit LTA_002
+PASS: Commit LTA_003
+PASS: Commit LTA_004
+PASS: Commit LTA_005
+PASS: P0-05 Memo Meltdown advances to Sinus Secrets
+PASS: Commit LTA_006
+PASS: Commit LTA_007
+PASS: Commit LTA_008
+PASS: Commit LTA_009
+PASS: Commit LTA_010
+PASS: Current release skips disabled Keyboard without reassigning Alveoli identity
+PASS: Commit LTA_012
+PASS: Production release ends at Alveoli with disabled scene still excluded
+PASS: Commit T1
+PASS: Disk save reload validates committed receipt and unlock
+PASS: Flushed pending transaction recovers after interrupted replacement
+PASS: Valid backup recovers when the main file is corrupt
+PASS: Future disk schema blocks instead of rolling back to an older backup
+PASS: All-corrupt saves block; original evidence retained
+PASS: 58 logic checks
+
+Final presentation evidence:
+PASS: Pending save offers Retry without a committed result event
+PASS: Retry save is one submission and cannot navigate Next
+PASS: Failed retry restores save action
+PASS: Confirmed receipt unlocks navigation exactly once
+PASS: Unknown statistics and rewards remain unavailable
+PASS: Missing thumbnail uses hidden-art fallback
+PASS: Navigation suppresses duplicate submission
+PASS: Failed load restores navigation buttons
+PASS: Next fits (1920, 1080)
+PASS: MissionSelect fits (1920, 1080)
+PASS: MainMenu fits (1920, 1080)
+PASS: Title readable (1920, 1080)
+PASS: Message readable (1920, 1080)
+PASS: Label readable (1920, 1080)
+PASS: Value readable (1920, 1080)
+PASS: Label readable (1920, 1080)
+PASS: Value readable (1920, 1080)
+PASS: Label readable (1920, 1080)
+PASS: Value readable (1920, 1080)
+PASS: Label readable (1920, 1080)
+PASS: Subtitle readable (1920, 1080)
+PASS: Label readable (1920, 1080)
+PASS: Label readable (1920, 1080)
+PASS: Status readable (1920, 1080)
+PASS: Eyebrow readable (1920, 1080)
+PASS: MissionName readable (1920, 1080)
+PASS: ObjectiveLabel readable (1920, 1080)
+PASS: Objective readable (1920, 1080)
+PASS: Completed readable (1920, 1080)
+PASS: RewardStatus readable (1920, 1080)
+PASS: Coins readable (1920, 1080)
+PASS: CoinsLabel readable (1920, 1080)
+PASS: XP readable (1920, 1080)
+PASS: XPLabel readable (1920, 1080)
+PASS: Next fits (2340, 1080)
+PASS: MissionSelect fits (2340, 1080)
+PASS: MainMenu fits (2340, 1080)
+PASS: Title readable (2340, 1080)
+PASS: Message readable (2340, 1080)
+PASS: Label readable (2340, 1080)
+PASS: Value readable (2340, 1080)
+PASS: Label readable (2340, 1080)
+PASS: Value readable (2340, 1080)
+PASS: Label readable (2340, 1080)
+PASS: Value readable (2340, 1080)
+PASS: Label readable (2340, 1080)
+PASS: Subtitle readable (2340, 1080)
+PASS: Label readable (2340, 1080)
+PASS: Label readable (2340, 1080)
+PASS: Status readable (2340, 1080)
+PASS: Eyebrow readable (2340, 1080)
+PASS: MissionName readable (2340, 1080)
+PASS: ObjectiveLabel readable (2340, 1080)
+PASS: Objective readable (2340, 1080)
+PASS: Completed readable (2340, 1080)
+PASS: RewardStatus readable (2340, 1080)
+PASS: Coins readable (2340, 1080)
+PASS: CoinsLabel readable (2340, 1080)
+PASS: XP readable (2340, 1080)
+PASS: XPLabel readable (2340, 1080)
+PASS: Next fits (1440, 1080)
+PASS: MissionSelect fits (1440, 1080)
+PASS: MainMenu fits (1440, 1080)
+PASS: Title readable (1440, 1080)
+PASS: Message readable (1440, 1080)
+PASS: Label readable (1440, 1080)
+PASS: Value readable (1440, 1080)
+PASS: Label readable (1440, 1080)
+PASS: Value readable (1440, 1080)
+PASS: Label readable (1440, 1080)
+PASS: Value readable (1440, 1080)
+PASS: Label readable (1440, 1080)
+PASS: Subtitle readable (1440, 1080)
+PASS: Label readable (1440, 1080)
+PASS: Label readable (1440, 1080)
+PASS: Status readable (1440, 1080)
+PASS: Eyebrow readable (1440, 1080)
+PASS: MissionName readable (1440, 1080)
+PASS: ObjectiveLabel readable (1440, 1080)
+PASS: Objective readable (1440, 1080)
+PASS: Completed readable (1440, 1080)
+PASS: RewardStatus readable (1440, 1080)
+PASS: Coins readable (1440, 1080)
+PASS: CoinsLabel readable (1440, 1080)
+PASS: XP readable (1440, 1080)
+PASS: XPLabel readable (1440, 1080)
+PASS: Final mission hides Next and focuses Missions
+PASS: Stable IDs and three real access states render correctly
+PASS: Catalog ordinal is retained; locked card cannot deploy
+PASS: Carousel locks navigation during deploy
+PASS: Carousel recovers from failed navigation
+PASS: Horizontal snap uses unscaled time
+PASS: Back fits (1920, 1080)
+PASS: CardTemplate(Clone) fits (1920, 1080)
+PASS: Balance fits (1920, 1080)
+PASS: Back fits (2340, 1080)
+PASS: CardTemplate(Clone) fits (2340, 1080)
+PASS: Balance fits (2340, 1080)
+PASS: Back fits (1440, 1080)
+PASS: CardTemplate(Clone) fits (1440, 1080)
+PASS: Balance fits (1440, 1080)
+PASS: Empty catalog is safe
+PASS: 102 checks
+
+
+
+Handoff and next actions:
+- Run the updated profiled live completion harness after Unity fully refreshes the final source; diagnose any remaining gate failure using its expanded state message.
+- Then run the mission-select and mission-failed regression harnesses sequentially, plus actual objective/extraction walkthroughs for each release mission.
+- Resolve the existing Gley/Visual Scripting cache warnings separately if they continue to interfere with Editor reimports.
+- Validate storage replacement and physical swipes on Android/iOS; signed builds and live account/cloud QA remain unrun.
+- Decide P1 measurement/reward policy and separately approve P2 account sync before either milestone is promised.
+- No pushes, commits, dependency additions, backend changes, Build Settings changes or original-player resets were made by this task.
+
+Compatibility callbacks migrated:
+GameManager.MissionComplete/NextLevel/Restart/MainMenu retained. LevelManager.CompleteLevel retained, entry completion removed. Existing ArrowTrigger UnityEvents retained and guarded. OfficeMissionFlow now calls the verified common success path. ScoreSystem completion dispatch is single-fire. MenuManager.Play, MenuSelect.Play, MissionSelector.LoadCurrentMission, NewMenuManager NewGame/Continue/Featured/Deploy, and pause Retry/MainMenu now use the shared authority/navigation path.
+
+Modified existing/untracked-at-start source files (relative to saved task-entry copies):
+Assets/Editor/MissionCompleteValidation.cs
+Assets/Editor/MissionFailedValidation.cs
+Assets/Editor/MissionSelectValidation.cs
+Assets/LtAhmedMissionCompleteUI/Runtime/MissionCompleteController.cs
+Assets/Scripts/ArrowTrigger.cs
+Assets/Scripts/CameraTrigger.cs
+Assets/Scripts/DialogueManager.cs
+Assets/Scripts/GameManager.cs
+Assets/Scripts/GameManagerCompletion.cs
+Assets/Scripts/GameManagerFailure.cs
+Assets/Scripts/Hanzo/NewMenuManager.cs
+Assets/Scripts/LevelManager.cs
+Assets/Scripts/MenuCampaignProgress.cs
+Assets/Scripts/MenuManager.cs
+Assets/Scripts/MenuSelect.cs
+Assets/Scripts/MissionSelectScreen.cs
+Assets/Scripts/MissionSelector.cs
+Assets/Scripts/OfficeMissionFlow.cs
+Assets/Scripts/PauseScript.cs
+Assets/Scripts/ScoreSystem.cs
+Assets/Scripts/TriggerEvent.cs
+
+New progression source files:
+Assets/Editor/CampaignProgressionSetup.cs
+Assets/Editor/CampaignProgressionTestSupport.cs
+Assets/Editor/CampaignProgressionValidation.cs
+Assets/Scripts/Progression/CampaignLegacyMigration.cs
+Assets/Scripts/Progression/CampaignProgression.cs
+Assets/Scripts/Progression/CampaignProgressionManager.cs
+Assets/Scripts/Progression/CampaignSaveData.cs
+Assets/Scripts/Progression/CampaignSaveStore.cs
+Assets/Scripts/Progression/MissionCatalog.cs
+Assets/Scripts/Progression/MissionDefinition.cs
+
+Additional deliverables: serialized Resources/Progression/MissionCatalog.asset and new metas; requiredObjectives fields in the twelve catalog scenes only; Tools/audit_campaign_progression.py; Tools/prepare_campaign_progression_validation.py; Tools/prepare_campaign_presentation_validation.py; Tools/CampaignPresentationValidation.cs; updated Tools/MissionFailedValidation.cs; Docs/MissionProgression.md; Docs/MissionProgression_Implementation.md.
+
+Final compiler results: runtime editor configuration PASS (0 errors), editor assembly PASS (0 errors), player managed configuration PASS (0 errors; stale generated AOT source excluded).
+No queued progression UI validation requests remain. The editor Play menu checkmark was absent on final inspection. Unity updated its existing UserSettings during validation; editor caches/settings are not progression deliverables and remain uncommitted.
+Docs/MissionFailedUI.txt now points to the isolated-profile failure request; its canonical Tools/Editor harness copies were updated together.
+Byte comparison against task-entry hashes confirmed that all twelve scene changes consist solely of requiredObjectives fields; the remainder of those scenes, current Build Settings and existing main-menu prefab were preserved.
+Final clean-live-run attempt: the editor did not reimport the final sources within the 180-second matching-assembly check. No new live test was queued. The isolated suites and compiler results above are final; the live scene integration remains unpassed.
+
+2026-12-08 XP policy follow-up
+Approved first-win XP (50 x permanent mission number) and 15 XP per successful replay are now wired
+to saved results and a transactional server receipt ledger, pending deployment/live QA. Final isolated
+regressions: 53 native XP checks, 58 campaign checks, 33 XP backend checks, 14 wallet checks PASS.
+Serialized 12-ID/11-enabled scene audit PASS; full playthrough/device gates remain NOT RUN.
+See Docs/PlayerXP-validation.txt and Docs/PlayerXP.md. No backend publication or campaign cloud sync.

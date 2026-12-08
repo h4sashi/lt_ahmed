@@ -1,4 +1,5 @@
 using SixPathStudios.DailyRewards;
+using LtAhmed.Progression;
 using TMPro;
 using UnityEngine;
 
@@ -33,6 +34,11 @@ namespace SixPathStudios.MainMenuUI
                     ? accountName.text : "LT. AHMED";
             view.SetCurrency((CurrencyManager.Instance != null ? CurrencyManager.Instance.CurrentCurrency
                 : PlayerPrefs.GetInt("PlayerCurrency", 3000)).ToString("N0"));
+            var playerXP = PlayFabPlayerXPService.Instance;
+            if (view.playerRank != null)
+                view.playerRank.text = playerXP != null ? playerXP.Message : "SIGN IN FOR PLAYER XP";
+            // No rank thresholds are approved, so a percentage bar would imply invented progress.
+            if (view.xpFill != null) view.xpFill.enabled = false;
             var rewards = DailyRewardsService.Instance;
             bool ready = rewards != null && rewards.CanClaim;
             view.SetRewardAvailable(ready);

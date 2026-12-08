@@ -11,6 +11,9 @@ namespace LtAhmed.MissionCompleteUI.Editor {
   static Sprite S(string n)=>AssetDatabase.LoadAssetAtPath<Sprite>(Root+"Sprites/"+n+".png");
   static TMP_FontAsset Font(string n){
    string path=Root+"Fonts/"+n+" SDF.asset"; var asset=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path); if(asset)return asset;
+   foreach(string shared in new[]{"Assets/LtAhmedTakedownsUI/Resources/", "Assets/LtAhmedPauseUI/Generated/"}) {
+    asset=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(shared+"BarlowCondensed-"+n+" SDF.asset"); if(asset)return asset;
+   }
    var source=AssetDatabase.LoadAssetAtPath<Font>(Root+"Fonts/BarlowCondensed-"+n+".ttf");
    if(!source)source=AssetDatabase.LoadAssetAtPath<Font>("Assets/LtAhmedBundlesShowcaseUI/Fonts/BarlowCondensed-"+n+".ttf");
    if(!source)throw new System.InvalidOperationException("Missing Barlow Condensed "+n+". Import original Bundles fonts or copy your existing TTF into "+Root+"Fonts/.");
@@ -44,12 +47,13 @@ namespace LtAhmed.MissionCompleteUI.Editor {
    return Text(r,"Value","—",123,43,145,65,54,f,ivory);
   }
   [MenuItem("Tools/Lt. Ahmed/Build Mission Complete Prefab")]
-  public static void Build(){
+  public static void Build()=>BuildPrefab();
+  public static GameObject BuildPrefab(){
    var title=Font("ExtraBoldItalic");var italic=Font("MediumItalic");var body=Font("Medium");
    var go=new GameObject("MissionCompleteCanvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
    try{
     var cv=go.GetComponent<Canvas>();cv.renderMode=RenderMode.ScreenSpaceOverlay;cv.sortingOrder=300;
-    var scaler=go.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
+    var scaler=go.GetComponent<CanvasScaler>();UICanvasScaling.Configure(scaler);
     var ctl=go.AddComponent<MissionCompleteController>();var overlay=Stretch(go.transform,"Overlay");ctl.overlay=overlay.gameObject.AddComponent<CanvasGroup>();ctl.overlay.alpha=0;ctl.overlay.interactable=false;ctl.overlay.blocksRaycasts=false;
     Img(Stretch(overlay,"Dimmer"),null,new Color(0,0,0,.38f),true);ctl.safeArea=Stretch(overlay,"SafeArea");
     var stage=Rect(ctl.safeArea,"Stage",0,0,1920,1080);stage.anchorMin=stage.anchorMax=stage.pivot=new Vector2(.5f,.5f);stage.anchoredPosition=Vector2.zero;stage.gameObject.AddComponent<MissionCompleteLayout>();
@@ -63,12 +67,12 @@ namespace LtAhmed.MissionCompleteUI.Editor {
     var panel=Rect(stage,"MissionCard",1082,177,715,774);Img(panel,S("mission_panel"),Color.white,false,Image.Type.Sliced);
     ctl.thumbnail=Img(Rect(panel,"Thumbnail",12,12,691,273),AssetDatabase.LoadAssetAtPath<Sprite>(Root+"ReferenceArt/mission_thumbnail.png"),Color.white);ctl.thumbnail.preserveAspect=true;
     Text(panel,"Eyebrow","MISSION",52,283,600,42,33,italic,ivory);ctl.missionName=Text(panel,"MissionName","PAPER TRAIL PROTOCOL",52,324,610,58,47,title,ivory);Img(Rect(panel,"Accent",52,389,190,10),S("accent_underline"),gold);
-    Text(panel,"ObjectiveLabel","OBJECTIVE",52,416,600,40,32,italic,ivory);Img(Rect(panel,"Diamond",52,468,20,20),S("icon_diamond"),gold);ctl.objective=Text(panel,"Objective","Infiltrate the office and retrieve the documents.",90,456,375,83,31,body,ivory);Text(panel,"Completed","✓ COMPLETED",478,456,195,48,26,italic,green);
+    Text(panel,"ObjectiveLabel","OBJECTIVE",52,416,600,40,32,italic,ivory);Img(Rect(panel,"Diamond",52,468,20,20),S("icon_diamond"),gold);ctl.objective=Text(panel,"Objective","Infiltrate the office and retrieve the documents.",90,456,375,83,31,body,ivory);Text(panel,"Completed","COMPLETED",478,456,195,48,26,italic,green);
     Img(Rect(panel,"Divider",52,550,610,2),S("divider_horizontal"),C("#8D877B"));ctl.rewardStatus=Text(panel,"RewardStatus","REWARDS",52,565,610,42,32,italic,ivory);
     var rewards=Rect(panel,"Rewards",42,615,630,128);Img(rewards,S("mission_panel"),Color.white,false,Image.Type.Sliced);
     Img(Rect(rewards,"CoinIcon",25,22,105,87),S("coins_stack"),Color.white).preserveAspect=true;ctl.coins=Text(rewards,"Coins","—",150,5,150,75,51,title,ivory);Text(rewards,"CoinsLabel","COINS",150,80,150,40,30,italic,ivory);
     Img(Rect(rewards,"Divider",315,22,2,90),S("white_pixel"),C("#8D877B"));Img(Rect(rewards,"XpIcon",350,28,75,75),S("icon_xp"),gold);ctl.xp=Text(rewards,"XP","—",448,5,165,75,51,title,ivory);Text(rewards,"XPLabel","XP",448,80,150,40,30,italic,ivory);
-    Directory.CreateDirectory(Root+"Prefabs");AssetDatabase.Refresh();string path=Root+"Prefabs/MissionCompleteCanvas.prefab";if(File.Exists(path))path=AssetDatabase.GenerateUniqueAssetPath(path);var prefab=PrefabUtility.SaveAsPrefabAsset(go,path);AssetDatabase.SaveAssets();Selection.activeObject=prefab;Debug.Log("Mission Complete prefab created: "+path);
+    Directory.CreateDirectory(Root+"Resources");string path=Root+"Resources/LtAhmedMissionComplete.prefab";var prefab=PrefabUtility.SaveAsPrefabAsset(go,path);AssetDatabase.SaveAssets();Selection.activeObject=prefab;Debug.Log("Mission Complete prefab created: "+path);return prefab;
    }finally{Object.DestroyImmediate(go);}
   }
  }

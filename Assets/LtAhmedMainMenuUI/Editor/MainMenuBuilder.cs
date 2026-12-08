@@ -32,7 +32,7 @@ namespace SixPathStudios.MainMenuUI.Editor
             if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Exit Play mode before building the menu.");
             if(Shader.Find("TextMeshPro/Distance Field")==null)throw new InvalidOperationException("Import TMP Essential Resources before building the menu.");
             Directory.CreateDirectory(Output);AssetDatabase.Refresh();ConfigureSprites();BuildAtlas();
-            var bold=GetFont("OpenSans-CondBold");var regular=GetFont("OpenSans-Regular");
+            var bold=GetFont("ExtraBold");var regular=GetFont("Medium");
             var layout=JsonUtility.FromJson<Layout>(File.ReadAllText(Root+"/Data/Layout.json"));
             var root=new GameObject("LtAhmed Main Menu",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster),typeof(CanvasGroup),typeof(MainMenuView));
             try
@@ -109,21 +109,7 @@ namespace SixPathStudios.MainMenuUI.Editor
 
         private static TMP_FontAsset GetFont(string name)
         {
-            string target = Output + "/" + name + " SDF.asset";
-            TMP_FontAsset existing = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(target);
-            if (existing != null) return existing;
-            Font source = AssetDatabase.LoadAssetAtPath<Font>(Root + "/Fonts/" + name + ".ttf");
-            if (source == null) throw new InvalidOperationException("Missing font " + name);
-            TMP_FontAsset asset = TMP_FontAsset.CreateFontAsset(source, 72, 9, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true);
-            asset.name = name + " SDF";
-            asset.TryAddCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789•% .,!?&:;'-/()");
-            AssetDatabase.CreateAsset(asset, target);
-            if (asset.material != null) AssetDatabase.AddObjectToAsset(asset.material, asset);
-            foreach (Texture2D texture in asset.atlasTextures)
-                if (texture != null) AssetDatabase.AddObjectToAsset(texture, asset);
-            EditorUtility.SetDirty(asset);
-            AssetDatabase.SaveAssets();
-            return asset;
+            return BarlowTypographyFonts.Get(name);
         }
 
         private static void BuildAtlas()

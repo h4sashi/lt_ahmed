@@ -80,7 +80,9 @@ public class PauseScript : MonoBehaviour
             objective = Regex.Replace(mission.Objectives, @"^\s*Objective\s*(?:\([^)]*\))?\s*:\s*", "", RegexOptions.IgnoreCase);
             break;
         }
-        pauseView.SetMission(title, objective, null);
+        var manager = GameManager.ForScene(gameObject.scene);
+        if (manager != null && !string.IsNullOrWhiteSpace(manager.missionDisplayName)) title = manager.missionDisplayName;
+        pauseView.SetMission(title, objective, GameManager.SnapshotForScene(gameObject.scene));
     }
 
     private void SetMenuVisible(bool visible)
@@ -264,9 +266,8 @@ public class PauseScript : MonoBehaviour
 
      public void Restart()
     {
-        Time.timeScale = 1f;
-        GuardAlertCoordinator.SetScenePaused(gameObject.scene, false);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        var manager = GameManager.ForScene(gameObject.scene);
+        if (manager != null) manager.Restart();
     }
 
     public void Sound()
@@ -276,9 +277,8 @@ public class PauseScript : MonoBehaviour
 
     public void MainMenu()
     {
-        Time.timeScale = 1f;
-        GuardAlertCoordinator.SetScenePaused(gameObject.scene, false);
-        SceneManager.LoadScene("Game_Menu");
+        var manager = GameManager.ForScene(gameObject.scene);
+        if (manager != null) manager.MainMenu();
         // AdsManager.Instance.LoadInterstitial();
     }
 

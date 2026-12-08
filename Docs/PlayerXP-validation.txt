@@ -1,0 +1,234 @@
+Player XP policy integration validation — 2026-12-08
+Unity: 6000.2.6f2
+Branch: Solana
+Baseline commit: 2776465532363bdb86b3c14c64dcdd47c021e683; uncommitted changes, including earlier campaign/UI/user work, remain.
+Approved policy: 50 x permanent catalog mission number for the first rewarded win per account/mission;
+15 XP on each later successful replay. No invented rank thresholds, bonuses, cooldowns or coin grants.
+LTA_011 remains disabled and cannot claim; its permanent 550 XP mapping is reserved. LTA_012 = 600 XP.
+
+EXECUTED ON FINAL SOURCE
+1. node Tools/Tests/player-xp.test.cjs
+   PASS: 33 mocked backend checks, exit 0. All enabled first-win amounts, repeated 15 XP replays,
+   duplicate/lost responses, permanent sequence watermarks, changed payload rejection, malformed
+   requests, disabled/unknown missions, account separation, CAS conflicts between concurrent wins,
+   initialization/award race, projection repair, corrupt/unsupported data and overflow.
+2. python3 Tools/prepare_player_xp_validation.py
+   Copies production core/account/save sources and the existing Newtonsoft DLL into a temporary
+   Unity project, without PlayFab SDK, credentials, production scenes or preferences.
+3. /Applications/Unity/Hub/Editor/6000.2.6f2/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath /private/tmp/lt-ahmed-player-xp-validation -executeMethod PlayerXPValidation.RunBatch -logFile /private/tmp/lt-ahmed-xp-policy-unity-final.log
+   PASS: 53 native account/outbox checks, exit 0. Exact report below. All test disk saves use unique
+   temporary paths and are removed afterward. No network calls or real profiles.
+4. python3 Tools/prepare_campaign_progression_validation.py
+   /Applications/Unity/Hub/Editor/6000.2.6f2/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath /private/tmp/lt-ahmed-campaign-validation -executeMethod CampaignProgressionValidation.RunLogicBatch -logFile /private/tmp/lt-ahmed-xp-policy-campaign-final.log
+   PASS: all 58 campaign logic/store regression checks, exit 0. Intentional observer exception in
+   the log is the existing exception-isolation test. Final logic-results.txt reports 58 passes.
+5. node Tools/Tests/daily-rewards.test.cjs
+   PASS: all 14 unchanged wallet regression checks, exit 0.
+6. python3 Tools/audit_campaign_progression.py
+   PASS: 12 stable IDs, 11 enabled release scenes, required objective bindings, authored terminal
+   callbacks, artwork, production prefabs and no remaining legacy runtime progression writers.
+   Structural audit only; mission playthroughs NOT RUN.
+7. Unity bundled Roslyn compiler against full-project SDK/references and current sources:
+   dotnet <Unity>/Contents/DotNetSdkRoslyn/csc.dll @/private/tmp/lt-ahmed-player-xp-runtime.rsp
+   dotnet <Unity>/Contents/DotNetSdkRoslyn/csc.dll @/private/tmp/lt-ahmed-player-xp-player.rsp
+   dotnet <Unity>/Contents/DotNetSdkRoslyn/csc.dll @/private/tmp/lt-ahmed-player-xp-editor.rsp
+   PASS: all exit 0, zero compiler errors. Runtime 29, player 27, editor 13 warnings.
+   Logs: /private/tmp/lt-ahmed-xp-policy-{runtime,player,editor}-compile.txt.
+   Temporary DLL outputs only; no Library assemblies overwritten. As in earlier validation, the
+   absent generated Visual Scripting AOT stub is excluded. This does not prove asset import or a
+   complete/signed/mobile player build.
+8. git diff --check scoped to affected runtime/docs files: PASS.
+   Whole-working-tree diff check reports pre-existing unrelated Unity asset/meta/layout whitespace;
+   those user changes were preserved.
+
+TOTAL: 158 executed local checks (53 native XP + 58 native campaign + 33 backend XP + 14 wallet),
+plus the serialized scene audit and three managed compilation passes. No live-backend passes claimed.
+
+IMPLEMENTATION
+- Backend/PlayFab/player-xp.js: approved permanent-ID policy, authenticated account/entity lookup,
+  transactional canonical XP/first-win/stream receipt ledger, read-only Player Data projection,
+  safe schema-1 balance import, compatibility initializer, GetPlayerXP and ClaimMissionXP.
+- Assets/Scripts/Progression/CampaignSaveData.cs, CampaignProgression.cs, CampaignSaveStore.cs:
+  atomic durable XP metadata with completion; account-bound pending requests, monotonic sequence,
+  receipt matching/acknowledgment, validation, preserved guest/legacy/failure behavior.
+- Assets/Scripts/PlayerProgression/PlayFabPlayerXPService.cs, PlayerXPAccount.cs:
+  canonical profile reads, captured credentials/generation guards, sequential account-bound
+  reward delivery/retry, confirmed total refresh, editor validation network suppression.
+- Assets/Scripts/GameManagerCompletion.cs and GameManager.cs:
+  capture account at actual entry, mark verified saved success only, wake delivery, display
+  pending/unavailable/confirmed XP through the production controller's existing reward API.
+- Assets/Editor/PlayerXPValidation.cs, Tools/prepare_player_xp_validation.py and
+  Tools/Tests/player-xp.test.cjs: native outbox/account and mocked server race/replay tests.
+- Docs/PlayerXP.md, Docs/MissionProgression.md, Docs/DailyRewards.md and validation notes updated.
+No scene, prefab, build order, existing GUID, wallet server/runtime, live account data or live API
+configuration changed by this policy task. No upload, publication, push or reset performed.
+
+NOT RUN / LIMITATIONS
+- Live CloudScript publication/API policy/quota/binding verification: NOT DONE.
+- Real authenticated first win/replay/failure, relogin/relaunch, offline pending recovery,
+  account switching, two devices and projection repair: NOT RUN; deployed handlers/test accounts needed.
+- Real main-project Play mode/menu/completion visual check, devices and signed builds: NOT RUN.
+- Full mission walkthroughs remain NOT RUN as recorded by MissionProgression-validation.txt.
+- Results remain client-asserted; modified clients can forge fresh requests. No anti-cheat or trusted
+  gameplay verification claim. Normal retries retain the same persisted stream/sequence/attempt.
+- Permanent per-installation watermarks grow with installations, not replay count. Entity quota
+  and CloudScript/API call budgets require live verification. Safe errors retain pending requests.
+- The private read-only projection is eventually consistent; canonical ledger drives calculations
+  and client display. Concurrent projection writes may temporarily lag until a refresh repairs it.
+- Restored/lost local acknowledgments for older server sequences have unavailable historical amounts;
+  no fabricated grant. A different new attempt reusing an existing sequence is blocked for recovery.
+- Rank thresholds, measured performance statistics and campaign cloud sync remain unimplemented.
+  This is not P1/P2 signoff.
+
+FINAL NATIVE XP TEST REPORT
+UTC 2026-12-08T18:03:13.2033710Z | Unity 6000.2.6f2
+PASS: Signed out has unknown XP and performs no request
+PASS: Loading suppresses duplicate requests
+PASS: Existing server XP loads without initialization
+PASS: Read failure preserves last value but marks it unavailable; no overwrite
+PASS: Refresh recovers and updates from server
+PASS: Switching accounts clears prior XP immediately
+PASS: Missing key waits for authenticated server initialization
+PASS: Zero is shown only after server confirmation
+PASS: Late success and error from another account are ignored
+PASS: Logout invalidates pending initialization callbacks
+PASS: Changed credentials block initialization even before the next frame rebinds
+PASS: Changed credentials block an old authenticated response
+PASS: Malformed/foreign/future XP blocks load without resetting: 
+PASS: Malformed/foreign/future XP blocks load without resetting: {broken
+PASS: Malformed/foreign/future XP blocks load without resetting: null
+PASS: Malformed/foreign/future XP blocks load without resetting: {}
+PASS: Malformed/foreign/future XP blocks load without resetting: {"schemaVersion":1,"playerId":"A","xp":-1}
+PASS: Malformed/foreign/future XP blocks load without resetting: {"schemaVersion":1,"playerId":"B","xp":1}
+PASS: Malformed/foreign/future XP blocks load without resetting: {"schemaVersion":2,"playerId":"A","xp":100}
+PASS: Malformed/foreign/future XP blocks load without resetting: {"schemaVersion":1,"playerId":"A","xp":1.5}
+PASS: Malformed/foreign/future XP blocks load without resetting: {"schemaVersion":1,"playerId":"A","xp":"20"}
+PASS: Malformed/foreign/future XP blocks load without resetting: {"schemaVersion":1,"playerId":"A","xp":2147483648}
+PASS: Maximum supported XP is exact
+PASS: Undeployed CloudScript never fabricates a zero profile
+PASS: Missing initialization response stays unconfirmed
+PASS: Retry after uncertain initialization fetches actual server state
+PASS: Synchronous transport errors recover the loading state
+PASS: Synchronous initialization errors stay unconfirmed
+PASS: A view exception cannot hide a confirmed server profile
+PASS: Entry alone has no XP pending
+PASS: A failed mission save creates no deliverable reward
+PASS: Retry saves completion and XP metadata together
+PASS: Committed completion receives a persistent stream/sequence identity
+PASS: Another account cannot obtain the pending reward
+PASS: Duplicate success creates no new XP sequence
+PASS: App restart recovers pending reward with the same identity
+PASS: A receipt from another player is rejected
+PASS: A receipt from another operation is rejected
+PASS: A receipt from another mission is rejected
+PASS: Receipt save failure keeps original operation pending for an idempotent server retry
+PASS: Confirmed receipt durably acknowledges pending XP
+PASS: Duplicate receipt is acknowledged without another save
+PASS: Exposed XP receipts are immutable copies
+PASS: Relaunch retains acknowledged receipt
+PASS: Replay uses a fresh attempt and monotonic sequence on the same stream
+PASS: Confirmed replay reward does not create another completion
+PASS: Failure creates no completion XP request
+PASS: Unmarked older results are not paid retroactively
+PASS: An old server watermark can acknowledge processing without inventing an unavailable historical amount
+PASS: Guest completion cannot be uploaded into an account
+PASS: Editor validation cannot grant XP
+PASS: Atomic disk store round-trips XP outbox, stream and reward receipts
+PASS: A rollback of the local XP sequence counter is rejected before it can reuse an operation ID
+PASS: 53 checks. No live PlayFab requests made.
+
+
+HISTORICAL STORAGE-ONLY REPORT (superseded by the approved-policy integration above)
+Player XP binding validation — 2026-12-08
+Unity: 6000.2.6f2
+Branch: Solana
+Baseline commit: 2776465532363bdb86b3c14c64dcdd47c021e683 (working tree includes earlier campaign/UI/user changes)
+Scope: account-bound XP read-only Player Data and missing-record initialization. No mission XP awards.
+
+EXECUTED
+1. node Tools/Tests/player-xp.test.cjs
+   PASS: 20 mocked legacy CloudScript backend checks; exit 0.
+   New private record, existing XP retention, duplicate/lost-response retry, authenticated target,
+   client amount ignored, corrupt/future/foreign data blocked without overwrite, account isolation,
+   read/write errors, and existing CloudScript handlers preserved.
+2. python3 Tools/prepare_player_xp_validation.py
+   Prepared /private/tmp/lt-ahmed-player-xp-validation with production PlayerXPAccount code,
+   mocked transports, and the project's already-installed Newtonsoft DLL. No PlayFab SDK/authentication
+   or production scenes/player saves in this fixture.
+3. /Applications/Unity/Hub/Editor/6000.2.6f2/Unity.app/Contents/MacOS/Unity -batchmode -nographics -projectPath /private/tmp/lt-ahmed-player-xp-validation -executeMethod PlayerXPValidation.RunBatch -logFile /private/tmp/lt-ahmed-player-xp-unity.log
+   PASS: 29 native Unity checks; exit 0. Exact report appended below.
+4. node Tools/Tests/daily-rewards.test.cjs
+   PASS: all 14 wallet backend regression checks; exit 0. Wallet server/runtime code unchanged.
+5. Unity's bundled Roslyn compiler, against current full-project SDK/references and source lists:
+   dotnet <Unity>/Contents/DotNetSdkRoslyn/csc.dll @/private/tmp/lt-ahmed-player-xp-runtime.rsp
+   dotnet <Unity>/Contents/DotNetSdkRoslyn/csc.dll @/private/tmp/lt-ahmed-player-xp-editor.rsp
+   dotnet <Unity>/Contents/DotNetSdkRoslyn/csc.dll @/private/tmp/lt-ahmed-player-xp-player.rsp
+   PASS: each exit 0, zero compiler errors. Warnings present (runtime 29, editor 13, player 27).
+   Outputs were temporary DLLs; no Library assembly was overwritten. New XP sources and Editor
+   tests appended to prior temporary project response files. As in the earlier campaign validation,
+   the absent generated Visual Scripting AOT stub is excluded. This is not a Unity asset import,
+   signed player build, device run or end-to-end network test.
+6. git diff --check on the affected tracked runtime/docs files: PASS.
+
+FILES
+Added:
+  Assets/Scripts/PlayerProgression/PlayerXPAccount.cs (+ folder/script meta files)
+  Assets/Scripts/PlayerProgression/PlayFabPlayerXPService.cs
+  Assets/Editor/PlayerXPValidation.cs (+ meta)
+  Backend/PlayFab/player-xp.js
+  Tools/Tests/player-xp.test.cjs
+  Tools/prepare_player_xp_validation.py
+  Docs/PlayerXP.md
+  Docs/PlayerXP-validation.txt
+Updated:
+  Assets/Scripts/PlayFab/PlayFabManager.cs — immediate login refresh; nullable confirmed PlayerXP accessor.
+  Assets/LtAhmedMainMenuUI/Runtime/MainMenuGameBridge.cs — actual XP/loading/error/sign-in display;
+    hide percentage fill while no rank thresholds are defined.
+  Docs/DailyRewards.md and Docs/MissionProgression.md — precise XP storage/deployment boundaries.
+No scene, prefab, build order, existing GUID, wallet balance, backend configuration or live player data
+was changed by this XP task. No push or deployment performed.
+
+NOT RUN / OPEN
+- CloudScript upload/publication: NOT DONE; no live backend actions authorized or performed.
+- Real PlayFab read-only data initialization, relogin/relaunch, account switching and two-device test:
+  NOT RUN. Deployed handler and test accounts required.
+- Actual main-project play-mode/menu visual test and physical device layout: NOT RUN for this change.
+- XP reward amounts, replay policy, rank thresholds: NOT DEFINED. No reward handler or client setter
+  exists. No arbitrary amount can be uploaded. Initial XP 0 is only the new profile's confirmed default.
+- Transactional XP award ledger/durable reward receipts and trusted gameplay validation: NOT IMPLEMENTED.
+  Add these and coordinate initialization before introducing any concurrent XP award writer.
+- Campaign cloud synchronization: NOT IMPLEMENTED; existing campaign remains local/account-separated.
+- Full P0 gameplay and device gates remain as recorded in MissionProgression-validation.txt.
+
+NATIVE ACCOUNT TEST REPORT
+UTC 2026-12-08T17:40:07.6490240Z | Unity 6000.2.6f2
+PASS: Signed out has unknown XP and performs no request
+PASS: Loading suppresses duplicate requests
+PASS: Existing server XP loads without initialization
+PASS: Read failure preserves last value but marks it unavailable; no overwrite
+PASS: Refresh recovers and updates from server
+PASS: Switching accounts clears prior XP immediately
+PASS: Missing key waits for authenticated server initialization
+PASS: Zero is shown only after server confirmation
+PASS: Late success and error from another account are ignored
+PASS: Logout invalidates pending initialization callbacks
+PASS: Changed credentials block initialization even before the next frame rebinds
+PASS: Changed credentials block an old authenticated response
+PASS: Malformed/foreign/future XP blocks load without resetting: 
+PASS: Malformed/foreign/future XP blocks load without resetting: {broken
+PASS: Malformed/foreign/future XP blocks load without resetting: null
+PASS: Malformed/foreign/future XP blocks load without resetting: {}
+PASS: Malformed/foreign/future XP blocks load without resetting: {"schemaVersion":1,"playerId":"A","xp":-1}
+PASS: Malformed/foreign/future XP blocks load without resetting: {"schemaVersion":1,"playerId":"B","xp":1}
+PASS: Malformed/foreign/future XP blocks load without resetting: {"schemaVersion":2,"playerId":"A","xp":100}
+PASS: Malformed/foreign/future XP blocks load without resetting: {"schemaVersion":1,"playerId":"A","xp":1.5}
+PASS: Malformed/foreign/future XP blocks load without resetting: {"schemaVersion":1,"playerId":"A","xp":"20"}
+PASS: Malformed/foreign/future XP blocks load without resetting: {"schemaVersion":1,"playerId":"A","xp":2147483648}
+PASS: Maximum supported XP is exact
+PASS: Undeployed CloudScript never fabricates a zero profile
+PASS: Missing initialization response stays unconfirmed
+PASS: Retry after uncertain initialization fetches actual server state
+PASS: Synchronous transport errors recover the loading state
+PASS: Synchronous initialization errors stay unconfirmed
+PASS: A view exception cannot hide a confirmed server profile
+PASS: 29 checks. No live PlayFab requests made.

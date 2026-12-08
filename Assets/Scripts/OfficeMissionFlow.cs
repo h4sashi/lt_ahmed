@@ -46,10 +46,6 @@ public sealed class OfficeMissionFlow : MonoBehaviour
         Completed = true;
         if (extractionObjective != null) extractionObjective.TaskComplete();
         player.SetCombatPaused(true);
-        int index = SceneManager.GetActiveScene().buildIndex;
-        // This edited working scene corresponds to the campaign's Keyboard Kamikaze slot.
-        if (index < 0) index = SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/KEYBOARD KAMIKAZE.unity");
-        if (index >= 0) { PlayerPrefs.SetInt("Level_" + index, 1); PlayerPrefs.Save(); }
-        if (gameManager != null) gameManager.MissionComplete();
+        if (gameManager != null) gameManager.CompleteOfficeExtraction(this);
     }
 }

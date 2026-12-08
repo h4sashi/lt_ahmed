@@ -16,6 +16,6 @@ public class CameraTrigger : MonoBehaviour
     IEnumerator TriggerCameraEvent()
     {
         yield return new WaitForSeconds(timeToTrigger);
-        if (GameManager.CanProgressInScene(gameObject.scene, true)) trigger?.Invoke();
+        if (GameManager.CanProgressInScene(gameObject.scene)) trigger?.Invoke();
     }
 }

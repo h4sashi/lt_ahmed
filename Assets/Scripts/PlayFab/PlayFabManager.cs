@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 using TMPro;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using LtAhmed.Progression;
 
 public class PlayFabManager : MonoBehaviour
 {
@@ -29,6 +30,16 @@ public class PlayFabManager : MonoBehaviour
     /// </summary>
     public string Username { get; private set; }
     public string UserTag { get; private set; } // Separate from Username
+
+    // Null until this signed-in player's server data has loaded; never a locally calculated reward.
+    public int? PlayerXP
+    {
+        get
+        {
+            var profile = PlayFabPlayerXPService.Instance;
+            return profile != null && profile.PlayerId == _playfabID ? profile.XP : null;
+        }
+    }
 
 
     private void Awake()
@@ -253,6 +264,7 @@ public class PlayFabManager : MonoBehaviour
     {
         Debug.Log($"[PlayFab] PlayFabId = {playFabId}. Loading Game_Menu…");
         _playfabID = playFabId;
+        PlayFabPlayerXPService.Ensure().Refresh();
         SceneManager.LoadScene("Game_Menu");
     }
 

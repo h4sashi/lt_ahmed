@@ -109,7 +109,12 @@ public class MissionSelector : MonoBehaviour
         if (missionList.Count > 0)
         {
             string sceneName = missionList[currentIndex];
-            SceneManager.LoadScene(sceneName);
+            if (!LtAhmed.Progression.CampaignProgressionManager.CanLaunchScene(sceneName))
+            {
+                if (missionText != null) missionText.text = "Mission locked or unavailable.";
+                return;
+            }
+            LtAhmed.Progression.CampaignProgressionManager.LaunchScene(sceneName);
         }
         else
         {
@@ -121,19 +126,10 @@ public class MissionSelector : MonoBehaviour
     void UpdateMissionList()
     {
         missionList.Clear(); // Clear existing list
-        int sceneCount = SceneManager.sceneCountInBuildSettings;
-
-        for (int i = 0; i < sceneCount; i++)
-        {
-            string path = SceneUtility.GetScenePathByBuildIndex(i);
-            if (MenuCampaignProgress.IsMission(path) &&
-                (PlayerPrefs.GetInt("Level_" + i, 0) == 1 || System.IO.Path.GetFileNameWithoutExtension(path) == MenuCampaignProgress.FirstMission))
-            {
-                string scenePath = SceneUtility.GetScenePathByBuildIndex(i);
-                string sceneName = System.IO.Path.GetFileNameWithoutExtension(scenePath);
-                missionList.Add(sceneName); // Add completed level to the list
-            }
-        }
+        foreach (var mission in LtAhmed.Progression.CampaignProgressionManager.Current.ReleaseMissions)
+            missionList.Add(mission.SceneName);
+        string frontier = MenuCampaignProgress.ResumeMission;
+        if (missionList.Contains(frontier)) currentIndex = missionList.IndexOf(frontier);
 
         // Update the mission display to reflect the current index
         if (missionList.Count > 0)
@@ -153,7 +149,9 @@ public class MissionSelector : MonoBehaviour
     void UpdateMissionDisplay()
     {
         // Update mission text and level number text based on currentIndex
-        missionText.text = missionList[currentIndex];
-        levelNumberText.text = "Level " + (currentIndex + 1).ToString(); // Display level number starting from 1
+        var mission = LtAhmed.Progression.CampaignProgressionManager.Catalog.ForScene(missionList[currentIndex]);
+        var service = LtAhmed.Progression.CampaignProgressionManager.Current;
+        missionText.text = mission.displayName + " | " + (service.CanLaunch(mission.missionId) ? service.GetMissionState(mission.missionId).ToString() : "Locked");
+        levelNumberText.text = "Mission " + mission.campaignOrder; // Display level number starting from 1
     }
 }

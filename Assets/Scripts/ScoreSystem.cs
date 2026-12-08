@@ -18,6 +18,7 @@ public class ScoreSystem : MonoBehaviour
     public UnityEvent eventTaskHandler;
 
     public MissionObjective missionObjective;
+    bool dispatched;
 
     private void Start()
     {
@@ -53,8 +54,9 @@ public class ScoreSystem : MonoBehaviour
     {
         TaskComplete = task;
 
-        if (TaskComplete == true && GameManager.CanProgressInScene(gameObject.scene))
+        if (TaskComplete && !dispatched && GameManager.CanProgressInScene(gameObject.scene))
         {
+            dispatched = true;
             eventTaskHandler?.Invoke();
         }
 

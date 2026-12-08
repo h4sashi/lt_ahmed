@@ -30,7 +30,7 @@ namespace Gley.Jumpy
         public override void Initialize()
         {
             base.Initialize();
-            Gley.DailyRewards.API.TimerButton.AddClickListener(RewardButtonClicked);
+            // Gley.DailyRewards.API.TimerButton.AddClickListener(RewardButtonClicked);
 
 #if !UNITY_IOS
             restoreButton.SetActive(false);
@@ -41,10 +41,10 @@ namespace Gley.Jumpy
             UpdateButtons();
         }
 
-        private void RewardButtonClicked(TimerButtonIDs button, bool timeExpired)
-        {
-            GameStatus.IncreaseLives();
-        }
+        // private void RewardButtonClicked(TimerButtonIDs button, bool timeExpired)
+        // {
+        //     GameStatus.IncreaseLives();
+        // }
 
         void RefreshTexts()
         {

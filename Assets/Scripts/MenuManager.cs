@@ -11,7 +11,7 @@ public class MenuManager : MonoBehaviour
     }
     public void Play()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
+        LtAhmed.Progression.CampaignProgressionManager.LaunchScene(MenuCampaignProgress.FirstMission);
     }
     public void Quit()
     {
