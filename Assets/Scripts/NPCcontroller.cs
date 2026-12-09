@@ -108,6 +108,8 @@ public class NPCController : MonoBehaviour, IHear
     public InvestigationOutcome LastInvestigationOutcome { get; private set; }
     public event System.Action<InvestigationOutcome, Vector3> InvestigationCompleted;
     public event System.Action<GuardIncident> IncidentConfirmed;
+    public event System.Action<NPCController> DeathConfirmed;
+    public bool HasConfirmedDeath => deathHandled && isDead;
     private readonly List<GuardIncident> confirmedIncidents = new List<GuardIncident>();
     private System.Collections.ObjectModel.ReadOnlyCollection<GuardIncident> incidentView;
     public IReadOnlyList<GuardIncident> ConfirmedIncidents => incidentView ?? (incidentView = confirmedIncidents.AsReadOnly());
@@ -1179,6 +1181,9 @@ public class NPCController : MonoBehaviour, IHear
         if (fovMesh != null) fovMesh.SetActive(false);
         if (weapon != null) weapon.StopShooting();
         enabled = false;
+        if (DeathConfirmed != null)
+            foreach (System.Action<NPCController> listener in DeathConfirmed.GetInvocationList())
+                try { listener(this); } catch (System.Exception error) { Debug.LogException(error, this); }
     }
 
     public void ShowStabText()

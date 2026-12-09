@@ -46,6 +46,10 @@ public sealed class ObjectivePresentation : MonoBehaviour
     Quaternion reticleRotation;
     bool initialized;
     GuardAlertPresentation guardNotice;
+    Rect lastSafeArea, lastParentRect;
+    Vector2Int lastScreenSize;
+    Vector3 lastParentScale;
+    bool layoutReady;
 
     void Awake() => Initialize();
 
@@ -69,7 +73,10 @@ public sealed class ObjectivePresentation : MonoBehaviour
             UICanvasScaling.Configure(scaler);
         }
 
-        restingPosition = panel.anchoredPosition;
+        // Keep briefings above the right-hand actions and away from the movement stick.
+        panel.anchorMin = panel.anchorMax = panel.pivot = Vector2.one;
+        restingPosition = new Vector2(-24f, -80f);
+        panel.anchoredPosition = restingPosition;
         if (accentRail != null) railScale = accentRail.localScale;
         if (reticle != null)
         {
@@ -98,6 +105,28 @@ public sealed class ObjectivePresentation : MonoBehaviour
             guardNotice = GuardAlertPresentation.Create(panel, heading, body, accentRail, reticle);
         initialized = true;
         return true;
+    }
+
+    void LateUpdate()
+    {
+        if (!initialized || !(panel.parent is RectTransform parent)) return;
+        var screenSize = new Vector2Int(Screen.width, Screen.height);
+        Rect safe = Screen.safeArea;
+        if (layoutReady && lastSafeArea == safe && lastScreenSize == screenSize &&
+            lastParentRect == parent.rect && lastParentScale == parent.lossyScale) return;
+        // Intro-hidden canvases can have zero scale until gameplay begins.
+        if (Mathf.Abs(parent.lossyScale.x) < .0001f || Mathf.Abs(parent.lossyScale.y) < .0001f) return;
+        var canvas = panel.GetComponentInParent<Canvas>();
+        var camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, safe.max, camera, out var topRight)) return;
+        Vector2 animationOffset = panel.anchoredPosition - restingPosition;
+        restingPosition = topRight - parent.rect.max + new Vector2(-24f, -80f);
+        panel.anchoredPosition = restingPosition + animationOffset;
+        if (guardNotice != null)
+            ((RectTransform)guardNotice.transform).anchoredPosition = restingPosition + Vector2.down * (panel.rect.height + 12f);
+        lastSafeArea = safe; lastScreenSize = screenSize;
+        lastParentRect = parent.rect; lastParentScale = parent.lossyScale;
+        layoutReady = true;
     }
 
     void OnDestroy()

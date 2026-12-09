@@ -25,13 +25,13 @@ public class ScoreSystem : MonoBehaviour
         // GameObject[] enemyList = GameObject.FindGameObjectsWithTag("Enemy");
         // totalKills = enemyList.Length;
 
-        textScore.text = $"{currentKill}/{totalKills}";
+        if (textScore != null) textScore.text = $"{currentKill}/{totalKills}";
     }
 
     public void AddScore(int _kill)
     {
         currentKill += _kill;
-        textScore.text = $"{currentKill}/{totalKills}";
+        if (textScore != null) textScore.text = $"{currentKill}/{totalKills}";
 
         if (currentKill == totalKills)
         {
@@ -44,7 +44,7 @@ public class ScoreSystem : MonoBehaviour
 
     private void Update()
     {
-        textScore.text = $"{currentKill}/{totalKills}";
+        if (textScore != null) textScore.text = $"{currentKill}/{totalKills}";
         
         OnComplete(TaskComplete);
 

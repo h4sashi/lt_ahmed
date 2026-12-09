@@ -1,0 +1,395 @@
+Mission design implementation / validation — 2026-12-08
+Unity: 6000.2.6f2. Branch: Solana. Starting commit: 177399d39280ae597e0e9253656deb2dd3c91436.
+Starting working tree was clean. Audited specification's 2776465 baseline is historical.
+
+STATUS: TWO PILOT SCENES INTEGRATED; PILOT REVIEW CHECKPOINT, NOT A COMPLETED CAMPAIGN ROLLOUT.
+The checkout has 12 permanent catalog identities, 11 enabled release missions, and a
+disabled Keyboard campus benchmark. Build order/catalog/release flags are unchanged.
+Nine enabled missions retain their existing gameplay. Full playthroughs, two actual
+player approaches, touch/thermal profiling and mobile builds are NOT RUN. Native
+controlled checks suspend AI, warp the player, invoke actual confirmed-death APIs,
+and complete the authored intro through its existing callbacks. They do not establish
+encounter quality or release readiness.
+
+Isolation
+- Full copy-on-write project: /private/tmp/lt-ahmed-mission-design.
+- Separate company/product: LtAhmedValidation / MissionDesignValidation.
+- Campaign save: unique temporary directory and validation:MissionDesign scope.
+- Prerequisites seeded into that fixture only. No real profile reset, live wallet,
+  CloudScript deployment, PlayFab configuration, rank policy or reward test grant.
+- Approved XP policy remains 50 x mission ordinal for first rewarded success and
+  15 for successful replay through the existing committed result/reward service.
+
+Executed baseline / authoring checks
+PASS: MissionDesignAudit.RunBatch — actual native preview scenes, all 12 catalog
+      entries including inactive components/events; zero missing components each.
+      This does not mean zero legacy null UnityEvent targets. Those are listed.
+      Evidence: MissionDesign_Audit.md; MissionDesignCaptures/*-before.png;
+      Logs/mission-design-audit.json; /private/tmp/lt-ahmed-mission-design-audit.log.
+PASS: MissionDesignSetup.DryRunBatch — native NavMesh sampled-start reachability
+      probe. Current enabled terminal destinations have complete baked paths.
+      Inactive unused Silent/Keyboard legacy arrows are not valid destinations.
+      Some old Alveoli packages remain off the sampled mesh; no repair claimed.
+      Evidence: Logs/mission-design-path-baseline.txt. The raw-start report is
+      retained separately because below-mesh player roots gave misleading results.
+PASS: MissionDesignSetup.InstallPilotsBatch — isolated Paper/Voicebox saved scenes.
+PASS: Voicebox HUD migration, followed by dry-run: changed=false, 194 UI documents,
+      zero new/retired documents on repeat; no missing local references either pilot.
+      Native import and play tests, rather than YAML alone, validate component types.
+PASS: Initial Paper controlled native run — 31 checks, exit 0.
+FAIL: Initial Voicebox controlled run — combined terminal/save assertion failed.
+      Fixture seeding used Editor build availability; it was replaced by isolated
+      pure campaign prerequisite seeding. Failure retained, not counted as a pass.
+PASS: Subsequent Voicebox controlled native run — 37 checks, exit 0. This preceded
+      the additional visible-item, native UI raycast and reload-reset checks.
+      Evidence: Logs/mission-design-LTA_007-before-visible-item-check.txt.
+PASS (assertions only): visible-item/reload Voicebox run — 48 checks, exit 0.
+      Its console exposed stale intro enable callbacks to retired ability scripts
+      with missing buttons. This is not counted as a clean regression run. The
+      pilot migrations retain those serialized events but set their state to Off.
+      Evidence: Logs/mission-design-LTA_007-visible-retry.txt and
+      /private/tmp/lt-ahmed-mission-design-voicebox-visible.log.
+FAIL: first expanded UI harness compile (CS1503 int/uint resolution arguments);
+      harness corrected to explicit uint arguments. No gameplay tests executed
+      in that failed launch; no PASS is claimed for it.
+
+FAIL: expanded UI run timed out during native Play-mode asset bootstrap before
+      any gameplay assertion. Loading now has its own 900-second timeout and
+      gameplay checks start their 300-second timeout after EnteredPlayMode.
+FAIL: first obstruction test fixture. Corrected fixture moves the player away,
+      verifies the wall collider actually intersects the access ray, then checks
+      that retrieval is rejected. Subsequent native checks pass that case.
+FAIL: Paper's first interaction hit test was blocked by its existing tutorial
+      modal. The harness now follows the original tutorial Next sequence before
+      gameplay; the contextual action does not bypass the modal.
+FAIL: first campus fixture tried to warp after remotely eliminating every guard
+      while still standing at extraction; the existing Update had already won
+      and locked the agent. The fixture now leaves extraction before the deaths.
+PASS (assertions only): first combined run had 47/65/24 passing assertions but
+      exposed delayed TutorialManager.Start indexing the completed six-panel
+      list. Not counted as a clean run. Start/Next bounds are now guarded and
+      runtime script errors/exceptions fail the mission report.
+
+FINAL CLEAN NATIVE RUN — 2026-12-08 UTC 20:26
+Command: Unity 6000.2.6f2 -batchmode
+         -projectPath /private/tmp/lt-ahmed-mission-design
+         -executeMethod MissionDesignValidation.RunAllPilotsBatch
+         -logFile /private/tmp/lt-ahmed-mission-design-all-pilots-readable.log
+PASS: process exit 0; Paper 50 + Voicebox 68 + disabled campus 24 = 142 controlled
+      native scene assertions. No runtime script exceptions found in final log.
+PASS: native setup idempotence, 2 checks: two installer re-runs per existing pilot
+      leave its saved scene bytes unchanged. No scene edits to disabled campus.
+PASS: Paper/VV contextual action is foremost in actual EventSystem raycasts and
+      stays within the editor safe area at 1280x720, 1560x720 and 960x720.
+PASS: all authored pilot destinations have complete sampled baked paths; actual
+      authorized interactions, early extraction rejection, one committed result,
+      next unlock, duplicate/stale terminal submissions and fresh scene reset.
+PASS: Voicebox's 3/3 package display survives an unrelated kill-counter callback.
+PASS: seven campus guards, early extraction rejection, helipad success and zero
+      additional persistent receipts in disabled-scene validation mode.
+PASS: final scene files in repository match the native-tested scene SHA256s:
+      Paper   2cd36929e669ccb4cf4bc7e7aacc65f263288191514f02feb591868ddc6e9dc7
+      Voicebox 2e87d89cafea2d176be50a0b0136cc84f7b9fb81998576d65ed1f7d8c6f91d20
+Evidence: full per-mission assertions appended below; Logs/mission-design-LTA_*.txt;
+          Logs/mission-design-installer-idempotence.txt; final native log above.
+Before/after overviews and actual interaction HUD captures are in
+Docs/MissionDesignCaptures. HUD frames use the existing reduced-motion mode to show complete briefing text;
+they are native controlled frames, not a completed player playthrough.
+
+Fresh-install campaign behavior is not asserted by this combined pilot run:
+its isolated prerequisite seeding makes Paper a replay. The progression logic
+suite's historical evidence remains in MissionProgression-validation.txt; that
+separate suite was not rerun or added to this revision's 142 count.
+
+Acceptance scope
+MD-01 FAIL: all catalog scenes audited, but only two new mission plans authored;
+      exactly one converted plan per enabled release mission is not yet satisfied.
+MD-02/03/04/05/07/08/09/10/11/18/19/25/26/28: controlled pilot evidence only;
+      consult final per-mission outputs for the executed assertions.
+MD-06 NOT RUN: designated-target gameplay is not used by the installed pilots.
+MD-12/13 NOT RUN: alternate exit and NPC route reassignment not implemented.
+MD-14/15 NOT RUN: ordinary hearing/body-discovery player regression this revision.
+MD-16 NOT RUN: no new clean-run hard-failure constraint authored.
+MD-17 BLOCKED: existing NpcFollow lacks validated pause/death/obstruction lifecycle;
+      no escort claim or rescue rewrite. Sinus/Arcane need a dedicated rescue pass.
+MD-20/21/23/24/27 PASS (controlled scope): fresh reload state/attempt, no grant on
+      restart, reachable sampled destinations, saved/reopened bindings and native
+      seven-guard campus terminal sequence. Two actual approaches remain NOT RUN.
+      The full disabled campus legacy intro is not exercised or modified.
+MD-22 NOT RUN: two materially different approaches require player playthroughs;
+      a complete NavMesh path or a warp is not evidence of tactical variety.
+MD-29 NOT RUN: final mission was not converted or played in this revision.
+MD-30 NOT RUN: measured statistics and rating policy are outside this pilot change.
+MD-31 NOT RUN: physical mobile input, notches, frame time, memory and thermal tests.
+MD-32 NOT RUN: full campaign playthrough from fresh profile to final result.
+
+Per-mission rollout / playthrough matrix
+LTA_001 Paper Trail: PASS 50 controlled checks; authored clearance + optional notes;
+        complete player playthrough NOT RUN.
+LTA_002 Genesis: native baseline audited; new authoring/playthrough NOT RUN.
+LTA_003 Windpipe: native baseline audited; new authoring/playthrough NOT RUN.
+LTA_004 Larynx: native baseline audited; new authoring/playthrough NOT RUN.
+LTA_005 Memo: native baseline audited; new authoring/playthrough NOT RUN. Intended
+        score gate is 13; do not silently require every inactive/reference guard.
+LTA_006 Sinus: native baseline audited; new authoring/playthrough NOT RUN; escort BLOCKED.
+LTA_007 Voicebox: three required packages + one relocation + mixed-case HUD migration;
+        PASS 68 controlled checks; complete player playthrough NOT RUN.
+LTA_008 Vocal: native baseline audited; new authoring/playthrough NOT RUN.
+LTA_009 Silent: native baseline audited; new authoring/playthrough NOT RUN.
+LTA_010 Arcane: native baseline audited; new authoring/playthrough NOT RUN; escort BLOCKED.
+LTA_011 Keyboard: disabled unchanged benchmark; PASS 24 controlled checks;
+        complete player playthrough NOT RUN; historical 67/44 checks not rerun.
+LTA_012 Alveoli: native baseline audited; new authoring/playthrough NOT RUN;
+        unreachable old package positions need an actual authoring/solvability pass.
+
+Reproduction (one Unity invocation at a time)
+python3 Tools/prepare_mission_design_validation.py
+python3 Tools/sync_voicebox_hud.py [dry run; --apply only for an explicit migration]
+Unity -batchmode -projectPath /private/tmp/lt-ahmed-mission-design
+      -executeMethod MissionDesignValidation.RunPaperBatch -logFile <temporary log>
+Unity ... -executeMethod MissionDesignValidation.RunVoiceboxBatch
+Unity ... -executeMethod MissionDesignValidation.RunKeyboardAndCaptureBatch
+Unity ... -executeMethod MissionDesignValidation.RunAllPilotsBatch
+Read-only baseline/path entry points: MissionDesignAudit.RunBatch and
+MissionDesignSetup.DryRunBatch. Re-running the baseline audit after changes produces
+a NEW baseline: preserve this before-change report/captures before doing so.
+
+Changed callback contracts
+- Managed MissionObjective authorizes completion through its owning scene plan;
+  original onStart/onComplete remain serialized; unmanaged scenes are compatible.
+- Disabled ArrowTrigger and TriggerEvent no longer process physics progression.
+- Converted package interactions relay original enter events once, preserving
+  CustomScore and guard-group activation. CustomScore finalTrigger is single-fire.
+- NPCController publishes confirmed death after existing cleanup; no AI rewrite.
+- GameManager accepts authored extraction through its existing terminal/save route;
+  old public callbacks remain and cannot bypass the new required stages.
+- Retired ability-script enable calls in both pilot intro event lists are Off;
+  their serialized targets/methods are retained. Current paired controls remain.
+- ScoreSystem accepts no display binding in Voicebox, preventing overwrites of
+  the actual package display; it retains the existing elimination/event path.
+- TutorialManager Start/Next bounds prevent a stale final panel index; the
+  original six-panel tutorial and modal order remain.
+
+No changed existing level geometry, guard count, patrol route, NavMesh bake, catalog ID,
+existing meta GUID, vendor prefab, main menu design or server configuration.
+New field-note/cache props use the existing licensed MagazineFile_01 prefab.
+Existing snapshots are retained; native audit/after captures are supplementary.
+
+Changed-file inventory
+Scenes: Assets/Scenes/PAPER TRAIL PROTOCOL 1.unity; Assets/Scenes/Voicebox Vale.unity.
+Existing runtime: ArrowTrigger.cs; CustomScore.cs; GameManagerCompletion.cs;
+MissionObjective.cs; NPCcontroller.cs; TriggerEvent.cs; ScoreSystem.cs;
+TutorialManager.cs (all under Assets/Scripts).
+New runtime: Assets/Scripts/Missions/MissionFlowController.cs (includes stage DTO),
+MissionExtractionGate.cs, MissionComplication.cs, MissionInteractionPrompt.cs.
+New editor: Assets/Editor/MissionDesignAudit.cs, MissionDesignSetup.cs,
+MissionDesignValidation.cs. New files/folder have new meta GUIDs; existing meta
+GUIDs are unchanged. No existing prefabs or vendor artwork are modified.
+Tools: prepare_mission_design_validation.py; sync_voicebox_hud.py.
+Docs: MissionDesign_Implementation.md, MissionDesign_Audit.md, MissionDesign.md,
+MissionDesign_MissionMatrix.md, this report, 12 before/2 after/2 HUD PNGs; README index.
+
+Final supporting checks
+PASS: managed Roslyn compilation of current runtime, player configuration and
+      editor sources, each exit 0; existing project/vendor deprecation warnings.
+      Evidence: /private/tmp/lt-ahmed-mission-design-{runtime,player,editor}-compile.txt.
+      Managed player compilation is not an Android/iOS or signed mobile build.
+PASS: Python syntax checks (temporary bytecode cache); final Voicebox HUD dry run
+      changed=false, zero added/retired UI documents, same final scene SHA256.
+PASS: no changes to release catalog, Build Settings, disabled Keyboard scene,
+      existing meta GUIDs or vendor prefabs/art. Both final pilots have zero
+      unresolved local YAML references.
+NOT A PASS: git diff --check reports Unity-generated trailing spaces on newly
+      serialized empty YAML property values in the two scenes. Existing native
+      scene serialization is retained to preserve the exact tested bytes.
+      Modified tracked runtime sources and README pass git diff --check separately.
+
+Limits of grouped acceptance labels
+MD-19 covers duplicate/late terminal submissions, not simultaneous lethal weapon
+damage and victory in a physical playthrough. MD-21 covers no extra receipt on
+restart, not every main-menu abandonment route. MD-25 covers tutorial navigation,
+context UI raycasts and editor safe areas, not all joystick/stone/radial gestures.
+MD-28 covers the committed result/next unlock/replay reset, not every menu route.
+Those broader input, failure-camera, navigation and device regressions remain
+NOT RUN in this revision; historical reports are not counted as new passes.
+
+Capture review correction: the earlier clean 136-assertion run revealed a clipped
+three-line Paper hint. The owned text was shortened to fit the existing panel;
+movement/look teaching remains in the existing tutorial. The final 142 assertions
+include full-briefing overflow checks at all three editor resolutions for both
+pilots. Reduced-motion is enabled only in the test fixture for readable captures.
+
+Exact final native reports
+
+--- LTA_001 ---
+UTC 2026-12-08T20:26:08.2652920Z | Unity 6000.2.6f2
+PASS: MD-25 original tutorial Next flow finishes before gameplay UI checks
+PASS: MD-02 player starts on baked navigation
+PASS: MD-02 fresh attempt has no terminal result
+PASS: Saved scene binds actual authored mission flow
+PASS: MD-02 flow activates after gameplay/attempt initialization
+PASS: MD-23 baked route reaches stage field-notes
+PASS: MD-08 early extraction cannot grant progress
+PASS: MD-03 legacy callback cannot bypass authored conditions
+PASS: Optional retrieval adapter is authored in Paper Trail
+PASS: Confirmed unique actor death: Insurgent (20)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (19)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (18)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (17)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (22)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (23)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (24)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (26)
+PASS: Duplicate execution callback is rejected
+PASS: MD-07 unique required actor identities complete clearance
+PASS: MD-10 optional retrieval can be skipped without blocking extraction
+PASS: Native player can occupy authored destination (73.60, 2.00, -179.68)
+PASS: MD-09 real GameManager commits successful extraction; succeeded=True saved=True mode=Replay canAct=False available=True contains=True saveError=
+PASS: MD-26 existing shared completion view presents the result
+PASS: MD-19/28 one terminal result and one committed receipt
+PASS: MD-25 terminal gameplay input remains locked
+PASS: MD-28 next catalog entry unlocks from the same committed result
+PASS: MD-25 original tutorial Next flow finishes before gameplay UI checks
+PASS: MD-02 player starts on baked navigation
+PASS: MD-20 scene restart begins a fresh non-terminal attempt
+PASS: MD-20 fresh scene resets requirements and extraction
+PASS: Native player can occupy authored destination (-24.31, 0.48, -86.08)
+PASS: MD-05 optional field notes are reachable and interactable in the saved scene
+PASS: MD-25 full mission briefing fits the existing panel at 1280x720
+PASS: MD-25 action stays inside editor safe area at 1280x720
+PASS: MD-25 action receives the foremost HUD raycast; hits=Mission action/BottomContainer
+PASS: MD-25 full mission briefing fits the existing panel at 1560x720
+PASS: MD-25 action stays inside editor safe area at 1560x720
+PASS: MD-25 action receives the foremost HUD raycast; hits=Mission action/BottomContainer
+PASS: MD-25 full mission briefing fits the existing panel at 960x720
+PASS: MD-25 action stays inside editor safe area at 960x720
+PASS: MD-25 action receives the foremost HUD raycast; hits=Mission action/BottomContainer
+PASS: MD-10 collecting optional intel does not replace required clearance
+PASS: MD-21 restart/abandonment cannot grant another receipt
+PASS: 50 native controlled scene checks
+Manual playthrough/device tests NOT RUN.
+
+--- LTA_007 ---
+UTC 2026-12-08T20:26:34.8965200Z | Unity 6000.2.6f2
+PASS: MD-02 player starts on baked navigation
+PASS: MD-02 fresh attempt has no terminal result
+PASS: Saved scene binds actual authored mission flow
+PASS: MD-02 flow activates after gameplay/attempt initialization
+PASS: MD-23 baked route reaches stage reach-cache
+PASS: MD-23 baked route reaches stage original-intel
+PASS: MD-23 baked route reaches stage relocated-intel
+PASS: MD-23 baked route reaches stage warehouse-package-2
+PASS: MD-23 baked route reaches stage warehouse-package-3
+PASS: MD-08 early extraction cannot grant progress
+PASS: MD-03 legacy callback cannot bypass authored conditions
+PASS: MD-03 out-of-order replacement interaction rejected
+PASS: Native player can occupy authored destination (94.13, 0.50, -115.00)
+PASS: MD-18 pause blocks proximity progression
+PASS: MD-11 original intel superseded by one relocation
+PASS: MD-04 complication is one-shot
+PASS: MD-11 old cache cannot complete after relocation
+PASS: Native player can occupy authored destination (102.47, 0.50, -114.67)
+PASS: MD-05 authored package is visible after the real intro callbacks
+PASS: MD-03 inactive item cannot be collected
+PASS: MD-04 wrong actor cannot retrieve package
+PASS: MD-05 authored package has valid range and unobstructed access
+PASS: MD-25 contextual action appears on the real HUD
+PASS: Native player can occupy authored destination (101.27, 0.50, -114.67)
+PASS: Obstruction fixture actually intersects the player-to-item access ray
+PASS: MD-05 obstruction blocks retrieval through geometry
+PASS: Native player can occupy authored destination (102.47, 0.50, -114.67)
+PASS: MD-25 full mission briefing fits the existing panel at 1280x720
+PASS: MD-25 action stays inside editor safe area at 1280x720
+PASS: MD-25 action receives the foremost HUD raycast; hits=Mission action/BottomContainer
+PASS: MD-25 full mission briefing fits the existing panel at 1560x720
+PASS: MD-25 action stays inside editor safe area at 1560x720
+PASS: MD-25 action receives the foremost HUD raycast; hits=Mission action/BottomContainer
+PASS: MD-25 full mission briefing fits the existing panel at 960x720
+PASS: MD-25 action stays inside editor safe area at 960x720
+PASS: MD-25 action receives the foremost HUD raycast; hits=Mission action/BottomContainer
+PASS: MD-04 actual HUD click completes exactly one interaction
+PASS: MD-04 duplicate retrieval rejected
+PASS: Native player can occupy authored destination (180.67, 1.75, -86.12)
+PASS: MD-05 authored package is visible after the real intro callbacks
+PASS: MD-03 inactive item cannot be collected
+PASS: MD-04 wrong actor cannot retrieve package
+PASS: MD-05 authored package has valid range and unobstructed access
+PASS: MD-25 contextual action appears on the real HUD
+PASS: MD-04 actual HUD click completes exactly one interaction
+PASS: MD-04 duplicate retrieval rejected
+PASS: Native player can occupy authored destination (259.71, 2.41, -85.28)
+PASS: MD-05 authored package is visible after the real intro callbacks
+PASS: MD-03 inactive item cannot be collected
+PASS: MD-04 wrong actor cannot retrieve package
+PASS: MD-05 authored package has valid range and unobstructed access
+PASS: MD-25 contextual action appears on the real HUD
+PASS: MD-04 actual HUD click completes exactly one interaction
+PASS: MD-04 duplicate retrieval rejected
+PASS: MD-05 retrieval succeeds with unrelated guards alive
+PASS: MD-26 package display counts all actual authorized retrievals
+PASS: MD-26 unrelated elimination cannot overwrite package counter
+PASS: Native player can occupy authored destination (-42.00, 1.50, -84.40)
+PASS: MD-09 real GameManager commits successful extraction; succeeded=True saved=True mode=Campaign canAct=False available=True contains=True saveError=
+PASS: MD-26 existing shared completion view presents the result
+PASS: MD-19/28 one terminal result and one committed receipt
+PASS: MD-25 terminal gameplay input remains locked
+PASS: MD-28 next catalog entry unlocks from the same committed result
+PASS: MD-02 player starts on baked navigation
+PASS: MD-20 scene restart begins a fresh non-terminal attempt
+PASS: MD-20 fresh scene resets requirements and extraction
+PASS: MD-20 retry restores original complication plan
+PASS: MD-21 restart/abandonment cannot grant another receipt
+PASS: 68 native controlled scene checks
+Manual playthrough/device tests NOT RUN.
+
+--- LTA_011 ---
+UTC 2026-12-08T20:26:42.8139360Z | Unity 6000.2.6f2
+PASS: MD-02 player starts on baked navigation
+PASS: MD-02 fresh attempt has no terminal result
+PASS: MD-27 saved campus retains its seven required guards
+PASS: MD-07/08 early campus extraction blocked
+PASS: Native player can occupy authored destination (-20.00, 0.00, -20.00)
+PASS: Campus fixture leaves the entry/extraction area before remote controlled deaths
+PASS: Confirmed unique actor death: Insurgent (17)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (18)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (19)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (22)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (23)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (24)
+PASS: Duplicate execution callback is rejected
+PASS: Confirmed unique actor death: Insurgent (26)
+PASS: Duplicate execution callback is rejected
+PASS: MD-07 confirmed clearance opens helipad extraction
+PASS: Native player can occupy authored destination (-20.00, 0.00, -26.00)
+PASS: MD-09 existing campus success path works
+PASS: Disabled benchmark remains non-persistent validation
+PASS: 24 native controlled scene checks
+Manual playthrough/device tests NOT RUN.
+
+--- Setup idempotence ---
+PASS: existing LTA_001 scene unchanged after two installer runs; SHA256 2cd36929e669ccb4cf4bc7e7aacc65f263288191514f02feb591868ddc6e9dc7
+PASS: existing LTA_007 scene unchanged after two installer runs; SHA256 2e87d89cafea2d176be50a0b0136cc84f7b9fb81998576d65ed1f7d8c6f91d20
+
+--- Open-editor compilation repair (2026-12-08) ---
+The working editor omitted MissionDesignValidation.cs from its generated editor
+compiler inputs, although the isolated validation editor included it. This caused
+CS0103 at the two MissionDesignSetup validation entry points. Restored explicit
+MonoImporter metadata without changing the script GUID, and forced Unity to
+rediscover the script by temporarily moving the script and its meta together.
+The original filename and batch entry points are retained.
+PASS: Unity 6000.2.6f2 compiled Assembly-CSharp-Editor including the validation
+class; Editor.log records "Tundra build success (2.89 seconds)" and copies the
+compiled DLL to Library/ScriptAssemblies. Existing unrelated warnings remain.
+This is compilation verification, not an additional mission playthrough.

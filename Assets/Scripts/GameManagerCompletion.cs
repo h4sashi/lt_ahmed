@@ -2,6 +2,7 @@ using System;
 using System.Text.RegularExpressions;
 using LtAhmed.MissionCompleteUI;
 using LtAhmed.Progression;
+using LtAhmed.Missions;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -13,6 +14,7 @@ public partial class GameManager
     public MissionCompleteController missionCompletePrefab;
     [Tooltip("Actual required objective stages before the authored extraction trigger. Traversal-only missions use their trigger; the campus uses OfficeMissionFlow.")]
     public MissionObjective[] requiredObjectives = Array.Empty<MissionObjective>();
+    public MissionFlowController authoredMission;
     public MissionCompleteController CompletionView { get; private set; }
     public bool SuccessSaved { get; private set; }
     public MissionSession Session => missionSession;
@@ -50,6 +52,7 @@ public partial class GameManager
 
     public bool RequiredObjectivesSatisfied()
     {
+        if (authoredMission != null) return authoredMission.gameObject.scene == gameObject.scene && authoredMission.RequirementsSatisfied;
         foreach (var objective in requiredObjectives)
             if (objective == null || objective.gameObject.scene != gameObject.scene || !objective.IsCompleted) return false;
         return true;
@@ -57,6 +60,7 @@ public partial class GameManager
 
     public bool AuthorizeCompletionTrigger(ArrowTrigger trigger)
     {
+        if (authoredMission != null) return false;
         if (MissionEnded || trigger == null || trigger.gameObject.scene != gameObject.scene || !trigger.isActiveAndEnabled || !RequiredObjectivesSatisfied()) return false;
         // Campus extraction cannot be bypassed through the retained legacy arrow.
         foreach (var office in FindObjectsByType<OfficeMissionFlow>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -68,6 +72,14 @@ public partial class GameManager
     public void CompleteOfficeExtraction(OfficeMissionFlow flow)
     {
         if (flow == null || flow.gameObject.scene != gameObject.scene || !flow.Completed || !flow.ExtractionReady) return;
+        completionAuthorized = true;
+        MissionComplete();
+    }
+
+    public void CompleteAuthoredMission(MissionFlowController flow)
+    {
+        if (flow == null || flow != authoredMission || flow.manager != this || flow.gameObject.scene != gameObject.scene ||
+            !flow.CanAct || !flow.ExtractionReached || !flow.RequirementsSatisfied) return;
         completionAuthorized = true;
         MissionComplete();
     }
@@ -116,7 +128,8 @@ public partial class GameManager
         BeginMissionAttempt();
         SetupMissionCompletionUI();
         string objectiveText = "All mission objectives completed.";
-        if (requiredObjectives.Length > 0 && requiredObjectives[0] != null)
+        if (authoredMission != null) objectiveText = authoredMission.ResultSummary;
+        else if (requiredObjectives.Length > 0 && requiredObjectives[0] != null)
             objectiveText = Regex.Replace(requiredObjectives[0].Objectives ?? "", @"^\s*Objective\s*(?:\([^)]*\))?\s*:\s*", "", RegexOptions.IgnoreCase) + " Extraction completed.";
         var mission = CampaignProgressionManager.Catalog?.ForScene(gameObject.scene.path);
         var result = new MissionResult {

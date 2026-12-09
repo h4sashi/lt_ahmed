@@ -9,7 +9,7 @@ public class TriggerEvent : MonoBehaviour
 
     bool CanInvoke(Collider other)
     {
-        if (!other.CompareTag("Player")) return false;
+        if (!isActiveAndEnabled || !other.CompareTag("Player")) return false;
         if (other.TryGetComponent(out PlayerHealth health) && (health.isDead || health.health <= 0f)) return false;
         if (mission == null) mission = GameManager.ForScene(gameObject.scene);
         return mission == null || !mission.MissionEnded;

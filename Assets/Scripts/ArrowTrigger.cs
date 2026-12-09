@@ -9,7 +9,7 @@ public class ArrowTrigger : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (onTrigger == null) return;
+        if (!isActiveAndEnabled || onTrigger == null) return;
         if (!fired && other.CompareTag("Player") && GameManager.CanProgressInScene(gameObject.scene))
         {
             var manager = GameManager.ForScene(gameObject.scene);

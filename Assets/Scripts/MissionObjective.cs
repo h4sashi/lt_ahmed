@@ -17,9 +17,26 @@ public class MissionObjective : MonoBehaviour
     bool completed;
     public bool IsCompleted => completed;
     Coroutine legacyRoutine;
+    System.Func<bool> missionAuthorization;
+    bool managedActive;
+    public void SetMissionOwner(System.Func<bool> authorization) { missionAuthorization = authorization; managedActive = false; }
+    public void ActivateManagedStage()
+    {
+        managedActive = true;
+        if (!gameObject.activeSelf) gameObject.SetActive(true);
+        if (!started) { started = true; onStart?.Invoke(); }
+        ShowObjective();
+    }
+    public void SuspendManagedStage()
+    {
+        managedActive = false;
+        if (legacyRoutine != null) StopCoroutine(legacyRoutine);
+        legacyRoutine = null;
+    }
 
     void Start()
     {
+        if (missionAuthorization != null) return;
         started = true;
         ShowObjective();
         onStart?.Invoke();
@@ -38,7 +55,7 @@ public class MissionObjective : MonoBehaviour
 
     public void ShowObjective()
     {
-        if (completed) return;
+        if (completed || (missionAuthorization != null && !managedActive)) return;
         if (presentation == null && objectiveText != null)
             presentation = objectiveText.GetComponentInParent<ObjectivePresentation>(true);
 
@@ -53,7 +70,7 @@ public class MissionObjective : MonoBehaviour
 
     public void TaskComplete()
     {
-        if (completed || !GameManager.CanProgressInScene(gameObject.scene)) return;
+        if (completed || (missionAuthorization != null && !missionAuthorization()) || !GameManager.CanProgressInScene(gameObject.scene)) return;
         completed = true;
         if (legacyRoutine != null) StopCoroutine(legacyRoutine);
         legacyRoutine = null;

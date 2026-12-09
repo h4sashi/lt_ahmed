@@ -21,6 +21,7 @@ public class TutorialManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        if (isTutorialEnded || tutorialPanels == null || tutorialIndex < 0 || tutorialIndex >= tutorialPanels.Length) return;
         tutorialPanels[tutorialIndex].gameObject.SetActive(true);
         Debug.Log("Tutorial Index =" + tutorialIndex);
 
@@ -31,7 +32,7 @@ public class TutorialManager : MonoBehaviour
 
     public void Next()
     {
-
+        if (isTutorialEnded || tutorialPanels == null || tutorialIndex < 0 || tutorialIndex >= tutorialPanels.Length) return;
         tutorialPanels[tutorialIndex].gameObject.SetActive(false);
         tutorialIndex++;
         Debug.Log("Tutorial Index =" + tutorialIndex);
@@ -44,7 +45,7 @@ public class TutorialManager : MonoBehaviour
             isTutorialEnded = true;
             GameManager gameManager = FindObjectOfType<GameManager>();
             gameManager.topContainer.SetActive(true);
-
+            return;
         }
         else if (tutorialIndex == 4)
         {

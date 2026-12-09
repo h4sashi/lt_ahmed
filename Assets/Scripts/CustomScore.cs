@@ -13,6 +13,7 @@ public class CustomScore : MonoBehaviour
     public int maxValue = 0;
     public int currentValue = 0;
     public TextMeshProUGUI textScoreValue;
+    bool dispatched;
 
     private void Start()
     {
@@ -30,8 +31,9 @@ public class CustomScore : MonoBehaviour
 
     private void Update()
     {
-        if (currentValue >= maxValue)
+        if (!dispatched && maxValue > 0 && currentValue >= maxValue && GameManager.CanProgressInScene(gameObject.scene))
         {
+            dispatched = true;
             finalTrigger?.Invoke();
         }
     }

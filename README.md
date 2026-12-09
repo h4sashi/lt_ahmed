@@ -37,6 +37,10 @@
 
 ## 📖 Documentation
 
+- [Mission design and authoring](Docs/MissionDesign.md) — native scene audit, objective adapters, pilot rollout and outstanding gameplay gates.
+- [Mission design matrix](Docs/MissionDesign_MissionMatrix.md) — actual per-mission goals, narrative constraints and rollout status.
+- [Mission design baseline audit](Docs/MissionDesign_Audit.md) — native scene survey and before captures for all catalog entries.
+- [Mission design validation](Docs/MissionDesign-validation.txt) — executed checks, failures and remaining playthrough/device gates.
 - [Mission Failed UI](Docs/MissionFailedUI.txt) — shared failure overlay, mission state, retry/menu routes and validation.
 - [Imported bundle shop](Docs/BundleShop.md) — bundle characters, previews, coin purchases and catalog setup.
 - [Imported takedown shop](Docs/TakedownShop.md) — coin pack purchases, preview controls, catalog setup and validation.
