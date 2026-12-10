@@ -46,6 +46,7 @@ public sealed class BodyCarry : MonoBehaviour
     Vector3 offsetFrom, offsetTo;
     float offsetBlend;
     float supportWeight;
+    Vector3 pickupPositionOffset;
     float smoothedMoveSpeed, moveSpeedVelocity, movementChangeTime;
     Transform leftShoulder, rightShoulder, bodySpine, bodyLeftShoulder, bodyRightShoulder;
     string currentClip;
@@ -82,11 +83,11 @@ public sealed class BodyCarry : MonoBehaviour
         if (!CanUse || IsActive || playerController == null || enemyController == null) return null;
         NPCController nearest = null;
         float best = pickupRange * pickupRange;
-        // Dead AI components are disabled; physics hitboxes are deliberately off.
+        // Use the fallen skeleton, which can be metres from the old navigation root.
         foreach (NPCController candidate in NPCController.DeadBodies)
         {
             if (candidate == null || !candidate.isDead || candidate.IsBodyHidden || candidate.Carrier != null || !candidate.gameObject.activeInHierarchy) continue;
-            Vector3 delta = candidate.transform.position - transform.position;
+            Vector3 delta = candidate.BodyPosition - transform.position;
             if (Mathf.Abs(delta.y) > 1.5f) continue;
             if (delta.sqrMagnitude > best || !CanReach(candidate)) continue;
             Animator other = candidate.GetComponent<Animator>();
@@ -98,19 +99,26 @@ public sealed class BodyCarry : MonoBehaviour
     }
 
     bool CanReach(NPCController candidate)
-        => CanReachBodyAt(candidate, candidate.transform.position);
+        => Mathf.Abs(candidate.BodyPosition.y - transform.position.y) <= 1.5f &&
+            CanReachBodyAt(candidate, candidate.BodyPosition, true);
 
     internal bool CanReachBodyAt(NPCController candidate, Vector3 position)
+        => CanReachBodyAt(candidate, position, false);
+
+    bool CanReachBodyAt(NPCController candidate, Vector3 position, bool bodyPosition)
     {
         if (candidate == null || navigation == null || !navigation.isActiveAndEnabled || !navigation.isOnNavMesh) return false;
         var filter = new NavMeshQueryFilter { agentTypeID = navigation.agentTypeID, areaMask = navigation.areaMask };
         Vector3 floor = position;
         var otherNavigation = candidate.GetComponent<NavMeshAgent>();
-        if (otherNavigation != null) floor.y -= otherNavigation.baseOffset * Mathf.Abs(candidate.transform.lossyScale.y);
+        // The hips can still be above the floor while Death is falling. Sample
+        // ground beneath the visible body without using its old navigation origin.
+        if (bodyPosition) floor.y = Mathf.Min(floor.y, navigation.nextPosition.y);
+        else if (otherNavigation != null) floor.y -= otherNavigation.baseOffset * Mathf.Abs(candidate.transform.lossyScale.y);
         if (!NavMesh.SamplePosition(floor, out NavMeshHit destination, .75f, filter) ||
             NavMesh.Raycast(navigation.nextPosition, destination.position, out _, filter)) return false;
         Vector3 from = transform.position + Vector3.up;
-        Vector3 to = new Vector3(position.x, from.y, position.z);
+        Vector3 to = bodyPosition ? position : new Vector3(position.x, from.y, position.z);
         foreach (RaycastHit hit in Physics.RaycastAll(from, to - from, Vector3.Distance(from, to), ~0, QueryTriggerInteraction.Ignore))
             if (!hit.transform.IsChildOf(transform) && !hit.transform.IsChildOf(candidate.transform) &&
                 hit.collider.GetComponentInParent<TriggerEvent>() == null) return false;
@@ -127,7 +135,7 @@ public sealed class BodyCarry : MonoBehaviour
     public bool TryPickup(NPCController target)
     {
         if (!CanUse || IsActive || target == null || playerController == null || enemyController == null ||
-            (target.transform.position - transform.position).sqrMagnitude > pickupRange * pickupRange || !CanReach(target)) return false;
+            (target.BodyPosition - transform.position).sqrMagnitude > pickupRange * pickupRange || !CanReach(target)) return false;
         actor = player.CharacterAnimator;
         victim = target.GetComponent<Animator>();
         if (actor == null || victim == null || !actor.isActiveAndEnabled || !victim.isActiveAndEnabled ||
@@ -135,16 +143,6 @@ public sealed class BodyCarry : MonoBehaviour
 
         body = target;
         player.StopForCarry();
-        Vector3 originalPlayerPosition = transform.position;
-        Quaternion originalPlayerRotation = transform.rotation;
-        Vector3 originalBodyPosition = target.transform.position;
-        Quaternion originalBodyRotation = target.transform.rotation;
-        RuntimeAnimatorController originalVictimController = victim.runtimeAnimatorController;
-        AnimatorStateInfo originalVictimState = victim.GetCurrentAnimatorStateInfo(0);
-        float originalVictimSpeed = victim.speed;
-        bool originalVictimRootMotion = victim.applyRootMotion;
-        AnimatorCullingMode originalVictimCulling = victim.cullingMode;
-        AnimatorUpdateMode originalVictimUpdate = victim.updateMode;
         savedController = actor.runtimeAnimatorController;
         savedRootMotion = actor.applyRootMotion;
         savedCulling = actor.cullingMode;
@@ -171,36 +169,14 @@ public sealed class BodyCarry : MonoBehaviour
         actor.speed = victim.speed = 1;
         Phase = CarryPhase.PickingUp;
 
-        // Both authored clips use the same facing. Position their opening pose
-        // where the corpse actually lies rather than moving it to the player.
-        Quaternion facing = target.transform.rotation;
-        transform.rotation = facing;
+        // Lift from Ahmed's current position. Preserve the visible opening hip
+        // position and blend the body into the shoulder attachment during Start.
+        Vector3 direction = Vector3.ProjectOnPlane(corpseHip - transform.position, Vector3.up);
+        if (direction.sqrMagnitude > .001f) transform.rotation = Quaternion.LookRotation(direction);
+        pickupPositionOffset = Vector3.zero;
         PlayPair("Start", false);
-        Vector3 openingHip = victim.GetBoneTransform(HumanBodyBones.Hips).position;
-        Vector3 desired = target.transform.position + corpseHip - openingHip - facing * ScaledOffset(pickupOffset);
-        var filter = new NavMeshQueryFilter { agentTypeID = navigation.agentTypeID, areaMask = navigation.areaMask };
-        if (!NavMesh.SamplePosition(desired, out NavMeshHit hit, pickupRange, filter) ||
-            NavMesh.Raycast(navigation.nextPosition, hit.position, out _, filter) ||
-            Vector3.Distance(transform.position, hit.position) > pickupRange || !navigation.Warp(
-                hit.position + Vector3.up * navigation.baseOffset * Mathf.Abs(transform.lossyScale.y)))
-        {
-            Animator restoreVictim = victim;
-            Finish();
-            navigation.Warp(originalPlayerPosition);
-            transform.rotation = originalPlayerRotation;
-            player.StopForCarry();
-            restoreVictim.runtimeAnimatorController = originalVictimController;
-            restoreVictim.Rebind();
-            restoreVictim.applyRootMotion = originalVictimRootMotion;
-            restoreVictim.cullingMode = originalVictimCulling;
-            restoreVictim.updateMode = originalVictimUpdate;
-            restoreVictim.speed = originalVictimSpeed;
-            if (restoreVictim.HasState(0, originalVictimState.fullPathHash))
-                restoreVictim.Play(originalVictimState.fullPathHash, 0, originalVictimState.normalizedTime);
-            restoreVictim.Update(0);
-            target.transform.SetPositionAndRotation(originalBodyPosition, originalBodyRotation);
-            return false;
-        }
+        AlignBody();
+        pickupPositionOffset = corpseHip - victim.GetBoneTransform(HumanBodyBones.Hips).position;
         AlignBody();
         player.StopForCarry();
         lastPosition = transform.position;
@@ -393,6 +369,11 @@ public sealed class BodyCarry : MonoBehaviour
     {
         if (body == null) return;
         body.transform.SetPositionAndRotation(transform.position + transform.rotation * pairedOffset, transform.rotation);
+        if (Phase == CarryPhase.PickingUp)
+        {
+            float time = actor.GetCurrentAnimatorStateInfo(0).normalizedTime;
+            body.transform.position += pickupPositionOffset * (1f - Ease(time));
+        }
         if (supportWeight <= 0 || leftShoulder == null || rightShoulder == null || bodySpine == null ||
             bodyLeftShoulder == null || bodyRightShoulder == null) return;
         // Rest the abdomen on the animated shoulder line, including the torso's

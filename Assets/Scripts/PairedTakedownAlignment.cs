@@ -38,7 +38,10 @@ public sealed class PairedTakedownAlignment : ScriptableObject
         if (a == null || v == null) return false;
         Quaternion facing = victimRoot.rotation * Quaternion.Inverse(playerRoot.rotation);
         Vector3 attackerContact = facing * (attacker.transform.TransformPoint(a.contact) - playerRoot.position);
-        Vector3 target = victim.transform.TransformPoint(v.contact) - victimRoot.position;
+        var replacement = victim.GetComponent<EnemyModelReplacement>();
+        Transform victimSpace = replacement != null && replacement.VisualRoot != null
+            ? replacement.VisualRoot : victim.transform;
+        Vector3 target = victimSpace.TransformPoint(v.contact) - victimRoot.position;
         offset = Quaternion.Inverse(victimRoot.rotation) * (target - attackerContact);
         // Ground height belongs to navigation. A separate visual adjustment
         // preserves the opening foot height after the new animation is evaluated.

@@ -11,6 +11,7 @@ public sealed class EnemyModelReplacement : MonoBehaviour
 {
     [SerializeField] EnemyModelCatalog catalog;
     public string AppliedModelId { get; private set; }
+    public Transform VisualRoot { get; private set; }
 
     sealed class Deck
     {
@@ -174,11 +175,19 @@ public sealed class EnemyModelReplacement : MonoBehaviour
         var newSkins = visual.GetComponentsInChildren<SkinnedMeshRenderer>(true);
         foreach (var child in visual.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = bodyLayer;
         foreach (var renderer in visual.GetComponentsInChildren<Renderer>(true)) renderer.renderingLayerMask = renderingLayers;
-        // Generated models have an identity root. Children retain the imported
-        // hierarchy expected by the Avatar while the mission root stays intact.
-        foreach (Transform child in visual.transform.Cast<Transform>().ToArray()) child.SetParent(transform, false);
+        // Keep a visual parent outside the animated bones. Humanoid playback
+        // rewrites bone scales; scaling this parent preserves the rig and agent.
+        visual.name = entry.id + " Model";
+        VisualRoot = visual.transform;
+        importedAnimator.avatar = null;
+        if (Application.isPlaying) Destroy(importedAnimator); else DestroyImmediate(importedAnimator);
         animator.avatar = source.avatar;
         animator.Rebind();
+        animator.Update(0f);
+        var agent = GetComponent<UnityEngine.AI.NavMeshAgent>();
+        float floor = transform.position.y - (agent != null ? agent.baseOffset * Mathf.Abs(transform.lossyScale.y) : 0f);
+        CharacterVisualScale.FitStanding(VisualRoot, animator, newSkins,
+            CharacterVisualScale.GameplayHeight, floor);
         SetNeutralPose(animator);
         foreach (var attachment in attachments)
         {
@@ -209,7 +218,6 @@ public sealed class EnemyModelReplacement : MonoBehaviour
         }
         animator.Update(0f);
         AppliedModelId = entry.id;
-        if (Application.isPlaying) Destroy(visual); else DestroyImmediate(visual);
         // Moving a skin out of an instantiated Animator hierarchy must also
         // invalidate its cached skinning buffers before the first camera draw.
         foreach (var skin in newSkins)

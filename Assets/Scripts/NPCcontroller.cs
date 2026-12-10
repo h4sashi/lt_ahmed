@@ -162,6 +162,16 @@ public class NPCController : MonoBehaviour, IHear
     public BodyCarry Carrier { get; private set; }
     public BodyHidingSpot HidingSpot { get; internal set; }
     public bool IsBodyHidden => HidingSpot != null && HidingSpot.Contains(this);
+    // Paired clips animate the skeleton away from its navigation/death origin.
+    public Vector3 BodyPosition
+    {
+        get
+        {
+            Animator visual = animator != null ? animator : GetComponent<Animator>();
+            Transform hips = visual != null && visual.isHuman ? visual.GetBoneTransform(HumanBodyBones.Hips) : null;
+            return hips != null ? hips.position : transform.position;
+        }
+    }
 
     public bool TryReserveBody(BodyCarry carrier)
     {
@@ -1073,6 +1083,7 @@ public class NPCController : MonoBehaviour, IHear
             navMeshAgent.velocity = Vector3.zero;
         }
         animator.SetFloat(BLENDSTATE, 0f);
+        BodyCollision.Track(this);
         return true;
     }
 
@@ -1178,6 +1189,7 @@ public class NPCController : MonoBehaviour, IHear
         DeadBodies.Add(this);
         if (navMeshAgent != null) navMeshAgent.enabled = false;
         foreach (Collider hitbox in GetComponentsInChildren<Collider>()) hitbox.enabled = false;
+        BodyCollision.Track(this);
         if (fovMesh != null) fovMesh.SetActive(false);
         if (weapon != null) weapon.StopShooting();
         enabled = false;

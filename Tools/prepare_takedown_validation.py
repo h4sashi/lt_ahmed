@@ -25,14 +25,40 @@ def prepare():
         (project / ("Assets/Resources/PlayableCharacters.asset" + suffix)).unlink(missing_ok=True)
 
     shutil.copy2(source_root / "ProjectSettings/ProjectVersion.txt", project / "ProjectSettings/ProjectVersion.txt")
+    shutil.copy2(source_root / "ProjectSettings/TagManager.asset", project / "ProjectSettings/TagManager.asset")
     modules = ("ai", "animation", "audio", "director", "physics", "particlesystem", "ui", "imgui", "uielements")
     manifest = {"dependencies": {f"com.unity.modules.{module}": "1.0.0" for module in modules}}
     (project / "Packages/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-    scripts = ("EnemyModelCatalog", "EnemyModelReplacement", "StoneThrow", "StoneThrowButton", "StoneFlight", "PairedTakedownAlignment", "CharacterActivator", "PlayerFootPlacement", "PlayableCharacterCatalog", "WeaponActivator", "CharacterSelector", "WeaponSelector", "CurrencyManager", "PlayerScript", "BodyCarry", "BodyHidingSpot", "PlayerJoystick", "PlayerCameraOrbit", "CameraZoom", "PauseScript", "PairedTakedown", "TakedownCamera", "TakedownCameraPlacement", "TakedownSilhouettes", "TakedownUI", "TriggerEvent", "PlayerHealth", "NPCcontroller", "GuardAlertCoordinator", "GuardAlertPresentation", "GuardIncident", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective", "ObjectivePresentation")
+    scripts = ("EnemyModelCatalog", "EnemyModelReplacement", "StoneThrow", "StoneThrowButton", "StoneFlight", "PairedTakedownAlignment", "TakedownContact", "CharacterVisualScale", "CharacterActivator", "PlayerFootPlacement", "PlayableCharacterCatalog", "WeaponActivator", "CharacterSelector", "WeaponSelector", "CurrencyManager", "PlayerScript", "BodyCarry", "BodyCollision", "BodyHidingSpot", "PlayerJoystick", "PlayerCameraOrbit", "CameraZoom", "PauseScript", "PairedTakedown", "TakedownCamera", "TakedownCameraPlacement", "TakedownSilhouettes", "TakedownUI", "TriggerEvent", "PlayerHealth", "NPCcontroller", "GuardAlertCoordinator", "GuardAlertPresentation", "GuardIncident", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective", "ObjectivePresentation")
     for name in scripts:
         for suffix in (".cs", ".cs.meta"):
             shutil.copy2(source_root / f"Assets/Scripts/{name}{suffix}", project / f"Assets/Scripts/{name}{suffix}")
+    # Combat checks drive pause through PlayerScript directly. The menu's scene
+    # navigation, blur and campaign presentation are outside this fixture.
+    for suffix in (".cs", ".cs.meta"):
+        (project / f"Assets/Scripts/PauseScript{suffix}").unlink(missing_ok=True)
+    for source in (source_root / "Assets/LtAhmedControlsUI/Runtime").glob("*.cs"):
+        destination = project / source.relative_to(source_root)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        for suffix in ("", ".meta"):
+            shutil.copy2(str(source) + suffix, str(destination) + suffix)
+    for source in (source_root / "Assets/ZDomain/Ultimate Joystick/Scripts").glob("*.cs"):
+        for suffix in ("", ".meta"):
+            shutil.copy2(str(source) + suffix, str(project / "Assets/Scripts" / source.name) + suffix)
+    for source in (source_root / "Assets/LtAhmedSettingsUI/Runtime").glob("*.cs"):
+        destination = project / source.relative_to(source_root)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        for suffix in ("", ".meta"):
+            shutil.copy2(str(source) + suffix, str(destination) + suffix)
+    for suffix in (".cs", ".cs.meta"):
+        shutil.copy2(source_root / f"Assets/Scripts/UICanvasScaling{suffix}", project / f"Assets/Scripts/UICanvasScaling{suffix}")
+    source = source_root / "Assets/LtAhmedDailyRewardsUI/Runtime/DailyRewardsService.cs"
+    for suffix in ("", ".meta"):
+        shutil.copy2(str(source) + suffix, str(project / "Assets/Scripts/DailyRewardsService.cs") + suffix)
+    for source in (source_root / "Library/ScriptAssemblies/PlayFab.dll",
+                   next((source_root / "Library/PackageCache").glob("com.unity.nuget.newtonsoft-json@*/Runtime/Newtonsoft.Json.dll"))):
+        shutil.copy2(source, project / "Assets/Plugins" / source.name)
     (project / "Assets/LtAhmedTakedownsUI/Runtime").mkdir(parents=True, exist_ok=True)
     for suffix in (".cs", ".cs.meta"):
         shutil.copy2(source_root / f"Assets/LtAhmedTakedownsUI/Runtime/TakedownShopCatalog{suffix}",
@@ -74,7 +100,11 @@ def prepare():
             (project / "Assets/Plugins" / (name + suffix)).unlink(missing_ok=True)
 
     (project / "Assets/Scripts/GameManager.cs").write_text(
-        "using UnityEngine; public class GameManager : MonoBehaviour { public GameObject topContainer, minimapCanvas; }\n"
+        "using UnityEngine; using UnityEngine.SceneManagement; public class GameManager : MonoBehaviour { "
+        "public GameObject topContainer, minimapCanvas; public bool MissionEnded => false; "
+        "public static GameManager ForScene(Scene scene) => null; "
+        "public static bool CanProgressInScene(Scene scene) => true; "
+        "public void TryFailMission(string reason, string[] details, float delay) {} }\n"
     )
     (project / "Assets/Scripts/TutorialManager.cs").write_text(
         "using UnityEngine; public class TutorialManager : MonoBehaviour { public bool isTutorialEnded; }\n"

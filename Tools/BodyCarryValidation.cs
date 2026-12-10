@@ -87,6 +87,141 @@ public static class BodyCarryValidation
         routines.Push(CameraCases());
     }
 
+    public static void RunCollision()
+    {
+        Run();
+        resultPath = "/private/tmp/lt-ahmed-body-collision-result.txt";
+        deadline = EditorApplication.timeSinceStartup + 160;
+        routines.Clear();
+        routines.Push(CollisionCases());
+    }
+
+    static IEnumerator CollisionCases()
+    {
+        yield return null;
+        // A flat, real NavMesh keeps these wall/floor cases independent of the
+        // office's furniture. The imported humanoid clips and runtime are real.
+        NavMesh.RemoveAllNavMeshData();
+        var settings = NavMesh.GetSettingsByID(0);
+        var data = NavMeshBuilder.BuildNavMeshData(settings, new List<NavMeshBuildSource> {
+            new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box,
+                transform = Matrix4x4.TRS(Vector3.down * .1f, Quaternion.identity, Vector3.one),
+                size = new Vector3(40, .2f, 40), area = 0 }
+        }, new Bounds(Vector3.zero, Vector3.one * 50), Vector3.zero, Quaternion.identity);
+        var instance = NavMesh.AddNavMeshData(data);
+        var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        floor.name = "Body collision floor";
+        floor.transform.position = Vector3.down * .1f;
+        floor.transform.localScale = new Vector3(40, .2f, 40);
+
+        Fixture("Setup", true, false, true);
+        player = Field<PlayerScript>("player"); enemy = Field<NPCController>("enemy"); carry = player.Carry;
+        player.enableClickToMove = false;
+        Set(player, "enableTakedownCamera", false); Set(carry, "enableCarryCamera", false);
+        foreach (var option in player.takedowns) option.enabled = option.animatorId == 3;
+        yield return null;
+        Check(player.TryBeginRearAttack(enemy), "The real Reverse DDT starts");
+        var victim = enemy.GetComponent<Animator>();
+        int state = Animator.StringToHash("Base Layer.Paired_H2H_Stealth_ReverseDDT_Vic");
+        Vector3 beginning = enemy.BodyPosition;
+        victim.Play(state, 0, 1); victim.Update(0);
+        Vector3 ending = enemy.BodyPosition;
+        victim.Play(state, 0, 0); victim.Update(0);
+        Vector3 travel = Vector3.ProjectOnPlane(ending - beginning, Vector3.up);
+        Check(travel.magnitude > .5f, "Reverse DDT visibly displaces the skeleton away from its root: " + travel);
+        Vector3 normal = travel.normalized;
+        var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        wall.name = "Thin DDT wall";
+        Vector3 plane = beginning + travel * .7f;
+        wall.transform.position = new Vector3(plane.x, 2, plane.z);
+        wall.transform.rotation = Quaternion.LookRotation(normal);
+        wall.transform.localScale = new Vector3(15, 8, .08f);
+        Physics.SyncTransforms();
+        Time.timeScale = 3;
+        while (player.IsAttacking)
+        {
+            yield return null;
+            if (Vector3.Dot(enemy.BodyPosition - plane, normal) >= .03f)
+                Check(false, "The animated Reverse DDT torso crossed the thin wall");
+        }
+        Check(true, "The animated Reverse DDT torso stays on the original side of the thin wall throughout the attack");
+        Check(enemy.isDead && !enemy.enabled, "Wall contact still completes one death with AI disabled");
+        yield return null; yield return null;
+        var proxy = enemy.transform.Find("Body collision");
+        Check(proxy != null && proxy.GetComponent<Rigidbody>().isKinematic &&
+            proxy.GetComponentsInChildren<SphereCollider>().All(c => c.enabled),
+            "A dead body retains solid collision proxies without a drifting dynamic ragdoll");
+        Check(!enemy.GetComponent<SphereCollider>().enabled, "The old combat hitbox remains disabled");
+        foreach (var c in proxy.GetComponentsInChildren<SphereCollider>())
+        {
+            float radius = c.radius * Mathf.Max(Mathf.Abs(c.transform.lossyScale.x),
+                Mathf.Abs(c.transform.lossyScale.y), Mathf.Abs(c.transform.lossyScale.z));
+            Check(c.transform.position.y >= radius - .015f, "The fallen " + c.name + " collider remains above the floor");
+        }
+        Time.timeScale = 1;
+        Vector3 resting = enemy.transform.position;
+        yield return Wait(.4f);
+        Check(Vector3.Distance(resting, enemy.transform.position) < .01f, "The settled body stays in place");
+        // A whole-frame movement across thin scenery must be swept, not merely
+        // checked for overlap at the endpoint on the far side. Begin already
+        // touching the wall to exercise casts whose initial hit distance is zero.
+        plane = enemy.BodyPosition + normal * .05f;
+        wall.transform.position = new Vector3(plane.x, 2, plane.z);
+        Physics.SyncTransforms();
+        enemy.transform.position += normal * (travel.magnitude + 4);
+        yield return null; yield return null;
+        Check(Vector3.Dot(enemy.BodyPosition - plane, normal) < .03f,
+            "A fast corpse displacement cannot tunnel through a thin wall, including from initial contact");
+        Object.DestroyImmediate(wall);
+        Fixture("Cleanup");
+        yield return null;
+
+        foreach (float angle in new[] { 0f, 90f, 180f, 270f })
+        {
+            Fixture("Setup", true, false, true);
+            player = Field<PlayerScript>("player"); enemy = Field<NPCController>("enemy"); carry = player.Carry;
+            player.enableClickToMove = false;
+            Set(player, "enableTakedownCamera", false); Set(carry, "enableCarryCamera", false);
+            foreach (var option in player.takedowns) option.enabled = option.animatorId == 3;
+            yield return null;
+            Time.timeScale = 6;
+            Check(player.TryBeginRearAttack(enemy), "Pickup case " + angle + " starts a real DDT");
+            yield return Until(() => !player.IsAttacking);
+            yield return null;
+            Time.timeScale = 1;
+            Vector3 visibleBody = enemy.BodyPosition;
+            Vector3 approach = visibleBody + Quaternion.Euler(0, angle, 0) * Vector3.forward * .65f;
+            approach.y = 0;
+            var navigation = player.GetComponent<NavMeshAgent>();
+            Check(navigation.Warp(approach), "Can approach the visible corpse from " + angle + " degrees");
+            yield return null;
+            Set(carry, "pickupRange", 1.2f);
+            Check(Vector3.Distance(player.transform.position, enemy.transform.position) > 1.2f,
+                "The old kill root is outside pickup range while the visible body is beside Ahmed");
+            Vector3 playerStart = player.transform.position;
+            Vector3 bodyStart = enemy.BodyPosition;
+            Check(carry.FindNearbyBody() == enemy && carry.TryPickup(enemy), "Pickup starts immediately beside the fallen body from " + angle + " degrees");
+            Check(Vector3.Distance(playerStart, player.transform.position) < .001f,
+                "Pickup never warps Ahmed back to the kill position");
+            Check(Vector3.Distance(bodyStart, enemy.BodyPosition) < .01f, "Pickup preserves the body's opening hip position");
+            yield return null;
+            Check(enemy.transform.Find("Body collision").GetComponentsInChildren<Collider>().All(c => !c.enabled),
+                "Carrying suspends world collision while the animation owns the body");
+            Time.timeScale = 6;
+            yield return Until(() => carry.Phase == BodyCarry.CarryPhase.Carrying);
+            CheckSupport("The completed lift reaches shoulder support from " + angle + " degrees");
+            Check(carry.TryDrop(), "The carried corpse can be dropped");
+            yield return Until(() => !carry.IsActive);
+            yield return null; yield return null;
+            Check(enemy.transform.Find("Body collision").GetComponentsInChildren<Collider>().All(c => c.enabled),
+                "Dropping restores physical corpse colliders");
+            Fixture("Cleanup");
+            yield return null;
+        }
+        Object.DestroyImmediate(floor);
+        instance.Remove(); Object.DestroyImmediate(data);
+    }
+
     static bool CarryActorsFramed(Camera view)
     {
         foreach (var animator in new[] { player.CharacterAnimator, enemy.GetComponent<Animator>() })
@@ -259,6 +394,7 @@ public static class BodyCarryValidation
         yield return Tests();
         NavMesh.RemoveAllNavMeshData();
         yield return RosterCases();
+        yield return CollisionCases();
     }
 
     static IEnumerator RosterCases()

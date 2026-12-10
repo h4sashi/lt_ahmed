@@ -133,8 +133,7 @@ public static class NewCharacterRosterSetup
             rig.applyRootMotion=false;rig.cullingMode=AnimatorCullingMode.AlwaysAnimate;rig.Rebind();rig.Update(0f);
             var renderers=model.GetComponentsInChildren<Renderer>();
             foreach(Renderer renderer in renderers){renderer.sharedMaterials=renderer.sharedMaterials.Select(_=>material).ToArray();renderer.renderingLayerMask=257;}
-            Bounds bounds=BoundsOf(renderers);float ratio=2.2f/Mathf.Max(.001f,bounds.size.y);
-            model.transform.localScale*=ratio;bounds=BoundsOf(renderers);model.transform.localPosition-=Vector3.up*bounds.min.y;
+            CharacterVisualScale.FitStanding(model.transform, rig, renderers, CharacterVisualScale.Height, 0f);
             prefab=PrefabUtility.SaveAsPrefabAsset(root,Generated+"/"+name+".prefab");
         }
         finally { EditorSceneManager.ClosePreviewScene(scene); }
@@ -177,7 +176,6 @@ public static class NewCharacterRosterSetup
         if(path==null&&suffix=="normal")path=textures.FirstOrDefault(p=>Path.GetFileNameWithoutExtension(p).EndsWith("normal_bake",StringComparison.OrdinalIgnoreCase));
         return path==null?null:AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
-    static Bounds BoundsOf(Renderer[] renderers){Bounds bounds=renderers[0].bounds;foreach(var r in renderers)bounds.Encapsulate(r.bounds);return bounds;}
     static Texture2D Portrait(GameObject prefab,string name)
     {
         var preview=new PreviewRenderUtility();

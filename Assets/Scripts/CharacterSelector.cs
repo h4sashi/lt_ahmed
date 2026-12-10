@@ -43,6 +43,7 @@ public class CharacterSelector : MonoBehaviour
     private bool swipeStarted;
     private bool initialized;
     private bool lastFreeCharactersForTesting;
+    bool previewHeightsMatched;
     public int CurrentIndex => currentIndex;
     public bool PresentationOwnsInput { get; set; }
     public event System.Action Changed;
@@ -117,6 +118,7 @@ public class CharacterSelector : MonoBehaviour
         if (initialized || characters == null || characters.Length == 0) return;
         initialized = true;
         lastFreeCharactersForTesting = FreeCharactersForTesting;
+        MatchPreviewHeights();
         LoadPurchasedCharacters();
         purchasedCharacters[0] = true;
         if (catalog == null && purchasedCharacters.Length > 11) purchasedCharacters[11] = true;
@@ -131,6 +133,32 @@ public class CharacterSelector : MonoBehaviour
         UpdateCharacter();
     }
 
+    void MatchPreviewHeights()
+    {
+        if (previewHeightsMatched || catalog == null || characters == null || characters.Length == 0 || characters[0].character == null) return;
+        var reference = characters[0].character;
+        if (reference.transform.parent != null && !reference.transform.parent.gameObject.activeInHierarchy) return;
+        bool referenceActive = reference.activeSelf;
+        reference.SetActive(true);
+        var animator = reference.GetComponentInChildren<Animator>();
+        if (animator != null) { animator.Rebind(); animator.Update(0); }
+        bool measured = CharacterActivator.TryGetVisibleBounds(reference.GetComponentsInChildren<Renderer>(), out Bounds bounds);
+        reference.SetActive(referenceActive);
+        if (!measured) return;
+        foreach (var character in characters)
+        {
+            var model = character.character;
+            if (model == null) continue;
+            bool wasActive = model.activeSelf;
+            model.SetActive(true);
+            animator = model.GetComponentInChildren<Animator>();
+            if (animator != null) { animator.Rebind(); animator.Update(0); }
+            CharacterVisualScale.Fit(model.transform, model.GetComponentsInChildren<Renderer>(), bounds.size.y, bounds.min.y);
+            model.SetActive(wasActive);
+        }
+        previewHeightsMatched = true;
+    }
+
     void OnDestroy()
     {
         if (CurrencyManager.Instance != null) CurrencyManager.Instance.OnCurrencyChanged -= UpdateCurrencyDisplay;
@@ -138,6 +166,7 @@ public class CharacterSelector : MonoBehaviour
 
     void Update()
     {
+        if (initialized && !previewHeightsMatched) MatchPreviewHeights();
         // Inspector changes also refresh the dossier while it owns input.
         if (initialized && lastFreeCharactersForTesting != FreeCharactersForTesting)
         {

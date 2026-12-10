@@ -7,6 +7,12 @@ moving away from the pickup location. The action follows gameplay HUD visibility
 Tap **CARRY** to lift the body, use the existing camera-relative joystick to move,
 and tap **DROP** to put the body down.
 
+Pickup measures distance and reachability at the fallen body's animated hips,
+instead of the navigation root left at the kill location. Ahmed turns toward the
+body and begins lifting from his current position; pickup no longer warps him to
+the animation pack's fixed starting position. The opening hip position is
+preserved and blends into shoulder support as the lift progresses.
+
 Both actors play the matching `Paired_Stealth_CarryBody` clips:
 
 1. `Start_Att` / `Start_Vic`: play at 1.5× speed, shortening the movement lock by
@@ -66,6 +72,16 @@ seconds. Their AI, navigation, FOV and combat colliders remain disabled. Loot,
 minimap updates, waypoint release and kill scoring still run once. Carrying does
 not make the enemy alive or award more kills.
 
+`BodyCollision` is installed automatically when execution starts or death is
+committed. It sweeps collision spheres at the animated torso, head, hands, feet
+and limb joints, correcting the body's root when the animation would cross solid
+scenery. This includes Reverse DDT's displacement inside the skeleton, even
+though Animator root motion is disabled. Overlap correction handles floor and
+wall contacts. The grounded corpse keeps separate kinematic body colliders and
+holds its fallen pose without a dynamic ragdoll drifting away. Triggers and
+living characters do not obstruct this correction. Collision is suspended while
+carried or stored in a hiding spot and resumes after an ordinary drop.
+
 Pause/resume freezes both clips and retains the body. Disabling the player outside
 pause, player death, removing the body or unloading the scene releases the pair and
 restores control. Pause temporarily hands the view to the pause camera; resume
@@ -87,4 +103,14 @@ Use `-executeMethod BodyCarryValidation.RunCamera` for carry-camera movement,
 framing, looping, obstruction, pause, cancellation and gameplay-return checks
 against both Cinemachine gameplay and a direct orbit with a nested playable rig.
 Camera results: `/private/tmp/lt-ahmed-carry-camera-result.txt`.
+Use `-executeMethod BodyCarryValidation.RunCollision` for real Reverse DDT wall
+collision, fast displacement across a thin wall, floor clearance, resting body
+stability, pickup from four sides without player warps, opening hip continuity,
+shoulder support, and collision suspension/restoration on carry/drop. Results:
+`/private/tmp/lt-ahmed-body-collision-result.txt`.
 Device touch feel and detailed hand contact still benefit from an in-scene playtest.
+
+The corpse collision and pickup update passed **556 carry/roster/collision checks**
+and **88 evidence/concealment checks**. The broader takedown suite also exposed a
+grounded-camera failure that reproduces with the new collision component disabled;
+see [BodyCollision-validation.txt](BodyCollision-validation.txt) for logs and source hashes.

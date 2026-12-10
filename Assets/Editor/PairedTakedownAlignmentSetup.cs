@@ -7,19 +7,10 @@ using UnityEngine;
 public static class PairedTakedownAlignmentSetup
 {
     public const string AssetPath = "Assets/Resources/PairedTakedownAlignment.asset";
-    public static readonly string[] Pairs = {
-        "Paired_Knife_Stealth_GrabFlipStab", "Paired_H2H_Stealth_GrabFlipHeadStomp",
-        "Paired_H2H_Stealth_ReverseDDT", "Paired_Knife_Stealth_SpinStab", "Paired_H2H_Stealth_NeckBreak",
-        "Paired_H2H_Stealth_KarateChopKO", "Paired_H2H_Stealth_SleeperChoke", "Paired_Knife_Stealth_ClavicleStabDown"
-    };
+    public static readonly string[] Pairs = TakedownContact.Pairs;
     // Contact intervals exclude anticipation, the airborne part of a throw and
     // the release. They keep the animation's original timing and limb arcs.
-    static readonly Vector2[] Windows = {
-        new Vector2(.70f,.88f), new Vector2(.78f,.84f), new Vector2(.30f,.45f), new Vector2(.50f,.60f),
-        new Vector2(.32f,.55f), new Vector2(.27f,.31f), new Vector2(.25f,.78f), new Vector2(.30f,.55f)
-    };
-
-    public static Vector2 ContactWindow(int pair) => Windows[pair];
+    public static Vector2 ContactWindow(int pair) => TakedownContact.ContactWindow(pair);
 
     public static Vector3 Contact(Animator animator, int pair, bool attacker)
     {
@@ -103,7 +94,8 @@ public static class PairedTakedownAlignmentSetup
                     Vector3 contact = Vector3.zero;
                     for (int sample = 0; sample < 9; sample++)
                     {
-                        animator.Play(hash, 0, Mathf.Lerp(Windows[pair].x, Windows[pair].y, sample / 8f));
+                        Vector2 window = ContactWindow(pair);
+                        animator.Play(hash, 0, Mathf.Lerp(window.x, window.y, sample / 8f));
                         animator.Update(0f);
                         contact += animator.transform.InverseTransformPoint(Contact(animator, pair, attacker));
                     }

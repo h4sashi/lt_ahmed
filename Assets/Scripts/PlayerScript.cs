@@ -81,6 +81,7 @@ public class PlayerScript : MonoBehaviour
     float victimAnimationSpeed;
     float takedownSpeedRatio = 1f;
     Vector3 takedownVisualPosition;
+    TakedownContact takedownContact;
     bool adjustedTakedownVisual;
     NavMeshAgent takedownVictimAgent;
     bool playerAgentPosition, playerAgentRotation, victimAgentPosition, victimAgentRotation;
@@ -821,6 +822,9 @@ public class PlayerScript : MonoBehaviour
                 animator.transform.position += Vector3.up * (openingFootHeight - LowestFootHeight(animator));
                 adjustedTakedownVisual = true;
             }
+            if (takedownContact == null)
+                takedownContact = GetComponent<TakedownContact>() ?? gameObject.AddComponent<TakedownContact>();
+            takedownContact.Begin(animator, victimAnimator, selected);
             // Cache clip durations before pausing can make a state's reported length infinite.
             AnimatorClipInfo[] attackerClips = animator.GetCurrentAnimatorClipInfo(0);
             AnimatorClipInfo[] victimClips = victimAnimator.GetCurrentAnimatorClipInfo(0);
@@ -952,6 +956,7 @@ public class PlayerScript : MonoBehaviour
 
     void RestoreAttackSettings()
     {
+        takedownContact?.End();
         takedownUI?.Dispose();
         takedownUI = null;
         takedownSilhouettes?.Dispose();

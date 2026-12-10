@@ -47,24 +47,10 @@ public class CharacterActivator : MonoBehaviour
         animator.Rebind();
         animator.Update(0f);
         var renderers = visual.GetComponentsInChildren<Renderer>();
-        var capsule = GetComponent<CapsuleCollider>();
-        if (capsule != null && renderers.Length > 0)
-        {
-            Bounds bounds = renderers[0].bounds;
-            foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
-            float height = capsule.height * Mathf.Abs(transform.lossyScale.y);
-            if (bounds.size.y > .001f) visual.transform.localScale *= height / bounds.size.y;
-            // Measure the evaluated skin: imported bounds include animation padding.
-            // The navigation root can deliberately sit below the floor. Its lowered
-            // collider must not become the visual's floor as well. Keep the correction
-            // relative to the root so it follows level height changes and agent warps.
-            var agent = GetComponent<NavMeshAgent>();
-            float groundHeight = agent != null
-                ? transform.position.y - agent.baseOffset * Mathf.Abs(transform.lossyScale.y)
-                : capsule.bounds.min.y;
-            if (TryGetVisibleBounds(renderers, out Bounds visibleBounds))
-                visual.transform.position += Vector3.up * (groundHeight - visibleBounds.min.y);
-        }
+        var agent = GetComponent<NavMeshAgent>();
+        float groundHeight = transform.position.y - (agent != null ? agent.baseOffset * Mathf.Abs(transform.lossyScale.y) : 0f);
+        CharacterVisualScale.FitStanding(visual.transform, animator, renderers,
+            CharacterVisualScale.GameplayHeight, groundHeight);
         Transform hand = animator.GetBoneTransform(HumanBodyBones.RightHand);
         var equipment = new System.Collections.Generic.HashSet<Transform>();
         var weapons = GetComponent<WeaponActivator>();

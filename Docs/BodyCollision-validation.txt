@@ -1,0 +1,43 @@
+Corpse collision and pickup validation — 2026-12-10
+
+Unity 6000.2.6f2, isolated project:
+/private/tmp/lt-ahmed-takedown-validation
+
+PASS: BodyCarryValidation.RunAll — 556 checks.
+  Existing pickup/drop, UI, pause, cancellation and ownership checks.
+  Shoulder attachment while walking/turning for all eleven playable characters.
+  Real Reverse DDT against a thin wall, floor clearance, resting stability,
+  fast displacement starting in wall contact, pickup from four sides with the
+  old kill root outside pickup range, opening hip continuity, and collider
+  suspension/restoration during carry/drop.
+  Log: /private/tmp/lt-ahmed-carry-all-final.log
+
+PASS: EvidenceConcealmentValidation.Run — 88 checks against the final runtime.
+  Includes ordinary death-animation pickup, hiding/removal, cancellation,
+  pause, stored-body lifecycle, capacity, anchor validation, dynamic blocking,
+  actual UI pointer clicks and guard perception.
+  Log: /private/tmp/lt-ahmed-body-collision-concealment-final.log
+
+PASS: Runtime/editor compilation, fixture Python syntax, scoped whitespace check.
+
+Additional broad suite limitation:
+  TakedownValidation.Run stops at:
+  "Solid-floor cinematic stays grounded: Paired_H2H_Stealth_ReverseDDT;
+   scale=1; progress=21/30".
+  Reproduced at the same frame with both BodyCollision.Track calls removed
+  only in the disposable fixture. This cinematic failure occurs with the new
+  collision component disabled as well. Camera source was not changed.
+  Logs:
+    /private/tmp/lt-ahmed-body-collision-takedowns.log
+    /private/tmp/lt-ahmed-body-collision-takedowns-baseline.log
+
+The collision cases use real clips and a generated flat NavMesh. Manual mission
+and device visual playtesting were not performed.
+
+Final runtime SHA-256 (fixture copies matched):
+Assets/Scripts/BodyCarry.cs
+  f9418066e2ba56dd145d6c4935749fd389887c944cf721a5fc1867c1abe638e2
+Assets/Scripts/BodyCollision.cs
+  7b94745a9126e576c835a05ac0d58cae892d9132740d65c4def1c999fdf67ee9
+Assets/Scripts/NPCcontroller.cs
+  ce8108d613cbc9307ff50d01a1cff0ce9ea68b4866884d3219a8b7f71ff21403
