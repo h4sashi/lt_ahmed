@@ -13,6 +13,8 @@ public sealed class BodyHidingSpot : MonoBehaviour
     public static readonly HashSet<BodyHidingSpot> ActiveSpots = new HashSet<BodyHidingSpot>();
     NPCController storedBody;
     BodyCarry reservation;
+    GameObject bodyHideAura;
+    PlayerScript player;
     public NPCController StoredBody => Contains(storedBody) ? storedBody : null;
     public Vector3 RemovalPosition => removalAnchor != null ? removalAnchor.position : transform.position;
     public Vector3 InteractionPosition => RemovalPosition;
@@ -83,11 +85,45 @@ public sealed class BodyHidingSpot : MonoBehaviour
         storedBody = null;
     }
 
-    void OnEnable() => ActiveSpots.Add(this);
-    void LateUpdate() => ValidateContents();
+    void Awake()
+    {
+        Transform aura = transform.Find("BodyHideAura");
+        if (aura != null) bodyHideAura = aura.gameObject;
+        SetAuraVisible(false);
+    }
+
+    void SetAuraVisible(bool visible)
+    {
+        if (bodyHideAura != null && bodyHideAura.activeSelf != visible)
+            bodyHideAura.SetActive(visible);
+    }
+
+    void UpdateAura()
+    {
+        if (bodyHideAura == null) return;
+        if (player == null || !player.gameObject.activeInHierarchy)
+            player = FindFirstObjectByType<PlayerScript>();
+        SetAuraVisible(player != null && player.gameObject.activeInHierarchy && player.IsCarryingBody &&
+            player.Carry.CarriedBody != null && player.Carry.CarriedBody.isDead &&
+            player.Carry.CarriedBody.gameObject.activeInHierarchy);
+    }
+
+    void OnEnable()
+    {
+        ActiveSpots.Add(this);
+        UpdateAura();
+    }
+
+    void LateUpdate()
+    {
+        ValidateContents();
+        UpdateAura();
+    }
+
     void OnDisable()
     {
         ActiveSpots.Remove(this);
+        SetAuraVisible(false);
         reservation = null;
         ReleaseStoredBody(true);
     }
