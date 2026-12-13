@@ -1,0 +1,92 @@
+Cold State login UI - Unity 6000.2.6f2 validation
+
+45 authentication/UI checks and 26 native scene-reference checks passed.
+The login title is COLD STATE. The minimalist centered layout is retained.
+Shared artwork: Character Select atlas gold action plate and title underline; main-menu button_row.png secondary button.
+Shared typography: character-select BarlowCondensed Regular/Bold and main-menu BarlowCondensed ExtraBold.
+Charcoal panels, warm white text, gold carets/focus rules and matching hover colors unify the screens.
+
+PlayFab responses were supplied by an in-memory transport. No live account, email delivery or browser sign-in was exercised.
+Google cancellation used a simulated waiting state. XP refresh was stubbed in the fixture.
+Landing, email, registration and reset layouts were rendered at 1280x720; the landing screen was also rendered at 1024x768 and 2340x1080.
+The installed scene UI objects were imported separately from the 3D world.
+LoginScreen-preview.png shows the UI against the validation background.
+
+Reproduce:
+python3 Tools/prepare_login_validation.py
+Unity -batchmode -projectPath /private/tmp/lt-ahmed-login-validation -executeMethod LoginScreenValidation.Run -logFile /private/tmp/lt-ahmed-login-unity.log
+python3 Tools/install_login_ui.py
+Unity -batchmode -quit -projectPath /private/tmp/lt-ahmed-login-validation -executeMethod LoginScreenValidation.CheckSceneWiring -logFile /private/tmp/lt-ahmed-login-scene-unity.log
+
+PASS: Opening login does not auto-authenticate or hide choices
+PASS: Opening screen presents only login choices with email fields behind one action
+PASS: Email validation accepts addresses and rejects malformed input
+PASS: All seven form inputs are authored and passwords start masked
+PASS: Button is wired: Back
+PASS: Button is wired: Google Sign In Button
+PASS: Button is wired: Email Option Button
+PASS: Button is wired: Guest Button
+PASS: Button is wired: Register Option Button
+PASS: Button is wired: Forgot Password
+PASS: Button is wired: Sign In Button
+PASS: Button is wired: Create Account Link
+PASS: Button is wired: Create Account Button
+PASS: Button is wired: Reset Password Button
+PASS: Button is wired: Password Visibility
+PASS: Button is wired: Cancel Google
+PASS: Browser sign-in exposes a cancel action outside the locked form
+PASS: Cancel restores login choices without opening a browser or sending a request
+PASS: The email choice opens the email form through its actual button event
+PASS: Empty sign-in is rejected locally
+PASS: Password visibility can be toggled
+PASS: Repeated taps and alternate login choices cannot queue parallel requests
+PASS: Email is trimmed and password whitespace is preserved in the actual SDK request
+PASS: Invalid credentials restore the form with an actionable error
+PASS: Password recovery carries over the entered email
+PASS: Reset uses the configured PlayFab title and account email
+PASS: Reset completion restores controls and confirms email instructions
+PASS: Switching forms clears password fields
+PASS: Registration blocks mismatched passwords
+PASS: Registration sends a display name, email and chosen password
+PASS: Duplicate email errors permit retry or password recovery
+PASS: Email login restores the server display name and tag
+PASS: Successful sign-in clears passwords before scene navigation
+PASS: The form stays locked until Game_Menu finishes loading
+PASS: Successful email sign-in opens Game_Menu
+PASS: New account initializes its profile without sending a second login
+PASS: Successful registration opens Game_Menu
+PASS: First guest request creates and persists a random installation ID
+PASS: Guest connection failure restores retry controls
+PASS: Guest retry reuses the persisted ID
+PASS: Guest success initializes a usable profile and tag
+PASS: Successful guest sign-in opens Game_Menu
+PASS: Saved guest account still presents explicit login choices on return
+PASS: Returning guest uses the same PlayFab account identifier
+PASS: Returning guest restores the saved server tag
+
+PASS: Installed scene prefab imports with every input and its controller
+PASS: Scene field resolves: m_Script
+PASS: Scene field resolves: providerContainer
+PASS: Scene field resolves: accessPanel
+PASS: Scene field resolves: backButton
+PASS: Scene field resolves: cancelGoogleButton
+PASS: Scene field resolves: loginContainer
+PASS: Scene field resolves: registerContainer
+PASS: Scene field resolves: forgotPasswordPanel
+PASS: Scene field resolves: emailInputField
+PASS: Scene field resolves: passwordInputField
+PASS: Scene field resolves: registerUsernameInputField
+PASS: Scene field resolves: registerEmailInputField
+PASS: Scene field resolves: registerPasswordInputField
+PASS: Scene field resolves: confirmPasswordInputField
+PASS: Scene field resolves: forgotEmailInputField
+PASS: Scene field resolves: statusText
+PASS: Scene field resolves: titleText
+PASS: Scene field resolves: subtitleText
+PASS: Scene field resolves: loadingBar
+PASS: Scene field resolves: formGroup
+PASS: Scene field resolves: passwordVisibilityText
+PASS: Scene field resolves: passwordVisibilityButton
+PASS: Integrated Google button routes through the login controller
+PASS: Legacy image button is hidden while the Google service remains available
+PASS: Installed scene retains its PlayFab manager and event system

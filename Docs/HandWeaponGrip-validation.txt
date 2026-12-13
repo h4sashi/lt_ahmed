@@ -1,0 +1,168 @@
+Hand weapon grip validation | Unity 6000.2.6f2 | 2026-12-11
+Isolated native Unity scene and animation sampling; no production scenes or player preferences written.
+11 playable characters x 9 weapons x 3 knife takedowns x 25 sampled frames = 7,425 final-pose checks.
+Includes TakedownContact IK, eleven consecutive model changes, weapon identity, selection visibility and scale.
+Close-up geometry renders inspected for all nine weapons on Ahmed and the dagger on replacement rigs.
+Capture geometry uses blue for the character and orange for the weapon.
+Full live mission/device playthrough not run.
+
+PASS: All nine selectable weapons have mesh-specific handle calibration
+PASS: All eleven playable characters are covered
+PASS: ahmed: all complete weapon objects follow the active right hand
+PASS: ahmed: switching characters preserves equipped and unequipped visibility
+PASS: Weapon object survives character switch: ahmed/0
+PASS: Weapon object survives character switch: ahmed/1
+PASS: Weapon object survives character switch: ahmed/2
+PASS: Weapon object survives character switch: ahmed/3
+PASS: Weapon object survives character switch: ahmed/4
+PASS: Weapon object survives character switch: ahmed/5
+PASS: Weapon object survives character switch: ahmed/6
+PASS: Weapon object survives character switch: ahmed/7
+PASS: Weapon object survives character switch: ahmed/8
+PASS: ahmed: all nine grips stay in the palm through Paired_Knife_Stealth_GrabFlipStab including contact IK
+PASS: ahmed: all nine grips stay in the palm through Paired_Knife_Stealth_SpinStab including contact IK
+PASS: ahmed: all nine grips stay in the palm through Paired_Knife_Stealth_ClavicleStabDown including contact IK
+PASS: dial: all complete weapon objects follow the active right hand
+PASS: dial: switching characters preserves equipped and unequipped visibility
+PASS: Weapon object survives character switch: dial/0
+PASS: Weapon object survives character switch: dial/1
+PASS: Weapon object survives character switch: dial/2
+PASS: Weapon object survives character switch: dial/3
+PASS: Weapon object survives character switch: dial/4
+PASS: Weapon object survives character switch: dial/5
+PASS: Weapon object survives character switch: dial/6
+PASS: Weapon object survives character switch: dial/7
+PASS: Weapon object survives character switch: dial/8
+PASS: dial: all nine grips stay in the palm through Paired_Knife_Stealth_GrabFlipStab including contact IK
+PASS: dial: all nine grips stay in the palm through Paired_Knife_Stealth_SpinStab including contact IK
+PASS: dial: all nine grips stay in the palm through Paired_Knife_Stealth_ClavicleStabDown including contact IK
+PASS: lowtide: all complete weapon objects follow the active right hand
+PASS: lowtide: switching characters preserves equipped and unequipped visibility
+PASS: Weapon object survives character switch: lowtide/0
+PASS: Weapon object survives character switch: lowtide/1
+PASS: Weapon object survives character switch: lowtide/2
+PASS: Weapon object survives character switch: lowtide/3
+PASS: Weapon object survives character switch: lowtide/4
+PASS: Weapon object survives character switch: lowtide/5
+PASS: Weapon object survives character switch: lowtide/6
+PASS: Weapon object survives character switch: lowtide/7
+PASS: Weapon object survives character switch: lowtide/8
+PASS: lowtide: all nine grips stay in the palm through Paired_Knife_Stealth_GrabFlipStab including contact IK
+PASS: lowtide: all nine grips stay in the palm through Paired_Knife_Stealth_SpinStab including contact IK
+PASS: lowtide: all nine grips stay in the palm through Paired_Knife_Stealth_ClavicleStabDown including contact IK
+PASS: rook: all complete weapon objects follow the active right hand
+PASS: rook: switching characters preserves equipped and unequipped visibility
+PASS: Weapon object survives character switch: rook/0
+PASS: Weapon object survives character switch: rook/1
+PASS: Weapon object survives character switch: rook/2
+PASS: Weapon object survives character switch: rook/3
+PASS: Weapon object survives character switch: rook/4
+PASS: Weapon object survives character switch: rook/5
+PASS: Weapon object survives character switch: rook/6
+PASS: Weapon object survives character switch: rook/7
+PASS: Weapon object survives character switch: rook/8
+PASS: rook: all nine grips stay in the palm through Paired_Knife_Stealth_GrabFlipStab including contact IK
+PASS: rook: all nine grips stay in the palm through Paired_Knife_Stealth_SpinStab including contact IK
+PASS: rook: all nine grips stay in the palm through Paired_Knife_Stealth_ClavicleStabDown including contact IK
+PASS: switch: all complete weapon objects follow the active right hand
+PASS: switch: switching characters preserves equipped and unequipped visibility
+PASS: Weapon object survives character switch: switch/0
+PASS: Weapon object survives character switch: switch/1
+PASS: Weapon object survives character switch: switch/2
+PASS: Weapon object survives character switch: switch/3
+PASS: Weapon object survives character switch: switch/4
+PASS: Weapon object survives character switch: switch/5
+PASS: Weapon object survives character switch: switch/6
+PASS: Weapon object survives character switch: switch/7
+PASS: Weapon object survives character switch: switch/8
+PASS: switch: all nine grips stay in the palm through Paired_Knife_Stealth_GrabFlipStab including contact IK
+PASS: switch: all nine grips stay in the palm through Paired_Knife_Stealth_SpinStab including contact IK
+PASS: switch: all nine grips stay in the palm through Paired_Knife_Stealth_ClavicleStabDown including contact IK
+PASS: yaaz: all complete weapon objects follow the active right hand
+PASS: yaaz: switching characters preserves equipped and unequipped visibility
+PASS: Weapon object survives character switch: yaaz/0
+PASS: Weapon object survives character switch: yaaz/1
+PASS: Weapon object survives character switch: yaaz/2
+PASS: Weapon object survives character switch: yaaz/3
+PASS: Weapon object survives character switch: yaaz/4
+PASS: Weapon object survives character switch: yaaz/5
+PASS: Weapon object survives character switch: yaaz/6
+PASS: Weapon object survives character switch: yaaz/7
+PASS: Weapon object survives character switch: yaaz/8
+PASS: yaaz: all nine grips stay in the palm through Paired_Knife_Stealth_GrabFlipStab including contact IK
+PASS: yaaz: all nine grips stay in the palm through Paired_Knife_Stealth_SpinStab including contact IK
+PASS: yaaz: all nine grips stay in the palm through Paired_Knife_Stealth_ClavicleStabDown including contact IK
+PASS: kenji: all complete weapon objects follow the active right hand
+PASS: kenji: switching characters preserves equipped and unequipped visibility
+PASS: Weapon object survives character switch: kenji/0
+PASS: Weapon object survives character switch: kenji/1
+PASS: Weapon object survives character switch: kenji/2
+PASS: Weapon object survives character switch: kenji/3
+PASS: Weapon object survives character switch: kenji/4
+PASS: Weapon object survives character switch: kenji/5
+PASS: Weapon object survives character switch: kenji/6
+PASS: Weapon object survives character switch: kenji/7
+PASS: Weapon object survives character switch: kenji/8
+PASS: kenji: all nine grips stay in the palm through Paired_Knife_Stealth_GrabFlipStab including contact IK
+PASS: kenji: all nine grips stay in the palm through Paired_Knife_Stealth_SpinStab including contact IK
+PASS: kenji: all nine grips stay in the palm through Paired_Knife_Stealth_ClavicleStabDown including contact IK
+PASS: papyrus: all complete weapon objects follow the active right hand
+PASS: papyrus: switching characters preserves equipped and unequipped visibility
+PASS: Weapon object survives character switch: papyrus/0
+PASS: Weapon object survives character switch: papyrus/1
+PASS: Weapon object survives character switch: papyrus/2
+PASS: Weapon object survives character switch: papyrus/3
+PASS: Weapon object survives character switch: papyrus/4
+PASS: Weapon object survives character switch: papyrus/5
+PASS: Weapon object survives character switch: papyrus/6
+PASS: Weapon object survives character switch: papyrus/7
+PASS: Weapon object survives character switch: papyrus/8
+PASS: papyrus: all nine grips stay in the palm through Paired_Knife_Stealth_GrabFlipStab including contact IK
+PASS: papyrus: all nine grips stay in the palm through Paired_Knife_Stealth_SpinStab including contact IK
+PASS: papyrus: all nine grips stay in the palm through Paired_Knife_Stealth_ClavicleStabDown including contact IK
+PASS: octane: all complete weapon objects follow the active right hand
+PASS: octane: switching characters preserves equipped and unequipped visibility
+PASS: Weapon object survives character switch: octane/0
+PASS: Weapon object survives character switch: octane/1
+PASS: Weapon object survives character switch: octane/2
+PASS: Weapon object survives character switch: octane/3
+PASS: Weapon object survives character switch: octane/4
+PASS: Weapon object survives character switch: octane/5
+PASS: Weapon object survives character switch: octane/6
+PASS: Weapon object survives character switch: octane/7
+PASS: Weapon object survives character switch: octane/8
+PASS: octane: all nine grips stay in the palm through Paired_Knife_Stealth_GrabFlipStab including contact IK
+PASS: octane: all nine grips stay in the palm through Paired_Knife_Stealth_SpinStab including contact IK
+PASS: octane: all nine grips stay in the palm through Paired_Knife_Stealth_ClavicleStabDown including contact IK
+PASS: taji: all complete weapon objects follow the active right hand
+PASS: taji: switching characters preserves equipped and unequipped visibility
+PASS: Weapon object survives character switch: taji/0
+PASS: Weapon object survives character switch: taji/1
+PASS: Weapon object survives character switch: taji/2
+PASS: Weapon object survives character switch: taji/3
+PASS: Weapon object survives character switch: taji/4
+PASS: Weapon object survives character switch: taji/5
+PASS: Weapon object survives character switch: taji/6
+PASS: Weapon object survives character switch: taji/7
+PASS: Weapon object survives character switch: taji/8
+PASS: taji: all nine grips stay in the palm through Paired_Knife_Stealth_GrabFlipStab including contact IK
+PASS: taji: all nine grips stay in the palm through Paired_Knife_Stealth_SpinStab including contact IK
+PASS: taji: all nine grips stay in the palm through Paired_Knife_Stealth_ClavicleStabDown including contact IK
+PASS: kairo: all complete weapon objects follow the active right hand
+PASS: kairo: switching characters preserves equipped and unequipped visibility
+PASS: Weapon object survives character switch: kairo/0
+PASS: Weapon object survives character switch: kairo/1
+PASS: Weapon object survives character switch: kairo/2
+PASS: Weapon object survives character switch: kairo/3
+PASS: Weapon object survives character switch: kairo/4
+PASS: Weapon object survives character switch: kairo/5
+PASS: Weapon object survives character switch: kairo/6
+PASS: Weapon object survives character switch: kairo/7
+PASS: Weapon object survives character switch: kairo/8
+PASS: kairo: all nine grips stay in the palm through Paired_Knife_Stealth_GrabFlipStab including contact IK
+PASS: kairo: all nine grips stay in the palm through Paired_Knife_Stealth_SpinStab including contact IK
+PASS: kairo: all nine grips stay in the palm through Paired_Knife_Stealth_ClavicleStabDown including contact IK
+PASS: Weapon size stays stable through eleven consecutive character changes
+PASS: No weapon is destroyed with a retired character model
+PASS: 7425 animated grip samples; worst handle error 0.000002m, rotation error 0.0000 degrees, relative scale drift 0.000007
+PASS: hand weapon alignment

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PROJECT = Path('/private/tmp/lt-ahmed-spring-validation')
 runpy.run_path(str(ROOT / 'Tools/prepare_spring_bone_validation.py'), run_name='__main__')
 for relative in (
-    'Assets/Scripts/CharacterActivator.cs', 'Assets/Scripts/PlayerFootPlacement.cs',
+    'Assets/Scripts/CharacterActivator.cs', 'Assets/Scripts/HandWeaponGrip.cs', 'Assets/Scripts/HandWeaponGripCatalog.cs', 'Assets/Scripts/PlayerFootPlacement.cs',
     'Assets/Scripts/PlayableCharacterCatalog.cs', 'Assets/Resources/PlayableCharacters.asset',
     'Assets/Scenes/PAPER TRAIL PROTOCOL 1.unity', 'Assets/Scripts/PlayerScript.cs.meta',
     'ProjectSettings/TagManager.asset',

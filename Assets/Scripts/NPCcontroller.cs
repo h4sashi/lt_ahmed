@@ -608,7 +608,12 @@ public class NPCController : MonoBehaviour, IHear
 
     void SetNextWaypointIndex()
     {
-        currentWaypointIndex = Random.Range(0, waypoints.Length);
+        // Re-selecting the point we just reached restarts its idle timer and can
+        // leave a guard standing still through several consecutive patrol stops.
+        if (currentWaypoint != null && waypoints.Length > 1)
+            currentWaypointIndex = (currentWaypointIndex + Random.Range(1, waypoints.Length)) % waypoints.Length;
+        else
+            currentWaypointIndex = Random.Range(0, waypoints.Length);
     }
 
     public void PatrolToDestination()

@@ -36,7 +36,8 @@ public class CharacterActivator : MonoBehaviour
         Animator animator = visual.GetComponentInChildren<Animator>();
         if (animator == null || !animator.isHuman)
         {
-            Destroy(visual);
+            if (Application.isPlaying) Destroy(visual);
+            else DestroyImmediate(visual);
             Debug.LogError("Selected character needs a valid humanoid Animator: " + entry.displayName, this);
             return;
         }
@@ -53,13 +54,30 @@ public class CharacterActivator : MonoBehaviour
             CharacterVisualScale.GameplayHeight, groundHeight);
         Transform hand = animator.GetBoneTransform(HumanBodyBones.RightHand);
         var equipment = new System.Collections.Generic.HashSet<Transform>();
+        var gripCatalog = Resources.Load<HandWeaponGripCatalog>(HandWeaponGripCatalog.ResourcePath);
         var weapons = GetComponent<WeaponActivator>();
         if (weapons != null && weapons.weapons != null)
             foreach (var weapon in weapons.weapons) if (weapon.weapon != null) equipment.Add(weapon.weapon.transform);
+        if (characters != null)
+            foreach (var character in characters)
+                if (character.extraItems != null)
+                    foreach (var item in character.extraItems)
+                        if (item != null && HandWeaponGrip.TryFind(item.transform, gripCatalog, out _, out _))
+                            equipment.Add(item.transform);
         foreach (Transform part in GetComponentsInChildren<Transform>(true))
             if (!part.IsChildOf(visual.transform) && part.name.IndexOf("kunai", System.StringComparison.OrdinalIgnoreCase) >= 0) equipment.Add(part);
+        // Imported weapons can repeat their name on the container and mesh.
+        // Move the complete item once so selection still controls every part.
+        equipment.RemoveWhere(item => {
+            for (Transform parent = item.parent; parent != null; parent = parent.parent)
+                if (equipment.Contains(parent)) return true;
+            return false;
+        });
+        var equipmentVisibility = new System.Collections.Generic.Dictionary<Transform, bool>();
         if (hand != null) foreach (Transform item in equipment)
         {
+            equipmentVisibility[item] = item.gameObject.activeSelf;
+            if (HandWeaponGrip.Attach(item, animator, gripCatalog)) continue;
             Vector3 originalScale = item.lossyScale;
             Vector3 gripScale = item.parent != null ? item.parent.lossyScale : Vector3.one;
             Vector3 position = Vector3.Scale(item.localPosition, new Vector3(gripScale.x / hand.lossyScale.x, gripScale.y / hand.lossyScale.y, gripScale.z / hand.lossyScale.z));
@@ -70,6 +88,8 @@ public class CharacterActivator : MonoBehaviour
             item.localScale = new Vector3(originalScale.x / hand.lossyScale.x, originalScale.y / hand.lossyScale.y, originalScale.z / hand.lossyScale.z);
         }
         if (characters != null) DisableAllCharacters();
+        foreach (var item in equipmentVisibility)
+            if (item.Key != null) item.Key.gameObject.SetActive(item.Value);
         Transform legacyRoot = transform.Find("Root"), legacyMesh = transform.Find("Mesh");
         foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
         {
@@ -82,7 +102,11 @@ public class CharacterActivator : MonoBehaviour
         foreach (Transform part in visual.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = gameObject.layer;
         foreach (Renderer renderer in visual.GetComponentsInChildren<Renderer>(true)) renderer.renderingLayerMask = 257;
         if (player != null) player.SetCharacterAnimator(animator);
-        if (ActiveModel != null) Destroy(ActiveModel);
+        if (ActiveModel != null)
+        {
+            if (Application.isPlaying) Destroy(ActiveModel);
+            else DestroyImmediate(ActiveModel);
+        }
         ActiveModel = visual;
         animator.gameObject.AddComponent<PlayerFootPlacement>().Initialize(animator, GetComponent<NavMeshAgent>(), player);
     }

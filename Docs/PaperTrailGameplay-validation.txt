@@ -1,0 +1,61 @@
+PAPER TRAIL PROTOCOL 1 - patrol and extraction regression
+Unity 6000.2.6f2 | 2026-12-10
+Native scene Play Mode validation in /private/tmp/lt-ahmed-mission-design.
+Separate validation profile; production scene and player progress were not written.
+Guard movement observed for 45 game seconds.
+Manual visual playthrough and device testing were not run.
+
+PASS: Saved Paper Trail mission initializes
+PASS: No extraction trail before all operators are eliminated; legacy trigger stays disabled
+PASS: Saved mission retains all eight assigned guards
+PASS: Insurgent (20) selects another waypoint after every idle stop
+PASS: Insurgent (19) selects another waypoint after every idle stop
+PASS: Insurgent (18) selects another waypoint after every idle stop
+PASS: Insurgent (17) selects another waypoint after every idle stop
+PASS: Insurgent (22) selects another waypoint after every idle stop
+PASS: Insurgent (23) selects another waypoint after every idle stop
+PASS: Insurgent (24) selects another waypoint after every idle stop
+PASS: Insurgent (26) selects another waypoint after every idle stop
+PASS: Insurgent (20) has an assigned route and starts on navigation
+PASS: Insurgent (19) has an assigned route and starts on navigation
+PASS: Insurgent (18) has an assigned route and starts on navigation
+PASS: Insurgent (17) has an assigned route and starts on navigation
+PASS: Insurgent (22) has an assigned route and starts on navigation
+PASS: Insurgent (23) has an assigned route and starts on navigation
+PASS: Insurgent (24) has an assigned route and starts on navigation
+PASS: Insurgent (26) has an assigned route and starts on navigation
+PATROL: Insurgent (20) travel=59.97704 state=Patrol stopped=False path=True remaining=14.03297 position=(-6.87, 0.28, -88.31) destination=(2.53, 0.28, -78.43)
+PATROL: Insurgent (19) travel=85.60597 state=Patrol stopped=True path=False remaining=0 position=(11.97, 0.28, -89.53) destination=(11.97, 0.28, -89.53)
+PATROL: Insurgent (18) travel=76.51603 state=Patrol stopped=False path=True remaining=9.738476 position=(19.35, 0.28, -82.46) destination=(18.42, 0.28, -90.48)
+PATROL: Insurgent (17) travel=60.97425 state=Patrol stopped=True path=False remaining=0 position=(36.71, 0.37, -93.73) destination=(36.71, 0.37, -93.73)
+PATROL: Insurgent (22) travel=123.2779 state=Patrol stopped=False path=True remaining=2.342067 position=(64.87, 0.37, -89.87) destination=(65.90, 0.37, -91.98)
+PATROL: Insurgent (23) travel=117.4654 state=Patrol stopped=False path=True remaining=14.3639 position=(52.09, 0.37, -118.38) destination=(53.41, 0.28, -132.58)
+PATROL: Insurgent (24) travel=76.05888 state=Patrol stopped=True path=False remaining=0 position=(66.70, 0.37, -122.65) destination=(66.70, 0.37, -122.65)
+PATROL: Insurgent (26) travel=93.94023 state=Patrol stopped=False path=True remaining=Infinity position=(75.42, 0.28, -144.16) destination=(72.87, 0.28, -133.54)
+PASS: Insurgent (20) actively patrols: travelled 59.98m
+PASS: Insurgent (19) actively patrols: travelled 85.61m
+PASS: Insurgent (18) actively patrols: travelled 76.52m
+PASS: Insurgent (17) actively patrols: travelled 60.97m
+PASS: Insurgent (22) actively patrols: travelled 123.28m
+PASS: Insurgent (23) actively patrols: travelled 117.47m
+PASS: Insurgent (24) actively patrols: travelled 76.06m
+PASS: Insurgent (26) actively patrols: travelled 93.94m
+PASS: Extraction remains locked with operators alive
+PASS: Extraction remains locked with operators alive
+PASS: Extraction remains locked with operators alive
+PASS: Extraction remains locked with operators alive
+PASS: Extraction remains locked with operators alive
+PASS: Extraction remains locked with operators alive
+PASS: Extraction remains locked with operators alive
+PASS: Last confirmed operator death unlocks extraction without ending the mission
+PASS: Extraction gate displays a route with the legacy trigger disabled
+PASS: Player can reach (-6.49, -0.01, -88.00)
+PASS: Route updates when the joystick-controlled player changes position
+PASS: Trail begins at the player above the floor
+PASS: Trail ends at the walkable point beneath the extraction arrow
+PASS: Disabling extraction clears its route
+PASS: Re-enabling extraction reuses its route renderer
+PASS: Player can reach (73.60, 2.00, -179.68)
+PASS: Reaching the arrow completes and saves the mission
+PASS: Successful extraction clears the trail
+PASS: 45 native gameplay checks

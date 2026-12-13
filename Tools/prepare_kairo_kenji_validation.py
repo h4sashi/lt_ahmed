@@ -39,7 +39,7 @@ pending = [ROOT / path for path in (
     'Assets/Scripts/PairedTakedownAlignment.cs', 'Assets/Scripts/PairedTakedown.cs',
     'Assets/Scripts/EnemyModelCatalog.cs')]
 pending.extend(ROOT / path for path in (
-    'Assets/Scripts/CharacterActivator.cs', 'Assets/Scripts/PlayerFootPlacement.cs',
+    'Assets/Scripts/CharacterActivator.cs', 'Assets/Scripts/HandWeaponGrip.cs', 'Assets/Scripts/HandWeaponGripCatalog.cs', 'Assets/Scripts/PlayerFootPlacement.cs',
     'Assets/Scripts/PlayableCharacterCatalog.cs'))
 seen = set()
 while pending:

@@ -13,6 +13,13 @@ public class PlayFabManager : MonoBehaviour
     public static PlayFabManager Instance;
 
     private const string DefaultPassword = "DefaultPass123!";
+    public const string GuestIdPreferenceKey = "GuestCustomId";
+
+    public bool IsAuthenticating { get; private set; }
+    public bool IsGuest { get; private set; }
+    public event Action<bool> OnAuthenticationStateChanged;
+    public event Action<string> OnAuthenticationFailed;
+    public event Action OnLoginSucceeded;
 
     public string ProfilePictureUrl { get; private set; }
     public event Action<string> OnProfilePictureUpdated;
@@ -59,8 +66,148 @@ public class PlayFabManager : MonoBehaviour
     private void OnDisable() {
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    public void LoginWithEmail(string email, string password)
+    {
+        Authenticate(() => PlayFabClientAPI.LoginWithEmailAddress(new LoginWithEmailAddressRequest
+        {
+            Email = email.Trim(),
+            Password = password, // Passwords must never be trimmed or saved locally.
+            InfoRequestParameters = LoginInfo()
+        }, result => CompleteLogin(result, false), AuthenticationFailed));
+    }
+
+    public void LoginAsGuest()
+    {
+        if (IsAuthenticating) return;
+        // A random installation ID avoids sharing an account on devices with identical hardware IDs.
+        string customId = PlayerPrefs.GetString(GuestIdPreferenceKey, "");
+        if (string.IsNullOrEmpty(customId))
+        {
+            customId = Guid.NewGuid().ToString("N");
+            PlayerPrefs.SetString(GuestIdPreferenceKey, customId);
+            PlayerPrefs.Save(); // Keep the ID even when the first request fails or the app closes.
+        }
+        Authenticate(() => PlayFabClientAPI.LoginWithCustomID(new LoginWithCustomIDRequest
+        {
+            CustomId = customId,
+            CreateAccount = true,
+            InfoRequestParameters = LoginInfo()
+        }, result => CompleteLogin(result, true), AuthenticationFailed));
+    }
+
+    public void RegisterUser(string displayName, string email, string password)
+    {
+        Authenticate(() => PlayFabClientAPI.RegisterPlayFabUser(new RegisterPlayFabUserRequest
+        {
+            DisplayName = displayName.Trim(),
+            Email = email.Trim(),
+            Password = password,
+            RequireBothUsernameAndEmail = false
+        }, result =>
+        {
+            // Registration already establishes the session; a second login is unnecessary.
+            IsGuest = false;
+            SetProfilePicture(null);
+            Username = displayName.Trim();
+            UserTag = GenerateUserTag(Username);
+            SaveUserTagToPlayerData(UserTag);
+            OnDisplayNameUpdated?.Invoke(Username);
+            OnPlayfabLoggedIn(result.PlayFabId);
+        }, AuthenticationFailed));
+    }
+
+    public void ResetPassword(string email, Action onSuccess = null)
+    {
+        Authenticate(() => PlayFabClientAPI.SendAccountRecoveryEmail(new SendAccountRecoveryEmailRequest
+        {
+            Email = email.Trim(),
+            TitleId = PlayFabSettings.TitleId
+        }, result =>
+        {
+            SetAuthenticating(false);
+            onSuccess?.Invoke();
+        }, AuthenticationFailed));
+    }
+
+    private static GetPlayerCombinedInfoRequestParams LoginInfo() => new GetPlayerCombinedInfoRequestParams
+    {
+        GetUserAccountInfo = true,
+        GetUserData = true,
+        UserDataKeys = new List<string> { "UserTag" }
+    };
+
+    private void CompleteLogin(LoginResult result, bool guest)
+    {
+        IsGuest = guest;
+        SetProfilePicture(null);
+        var account = result.InfoResultPayload?.AccountInfo;
+        Username = account?.TitleInfo?.DisplayName;
+        if (string.IsNullOrWhiteSpace(Username))
+            Username = guest ? "Guest" : (string.IsNullOrWhiteSpace(account?.Username) ? "Player" : account.Username);
+        var data = result.InfoResultPayload?.UserData;
+        UserTag = data != null && data.TryGetValue("UserTag", out var tag) ? tag.Value : null;
+        if (string.IsNullOrEmpty(UserTag))
+        {
+            UserTag = GenerateUserTag(Username);
+            SaveUserTagToPlayerData(UserTag);
+        }
+        OnDisplayNameUpdated?.Invoke(Username);
+        OnPlayfabLoggedIn(result.PlayFabId);
+    }
+
+    private void Authenticate(Action request)
+    {
+        if (IsAuthenticating) return;
+        SetAuthenticating(true);
+        try { request(); }
+        catch (Exception exception)
+        {
+            Debug.LogWarning($"[PlayFab] Authentication could not start ({exception.GetType().Name}).");
+            SetAuthenticating(false);
+            OnAuthenticationFailed?.Invoke("Unable to connect. Please check your connection and try again.");
+        }
+    }
+
+    private void SetAuthenticating(bool value)
+    {
+        IsAuthenticating = value;
+        OnAuthenticationStateChanged?.Invoke(value);
+    }
+
+    private void AuthenticationFailed(PlayFabError error)
+    {
+        // Do not put credentials, addresses or backend error details into the UI/log.
+        Debug.LogWarning($"[PlayFab] Authentication failed: {error.Error}");
+        SetAuthenticating(false);
+        string message;
+        switch (error.Error)
+        {
+            case PlayFabErrorCode.InvalidEmailOrPassword:
+            case PlayFabErrorCode.AccountNotFound:
+                message = "Email or password is incorrect. Try again or create an account."; break;
+            case PlayFabErrorCode.EmailAddressNotAvailable:
+                message = "This email is already registered. Sign in or reset your password."; break;
+            case PlayFabErrorCode.InvalidEmailAddress:
+                message = "Please enter a valid email address."; break;
+            case PlayFabErrorCode.InvalidPassword:
+                message = "Please use a password between 6 and 100 characters."; break;
+            case PlayFabErrorCode.NameNotAvailable:
+                message = "That display name is unavailable. Please choose another."; break;
+            case PlayFabErrorCode.APIClientRequestRateLimitExceeded:
+                message = "Too many attempts. Please wait a moment and try again."; break;
+            default:
+                message = "Sign-in service unavailable. Check your connection and try again."; break;
+        }
+        OnAuthenticationFailed?.Invoke(message);
+    }
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        if (scene.name == "Game_Menu" && IsAuthenticating) SetAuthenticating(false);
         // Check if the scene is the one you want to load
         if (scene.name == "ZDOMAINMENU")
         {
@@ -76,6 +223,8 @@ public class PlayFabManager : MonoBehaviour
     /// </summary>
     public void LoginWithGooglePlayfab(string email, string fullName)
     {
+        if (IsAuthenticating) return;
+        SetAuthenticating(true);
         // Derive a simple "surname" to use as display name
         var parts = fullName.Split(' ');
         var surname = parts.Length > 1 ? parts[^1] : fullName;
@@ -113,6 +262,7 @@ public class PlayFabManager : MonoBehaviour
      }
 
      Username = surname;
+     IsGuest = false;
      OnDisplayNameUpdated?.Invoke(Username);
      OnPlayfabLoggedIn(loginResult.PlayFabId);
 
@@ -122,9 +272,7 @@ public class PlayFabManager : MonoBehaviour
       {
           if (loginError.Error == PlayFabErrorCode.InvalidEmailOrPassword)
           {
-              Debug.LogWarning($"[PlayFab] Email exists but wrong password. Attempting silent login with existing email…");
-              // Try login again or show a proper message.
-              // In your case, you're using a default password, so you might skip registration entirely.
+              AuthenticationFailed(loginError);
           }
           else if (loginError.Error == PlayFabErrorCode.AccountNotFound)
           {
@@ -133,7 +281,7 @@ public class PlayFabManager : MonoBehaviour
           }
           else
           {
-              Debug.LogError($"[PlayFab] Login failed: {loginError.GenerateErrorReport()}");
+              AuthenticationFailed(loginError);
           }
       }
   );
@@ -173,11 +321,14 @@ public class PlayFabManager : MonoBehaviour
                 // Immediately fire the event and load scene
                 Username = surname;
                 OnDisplayNameUpdated?.Invoke(Username);
-                LoginWithGooglePlayfab(email, surname);
+                IsGuest = false;
+                UserTag = GenerateUserTag(surname);
+                SaveUserTagToPlayerData(UserTag);
+                OnPlayfabLoggedIn(regResult.PlayFabId);
             },
             regError =>
             {
-                Debug.LogError($"[PlayFab] Registration failed: {regError.GenerateErrorReport()}");
+                AuthenticationFailed(regError);
             }
         );
     }
@@ -264,6 +415,7 @@ public class PlayFabManager : MonoBehaviour
     {
         Debug.Log($"[PlayFab] PlayFabId = {playFabId}. Loading Game_Menu…");
         _playfabID = playFabId;
+        OnLoginSucceeded?.Invoke();
         PlayFabPlayerXPService.Ensure().Refresh();
         SceneManager.LoadScene("Game_Menu");
     }

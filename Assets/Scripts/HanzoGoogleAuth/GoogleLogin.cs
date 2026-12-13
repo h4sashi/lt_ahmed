@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Networking;
 using System.Collections;
+using System;
 
 [System.Serializable]
 public class GoogleUserProfile
@@ -26,10 +27,16 @@ public class GoogleLogin : MonoBehaviour
 
 
     public GoogleUserProfile userProfile;
+    public bool IsWaitingForBrowser { get; private set; }
+    public event Action<string> OnSignInFailed;
+    private Coroutine pollRoutine;
+    private UnityWebRequest activeRequest;
     
 
     public void LoginWithGoogle()
     {
+        if (IsWaitingForBrowser || (PlayFabManager.Instance != null && PlayFabManager.Instance.IsAuthenticating)) return;
+        IsWaitingForBrowser = true;
         // Generate a unique state for this login session (can use GUID)
         state = System.Guid.NewGuid().ToString();
 
@@ -44,34 +51,70 @@ public class GoogleLogin : MonoBehaviour
         Application.OpenURL(authUrl);
 
         // Start polling for user profile after redirect
-        StartCoroutine(PollForUserProfile());
+        pollRoutine = StartCoroutine(PollForUserProfile());
+    }
+
+    public void CancelSignIn()
+    {
+        if (pollRoutine != null) StopCoroutine(pollRoutine);
+        pollRoutine = null;
+        if (activeRequest != null)
+        {
+            activeRequest.Abort();
+            activeRequest.Dispose();
+            activeRequest = null;
+        }
+        IsWaitingForBrowser = false;
+    }
+
+    private void OnDisable() => CancelSignIn();
+
+    private void Failed(string message)
+    {
+        IsWaitingForBrowser = false;
+        pollRoutine = null;
+        OnSignInFailed?.Invoke(message);
     }
 
     IEnumerator PollForUserProfile()
     {
         string profileEndpoint = $"https://lt-ahmed-1jc5.onrender.com/getProfile?state={state}";
-
-        while (true)
+        double deadline = Time.realtimeSinceStartupAsDouble + 120;
+        while (Time.realtimeSinceStartupAsDouble < deadline)
         {
-            UnityWebRequest request = UnityWebRequest.Get(profileEndpoint);
-            yield return request.SendWebRequest();
-
-            if (request.result == UnityWebRequest.Result.Success)
+            activeRequest = UnityWebRequest.Get(profileEndpoint);
+            activeRequest.timeout = 10;
+            yield return activeRequest.SendWebRequest();
+            bool success = activeRequest.result == UnityWebRequest.Result.Success;
+            string response = success ? activeRequest.downloadHandler.text : null;
+            activeRequest.Dispose();
+            activeRequest = null;
+            if (success)
             {
-                loadingBar.SetActive(true);
-                signInWithGoogleButton.SetActive(false);
-                userProfile = JsonUtility.FromJson<GoogleUserProfile>(request.downloadHandler.text);
-                Debug.Log($"User Profile: {userProfile.name}, {userProfile.email}, {userProfile.picture}");
-
-
-                // Initiate PlayFab login using Google credentials.
+                GoogleUserProfile profile = null;
+                try { profile = JsonUtility.FromJson<GoogleUserProfile>(response); }
+                catch (ArgumentException) { }
+                if (profile == null || string.IsNullOrWhiteSpace(profile.email))
+                {
+                    Failed("Google sign-in could not be completed. Please try again.");
+                    yield break;
+                }
+                IsWaitingForBrowser = false;
+                pollRoutine = null;
+                if (PlayFabManager.Instance == null)
+                {
+                    Failed("Sign-in service is unavailable. Please try again.");
+                    yield break;
+                }
+                userProfile = profile;
+                if (loadingBar != null) loadingBar.SetActive(true);
+                if (signInWithGoogleButton != null) signInWithGoogleButton.SetActive(false);
                 PlayFabManager.Instance.SetProfilePicture(userProfile.picture);
-                PlayFabManager.Instance.LoginWithGooglePlayfab(userProfile.email, userProfile.name);
-                break;
+                PlayFabManager.Instance.LoginWithGooglePlayfab(userProfile.email, userProfile.name ?? "Player");
+                yield break;
             }
-
-            yield return new WaitForSeconds(2f);
+            yield return new WaitForSecondsRealtime(2f);
         }
+        Failed("Google sign-in timed out. Please try again or use email.");
     }
-
 }

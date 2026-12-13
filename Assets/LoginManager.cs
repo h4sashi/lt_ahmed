@@ -1,172 +1,231 @@
-using System.Collections;
+using System;
+using System.Collections.Generic;
+using System.Net.Mail;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+/// <summary>Scene UI for explicit email or persistent device guest authentication.</summary>
 public class LoginManager : MonoBehaviour
 {
-    public enum LoginType
-    {
-        Email,
-        Guest
-    }
-
-    public LoginType loginType;
-
-    [SerializeField] private Button loginButton;
-    [SerializeField] private Button loginWithEmailButton;
-    public GameObject loadingBar;
-
-    [Header("Login With Email Section")]
-    public GameObject loginPanel;
-    public GameObject registerContainer;
-    public GameObject loginContainer;
+    [SerializeField] private GameObject providerContainer;
+    [SerializeField] private RectTransform accessPanel;
+    [SerializeField] private GameObject backButton;
+    [SerializeField] private GameObject cancelGoogleButton;
+    [SerializeField] private GameObject loginContainer;
+    [SerializeField] private GameObject registerContainer;
+    [SerializeField] private GameObject forgotPasswordPanel;
     [SerializeField] private TMP_InputField emailInputField;
     [SerializeField] private TMP_InputField passwordInputField;
-    public TextMeshProUGUI statusText;
-
-    [Header("Forgot Password Section")]
-    [SerializeField] private GameObject forgotPasswordPanel;
-    [SerializeField] private TMP_InputField forgotEmailInputField;
-    public TextMeshProUGUI forgotPasswordStatusText;
-    [SerializeField] private Button forgotPasswordButton;
-
-    [Header("Register User Section")]
-    [SerializeField] private GameObject registerPanel;
     [SerializeField] private TMP_InputField registerUsernameInputField;
     [SerializeField] private TMP_InputField registerEmailInputField;
     [SerializeField] private TMP_InputField registerPasswordInputField;
-    public TextMeshProUGUI registerStatusText;
-
-    public bool isLoginAsGuestSuccess = false;
-    public bool isRegisterSuccess = false;
+    [SerializeField] private TMP_InputField confirmPasswordInputField;
+    [SerializeField] private TMP_InputField forgotEmailInputField;
+    [SerializeField] private TMP_Text statusText;
+    [SerializeField] private TMP_Text titleText;
+    [SerializeField] private TMP_Text subtitleText;
+    [SerializeField] private GameObject loadingBar;
+    [SerializeField] private CanvasGroup formGroup;
+    [SerializeField] private TMP_Text passwordVisibilityText;
+    [SerializeField] private GameObject passwordVisibilityButton;
+    private PlayFabManager manager;
+    private GoogleLogin google;
+    private bool busy;
+    private bool showPassword;
+    private int page;
+    private static readonly Color ErrorColor = new Color(1f, .52f, .45f);
+    private static readonly Color InfoColor = new Color(.65f, .66f, .65f);
 
     private void Start()
     {
-        // PlayerPrefs.DeleteAll();
-
-        if (PlayerPrefs.HasKey("GuestCustomId"))
+        manager = PlayFabManager.Instance;
+        if (manager == null)
         {
-            // StartCoroutine(PlayfabManager.instance.OnSignIn(5f));
-            loginWithEmailButton.gameObject.SetActive(false);
-            loginButton.gameObject.SetActive(false);
-            loadingBar.SetActive(true);
+            SetBusy(true);
+            ShowStatus("Sign-in service is missing from this scene.", true);
+            return;
         }
-        else
-        {
-            loginButton.gameObject.SetActive(true);
-        }
+        manager.OnAuthenticationStateChanged += SetBusy;
+        manager.OnAuthenticationFailed += OnFailure;
+        manager.OnLoginSucceeded += ClearPasswords;
+        google = FindFirstObjectByType<GoogleLogin>();
+        if (google != null) google.OnSignInFailed += OnGoogleFailure;
+        ShowLoginOptions();
+        SetBusy(manager.IsAuthenticating);
     }
 
-    private void Update()
+    private void OnDestroy()
     {
-        if (isLoginAsGuestSuccess == true)
-        {
-            loadingBar.SetActive(false);
-        }
-    }
-
-    public void Login(string _type)
-    {
-        if (_type == LoginType.Guest.ToString())
-        {
-            loginWithEmailButton.gameObject.SetActive(false);
-            loginButton.gameObject.SetActive(false);
-            loadingBar.SetActive(true);
-            // PlayfabManager.instance.HandleLoginButtonClicked();
-        }
-        else if (_type == LoginType.Email.ToString())
-        {
-            loginPanel.SetActive(true);
-            loginWithEmailButton.gameObject.SetActive(false);
-            loginButton.gameObject.SetActive(false);
-        }
+        if (google != null) google.OnSignInFailed -= OnGoogleFailure;
+        if (manager == null) return;
+        manager.OnAuthenticationStateChanged -= SetBusy;
+        manager.OnAuthenticationFailed -= OnFailure;
+        manager.OnLoginSucceeded -= ClearPasswords;
     }
 
     public void AttemptEmailLogin()
     {
-        string email = emailInputField.text.Trim();
-        string password = passwordInputField.text.Trim();
-
-        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
-        {
-            StartCoroutine(TypeText(statusText, "Please fill in all fields."));
-            return;
-        }
-
-        // PlayfabManager.instance.LoginWithEmail(email, password);
+        if (busy || manager == null) return;
+        if (!ValidEmail(emailInputField.text)) { ShowStatus("Enter a valid email address.", true); return; }
+        if (string.IsNullOrEmpty(passwordInputField.text)) { ShowStatus("Enter your password.", true); return; }
+        ShowStatus("Signing in...");
+        manager.LoginWithEmail(emailInputField.text.Trim(), passwordInputField.text);
     }
 
-    public void OnLoginSuccess()
+    public void SubmitEmailLogin(string value) => AttemptEmailLogin();
+    public void SubmitRegistration(string value) => AttemptRegisterUser();
+
+    public void LoginWithGoogle()
     {
-        loginPanel.SetActive(false);
-        loadingBar.SetActive(true);
+        if (busy || manager == null) return;
+        if (google == null) { ShowStatus("Google sign-in is unavailable. Please use email or guest.", true); return; }
+        google.LoginWithGoogle();
+        SetBusy(google.IsWaitingForBrowser);
+        if (busy) ShowStatus("Complete sign-in in your browser.");
+    }
+
+    public void CancelGoogleLogin()
+    {
+        if (google == null || !google.IsWaitingForBrowser) return;
+        google.CancelSignIn();
+        SetBusy(false);
+        ShowStatus("");
+    }
+
+    private void OnGoogleFailure(string message)
+    {
+        SetBusy(false);
+        ShowStatus(message, true);
+    }
+
+    public void LoginAsGuest()
+    {
+        if (busy || manager == null) return;
+        ShowStatus("Connecting your guest account...");
+        manager.LoginAsGuest();
     }
 
     public void AttemptRegisterUser()
     {
-        string username = registerUsernameInputField.text.Trim();
-        string email = registerEmailInputField.text.Trim();
-        string password = registerPasswordInputField.text.Trim();
-
-        if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
-        {
-            StartCoroutine(TypeText(registerStatusText, "Please fill in all fields."));
-            return;
-        }
-
-        // PlayfabManager.instance.RegisterUser(username, email, password);
-    }
-
-    public void OpenForgotPasswordPanel()
-    {
-        forgotPasswordPanel.SetActive(true);
-    }
-
-    public void CloseForgotPasswordPanel()
-    {
-        forgotPasswordPanel.SetActive(false);
+        if (busy || manager == null) return;
+        string displayName = registerUsernameInputField.text.Trim();
+        if (displayName.Length < 3 || displayName.Length > 25)
+        { ShowStatus("Use a display name between 3 and 25 characters.", true); return; }
+        if (!ValidEmail(registerEmailInputField.text)) { ShowStatus("Enter a valid email address.", true); return; }
+        string password = registerPasswordInputField.text;
+        if (password.Length < 6 || password.Length > 100)
+        { ShowStatus("Use a password between 6 and 100 characters.", true); return; }
+        if (!string.Equals(password, confirmPasswordInputField.text, StringComparison.Ordinal))
+        { ShowStatus("Your passwords do not match.", true); return; }
+        ShowStatus("Creating your account...");
+        manager.RegisterUser(displayName, registerEmailInputField.text.Trim(), password);
     }
 
     public void ResetPassword()
     {
-        string email = forgotEmailInputField.text.Trim();
-
-        if (string.IsNullOrEmpty(email))
+        if (busy || manager == null) return;
+        if (!ValidEmail(forgotEmailInputField.text)) { ShowStatus("Enter a valid email address.", true); return; }
+        ShowStatus("Sending reset instructions...");
+        manager.ResetPassword(forgotEmailInputField.text.Trim(), () =>
         {
-            StartCoroutine(TypeText(forgotPasswordStatusText, "Please enter your email."));
-            return;
-        }
-
-        // PlayfabManager.instance.ResetPassword(email);
+            if (this != null) ShowStatus("Check your inbox for password reset instructions.");
+        });
     }
 
-    public void LoginTab()
+    public static bool ValidEmail(string value)
     {
-        registerContainer.SetActive(false);
-        loginContainer.SetActive(true);
+        string email = value?.Trim();
+        if (string.IsNullOrEmpty(email) || email.Length > 254 || email.Contains(" ")) return false;
+        try { return new MailAddress(email).Address == email && email.LastIndexOf('.') > email.LastIndexOf('@') + 1; }
+        catch (FormatException) { return false; }
     }
 
-    public void RegisterTab()
+    public void LoginTab() => SwitchPage(0);
+    public void RegisterTab() => SwitchPage(1);
+    public void ShowLoginOptions() => SwitchPage(-1);
+    public void OpenForgotPasswordPanel()
     {
-        registerContainer.SetActive(true);
-        loginContainer.SetActive(false);
+        if (busy) return;
+        forgotEmailInputField.text = emailInputField.text.Trim();
+        SwitchPage(2);
+    }
+    public void CloseForgotPasswordPanel() => LoginTab();
+
+    private void SwitchPage(int value)
+    {
+        if (busy) return;
+        page = value;
+        ClearPasswords();
+        providerContainer.SetActive(page == -1);
+        backButton.SetActive(page != -1);
+        accessPanel.sizeDelta = new Vector2(440, page == -1 ? 430 : page == 0 ? 470 : page == 1 ? 540 : 420);
+        loginContainer.SetActive(page == 0);
+        registerContainer.SetActive(page == 1);
+        forgotPasswordPanel.SetActive(page == 2);
+        passwordVisibilityButton.SetActive(page == 0 || page == 1);
+        ((RectTransform)passwordVisibilityButton.transform).anchoredPosition = new Vector2(44, page == 0 ? -254 : -366);
+        titleText.text = page == -1 ? "SIGN IN" : page == 0 ? "EMAIL SIGN IN" : page == 1 ? "CREATE ACCOUNT" : "RESET PASSWORD";
+        subtitleText.text = page == -1 ? "Choose how you want to continue." : page == 0 ? "Welcome back, operative." : page == 1
+            ? "Your account. Every device." : "Get back to your account.";
+        ShowStatus("");
     }
 
-    public void CloseTab()
+    public void TogglePasswordVisibility()
     {
-        loginPanel.SetActive(false);
-        loginWithEmailButton.gameObject.SetActive(true);
-        loginButton.gameObject.SetActive(true);
+        if (busy) return;
+        showPassword = !showPassword;
+        ApplyPasswordVisibility();
     }
 
-    public IEnumerator TypeText(TextMeshProUGUI textComponent, string message)
+    private void ApplyPasswordVisibility()
     {
-        textComponent.text = "";
-        foreach (char c in message)
+        foreach (var input in new[] { passwordInputField, registerPasswordInputField, confirmPasswordInputField })
         {
-            textComponent.text += c;
-            yield return new WaitForSeconds(0.05f);
+            input.contentType = showPassword ? TMP_InputField.ContentType.Standard : TMP_InputField.ContentType.Password;
+            input.ForceLabelUpdate();
         }
+        passwordVisibilityText.text = showPassword ? "HIDE" : "SHOW";
+    }
+
+    private void ClearPasswords()
+    {
+        passwordInputField.text = registerPasswordInputField.text = confirmPasswordInputField.text = "";
+        showPassword = false;
+        ApplyPasswordVisibility();
+    }
+
+    private void SetBusy(bool value)
+    {
+        busy = value;
+        formGroup.interactable = !value;
+        loadingBar.SetActive(value);
+        cancelGoogleButton.SetActive(value && google != null && google.IsWaitingForBrowser);
+        // Keep the status readable while the form is locked.
+        if (value) EventSystem.current?.SetSelectedGameObject(null);
+    }
+
+    private void OnFailure(string message)
+    {
+        ShowStatus(message, true);
+    }
+
+    private void ShowStatus(string message, bool error = false)
+    {
+        statusText.text = message;
+        statusText.color = error ? ErrorColor : InfoColor;
+    }
+
+    private void Update()
+    {
+        if (busy || page == -1 || !Input.GetKeyDown(KeyCode.Tab) || EventSystem.current == null) return;
+        var inputs = new List<TMP_InputField>();
+        var root = page == 0 ? loginContainer : page == 1 ? registerContainer : forgotPasswordPanel;
+        inputs.AddRange(root.GetComponentsInChildren<TMP_InputField>());
+        if (inputs.Count == 0) return;
+        int index = inputs.FindIndex(input => input.gameObject == EventSystem.current.currentSelectedGameObject);
+        int step = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) ? -1 : 1;
+        inputs[(index + step + inputs.Count) % inputs.Count].Select();
     }
 }

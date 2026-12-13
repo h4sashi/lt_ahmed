@@ -7,7 +7,27 @@ namespace LtAhmed.Missions
         public MissionFlowController flow;
         public GameObject beacon;
         public bool Available { get; private set; }
-        public void SetAvailable(bool value) { Available = value; if (beacon != null) beacon.SetActive(value); }
+        ArrowTrigger guidance;
+        public void SetAvailable(bool value)
+        {
+            Available = value;
+            if (beacon != null) beacon.SetActive(value);
+            if (!value && TryGetGuidance()) guidance.HideGuidance();
+        }
+        bool TryGetGuidance()
+        {
+            if (guidance == null) guidance = GetComponent<ArrowTrigger>();
+            return guidance != null;
+        }
+        void LateUpdate()
+        {
+            if (!TryGetGuidance()) return;
+            if (Available && flow != null && flow.CanAct && !flow.ExtractionReached)
+                guidance.RefreshGuidance();
+            else
+                guidance.HideGuidance();
+        }
+        void OnDisable() { if (TryGetGuidance()) guidance.HideGuidance(); }
         public bool Contains(PlayerScript actor)
         {
             var volume = GetComponent<Collider>();
