@@ -26,6 +26,11 @@ PlayerSettings:
 sources = (
     'Assets/LoginManager.cs', 'Assets/Scripts/PlayFab/PlayFabManager.cs',
     'Assets/Scripts/HanzoGoogleAuth/GoogleLogin.cs',
+    'Assets/Scripts/PlayFab/PlayerIdentityView.cs',
+    'Assets/Scripts/PlayFab/GoogleAccountSettings.cs',
+    'Assets/Scripts/UserTagDisplay.cs',
+    'Assets/LtAhmedMainMenuUI/Runtime/MainMenuView.cs',
+    'Assets/LtAhmedMainMenuUI/Runtime/MainMenuGameBridge.cs',
     'Assets/LtAhmedMainMenuUI/Runtime/MainMenuSafeArea.cs', 'Assets/Editor/LoginScreenSetup.cs')
 for name in sources:
     source = ROOT / name
@@ -40,7 +45,7 @@ for name in sources:
 (PROJECT / 'Assets/Scripts/PlayFabPlayerXPService.cs').write_text('''using UnityEngine;
 namespace LtAhmed.Progression {
  public class PlayFabPlayerXPService : MonoBehaviour {
-  public static PlayFabPlayerXPService Instance; public string PlayerId; public int? XP;
+  public static PlayFabPlayerXPService Instance; public string PlayerId; public int? XP; public string Message => "XP";
   public static PlayFabPlayerXPService Ensure() {
    if (Instance == null) Instance = new GameObject("XP fixture").AddComponent<PlayFabPlayerXPService>();
    return Instance;
@@ -48,6 +53,23 @@ namespace LtAhmed.Progression {
   public void Refresh() {}
  }
 }''')
+# The real profile bridge is compiled; unrelated menu/economy services are inert in this fixture.
+(PROJECT / 'Assets/Scripts/MenuServiceFixtures.cs').write_text('''using UnityEngine;
+public class NewMenuManager : MonoBehaviour {
+ public string CurrentPage = "Home"; public bool IsTransitioning, IsDeparting;
+ public void OnAction(string action) {}
+}
+public class CurrencyManager : MonoBehaviour {
+ public static CurrencyManager Instance; public int CurrentCurrency;
+}
+public class Rewarder : MonoBehaviour {}
+namespace SixPathStudios.DailyRewards {
+ public class DailyRewardsService {
+  public static DailyRewardsService Instance; public bool CanClaim, IsSignedIn, IsReady;
+  public double SecondsUntilReset;
+ }
+}
+''')
 shutil.copy2(ROOT / 'Library/ScriptAssemblies/PlayFab.dll', PROJECT / 'Assets/Plugins/PlayFab.dll')
 ugui = next((ROOT / 'Library/PackageCache').glob('com.unity.ugui@*'))
 if not (PROJECT / 'Packages/com.unity.ugui').exists():
@@ -78,4 +100,9 @@ while pending:
     if path.suffix == '.shader':
         for inc in path.parent.glob('*.cginc*'): shutil.copy2(inc, target.parent / inc.name)
 shutil.copy2(ROOT / 'Tools/LoginScreenValidation.cs', PROJECT / 'Assets/Editor/LoginScreenValidation.cs')
+shutil.copy2(ROOT / 'Tools/PlayerIdentityValidation.cs', PROJECT / 'Assets/Editor/PlayerIdentityValidation.cs')
+shutil.copy2(ROOT / 'Tools/GoogleAccountValidation.cs', PROJECT / 'Assets/Editor/GoogleAccountValidation.cs')
+shutil.copy2(ROOT / 'Tools/GoogleLoginDiagnosticsValidation.cs', PROJECT / 'Assets/Editor/GoogleLoginDiagnosticsValidation.cs')
+(PROJECT / 'Assets/LtAhmedMainMenuUI/Data').mkdir(parents=True, exist_ok=True)
+shutil.copy2(ROOT / 'Assets/LtAhmedMainMenuUI/Data/Layout.json', PROJECT / 'Assets/LtAhmedMainMenuUI/Data/Layout.json')
 print('Prepared', PROJECT)

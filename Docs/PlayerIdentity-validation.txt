@@ -1,0 +1,38 @@
+PASS: Public handles are normalized and validate consistently before requests
+PASS: Google login signs in or creates the player directly without account linking
+PASS: New Google account enters the menu with pending public identity and a stable store recipient
+PASS: Google first-time username panel opens in the menu and blocks underlying controls
+PASS: New profiles show their starting rank instead of replacing the rank row with XP status
+PASS: Profile access cannot bypass mandatory username setup
+PASS: Username popup rejects malformed handles without a request
+PASS: Names reserved by pre-existing account usernames cannot be claimed
+PASS: Final reservation uses PlayFab's server-side title-name mutation
+PASS: Repeated username confirmation cannot send parallel mutations
+PASS: A simultaneous reservation losing on the server remains in the popup with a taken-name error
+PASS: Availability network errors permit retry without assuming a name is free
+PASS: An update returning an unchanged server name is never published as success
+PASS: Saved display names must resolve back to the same account before becoming Player IDs
+PASS: Non-unique-title configuration or failed verification cannot activate an ambiguous Player ID
+PASS: Username setup records the player's explicit choice for subsequent Google logins
+PASS: Interrupted onboarding persistence keeps setup recoverable instead of falsely completing it
+PASS: Verified username is used consistently as display name and public Player ID
+PASS: Successful confirmation closes the popup and restores menu input
+PASS: Top-left menu profile reads the signed-in account directly, without the disabled legacy name label
+PASS: Profile fields display the public Player ID and separate immutable Store ID
+PASS: Signing in and setting a username leaves profile details hidden
+PASS: Profile hit area receives pointer input at Player Avatar
+PASS: Clicking the avatar opens the profile and blocks underlying menu actions
+PASS: Profile popup shows the signed-in username and rank
+PASS: Close restores menu input and consumes the dismissal frame
+PASS: Profile hit area receives pointer input at Player Name
+PASS: Clicking the username opens the same profile popup
+PASS: Store copy action copies the full immutable account ID
+PASS: Player ID copy action copies the public username
+PASS: Confirmed account XP accompanies the rank without inventing rank thresholds
+PASS: Leaving the home menu dismisses the profile without re-enabling hidden controls
+PASS: Account changes dismiss an open profile before exposing stale IDs
+PASS: Returning Google login preserves the chosen username and loads server read-only rank
+PASS: Returning Google players see their saved profile without another username prompt
+PASS: A legacy Google surname without an explicit username choice still requires onboarding
+PASS: A delayed username check after account switching cannot update or expose the previous account's identity
+PASS: Signed-out or mismatched credentials hide stale store recipient details

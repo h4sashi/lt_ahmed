@@ -36,12 +36,18 @@ public class UsernameDisplay : MonoBehaviour
 
     private void UpdateProfileImage(string url)
     {
+        if (profileImage == null) return;
+        if (string.IsNullOrEmpty(url))
+        {
+            profileImage.texture = null;
+            return;
+        }
         StartCoroutine(LoadImageFromUrl(url));
     }
 
     private void UpdateText(string newName)
     {
-        usernameText.text = newName;
+        if (usernameText != null) usernameText.text = newName;
     }
 
     private IEnumerator LoadImageFromUrl(string url)

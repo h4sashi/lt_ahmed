@@ -1,0 +1,20 @@
+Cold State: direct Google sign-in and optional account binding
+
+Player flow
+Continue with Google uses the verified browser OAuth handoff and LoginWithOpenIdConnect with CreateAccount=true. Existing Google players return to their account. A new Google player is created automatically and enters Game_Menu, where PlayerIdentityView asks for a unique username. There is no existing-account panel, email/password requirement, or extra signup choice in Google login.
+Email sign-in and email registration work independently. The chosen username becomes the public Player ID for either sign-in route. Store ID remains the immutable PlayFab account ID. Returning players retain their saved username.
+
+Optional binding
+Main-menu Settings offers Connect Google. It authenticates Google in the browser and attaches it to the current player with LinkOpenIdConnect, ForceLink=false. It does not perform an email login, create a second account, reset the session, or reload the menu. Both IDs, wallet ownership and progress remain on the current player. Binding is optional and is not required for gameplay or shopping.
+A Google identity already attached to a different player returns an error and leaves the current session intact. Cancelling or leaving Settings abandons a pending browser flow. Delayed link callbacks cannot publish identity for a changed session. A guest that explicitly binds Google is promoted to an account and asked to choose a Player ID.
+
+Store contract
+The store checkout is package -> enter Player ID -> Paystack payment -> in-game credit. Shopping does not need a Google account, email/password or website sign-in. The server resolves the unique public username to the immutable Store ID and credits that account after verifying the payment and preventing repeated fulfillment. The game profile exposes copy actions for both IDs. The authentication changes do not implement or deploy the store payment backend.
+
+Provider configuration
+The existing backend source is Backend/GoogleAuth. The Render entry point remains sever.js. Keep the PlayFab OpenID connection google-cold-state and the existing Google OAuth application. The backend verifies the browser nonce and Google ID token; PlayFab independently verifies the token. See Backend/GoogleAuth/README.txt for environment and redirect configuration. No new backend protocol or deployment is required for this client flow change if the verified handoff is already deployed.
+No Google client secret belongs in Unity. Email/profile equality never selects or merges accounts. Legacy shared-password accounts still need password recovery before email sign-in.
+
+Verification
+The Unity fixtures compile the actual login, identity, Google and Settings binding scripts with the installed PlayFab SDK and simulated responses. No live account or payment is contacted. See Docs/GoogleAccount-validation.txt for executed checks and live-service limitations.
+Reproduce with python3 Tools/prepare_login_validation.py, copy the authored Assets/UI prefabs and metas into the isolated project, then run Unity batchmode against /private/tmp/lt-ahmed-login-validation using GoogleAccountValidation.Run, LoginScreenValidation.RunInstalled, and PlayerIdentityValidation.Run in separate processes.

@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>Scene UI for explicit email or persistent device guest authentication.</summary>
+/// <summary>Scene UI for Google, email, or persistent device guest authentication.</summary>
 public class LoginManager : MonoBehaviour
 {
     [SerializeField] private GameObject providerContainer;
@@ -43,6 +43,7 @@ public class LoginManager : MonoBehaviour
         manager = PlayFabManager.Instance;
         if (manager == null)
         {
+            Debug.LogWarning("[GoogleAuth] Login UI cannot initialize: PlayFabManager is missing from the scene.", this);
             SetBusy(true);
             ShowStatus("Sign-in service is missing from this scene.", true);
             return;
@@ -79,8 +80,13 @@ public class LoginManager : MonoBehaviour
 
     public void LoginWithGoogle()
     {
-        if (busy || manager == null) return;
-        if (google == null) { ShowStatus("Google sign-in is unavailable. Please use email or guest.", true); return; }
+        Debug.Log("[GoogleAuth] Login UI received a Google sign-in click.", this);
+        if (busy) { Debug.LogWarning("[GoogleAuth] Login UI ignored the click because authentication is already busy. Cancel the current attempt before retrying.", this); return; }
+        if (manager == null) { Debug.LogWarning("[GoogleAuth] Login UI has no PlayFabManager. Check the Login_Screen scene components.", this); return; }
+        if (google == null) {
+            Debug.LogWarning("[GoogleAuth] No active GoogleLogin component was found when the login UI initialized. Enable the Google service object in Login_Screen.", this);
+            ShowStatus("Google sign-in is unavailable. Please use email or guest.", true); return;
+        }
         google.LoginWithGoogle();
         SetBusy(google.IsWaitingForBrowser);
         if (busy) ShowStatus("Complete sign-in in your browser.");
@@ -111,8 +117,8 @@ public class LoginManager : MonoBehaviour
     {
         if (busy || manager == null) return;
         string displayName = registerUsernameInputField.text.Trim();
-        if (displayName.Length < 3 || displayName.Length > 25)
-        { ShowStatus("Use a display name between 3 and 25 characters.", true); return; }
+        if (!PlayFabManager.TryNormalizeUsername(displayName, out displayName))
+        { ShowStatus("Use 3-20 letters, numbers or underscores for your username.", true); return; }
         if (!ValidEmail(registerEmailInputField.text)) { ShowStatus("Enter a valid email address.", true); return; }
         string password = registerPasswordInputField.text;
         if (password.Length < 6 || password.Length > 100)

@@ -1,0 +1,13 @@
+Direct Google login validation — 2026-12-13
+
+Environment: Unity 6000.2.6f2, isolated /private/tmp/lt-ahmed-login-validation project, actual PlayFab SDK and runtime login/identity/binding scripts, simulated PlayFab transport. No live user account or payment was contacted.
+
+GoogleAccountValidation.Run: PASS, 26 checks. Google signup is automatic, failed authentication allows retry, the existing-account login panel is absent, email works independently, and new Google players enter Game_Menu needing a username. Optional Settings binding uses the current authenticated account without email/password inputs, rejects conflicts, preserves both IDs, cancels abandoned browser flows, and ignores stale callbacks after account changes. Returning Google players keep their saved username.
+
+LoginScreenValidation.RunInstalled: PASS, 46 checks. The installed login prefab retains Google/email/guest choices, email sign-in and registration, recovery, busy-state locking, browser cancellation and responsive layouts.
+
+PlayerIdentityValidation.Run: PASS, 38 checks. First Google login opens username setup in the menu, username claims handle collisions and failures, the confirmed username is Player ID, profile copy actions expose the right IDs, returning accounts keep their name, and stale account callbacks cannot reveal previous identity.
+GoogleLoginDiagnosticsValidation.Run: PASS, 30 checks. Local HTTP fixtures verify actionable backend/configuration failures, request cleanup and secret-free diagnostics.
+Total: 140 checks across four Unity suites. git diff --check also passed.
+
+Live-service limits: browser OAuth with real Google credentials, deployed Render/PlayFab settings, full game playthrough and Paystack fulfillment are not exercised by these fixtures. The store code and deployment are unchanged by this task.

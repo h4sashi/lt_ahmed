@@ -3,25 +3,23 @@ using UnityEngine;
 
 public class UserTagDisplay : MonoBehaviour
 {
-    [Header("UI References")]
     [SerializeField] private TextMeshProUGUI userTagText;
+    private PlayFabManager account;
 
-    private void Start()
+    private void OnEnable()
     {
-        if (userTagText == null)
-        {
-            Debug.LogError("[UserTagDisplay] TextMeshProUGUI reference is missing!");
-            return;
-        }
-
-        if (PlayFabManager.Instance != null && !string.IsNullOrEmpty(PlayFabManager.Instance.UserTag))
-        {
-            userTagText.text = PlayFabManager.Instance.UserTag;
-        }
-        else
-        {
-            userTagText.text = "guest#lta.000"; // fallback
-            Debug.LogWarning("[UserTagDisplay] No user tag found, showing default tag.");
-        }
+        account = PlayFabManager.Instance;
+        if (account != null) account.OnIdentityChanged += Refresh;
+        Refresh();
+    }
+    private void OnDisable()
+    {
+        if (account != null) account.OnIdentityChanged -= Refresh;
+    }
+    private void Refresh()
+    {
+        if (userTagText != null)
+            userTagText.text = account != null && !string.IsNullOrEmpty(account.PlayerId)
+                ? account.PlayerId : "PLAYER ID NOT SET";
     }
 }

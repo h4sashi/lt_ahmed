@@ -1,0 +1,47 @@
+Cold State player identity and store recipient integration
+
+Public identity
+New usernames use 3-20 ASCII letters, numbers or underscores and are normalized to lowercase.
+PlayFabManager.Username and PlayerId use the verified title display name.
+Email registration reserves both the PlayFab account username and title display name. UsernameNotAvailable and NameNotAvailable return a clear retry message. Returning email login still uses email and password.
+Google accounts without ColdStateUsernameChosen matching their current display name must explicitly choose a username in Game_Menu. Native account usernames belonging to other players are protected, including legacy accounts.
+The final title-name mutation is followed by an account lookup proving that this name resolves to the same authenticated PlayFab ID. Failed/ambiguous lookups never activate a Player ID.
+The ColdStateUsernameChosen user-data value records onboarding only; it is not a payment entitlement or identity lookup authority. It is saved before completing onboarding.
+UserTag is retained as a compatibility alias for PlayerId; the old random name suffix is no longer used.
+
+PlayFab configuration
+Unique title display names are required. Keep the non-unique title display names option disabled. The project does not change live title settings.
+If non-unique display names are enabled, GetAccountInfo by TitleDisplayName returns AccountNotFound. The game leaves username setup incomplete instead of accepting an ambiguous identifier.
+Existing titles already configured for non-unique names need a server-owned unique-name registry or PlayFab support migration before this flow can be enabled.
+Reference: https://learn.microsoft.com/en-us/rest/api/playfab/client/account-management/get-account-info?view=playfab-rest
+Reference: https://learn.microsoft.com/en-us/rest/api/playfab/client/account-management/update-user-title-display-name?view=playfab-rest
+
+Menu name and rank
+The active account supplies the top-left menu name directly. A disabled legacy username label is no longer the data source.
+New/missing rank data starts at the existing Rank 1 / Recruit design.
+Server read-only PlayerRank can override it with JSON such as {"level":5,"title":"Captain"}. Malformed rank data shows Rank unavailable.
+Confirmed XP for the same authenticated account is appended to the rank. No rank/XP thresholds or local XP rewards were invented.
+
+Store integration contract
+Player ID is the public username. Store ID is PlayFabManager.StorePlayerId, the immutable PlayFab account ID. Both have their own copy buttons in the Player Profile popup. The IDs are hidden on the home menu; click the top-left avatar, username or rank area to open the popup. It displays username, rank, Player ID and Store ID using the shared charcoal/gold menu theme. Close or Escape dismisses it and returns focus to the profile button. Menu actions are blocked while a popup is open, including the frame Escape closes it.
+Checkout accepts the public Player ID (username) without Google, email/password or website sign-in. The trusted store backend resolves the unique title display name to the immutable Store ID (PlayFab ID), then uses that resolved ID as the grant recipient.
+The store backend should verify the payment with its provider, prevent duplicate order fulfillment, verify the recipient using Server/GetUserAccountInfo by PlayFabId, then grant the purchased items/currency to that PlayFabId. Show the resolved username at checkout so the buyer can check the recipient. The intended payment provider is Paystack.
+Keep title secrets and grant APIs on the server. The Unity UI does not process payments or grant web-store purchases.
+Reference: https://learn.microsoft.com/en-us/rest/api/playfab/server/account-management/get-user-account-info?view=playfab-rest
+
+Google authentication and account linking
+The former email/shared-password Google adapter has been replaced by a verified browser OIDC flow and PlayFab's google-cold-state connection. The backend and Unity source are implemented locally; provider configuration and coordinated Render/game deployment are still required. Google signs in or creates a player directly; first-time players choose their username in Game_Menu. Existing players may optionally connect Google from Settings with the current session and a non-forced link. No email/password linking panel is shown during Google login. Legacy shared-password accounts must recover and rotate their password; the updated client alone cannot revoke old-build credentials. See Docs/GoogleAccount-linking.txt and Backend/GoogleAuth/README.txt for setup, scope and remaining live checks.
+
+Validation
+The login and identity tests use simulated PlayFab transport responses, with the installed SDK and real manager/view/bridge source. No live account, payment, title setting or email delivery was changed.
+The identity tests cover duplicate names, racing claims, failed verification, interrupted onboarding persistence, returning Google names, legacy surname migration, rank loading, copy actions and stale callbacks after account switching.
+Profile validation also covers real UI raycasts at the avatar and username, default-hidden details, close/focus behavior, input blocking, home-menu navigation, mandatory-setup priority and account changes.
+World gameplay and store fulfillment are outside the isolated UI fixture. Preview PNGs show representative UI without the original 3D world.
+
+Reproduce the profile checks without rebuilding the authored login UI:
+python3 Tools/prepare_login_validation.py
+Unity -batchmode -projectPath /private/tmp/lt-ahmed-login-validation -executeMethod PlayerIdentityValidation.Run
+python3 Tools/install_player_identity_ui.py
+Unity -batchmode -quit -projectPath /private/tmp/lt-ahmed-login-validation -executeMethod PlayerIdentityValidation.CheckInstalledScene
+
+The installer preserves existing scene instance overrides and copies the authored profile prefab. The profile access button is bound at runtime to the actual MainMenuView avatar/name/rank bounds, following the menu's existing safe-area hierarchy. No unrelated main-menu prefab styling is rebuilt.

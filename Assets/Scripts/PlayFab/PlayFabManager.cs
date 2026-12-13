@@ -3,7 +3,7 @@ using UnityEngine;
 using PlayFab;
 using PlayFab.ClientModels;
 using UnityEngine.SceneManagement;
-using TMPro;
+using System.Text.RegularExpressions;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 using LtAhmed.Progression;
@@ -12,8 +12,13 @@ public class PlayFabManager : MonoBehaviour
 {
     public static PlayFabManager Instance;
 
-    private const string DefaultPassword = "DefaultPass123!";
+    public const string GoogleConnectionId = "google-cold-state";
+    // A migration guard, not a usable credential. Legacy shared-password accounts must recover by email.
+    private const string LegacyPasswordHash = "eb7f24b991e936b51336b22a3ae59725b6aed6035dce5ec0cf85af80edbbb0e8";
+    public bool HasGoogleLinked { get; private set; }
+    public event Action OnGoogleLinked;
     public const string GuestIdPreferenceKey = "GuestCustomId";
+    public const string UsernameChoiceKey = "ColdStateUsernameChosen";
 
     public bool IsAuthenticating { get; private set; }
     public bool IsGuest { get; private set; }
@@ -36,7 +41,24 @@ public class PlayFabManager : MonoBehaviour
     /// The most-recently set display name.
     /// </summary>
     public string Username { get; private set; }
-    public string UserTag { get; private set; } // Separate from Username
+    // Public handle and immutable store recipient are deliberately separate.
+    public string PlayerId { get; private set; }
+    public string StorePlayerId => CurrentAccount(_playfabID) ? _playfabID : null;
+    public string UserTag => PlayerId; // Compatibility with existing profile displays.
+    public bool NeedsUsernameSetup { get; private set; }
+    public bool IsUpdatingUsername { get; private set; }
+    public string UsernameSetupMessage { get; private set; }
+    public string RankText { get; private set; } = "Rank 1 • Recruit";
+    public event Action OnIdentityChanged;
+    public event Action<string> OnUsernameFailed;
+    public event Action<bool> OnUsernameBusyChanged;
+    private static readonly Regex UsernamePattern = new Regex("^[a-zA-Z0-9_]{3,20}$", RegexOptions.CultureInvariant);
+
+    public static bool TryNormalizeUsername(string value, out string normalized)
+    {
+        normalized = value?.Trim().ToLowerInvariant();
+        return normalized != null && UsernamePattern.IsMatch(normalized);
+    }
 
     // Null until this signed-in player's server data has loaded; never a locally calculated reward.
     public int? PlayerXP
@@ -73,6 +95,7 @@ public class PlayFabManager : MonoBehaviour
 
     public void LoginWithEmail(string email, string password)
     {
+        if (RejectLegacyPassword(password)) return;
         Authenticate(() => PlayFabClientAPI.LoginWithEmailAddress(new LoginWithEmailAddressRequest
         {
             Email = email.Trim(),
@@ -102,22 +125,23 @@ public class PlayFabManager : MonoBehaviour
 
     public void RegisterUser(string displayName, string email, string password)
     {
+        if (!TryNormalizeUsername(displayName, out var username))
+        {
+            OnAuthenticationFailed?.Invoke("Use 3-20 letters, numbers or underscores for your username.");
+            return;
+        }
         Authenticate(() => PlayFabClientAPI.RegisterPlayFabUser(new RegisterPlayFabUserRequest
         {
-            DisplayName = displayName.Trim(),
+            Username = username, // PlayFab reserves account usernames atomically.
+            DisplayName = username,
             Email = email.Trim(),
             Password = password,
-            RequireBothUsernameAndEmail = false
+            RequireBothUsernameAndEmail = true
         }, result =>
         {
-            // Registration already establishes the session; a second login is unnecessary.
-            IsGuest = false;
+            PrepareIdentity(result.PlayFabId, false);
             SetProfilePicture(null);
-            Username = displayName.Trim();
-            UserTag = GenerateUserTag(Username);
-            SaveUserTagToPlayerData(UserTag);
-            OnDisplayNameUpdated?.Invoke(Username);
-            OnPlayfabLoggedIn(result.PlayFabId);
+            VerifyExistingUsername(username, () => OnPlayfabLoggedIn(result.PlayFabId), true);
         }, AuthenticationFailed));
     }
 
@@ -138,36 +162,186 @@ public class PlayFabManager : MonoBehaviour
     {
         GetUserAccountInfo = true,
         GetUserData = true,
-        UserDataKeys = new List<string> { "UserTag" }
+        GetUserReadOnlyData = true,
+        UserDataKeys = new List<string> { "PlayerRank", UsernameChoiceKey }
     };
 
-    private void CompleteLogin(LoginResult result, bool guest)
+    private void PrepareIdentity(string playFabId, bool guest)
     {
+        _playfabID = playFabId;
         IsGuest = guest;
-        SetProfilePicture(null);
-        var account = result.InfoResultPayload?.AccountInfo;
-        Username = account?.TitleInfo?.DisplayName;
-        if (string.IsNullOrWhiteSpace(Username))
-            Username = guest ? "Guest" : (string.IsNullOrWhiteSpace(account?.Username) ? "Player" : account.Username);
-        var data = result.InfoResultPayload?.UserData;
-        UserTag = data != null && data.TryGetValue("UserTag", out var tag) ? tag.Value : null;
-        if (string.IsNullOrEmpty(UserTag))
-        {
-            UserTag = GenerateUserTag(Username);
-            SaveUserTagToPlayerData(UserTag);
-        }
-        OnDisplayNameUpdated?.Invoke(Username);
-        OnPlayfabLoggedIn(result.PlayFabId);
+        HasGoogleLinked = false;
+        Username = guest ? "Guest" : "Choose username";
+        PlayerId = null;
+        NeedsUsernameSetup = !guest;
+        IsUpdatingUsername = false;
+        UsernameSetupMessage = "Choose a unique username. This will be your public Player ID.";
+        RankText = "Rank 1 • Recruit";
+        OnIdentityChanged?.Invoke();
     }
 
-    private void Authenticate(Action request)
+    private void CompleteLogin(LoginResult result, bool guest, bool googleRoute = false)
+    {
+        PrepareIdentity(result.PlayFabId, guest);
+        if (!googleRoute) SetProfilePicture(null);
+        HasGoogleLinked = googleRoute || result.InfoResultPayload?.AccountInfo?.OpenIdInfo?.Exists(
+            identity => identity.ConnectionId == GoogleConnectionId) == true;
+        var readOnly = result.InfoResultPayload?.UserReadOnlyData;
+        if (readOnly != null && readOnly.TryGetValue("PlayerRank", out var rank))
+        {
+            try
+            {
+                var record = Newtonsoft.Json.Linq.JObject.Parse(rank.Value);
+                int level = record.Value<int>("level");
+                string title = record.Value<string>("title");
+                if (level < 1 || string.IsNullOrWhiteSpace(title) || title.Length > 48) throw new FormatException();
+                RankText = $"Rank {level} • {title}";
+            }
+            catch { RankText = "Rank unavailable"; }
+        }
+        string saved = result.InfoResultPayload?.AccountInfo?.TitleInfo?.DisplayName;
+        var data = result.InfoResultPayload?.UserData;
+        bool chosen = data != null && data.TryGetValue(UsernameChoiceKey, out var choice) && choice.Value == saved;
+        if (!guest && TryNormalizeUsername(saved, out _) && (!googleRoute || chosen))
+            VerifyExistingUsername(saved, () => OnPlayfabLoggedIn(result.PlayFabId));
+        else OnPlayfabLoggedIn(result.PlayFabId);
+    }
+
+    // A lookup by TitleDisplayName only works with unique display names enabled.
+    // Fail closed if the title is configured for duplicates; never publish an unverified Player ID.
+    private void VerifyExistingUsername(string candidate, Action finished, bool recordChoice = false)
+    {
+        string player = _playfabID;
+        PlayFabClientAPI.GetAccountInfo(new GetAccountInfoRequest { TitleDisplayName = candidate }, result =>
+        {
+            if (!CurrentAccount(player)) return;
+            if (result.AccountInfo?.PlayFabId == player &&
+                string.Equals(result.AccountInfo.TitleInfo?.DisplayName, candidate, StringComparison.OrdinalIgnoreCase))
+            {
+                string verified = result.AccountInfo.TitleInfo.DisplayName;
+                if (recordChoice)
+                {
+                    PlayFabClientAPI.UpdateUserData(new UpdateUserDataRequest
+                    {
+                        Data = new Dictionary<string, string> { { UsernameChoiceKey, verified } }
+                    }, saved =>
+                    {
+                        if (!CurrentAccount(player)) return;
+                        AcceptUsername(verified);
+                        finished?.Invoke();
+                    }, error =>
+                    {
+                        if (!CurrentAccount(player)) return;
+                        UsernameSetupMessage = "Your name was saved, but setup could not finish. Please retry.";
+                        finished?.Invoke();
+                    });
+                    return;
+                }
+                AcceptUsername(verified);
+            }
+            else UsernameSetupMessage = "This username could not be verified. Please choose another.";
+            finished?.Invoke();
+        }, error =>
+        {
+            if (!CurrentAccount(player)) return;
+            if (error.Error == PlayFabErrorCode.AccountNotFound)
+                Debug.LogWarning("[PlayFab] Username lookup failed. Verify that non-unique title display names are disabled.");
+            UsernameSetupMessage = error.Error == PlayFabErrorCode.AccountNotFound
+                ? "Username verification is unavailable. Please try again later."
+                : "Could not verify your username. Check your connection and try again.";
+            finished?.Invoke();
+        });
+    }
+
+    private bool CurrentAccount(string player) => this != null && !string.IsNullOrEmpty(player) && _playfabID == player &&
+        PlayFabClientAPI.IsClientLoggedIn() && PlayFabSettings.staticPlayer.PlayFabId == player;
+
+    private void AcceptUsername(string username)
+    {
+        Username = username;
+        PlayerId = username;
+        NeedsUsernameSetup = false;
+        UsernameSetupMessage = null;
+        OnDisplayNameUpdated?.Invoke(Username);
+        OnIdentityChanged?.Invoke();
+    }
+
+    public void SetUsername(string requested)
+    {
+        if (IsUpdatingUsername || !NeedsUsernameSetup || IsGuest || !CurrentAccount(_playfabID)) return;
+        if (!TryNormalizeUsername(requested, out var username))
+        {
+            OnUsernameFailed?.Invoke("Use 3-20 letters, numbers or underscores.");
+            return;
+        }
+        string player = _playfabID;
+        SetUsernameBusy(true);
+        void Failed(string message)
+        {
+            if (!CurrentAccount(player)) return;
+            UsernameSetupMessage = message;
+            SetUsernameBusy(false);
+            OnUsernameFailed?.Invoke(message);
+        }
+        void Claim()
+        {
+            if (!CurrentAccount(player)) return;
+            // This server mutation is the final collision check, including simultaneous claims.
+            PlayFabClientAPI.UpdateUserTitleDisplayName(new UpdateUserTitleDisplayNameRequest { DisplayName = username }, result =>
+            {
+                if (!CurrentAccount(player)) return;
+                if (!string.Equals(result.DisplayName, username, StringComparison.Ordinal))
+                { Failed("That username was not saved. Please choose another."); return; }
+                VerifyExistingUsername(username, () =>
+                {
+                    if (NeedsUsernameSetup) Failed(UsernameSetupMessage);
+                    else SetUsernameBusy(false);
+                }, true);
+            }, error => Failed(UsernameError(error)));
+        }
+        try
+        {
+            // Also protect usernames reserved by older email/Google accounts without a display name.
+            PlayFabClientAPI.GetAccountInfo(new GetAccountInfoRequest { Username = username }, result =>
+            {
+                if (!CurrentAccount(player)) return;
+                if (result.AccountInfo?.PlayFabId == player) Claim();
+                else Failed("That username is already taken. Please choose another.");
+            }, error =>
+            {
+                if (!CurrentAccount(player)) return;
+                if (error.Error == PlayFabErrorCode.AccountNotFound) Claim();
+                else Failed("Could not check that username. Please try again.");
+            });
+        }
+        catch (Exception) { Failed("Could not connect. Please try again."); }
+    }
+
+    private void SetUsernameBusy(bool busy)
+    {
+        IsUpdatingUsername = busy;
+        OnUsernameBusyChanged?.Invoke(busy);
+    }
+
+    private static string UsernameError(PlayFabError error)
+    {
+        if (error.Error == PlayFabErrorCode.NameNotAvailable || error.Error == PlayFabErrorCode.UsernameNotAvailable)
+            return "That username is already taken. Please choose another.";
+        if (error.Error == PlayFabErrorCode.ProfaneDisplayName || error.Error == PlayFabErrorCode.InvalidUsername)
+            return "Please choose a different username using letters, numbers or underscores.";
+        return "Could not save your username. Check your connection and try again.";
+    }
+
+    private void Authenticate(Action request, string googleOperation = null)
     {
         if (IsAuthenticating) return;
         SetAuthenticating(true);
         try { request(); }
         catch (Exception exception)
         {
-            Debug.LogWarning($"[PlayFab] Authentication could not start ({exception.GetType().Name}).");
+            if (googleOperation != null)
+                Debug.LogWarning($"[GoogleAuth] PlayFab {googleOperation} could not start ({exception.GetType().Name}). Check PlayFab SDK initialization, network access, and the game's Title ID; exception details omitted.");
+            else Debug.LogWarning($"[PlayFab] Authentication could not start ({exception.GetType().Name}).");
             SetAuthenticating(false);
             OnAuthenticationFailed?.Invoke("Unable to connect. Please check your connection and try again.");
         }
@@ -197,7 +371,12 @@ public class PlayFabManager : MonoBehaviour
             case PlayFabErrorCode.InvalidPassword:
                 message = "Please use a password between 6 and 100 characters."; break;
             case PlayFabErrorCode.NameNotAvailable:
-                message = "That display name is unavailable. Please choose another."; break;
+            case PlayFabErrorCode.UsernameNotAvailable:
+                message = "That username is already taken. Please choose another."; break;
+            case PlayFabErrorCode.InvalidUsername:
+                message = "Use 3-20 letters, numbers or underscores for your username."; break;
+            case PlayFabErrorCode.ProfaneDisplayName:
+                message = "Please choose a different username."; break;
             case PlayFabErrorCode.APIClientRequestRateLimitExceeded:
                 message = "Too many attempts. Please wait a moment and try again."; break;
             default:
@@ -218,203 +397,114 @@ public class PlayFabManager : MonoBehaviour
 
 
 
-    /// <summary>
-    /// Call this once you've got the Google email & full name.
-    /// </summary>
-    public void LoginWithGooglePlayfab(string email, string fullName)
+    /// <summary>Signs in or creates a Google-only player using a verified OIDC credential.</summary>
+    public void LoginWithGoogleIdentity(string idToken, string connectionId, string emailHint = null, string picture = null)
     {
-        if (IsAuthenticating) return;
-        SetAuthenticating(true);
-        // Derive a simple "surname" to use as display name
-        var parts = fullName.Split(' ');
-        var surname = parts.Length > 1 ? parts[^1] : fullName;
+        if (IsAuthenticating || !ValidGoogleIdentity(idToken, connectionId)) return;
+        Debug.Log("[GoogleAuth] PlayFab LoginWithOpenIdConnect starting; connection=google-cold-state; CreateAccount=true.");
+        Authenticate(() => PlayFabClientAPI.LoginWithOpenIdConnect(new LoginWithOpenIdConnectRequest {
+            ConnectionId = GoogleConnectionId, IdToken = idToken, CreateAccount = true, InfoRequestParameters = LoginInfo()
+        }, result => {
+            SetProfilePicture(picture);
+            CompleteLogin(result, false, true);
+        }, error => {
+            LogGoogleAuthenticationError("LoginWithOpenIdConnect", error);
+            AuthenticationFailed(error);
+        }), "LoginWithOpenIdConnect");
+    }
 
-        var loginReq = new LoginWithEmailAddressRequest
+    /// <summary>Optional Settings action: attach Google to the current player without signing into another player.</summary>
+    public void LinkGoogleIdentity(string idToken, string connectionId, string expectedPlayerId)
+    {
+        if (IsAuthenticating || !ValidGoogleIdentity(idToken, connectionId)) return;
+        if (!CurrentAccount(expectedPlayerId))
         {
-            Email = email,
-            Password = DefaultPassword,
-            InfoRequestParameters = new GetPlayerCombinedInfoRequestParams
+            OnAuthenticationFailed?.Invoke("Account changed. Open Settings and try connecting Google again.");
+            return;
+        }
+        Authenticate(() => PlayFabClientAPI.LinkOpenIdConnect(new LinkOpenIdConnectRequest {
+            ConnectionId = GoogleConnectionId, IdToken = idToken, ForceLink = false
+        }, result => {
+            SetAuthenticating(false);
+            if (!CurrentAccount(expectedPlayerId)) return;
+            HasGoogleLinked = true;
+            if (IsGuest)
             {
-                GetUserAccountInfo = true
+                IsGuest = false;
+                NeedsUsernameSetup = true;
+                Username = "Choose username";
             }
-        };
-
-        PlayFabClientAPI.LoginWithEmailAddress(loginReq,
-     loginResult =>
-     {
-         Debug.Log($"[PlayFab] Login succeeded for {email}");
-
-         var currentDisplayName = loginResult.InfoResultPayload?.AccountInfo?.TitleInfo?.DisplayName;
-
-         GetUserTagFromPlayerData(userTag =>
- {
-     if (string.IsNullOrEmpty(userTag))
-     {
-         string newTag = GenerateUserTag(surname);
-         SaveUserTagToPlayerData(newTag);
-         UserTag = newTag;
-         Debug.Log($"[PlayFab] Generated new UserTag: {UserTag}");
-     }
-     else
-     {
-         UserTag = userTag;
-         Debug.Log($"[PlayFab] Loaded existing UserTag: {UserTag}");
-     }
-
-     Username = surname;
-     IsGuest = false;
-     OnDisplayNameUpdated?.Invoke(Username);
-     OnPlayfabLoggedIn(loginResult.PlayFabId);
-
- });
-     },
-      loginError =>
-      {
-          if (loginError.Error == PlayFabErrorCode.InvalidEmailOrPassword)
-          {
-              AuthenticationFailed(loginError);
-          }
-          else if (loginError.Error == PlayFabErrorCode.AccountNotFound)
-          {
-              Debug.LogWarning("[PlayFab] No account found. Registering new user...");
-              RegisterGoogleUser(email, surname);
-          }
-          else
-          {
-              AuthenticationFailed(loginError);
-          }
-      }
-  );
-
-
+            OnIdentityChanged?.Invoke();
+            OnGoogleLinked?.Invoke();
+        }, error => {
+            SetAuthenticating(false);
+            if (!CurrentAccount(expectedPlayerId)) return;
+            LogGoogleAuthenticationError("LinkOpenIdConnect", error);
+            OnAuthenticationFailed?.Invoke(error.Error == PlayFabErrorCode.LinkedIdentifierAlreadyClaimed
+                ? "This Google account belongs to another player. Choose a different Google account."
+                : "Google could not be connected. Please try again.");
+        }), "LinkOpenIdConnect");
     }
 
-    private bool IsTagFormat(string displayName)
+    private bool ValidGoogleIdentity(string idToken, string connectionId)
     {
-        if (string.IsNullOrEmpty(displayName))
-            return false;
-
-        return displayName.Contains("#lta.");
+        if (connectionId == GoogleConnectionId && !string.IsNullOrEmpty(idToken)) return true;
+        Debug.LogWarning("[GoogleAuth] PlayFab handoff rejected: missing identity credential or unexpected connection ID. Check the google-cold-state OpenID configuration; credential values omitted.");
+        OnAuthenticationFailed?.Invoke("Google sign-in configuration is unavailable. Please use email.");
+        return false;
     }
 
-
+    private static void LogGoogleAuthenticationError(string operation, PlayFabError error)
+    {
+        string help;
+        switch (error.Error)
+        {
+            case PlayFabErrorCode.InvalidIdentityProviderId:
+            case PlayFabErrorCode.MisconfiguredIdentityProvider:
+            case PlayFabErrorCode.FeatureNotConfiguredForTitle:
+                help = "Check the game's PlayFab Title ID and that title's google-cold-state OpenID connection, Google client ID, issuer/discovery settings, and backend nonce setup."; break;
+            case PlayFabErrorCode.InvalidAuthToken:
+            case PlayFabErrorCode.InvalidGoogleToken:
+            case PlayFabErrorCode.InvalidSignature:
+            case PlayFabErrorCode.TokenSigningKeyNotFound:
+            case PlayFabErrorCode.ExpiredAuthToken:
+            case PlayFabErrorCode.AuthTokenExpired:
+                help = "Restart Google sign-in for a fresh token. Check the PlayFab OpenID audience/client ID, Google issuer/signing configuration, nonce setup, and device clock."; break;
+            case PlayFabErrorCode.LinkedIdentifierAlreadyClaimed:
+                help = "This Google identity already belongs to another player. Sign into that account; do not force-link or move the identity."; break;
+            case PlayFabErrorCode.InvalidEmailOrPassword:
+                help = "Use the existing Cold State account password, or reset it before linking Google."; break;
+            case PlayFabErrorCode.ConnectionError:
+                help = "Check internet/DNS access to PlayFab and the game's Title ID; the Google backend handoff already completed."; break;
+            case PlayFabErrorCode.APIClientRequestRateLimitExceeded:
+                help = "Wait before retrying; PlayFab rate-limited this request."; break;
+            default:
+                help = "Check this error code in PlayFab and confirm the game's Title ID and google-cold-state OpenID configuration. Provider message/details omitted to protect credentials."; break;
+        }
+        // ErrorMessage, ErrorDetails and GenerateErrorReport can contain credentials or account data.
+        Debug.LogWarning($"[GoogleAuth] PlayFab {operation} failed: HTTP={error.HttpCode}; code={error.Error} ({(int)error.Error}). {help}");
+    }
+    private bool RejectLegacyPassword(string password)
+    {
+        if (IsAuthenticating) return true;
+        string hash;
+        using (var sha = System.Security.Cryptography.SHA256.Create())
+            hash = BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password ?? ""))).Replace("-", "").ToLowerInvariant();
+        if (hash != LegacyPasswordHash) return false;
+        OnAuthenticationFailed?.Invoke("This account needs a private password. Use Reset Password, then sign in with your private password.");
+        return true;
+    }
     public void SetProfilePicture(string pictureUrl)
     {
         ProfilePictureUrl = pictureUrl;
         OnProfilePictureUpdated?.Invoke(pictureUrl);
     }
 
-    private void RegisterGoogleUser(string email, string surname)
-    {
-        var regReq = new RegisterPlayFabUserRequest
-        {
-            Email = email,
-            Password = DefaultPassword,
-            Username = surname,
-            RequireBothUsernameAndEmail = false
-        };
-
-        PlayFabClientAPI.RegisterPlayFabUser(regReq,
-            regResult =>
-            {
-                Debug.Log($"[PlayFab] Registration succeeded for {email}");
-                // Immediately fire the event and load scene
-                Username = surname;
-                OnDisplayNameUpdated?.Invoke(Username);
-                IsGuest = false;
-                UserTag = GenerateUserTag(surname);
-                SaveUserTagToPlayerData(UserTag);
-                OnPlayfabLoggedIn(regResult.PlayFabId);
-            },
-            regError =>
-            {
-                AuthenticationFailed(regError);
-            }
-        );
-    }
-
-    /// <summary>
-    /// Updates the PlayFab display name, fires OnDisplayNameUpdated, then calls onComplete.
-    /// </summary>
-    private void UpdateDisplayNameAndContinue(string displayName, Action onComplete)
-    {
-        var updReq = new UpdateUserTitleDisplayNameRequest
-        {
-            DisplayName = displayName // ONLY the real name, like "Tamara"
-        };
-
-        PlayFabClientAPI.UpdateUserTitleDisplayName(updReq,
-            updResult =>
-            {
-                Debug.Log($"[PlayFab] Display name updated to {displayName}");
-                Username = displayName; // real name
-                UserTag = GenerateUserTag(displayName); // generated tag
-                OnDisplayNameUpdated?.Invoke(Username);
-                onComplete?.Invoke();
-            },
-            updError =>
-            {
-                Debug.LogError($"[PlayFab] Failed to update display name: {updError.GenerateErrorReport()}");
-                Username = displayName; // even if fail
-                UserTag = GenerateUserTag(displayName);
-                OnDisplayNameUpdated?.Invoke(Username);
-                onComplete?.Invoke();
-            }
-        );
-    }
-
-
-    private string GenerateUserTag(string baseName)
-    {
-        System.Random random = new System.Random();
-        int randomNumber = random.Next(0, 1000); // 0 - 999
-        string formattedNumber = randomNumber.ToString("D3"); // e.g., 024
-        // return $"{baseName.ToLower()}lta.{formattedNumber}";
-        return $"{baseName.ToLower()}#lta.{formattedNumber}";
-    }
-    private void SaveUserTagToPlayerData(string userTag)
-    {
-        var request = new UpdateUserDataRequest
-        {
-            Data = new Dictionary<string, string>
-{
-{ "UserTag", userTag }
-}
-        };
-        PlayFabClientAPI.UpdateUserData(request, result =>
-{
-    Debug.Log("[PlayFab] UserTag saved to PlayerData.");
-}, error =>
-{
-    Debug.LogError($"[PlayFab] Failed to save UserTag: {error.GenerateErrorReport()}");
-});
-    }
-
-    private void GetUserTagFromPlayerData(Action<string> onTagRetrieved)
-    {
-        PlayFabClientAPI.GetUserData(new GetUserDataRequest(), result =>
-        {
-            if (result.Data != null && result.Data.ContainsKey("UserTag"))
-            {
-                string tag = result.Data["UserTag"].Value;
-                Debug.Log($"[PlayFab] Retrieved UserTag from PlayerData: {tag}");
-                onTagRetrieved?.Invoke(tag);
-            }
-            else
-            {
-                onTagRetrieved?.Invoke(null);
-            }
-        }, error =>
-        {
-            Debug.LogError($"[PlayFab] Failed to retrieve UserTag: {error.GenerateErrorReport()}");
-            onTagRetrieved?.Invoke(null);
-        });
-    }
-
     private void OnPlayfabLoggedIn(string playFabId)
     {
         Debug.Log($"[PlayFab] PlayFabId = {playFabId}. Loading Game_Menu…");
         _playfabID = playFabId;
+        OnIdentityChanged?.Invoke();
         OnLoginSucceeded?.Invoke();
         PlayFabPlayerXPService.Ensure().Refresh();
         SceneManager.LoadScene("Game_Menu");

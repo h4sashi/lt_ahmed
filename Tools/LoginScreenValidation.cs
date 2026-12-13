@@ -44,7 +44,19 @@ public static class LoginScreenValidation
 
     public static void Run()
     {
-        LoginScreenSetup.BuildPrefab();
+        RunFixture(true);
+    }
+    public static void RunInstalled()
+    {
+        RunFixture(false);
+    }
+    private static void RunFixture(bool rebuild)
+    {
+        if (rebuild)
+        {
+            LoginScreenSetup.BuildPrefab();
+            LoginScreenSetup.BuildPlayerIdentityPrefab();
+        }
         Directory.CreateDirectory("Assets/Scenes");
         var menu = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         EditorSceneManager.SaveScene(menu, "Assets/Scenes/Game_Menu.unity");
@@ -134,17 +146,20 @@ public static class LoginScreenValidation
                 Check(transport.Pending.Count == 0 && Get<TMP_Text>(ui, "statusText").text.Contains("match"), "Registration blocks mismatched passwords");
                 Get<TMP_InputField>(ui, "confirmPasswordInputField").text = "secret123";
                 ui.AttemptRegisterUser();
-                Check(transport.Pending.Peek().ApiRequest is RegisterPlayFabUserRequest register && register.DisplayName == "Operative" && register.Password == "secret123" && register.RequireBothUsernameAndEmail == false, "Registration sends a display name, email and chosen password");
+                Check(transport.Pending.Peek().ApiRequest is RegisterPlayFabUserRequest register && register.DisplayName == "operative" && register.Username == "operative" && register.Password == "secret123" && register.RequireBothUsernameAndEmail == true, "Registration sends a display name, email and chosen password");
+                transport.Fail(PlayFabErrorCode.UsernameNotAvailable);
+                Check(!manager.IsAuthenticating && Get<TMP_Text>(ui, "statusText").text.Contains("already taken"), "Email registration reports a server-reserved username and permits another choice");
+                ui.AttemptRegisterUser();
                 transport.Fail(PlayFabErrorCode.EmailAddressNotAvailable);
                 Check(!manager.IsAuthenticating && Get<TMP_Text>(ui, "statusText").text.Contains("already registered"), "Duplicate email errors permit retry or password recovery");
                 ui.LoginTab();
                 Get<TMP_InputField>(ui, "passwordInputField").text = "secret123";
                 ui.AttemptEmailLogin();
                 transport.Succeed(new LoginResult { PlayFabId = "email-player", InfoResultPayload = new GetPlayerCombinedInfoResultPayload {
-                    AccountInfo = new UserAccountInfo { TitleInfo = new UserTitleInfo { DisplayName = "Returning Player" } },
+                    AccountInfo = new UserAccountInfo { TitleInfo = new UserTitleInfo { DisplayName = "returning_player" } },
                     UserData = new Dictionary<string, UserDataRecord> { { "UserTag", new UserDataRecord { Value = "returning#lta.007" } } }
                 }});
-                Check(manager.Username == "Returning Player" && manager.UserTag == "returning#lta.007" && !manager.IsGuest, "Email login restores the server display name and tag");
+                Check(manager.Username == "returning_player" && manager.PlayerId == "returning_player" && manager.StorePlayerId == "email-player" && !manager.IsGuest, "Email login restores the server display name and tag");
                 Check(Get<TMP_InputField>(ui, "passwordInputField").text == "", "Successful sign-in clears passwords before scene navigation");
                 Check(manager.IsAuthenticating && !Get<CanvasGroup>(ui, "formGroup").interactable, "The form stays locked until Game_Menu finishes loading");
                 stage = 1;
@@ -154,13 +169,13 @@ public static class LoginScreenValidation
                 Check(true, "Successful email sign-in opens Game_Menu");
                 SceneManager.SetActiveScene(SceneManager.CreateScene("RegisterFixture"));
                 var ui = UI(); ui.RegisterTab();
-                Get<TMP_InputField>(ui, "registerUsernameInputField").text = "New Operative";
+                Get<TMP_InputField>(ui, "registerUsernameInputField").text = "new_operative";
                 Get<TMP_InputField>(ui, "registerEmailInputField").text = "new@example.com";
                 Get<TMP_InputField>(ui, "registerPasswordInputField").text = " secret123 ";
                 Get<TMP_InputField>(ui, "confirmPasswordInputField").text = " secret123 ";
                 ui.AttemptRegisterUser();
                 transport.Succeed(new RegisterPlayFabUserResult { PlayFabId = "new-player" });
-                Check(manager.Username == "New Operative" && !manager.IsGuest && transport.Pending.Count == 0, "New account initializes its profile without sending a second login");
+                Check(manager.Username == "new_operative" && manager.PlayerId == "new_operative" && !manager.IsGuest && transport.Pending.Count == 0, "New account initializes its profile without sending a second login");
                 stage = 2;
             }
             else if (stage == 2 && SceneManager.GetActiveScene().name == "Game_Menu")
@@ -177,7 +192,7 @@ public static class LoginScreenValidation
                 ui.LoginAsGuest();
                 Check(((LoginWithCustomIDRequest)transport.Pending.Peek().ApiRequest).CustomId == guestId, "Guest retry reuses the persisted ID");
                 transport.Succeed(new LoginResult { PlayFabId = "guest-player" });
-                Check(manager.IsGuest && manager.Username == "Guest" && !string.IsNullOrEmpty(manager.UserTag), "Guest success initializes a usable profile and tag");
+                Check(manager.IsGuest && manager.Username == "Guest" && manager.PlayerId == null && manager.StorePlayerId == "guest-player", "Guest success initializes a usable profile and tag");
                 stage = 3;
             }
             else if (stage == 3 && SceneManager.GetActiveScene().name == "Game_Menu")
@@ -191,7 +206,7 @@ public static class LoginScreenValidation
                 transport.Succeed(new LoginResult { PlayFabId = "guest-player", InfoResultPayload = new GetPlayerCombinedInfoResultPayload {
                     UserData = new Dictionary<string, UserDataRecord> { { "UserTag", new UserDataRecord { Value = "guest#lta.008" } } }
                 }});
-                Check(manager.UserTag == "guest#lta.008", "Returning guest restores the saved server tag");
+                Check(manager.PlayerId == null && manager.StorePlayerId == "guest-player", "Returning guest retains its immutable store account without fabricating a public username");
                 stage = 4;
             }
             else if (stage == 4 && SceneManager.GetActiveScene().name == "Game_Menu")
@@ -243,7 +258,15 @@ public static class LoginScreenValidation
         public void MakeApiCall(object value)
         {
             var request = (CallRequestContainer)value;
-            if (request.ApiRequest is UpdateUserDataRequest) { request.ApiResult = new UpdateUserDataResult(); request.InvokeSuccessCallback(); }
+            if (request.ApiRequest is GetAccountInfoRequest lookup && !string.IsNullOrEmpty(lookup.TitleDisplayName))
+            {
+                request.ApiResult = new GetAccountInfoResult { AccountInfo = new UserAccountInfo {
+                    PlayFabId = PlayFabSettings.staticPlayer.PlayFabId,
+                    TitleInfo = new UserTitleInfo { DisplayName = lookup.TitleDisplayName }
+                }};
+                request.InvokeSuccessCallback();
+            }
+            else if (request.ApiRequest is UpdateUserDataRequest) { request.ApiResult = new UpdateUserDataResult(); request.InvokeSuccessCallback(); }
             else Pending.Enqueue(request);
         }
         public void Fail(PlayFabErrorCode code) => Pending.Dequeue().ErrorCallback(new PlayFabError { Error = code });
@@ -252,6 +275,8 @@ public static class LoginScreenValidation
             var request = Pending.Dequeue(); request.ApiResult = result;
             // The native transport normally populates these credentials before invoking the callback.
             PlayFabSettings.staticPlayer.ClientSessionTicket = "fixture-session";
+            if (result is LoginResult login) PlayFabSettings.staticPlayer.PlayFabId = login.PlayFabId;
+            if (result is RegisterPlayFabUserResult registration) PlayFabSettings.staticPlayer.PlayFabId = registration.PlayFabId;
             request.InvokeSuccessCallback();
         }
     }

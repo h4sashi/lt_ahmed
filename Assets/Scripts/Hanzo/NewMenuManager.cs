@@ -86,7 +86,13 @@ public class NewMenuManager : MonoBehaviour
         }
         BuildFrames();
         BuildChrome();
-        if (settingsView != null) AudioListener.volume = 1f;
+        if (settingsView != null)
+        {
+            AudioListener.volume = 1f;
+            var accountSettings = settingsView.GetComponent<GoogleAccountSettings>();
+            if (accountSettings == null) accountSettings = settingsView.gameObject.AddComponent<GoogleAccountSettings>();
+            accountSettings.Initialize(settingsView.sectionHeading, settingsView.tabs[settingsView.tabs.Length - 1].button);
+        }
         foreach (Button button in GetComponentsInChildren<Button>(true))
         {
             if (settingsPage != null && button.transform.IsChildOf(settingsPage.transform)) continue;
@@ -127,6 +133,9 @@ public class NewMenuManager : MonoBehaviour
 
     public void OnAction(string action)
     {
+        if (PlayerIdentityView.BlocksMenuActions) return;
+        if (PlayFabManager.Instance != null && PlayFabManager.Instance.NeedsUsernameSetup &&
+            !string.IsNullOrEmpty(PlayFabManager.Instance.StorePlayerId)) return;
         if (IsDeparting || IsTransitioning) return;
         switch (action)
         {

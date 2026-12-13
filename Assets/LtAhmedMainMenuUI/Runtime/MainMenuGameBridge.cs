@@ -29,14 +29,20 @@ namespace SixPathStudios.MainMenuUI
         void RefreshData()
         {
             if (view == null) return;
+            var account = PlayFabManager.Instance;
             if (view.playerName != null)
-                view.playerName.text = accountName != null && !string.IsNullOrWhiteSpace(accountName.text) && accountName.text != "UNKNOWN"
-                    ? accountName.text : "LT. AHMED";
+                view.playerName.text = account != null && !string.IsNullOrEmpty(account.StorePlayerId)
+                    ? account.Username : "NOT SIGNED IN";
             view.SetCurrency((CurrencyManager.Instance != null ? CurrencyManager.Instance.CurrentCurrency
                 : PlayerPrefs.GetInt("PlayerCurrency", 3000)).ToString("N0"));
             var playerXP = PlayFabPlayerXPService.Instance;
             if (view.playerRank != null)
-                view.playerRank.text = playerXP != null ? playerXP.Message : "SIGN IN FOR PLAYER XP";
+            {
+                string rank = account != null && !string.IsNullOrEmpty(account.StorePlayerId)
+                    ? account.RankText : "SIGN IN TO VIEW RANK";
+                view.playerRank.text = account != null && playerXP != null && playerXP.PlayerId == account.StorePlayerId && playerXP.XP.HasValue
+                    ? rank + "  •  " + playerXP.XP.Value.ToString("N0") + " XP" : rank;
+            }
             // No rank thresholds are approved, so a percentage bar would imply invented progress.
             if (view.xpFill != null) view.xpFill.enabled = false;
             var rewards = DailyRewardsService.Instance;
