@@ -20,12 +20,9 @@ public sealed class PlayableCharacterCatalog : ScriptableObject
     {
         get
         {
-            string id = PlayerPrefs.GetString("SelectedCharacterId", "");
-            if (!string.IsNullOrEmpty(id))
-                for (int i = 0; i < characters.Length; i++) if (characters[i].id == id) return !EconomyClient.Enabled || EconomyClient.Ensure().Owns("character:" + id) ? i : 0;
-            int index = PlayerPrefs.GetInt("SelectedCharacterIndex", 0);
-            if (EconomyClient.Enabled && index >= 0 && index < characters.Length && !EconomyClient.Ensure().Owns("character:" + characters[index].id)) return 0;
-            return index >= 0 && index < characters.Length ? index : 0;
+            string id = EquipmentLoadout.CharacterId;
+            for (int i = 0; i < characters.Length; i++) if (characters[i].id == id) return i;
+            return 0;
         }
     }
 }

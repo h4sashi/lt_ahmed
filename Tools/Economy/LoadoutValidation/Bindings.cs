@@ -7,6 +7,9 @@ namespace UnityEngine
         static readonly Dictionary<string,string> values = new();
         public static string GetString(string key,string fallback) => values.GetValueOrDefault(key,fallback);
         public static void SetString(string key,string value) => values[key]=value;
+        public static bool HasKey(string key) => values.ContainsKey(key);
+        public static void SetInt(string key,int value) => values[key]=value.ToString();
+        public static int GetInt(string key,int fallback) => int.TryParse(GetString(key,""),out int value)?value:fallback;
         public static void Save() { }
     }
 }
@@ -31,7 +34,10 @@ namespace SleepySailor.Economy
     public static class GameShop
     {
         public static readonly HashSet<string> Entitlements = new();
-        public static bool Owns(string sku) => Entitlements.Contains(PlayFab.PlayFabSettings.staticPlayer.PlayFabId+"/"+sku);
+        public sealed class Offer { public string category; public bool included; }
+        public static readonly Dictionary<string,Offer> Products = new();
+        public static Offer Product(string sku) => Products.GetValueOrDefault(sku);
+        public static bool Owns(string sku) => Product(sku)?.included==true || Entitlements.Contains(PlayFab.PlayFabSettings.staticPlayer.PlayFabId+"/"+sku);
     }
 }
 public sealed class PairedTakedown { public int animatorId; public bool enabled; }

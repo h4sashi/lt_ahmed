@@ -198,9 +198,7 @@ public class WeaponSelector : MonoBehaviour
     {
         LoadPurchasedWeapons();
         if (EconomyClient.Enabled && !purchasedWeapons[currentIndex]) return;
-        PlayerPrefs.SetInt("SelectedWeaponIndex", currentIndex);
-        PlayerPrefs.SetString("SelectedWeaponId", weapons[currentIndex].id);
-        PlayerPrefs.Save();
+        if (!EquipmentLoadout.SelectWeapon(weapons[currentIndex].id, currentIndex)) return;
         Debug.Log($"Saved selected weapon index: {currentIndex}");
     }
 

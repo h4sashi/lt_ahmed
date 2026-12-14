@@ -43,3 +43,51 @@ Equal(TakedownLoadout.Moves.Where(move=>move.Pack==null).Select(move=>move.Id),p
 foreach(var pack in policy.GetProperty("packMoves").EnumerateObject())
     Equal(TakedownLoadout.Moves.Where(move=>move.Pack==pack.Name).Select(move=>move.Id),pack.Value.EnumerateArray().Select(value=>value.GetInt32()).ToArray());
 Console.WriteLine("PASS: Production loadout policy: slot cap, free stab/choke, pack mapping, owned-only equipment, primary selection, tampered preferences, profile isolation, revocation and resync.");
+
+
+foreach(var offer in json.RootElement.GetProperty("products").EnumerateArray())
+    GameShop.Products.Add(offer.GetProperty("sku").GetString(),new GameShop.Offer {
+        category=offer.GetProperty("category").GetString(),
+        included=offer.GetProperty("priceKobo").ValueKind==JsonValueKind.Null && offer.GetProperty("coinPrice").ValueKind==JsonValueKind.Number && offer.GetProperty("coinPrice").GetInt32()==0
+    });
+PlayerPrefs.SetString("SelectedCharacterId","dial");PlayerPrefs.SetString("SelectedWeaponId","swiss_army_nomad");
+PlayFabSettings.staticPlayer.PlayFabId=null;
+Check(EquipmentLoadout.CharacterId=="ahmed","A startup guest must not import an authenticated profile's legacy selection.");
+Check(!PlayerPrefs.HasKey("MissionEquipment.LegacyOwner"),"A startup guest must not claim the authenticated legacy migration.");
+PlayFabSettings.staticPlayer.PlayFabId="equipment-a";
+Check(EquipmentLoadout.CharacterId=="dial","First profile should retain its valid legacy selection.");
+Check(EquipmentLoadout.WeaponId=="swiss_army_nomad","Starter weapon must be available before inventory sync.");
+Check(!EquipmentLoadout.Save("kairo","swiss_army_nomad"),"Unowned characters must not be saved.");
+Check(!EquipmentLoadout.Save("yaaz","natos_kunai"),"Unowned weapons must not be saved.");
+Check(EquipmentLoadout.CharacterId=="dial","Failed combined save must not partially change the operative.");
+GameShop.Entitlements.Add("equipment-a/character:kairo");GameShop.Entitlements.Add("equipment-a/weapon:natos_kunai");
+Check(EquipmentLoadout.Save("kairo","natos_kunai",10,8),"Owned character and weapon should save together.");
+Check(EquipmentLoadout.CharacterId=="kairo" && EquipmentLoadout.WeaponId=="natos_kunai","Saved stable IDs should resolve.");
+Check(PlayerPrefs.GetInt("SelectedCharacterIndex",-1)==10 && PlayerPrefs.GetInt("SelectedWeaponIndex",-1)==8,"Legacy indices should remain compatible.");
+PlayFabSettings.staticPlayer.PlayFabId="equipment-b";
+Check(EquipmentLoadout.CharacterId=="ahmed" && EquipmentLoadout.WeaponId=="swiss_army_nomad","Another profile must not inherit the equipment selection.");
+Check(EquipmentLoadout.SelectCharacter("yaaz",5),"Another profile can select an included operative.");
+PlayerPrefs.SetString("MissionEquipment.v1."+TakedownLoadout.Scope+".weapon","natos_kunai");
+Check(EquipmentLoadout.WeaponId=="swiss_army_nomad","Tampered preferences cannot equip an unowned weapon.");
+GameShop.Entitlements.Add("equipment-b/weapon:not-a-catalogue-item");
+Check(!EquipmentLoadout.SelectWeapon("not-a-catalogue-item"),"Unknown inventory strings cannot become equipment.");
+PlayFabSettings.staticPlayer.PlayFabId="equipment-a";
+Check(EquipmentLoadout.CharacterId=="kairo" && EquipmentLoadout.WeaponId=="natos_kunai","Returning to the first profile restores its loadout.");
+GameShop.Entitlements.Clear();
+Check(EquipmentLoadout.CharacterId=="ahmed" && EquipmentLoadout.WeaponId=="swiss_army_nomad","Revoked or unsynced equipment must fall back to included items.");
+GameShop.Entitlements.Add("equipment-a/character:kairo");GameShop.Entitlements.Add("equipment-a/weapon:natos_kunai");
+Check(EquipmentLoadout.CharacterId=="kairo" && EquipmentLoadout.WeaponId=="natos_kunai","A temporary sync gap must not erase saved preferences.");
+foreach(int count in new[]{1,2,3})
+{
+ for(int i=0;i<count;i++)
+ {
+  var point=TakedownFanLayout.Position(i,count,245,108);
+  Check(point.X<0 && point.Y>0,"Moves must stay in the upper-left fan.");
+  if(i==0)continue;
+  var previous=TakedownFanLayout.Position(i-1,count,245,108);
+  double distance=Math.Sqrt(Math.Pow(point.X-previous.X,2)+Math.Pow(point.Y-previous.Y,2));
+  Check(Math.Abs(distance-124)<.01,"Equipped tiles must retain a readable 16-unit gap.");
+ }
+}
+Check(TakedownFanLayout.Radius(2,245,108)<TakedownFanLayout.Radius(3,245,108),"A two-move fan must sit closer to the attack button.");
+Console.WriteLine("PASS: Equipment ownership, stable IDs, atomic draft commit, legacy migration, account isolation, revocation/resync, and compact fan spacing for one/two/three moves.");

@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34316e5155cd45d0bf32b4075fd85102, type: 3}
+  m_Name: DeploymentCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::SleepySailor.Economy.DeploymentCatalog
+  characters: {fileID: 11400000, guid: 1338f1f7af82a404b823c38c75516cf8, type: 2}
+  weapons:
+  - name: Swiss Army Nomad
+    id: swiss_army_nomad
+    weapon: {fileID: 342186482241243433, guid: b9ed2c8017ea640a38b45b3f5959d5a6, type: 3}
+    price: 0
+    alias: The Skyward Pioneer
+  - name: Stornguard Axe
+    id: stornguard_axe
+    weapon: {fileID: 7188335438709471214, guid: b9ed2c8017ea640a38b45b3f5959d5a6, type: 3}
+    price: 600
+    alias: The Pack Leader
+  - name: Razorclaw Kukri
+    id: razorclaw_kukri
+    weapon: {fileID: 7428624714429791537, guid: b9ed2c8017ea640a38b45b3f5959d5a6, type: 3}
+    price: 800
+    alias: The Hunter's Fang
+  - name: Blazeheart Knife
+    id: blazeheart_knife
+    weapon: {fileID: 1877252208372089249, guid: b9ed2c8017ea640a38b45b3f5959d5a6, type: 3}
+    price: 950
+    alias: The North Star Navigator
+  - name: Celestial Dagger
+    id: celestial_dagger
+    weapon: {fileID: 7542996898286167936, guid: b9ed2c8017ea640a38b45b3f5959d5a6, type: 3}
+    price: 1100
+    alias: The Angel's Whisper
+  - name: Karambit Emberfang
+    id: karambit_emberfang
+    weapon: {fileID: 3450129467068756271, guid: b9ed2c8017ea640a38b45b3f5959d5a6, type: 3}
+    price: 1250
+    alias: The Inferno's Kiss
+  - name: Karambit Bloodthorn
+    id: karambit_bloodthorn
+    weapon: {fileID: 6531142045093718247, guid: b9ed2c8017ea640a38b45b3f5959d5a6, type: 3}
+    price: 1350
+    alias: The Vein Piercer
+  - name: Karambit Stormfang
+    id: karambit_stormfang
+    weapon: {fileID: 2234155025810308045, guid: b9ed2c8017ea640a38b45b3f5959d5a6, type: 3}
+    price: 2000
+    alias: The Tempest's Bite
+  - name: Nato's Kunai
+    id: natos_kunai
+    weapon: {fileID: 8704974159599377676, guid: b9ed2c8017ea640a38b45b3f5959d5a6, type: 3}
+    price: 2600
+    alias: Flash Stepper
+  environment: {fileID: 6491021274713493386, guid: 96f16034e8b294f678feef19e9010a23, type: 3}
+  sky: {fileID: 2100000, guid: 7beb3361369ce46248bea708de27cd77, type: 2}
+  idle: {fileID: 9100000, guid: 013800e30349a483ab602ef8d367b490, type: 2}
+  primaryButton: {fileID: 21300000, guid: 3e6b7be31e8752a39c2553c64c341523, type: 3}
+  secondaryButton: {fileID: 21300000, guid: 879d2f38984b570180a7f7ca66ab108d, type: 3}
+  tabActive: {fileID: 21300000, guid: 43ac76bf8c065669917c96d4d9b80636, type: 3}
+  tabInactive: {fileID: 21300000, guid: 79f28d01611e5457ae2037609507400a, type: 3}
+  card: {fileID: 21300000, guid: e6cd03bc6724579982de9bc541f0d2ac, type: 3}
+  cardSelected: {fileID: 21300000, guid: f5507df8dc4655fcbc456f057fb1af02, type: 3}
+  panel: {fileID: 21300000, guid: 77c3c1e6d09d5dad9e6eab7553177739, type: 3}
+  lockIcon: {fileID: 21300000, guid: 52b452917cb453da83d1e0d50e7ded30, type: 3}
+  checkIcon: {fileID: 21300000, guid: b70c2db104985f6ba92ef8063fc49b8b, type: 3}
+  defaultStabArt: {fileID: 21300000, guid: 8aa47e1c45945b74ab2a90f0c3d7bb7c, type: 3}
+  chokeArt: {fileID: 21300000, guid: 7cbeb05ad7d6501988c75277d461ecd4, type: 3}

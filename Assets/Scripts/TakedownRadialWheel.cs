@@ -72,7 +72,7 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
     int activePointer = int.MinValue;
     int hovered = -1;
     bool holding, open, built;
-    float pressedAt, reveal, feedbackUntil;
+    float pressedAt, reveal, feedbackUntil, equippedRadius;
     string feedback;
     GameObject[] hiddenButtons;
     bool[] previousButtonStates;
@@ -113,16 +113,22 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         Graphic("Upper Spoke", guides, fanSpoke, new Vector2(0, 130), new Vector2(5, 72));
         // Reuse the existing attack control, showing only the pre-mission equipped moves.
         Skill[] artwork = skills;
+        var moveArt = Resources.Load<SixPathStudios.TakedownsUI.TakedownShopCatalog>("TakedownShopCatalog");
         skills = TakedownLoadout.Equipped.Select(id => {
             var existing = Array.Find(artwork, skill => skill.animatorId == id);
-            return new Skill { animatorId = id, plate = existing?.plate ?? selectedRim, icon = existing?.icon };
+            var thumbnail = moveArt?.packs?.Where(pack => pack.moves != null).SelectMany(pack => pack.moves).FirstOrDefault(move => move.animatorId == id)?.thumbnail;
+            return new Skill { animatorId = id, plate = existing?.plate ?? artwork.FirstOrDefault()?.plate ?? selectedRim,
+                icon = id == 0 ? originalIcon : existing?.icon ?? thumbnail };
         }).ToArray();
         views = new View[skills.Length];
+        equippedRadius = TakedownFanLayout.Radius(views.Length, radius, skillSize);
+        guides.gameObject.SetActive(views.Length > 2);
         for (int i = 0; i < views.Length; i++)
         {
             int index = i;
-            float angle = Mathf.Lerp(180f, 90f, views.Length == 1 ? 0.5f : i / (float)(views.Length - 1)) * Mathf.Deg2Rad;
-            var view = new View { destination = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius };
+            var point = TakedownFanLayout.Position(i, views.Length, radius, skillSize);
+            float angle = Mathf.Atan2(point.Y, point.X);
+            var view = new View { destination = new Vector2(point.X, point.Y) };
             views[i] = view;
             view.rect = Rect("Skill " + skills[i].animatorId, wheel, Vector2.zero, Vector2.one * skillSize);
             view.group = view.rect.gameObject.AddComponent<CanvasGroup>();
@@ -415,7 +421,7 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         // Keep the fan within the device safe area while preserving the button as its origin.
         RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, Screen.safeArea.min, camera, out Vector2 min);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, Screen.safeArea.max, camera, out Vector2 max);
-        float reach = radius + skillSize * 0.65f;
+        float reach = equippedRadius + skillSize * 0.65f;
         float scale = Mathf.Min(1f, (local.x - min.x - 10) / reach, (max.y - local.y - 10) / reach);
         wheel.localScale = Vector3.one * Mathf.Clamp(scale, 0.35f, 1f);
     }

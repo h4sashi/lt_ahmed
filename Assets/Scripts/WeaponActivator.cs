@@ -12,8 +12,8 @@ public class WeaponActivator : MonoBehaviour
 
     void LoadAndActivateWeapon()
     {
-        int savedIndex = PlayerPrefs.GetInt("SelectedWeaponIndex", 0);
-        string savedId = PlayerPrefs.GetString("SelectedWeaponId", "");
+        int savedIndex = 0;
+        string savedId = EquipmentLoadout.WeaponId;
         if (!string.IsNullOrEmpty(savedId)) {
             int match = System.Array.FindIndex(weapons, entry => entry.id == savedId);
             if (match >= 0) savedIndex = match;

@@ -1,0 +1,139 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using LtAhmed.Progression;
+using SleepySailor.Economy;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+[InitializeOnLoad]
+public static class DeploymentPresentationValidation
+{
+    const string Key = "DeploymentPresentationValidation";
+    const string DirectoryPath = "Library/DeploymentValidation";
+    static IEnumerator routine;
+    static double deadline;
+    static DeploymentPresentationValidation()
+    {
+        EditorApplication.update += Tick;
+        EditorApplication.playModeStateChanged += state => {
+            if (state != PlayModeStateChange.EnteredEditMode || !SessionState.GetBool(Key, false)) return;
+            PlayModeWindow.SetCustomRenderingResolution((uint)SessionState.GetInt(Key + ".width", 1920), (uint)SessionState.GetInt(Key + ".height", 1080), "Restored Game view");
+            EditorSettings.unityRemoteDevice = SessionState.GetString(Key + ".remote", "None");
+            Application.runInBackground = SessionState.GetBool(Key + ".background", false);
+            SessionState.SetBool(Key, false); routine = null;
+        };
+    }
+    static void Tick()
+    {
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+        if (File.Exists("Library/DeploymentPresentation-Validate.request"))
+        {
+            File.Delete("Library/DeploymentPresentation-Validate.request");
+            try { Validate(); File.WriteAllText(DirectoryPath + "/assets.txt", "PASS: Shared Shop art, 11 character models and 9 gameplay weapon references.\n"); }
+            catch (Exception error) { Directory.CreateDirectory(DirectoryPath); File.WriteAllText(DirectoryPath + "/assets.txt", error.ToString()); Debug.LogException(error); }
+        }
+        // Never stop or replace an existing user Play session.
+        if (File.Exists("Library/DeploymentPresentation-Preview.request") && !EditorApplication.isPlayingOrWillChangePlaymode)
+        {
+            File.Delete("Library/DeploymentPresentation-Preview.request");
+            Directory.CreateDirectory(DirectoryPath);
+            PlayModeWindow.GetRenderingResolution(out uint width, out uint height);
+            SessionState.SetInt(Key + ".width", (int)width); SessionState.SetInt(Key + ".height", (int)height);
+            SessionState.SetString(Key + ".remote", EditorSettings.unityRemoteDevice); EditorSettings.unityRemoteDevice = "None";
+            SessionState.SetBool(Key + ".background", Application.runInBackground);
+            SessionState.SetBool(Key, true); SessionState.SetBool(Key + ".finishing", false);
+            EditorApplication.isPlaying = true; return;
+        }
+        if (!EditorApplication.isPlaying || !SessionState.GetBool(Key, false) || SessionState.GetBool(Key + ".finishing", false)) return;
+        Application.runInBackground = true;
+        EditorApplication.QueuePlayerLoopUpdate();
+        EditorWindow.GetWindow(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView")).Repaint();
+        if (routine != null) return;
+        routine = Preview(); deadline = EditorApplication.timeSinceStartup + 120;
+        var host = new GameObject("Deployment Validation Driver"); Object.DontDestroyOnLoad(host);
+        host.AddComponent<ControlLayoutValidationDriver>().run = Step;
+    }
+    static void Step()
+    {
+        try
+        {
+            if (EditorApplication.timeSinceStartup > deadline) throw new Exception("Deployment preview timed out.");
+            if (!routine.MoveNext()) Finish(null);
+        }
+        catch (Exception error) { Finish(error); }
+    }
+    static void Finish(Exception error)
+    {
+        SessionState.SetBool(Key + ".finishing", true); routine = null;
+        File.WriteAllText(DirectoryPath + "/preview.txt", error == null ? "PASS: Real Unity deployment tabs, owned equipment, draft cancellation, landscape/portrait layout and model rendering.\n" : error.ToString());
+        if (error != null) Debug.LogException(error);
+        EditorApplication.isPlaying = false;
+    }
+    [MenuItem("Tools/Lt. Ahmed/Deployment/Validate Presentation Assets")]
+    public static void Validate()
+    {
+        Directory.CreateDirectory(DirectoryPath);
+        var catalog = Resources.Load<DeploymentCatalog>(DeploymentCatalog.ResourcePath);
+        Check(catalog != null && catalog.characters != null && catalog.characters.characters.Length == 11, "Character catalogue missing.");
+        Check(catalog.weapons.Length == 9 && catalog.weapons.Select(item => item.id).Distinct().Count() == 9, "Weapon catalogue must have nine stable IDs.");
+        var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab").GetComponent<WeaponActivator>();
+        foreach (var weapon in catalog.weapons)
+        {
+            Check(weapon.weapon != null && weapon.weapon.GetComponentsInChildren<Renderer>(true).Length > 0, "Weapon model unavailable: " + weapon.id);
+            Check(player.weapons.Any(item => item.id == weapon.id), "Deployment/gameplay ID differs: " + weapon.id);
+        }
+        foreach (var character in catalog.characters.characters) Check(character.model != null && character.portrait != null, "Character art missing: " + character.id);
+        Check(catalog.defaultStabArt != null && catalog.chokeArt != null, "Included takedown thumbnails missing.");
+        Check(catalog.environment != null && catalog.sky != null && catalog.idle != null, "Shop outpost preview assets missing.");
+        Check(new[] {catalog.primaryButton, catalog.secondaryButton, catalog.tabActive, catalog.tabInactive, catalog.card, catalog.cardSelected, catalog.panel}.All(item => item != null), "Shared Shop sprites missing.");
+        Debug.Log("PASS: Deployment presentation assets.");
+    }
+    [MenuItem("Tools/Lt. Ahmed/Deployment/Capture and Validate Screens")]
+    static void RequestPreview() => File.WriteAllText("Library/DeploymentPresentation-Preview.request", "Run when Editor is idle.");
+    static IEnumerator Preview()
+    {
+        Validate();
+        for (int i = 0; i < 20; i++) yield return null;
+        PlayModeWindow.SetCustomRenderingResolution(1600, 900, "Deployment landscape");
+        for (int i = 0; i < 5; i++) yield return null;
+        string previousCharacter = PlayerPrefs.GetString("SelectedCharacterId", ""), previousWeapon = PlayerPrefs.GetString("SelectedWeaponId", "");
+        float previousScale = Time.timeScale;
+        string mission = CampaignProgressionManager.Catalog.Ordered.First().scenePath;
+        bool cancelled = false;
+        MissionLoadoutScreen.Show(mission, () => cancelled = true);
+        for (int i = 0; i < 15; i++) yield return null;
+        var screen = Object.FindFirstObjectByType<MissionLoadoutScreen>();
+        Check(screen != null && Time.timeScale == 0, "Preparation must pause the old scene.");
+        foreach (string tab in new[] {"OPERATIVE", "WEAPON", "TAKEDOWNS"})
+        {
+            FindButton(screen, tab).onClick.Invoke();
+            for (int i = 0; i < 5; i++) yield return null;
+            Check(screen.GetComponentsInChildren<Button>().Any(button => button.name.Contains("DEPLOY")), "Deploy button missing.");
+            var raw = screen.GetComponentsInChildren<RawImage>().First(image => image.name == "Outpost Preview");
+            Check(raw.texture != null && raw.texture.width > 0, "Model preview must render on every tab.");
+            if (tab == "OPERATIVE")
+            {
+                var candidate = Resources.Load<DeploymentCatalog>(DeploymentCatalog.ResourcePath).characters.characters.First(item => GameShop.Included("character:" + item.id) && item.id != EquipmentLoadout.CharacterId);
+                FindButton(screen, candidate.displayName).onClick.Invoke();
+                for (int i = 0; i < 3; i++) yield return null;
+            }
+            ScreenCapture.CaptureScreenshot(DirectoryPath + "/" + tab.ToLowerInvariant() + "-landscape.png");
+            for (int i = 0; i < 5; i++) yield return null;
+        }
+        PlayModeWindow.SetCustomRenderingResolution(900, 1600, "Deployment portrait");
+        for (int i = 0; i < 10; i++) yield return null;
+        ScreenCapture.CaptureScreenshot(DirectoryPath + "/takedowns-portrait.png");
+        for (int i = 0; i < 5; i++) yield return null;
+        Check(PlayerPrefs.GetString("SelectedCharacterId", "") == previousCharacter && PlayerPrefs.GetString("SelectedWeaponId", "") == previousWeapon, "Draft changes must not change saved equipment.");
+        FindButton(screen, "BACK").onClick.Invoke();
+        for (int i = 0; i < 3; i++) yield return null;
+        Check(cancelled && Object.FindFirstObjectByType<MissionLoadoutScreen>() == null && Time.timeScale == previousScale, "Back must close preparation and restore the old scene.");
+    }
+    static Button FindButton(MissionLoadoutScreen screen, string name) => screen.GetComponentsInChildren<Button>().First(button => button.name == name);
+    static void Check(bool value, string reason) { if (!value) throw new Exception(reason); }
+}

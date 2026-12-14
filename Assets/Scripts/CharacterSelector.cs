@@ -336,10 +336,7 @@ public class CharacterSelector : MonoBehaviour
     {
         EnsureInitialized();
         if (!IsPurchased(currentIndex)) return;
-        PlayerPrefs.SetInt("SelectedCharacterIndex", currentIndex);
-        if (!string.IsNullOrEmpty(characters[currentIndex].id))
-            PlayerPrefs.SetString("SelectedCharacterId", characters[currentIndex].id);
-        PlayerPrefs.Save();
+        if (!EquipmentLoadout.SelectCharacter(characters[currentIndex].id, currentIndex)) return;
         Changed?.Invoke();
     }
 
