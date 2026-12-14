@@ -24,6 +24,7 @@ modules = ('animation', 'audio', 'physics', 'physics2d', 'ui', 'imgui', 'jsonser
 (PROJECT / 'Packages/manifest.json').write_text(json.dumps({
     'dependencies': {f'com.unity.modules.{name}': '1.0.0' for name in modules}
 }, indent=2) + '\n')
+shutil.copytree(ROOT / 'Assets/Scripts/Economy', PROJECT / 'Assets/Scripts/Economy', dirs_exist_ok=True)
 for name in ('CharacterSelector', 'PlayableCharacterCatalog', 'CurrencyManager'):
     for suffix in ('.cs', '.cs.meta'):
         shutil.copy2(ROOT / f'Assets/Scripts/{name}{suffix}', PROJECT / f'Assets/Scripts/{name}{suffix}')

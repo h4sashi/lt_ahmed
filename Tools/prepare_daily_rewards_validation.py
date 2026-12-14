@@ -21,6 +21,7 @@ PlayerSettings:
   companyName: LtAhmedValidation
   productName: DailyRewardsChecks
 ''')
+shutil.copytree(ROOT / 'Assets/Scripts/Economy', PROJECT / 'Assets/Scripts/Economy', dirs_exist_ok=True)
 for folder in ('LtAhmedDailyRewardsUI',):
     shutil.copytree(ROOT / 'Assets' / folder, PROJECT / 'Assets' / folder, dirs_exist_ok=True)
 for name in ('CurrencyManager',):

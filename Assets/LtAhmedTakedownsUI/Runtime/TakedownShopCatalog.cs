@@ -1,4 +1,5 @@
 using System;
+using SleepySailor.Economy;
 using System.Collections.Generic;
 using SixPathStudios.DailyRewards;
 using UnityEngine;
@@ -30,7 +31,7 @@ namespace SixPathStudios.TakedownsUI
         public static string AccountScope => DailyRewardsService.Instance != null &&
             !string.IsNullOrEmpty(DailyRewardsService.Instance.AccountId) ? DailyRewardsService.Instance.AccountId : "guest";
         static string Key(TakedownShopPack pack, string scope) => "TakedownPackPurchased_" + scope + "_" + pack.id;
-        public bool IsOwned(int index) => Valid(index) && PlayerPrefs.GetInt(Key(packs[index], AccountScope), 0) == 1;
+        public bool IsOwned(int index) => Valid(index) && (EconomyClient.Enabled ? EconomyClient.Ensure().Owns("takedown:" + packs[index].id) : PlayerPrefs.GetInt(Key(packs[index], AccountScope), 0) == 1);
         public bool IsPending(int index) => Valid(index) && pending.Contains(Key(packs[index], AccountScope));
         bool Valid(int index) => packs != null && index >= 0 && index < packs.Length && packs[index] != null;
 
@@ -44,10 +45,10 @@ namespace SixPathStudios.TakedownsUI
             if (pending.Contains(key)) return;
             if (CurrencyManager.Instance == null) { completed?.Invoke(false, "WALLET UNAVAILABLE"); return; }
             pending.Add(key);
-            CurrencyManager.Instance.Purchase(pack.coinPrice, (success, message) => {
+            CurrencyManager.Instance.PurchaseItem("takedown:" + pack.id, pack.coinPrice, (success, message) => {
                 pending.Remove(key);
                 // Finish the captured account's purchase even if its view has closed.
-                if (success) { PlayerPrefs.SetInt(key, 1); PlayerPrefs.Save(); }
+                if (success && !EconomyClient.Enabled) { PlayerPrefs.SetInt(key, 1); PlayerPrefs.Save(); }
                 completed?.Invoke(success, success ? "OWNED" : message);
             });
         }

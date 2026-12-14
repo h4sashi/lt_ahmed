@@ -1,4 +1,5 @@
 using UnityEngine;
+using SleepySailor.Economy;
 using TMPro;
 using UnityEngine.EventSystems;
 
@@ -62,6 +63,8 @@ public class CharacterSelector : MonoBehaviour
 
     public bool IsPurchased(int index)
     {
+        if (EconomyClient.Enabled)
+            return characters != null && index >= 0 && index < characters.Length && EconomyClient.Ensure().Owns("character:" + characters[index].id);
         return characters != null && index >= 0 && index < characters.Length &&
             (FreeCharactersForTesting || HasSavedPurchase(index));
     }
@@ -122,7 +125,7 @@ public class CharacterSelector : MonoBehaviour
         LoadPurchasedCharacters();
         purchasedCharacters[0] = true;
         if (catalog == null && purchasedCharacters.Length > 11) purchasedCharacters[11] = true;
-        SavePurchasedCharacters();
+        if (!EconomyClient.Enabled) SavePurchasedCharacters();
         currentIndex = SavedIndex;
         if (!IsPurchased(currentIndex)) currentIndex = 0;
         if (CurrencyManager.Instance != null)
@@ -130,7 +133,15 @@ public class CharacterSelector : MonoBehaviour
             UpdateCurrencyDisplay(CurrencyManager.Instance.CurrentCurrency);
             CurrencyManager.Instance.OnCurrencyChanged += UpdateCurrencyDisplay;
         }
+        if (EconomyClient.Enabled) EconomyClient.Ensure().Changed += EconomyChanged;
         UpdateCharacter();
+    }
+
+    void EconomyChanged()
+    {
+        if (!initialized) return;
+        UpdatePurchaseUI();
+        Changed?.Invoke();
     }
 
     void MatchPreviewHeights()
@@ -162,6 +173,7 @@ public class CharacterSelector : MonoBehaviour
     void OnDestroy()
     {
         if (CurrencyManager.Instance != null) CurrencyManager.Instance.OnCurrencyChanged -= UpdateCurrencyDisplay;
+        if (EconomyClient.Instance != null) EconomyClient.Instance.Changed -= EconomyChanged;
     }
 
     void Update()
@@ -278,13 +290,13 @@ public class CharacterSelector : MonoBehaviour
         int index = currentIndex;
         if (IsPurchased(index)) { completed?.Invoke(true, ""); return; }
         purchasePending = true;
-        CurrencyManager.Instance.Purchase(characters[index].price, (success, message) => {
+        CurrencyManager.Instance.PurchaseItem("character:" + characters[index].id, characters[index].price, (success, message) => {
             purchasePending = false;
             if (this == null) return;
             if (success)
             {
                 purchasedCharacters[index] = true;
-                SavePurchasedCharacters();
+                if (!EconomyClient.Enabled) SavePurchasedCharacters();
                 UpdatePurchaseUI();
                 Changed?.Invoke();
             }

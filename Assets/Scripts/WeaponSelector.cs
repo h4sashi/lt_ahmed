@@ -1,4 +1,5 @@
 using UnityEngine;
+using SleepySailor.Economy;
 using TMPro;
 using UnityEngine.EventSystems;
 
@@ -173,7 +174,7 @@ public class WeaponSelector : MonoBehaviour
         for (int i = 0; i < weapons.Length; i++)
         {
             // Load the purchase status from PlayerPrefs
-            purchasedWeapons[i] = PlayerPrefs.GetInt($"WeaponPurchased_{i}", i == 0 ? 1 : 0) == 1;
+            purchasedWeapons[i] = EconomyClient.Enabled ? i == 0 : PlayerPrefs.GetInt($"WeaponPurchased_{i}", i == 0 ? 1 : 0) == 1;
         }
     }
 
@@ -189,6 +190,8 @@ public class WeaponSelector : MonoBehaviour
 
     public void SaveSelectedWeapon()
     {
+        LoadPurchasedWeapons();
+        if (EconomyClient.Enabled && !purchasedWeapons[currentIndex]) return;
         PlayerPrefs.SetInt("SelectedWeaponIndex", currentIndex);
         PlayerPrefs.Save();
         Debug.Log($"Saved selected weapon index: {currentIndex}");
@@ -197,6 +200,7 @@ public class WeaponSelector : MonoBehaviour
     bool purchasePending;
     public void OnPurchaseButton()
     {
+        if (EconomyClient.Enabled) { Debug.LogWarning("Weapon purchases need an approved stable item mapping."); return; }
         LoadPurchasedWeapons();
         if (purchasePending || purchasedWeapons[currentIndex] || CurrencyManager.Instance == null) return;
         int index = currentIndex;

@@ -63,6 +63,9 @@ public class CurrencyManager : MonoBehaviour {
  public static CurrencyManager Instance; public int CurrentCurrency;
 }
 public class Rewarder : MonoBehaviour {}
+namespace SleepySailor.Economy {
+ public class EconomyClient { public static bool Enabled => false; public static EconomyClient Ensure() => null; public void Refresh() {} }
+}
 namespace SixPathStudios.DailyRewards {
  public class DailyRewardsService {
   public static DailyRewardsService Instance; public bool CanClaim, IsSignedIn, IsReady;

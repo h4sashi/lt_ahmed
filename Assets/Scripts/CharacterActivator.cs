@@ -1,4 +1,5 @@
 using UnityEngine;
+using SleepySailor.Economy;
 using UnityEngine.AI;
 
 [DefaultExecutionOrder(-200)]
@@ -26,7 +27,9 @@ public class CharacterActivator : MonoBehaviour
     public void ApplyCatalogCharacter(int index)
     {
         if (catalog == null || catalog.characters.Length == 0) return;
-        var entry = catalog.characters[Mathf.Clamp(index, 0, catalog.characters.Length - 1)];
+        index = Mathf.Clamp(index, 0, catalog.characters.Length - 1);
+        if (EconomyClient.Enabled && !EconomyClient.Ensure().Owns("character:" + catalog.characters[index].id)) index = 0;
+        var entry = catalog.characters[index];
         if (entry.model == null) return;
         var player = GetComponent<PlayerScript>();
         Animator previous = player != null ? player.CharacterAnimator : GetComponent<Animator>();
@@ -148,7 +151,7 @@ public class CharacterActivator : MonoBehaviour
     void LoadAndActivateCharacter()
     {
         if (characters == null || characters.Length == 0) return;
-        int savedIndex = PlayerPrefs.GetInt("SelectedCharacterIndex", 0);
+        int savedIndex = EconomyClient.Enabled ? 0 : PlayerPrefs.GetInt("SelectedCharacterIndex", 0);
         
         if (savedIndex >= 0 && savedIndex < characters.Length)
         {

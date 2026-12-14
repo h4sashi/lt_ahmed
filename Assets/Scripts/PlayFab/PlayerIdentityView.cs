@@ -162,6 +162,7 @@ public sealed class PlayerIdentityView : MonoBehaviour
 
     public void OpenProfile()
     {
+        if (SleepySailor.Economy.EconomyClient.Enabled) SleepySailor.Economy.EconomyClient.Ensure().Refresh();
         if (account == null || string.IsNullOrEmpty(account.StorePlayerId) || account.NeedsUsernameSetup ||
             menu == null || !menu.IsVisible || menu.visibility == null || !menu.visibility.interactable) return;
         profileOpen = true;

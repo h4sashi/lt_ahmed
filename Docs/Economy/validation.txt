@@ -1,0 +1,39 @@
+Economy integration validation — 14 December 2026
+
+Branch: codex/supabase-economy-integration
+User confirmed the deployed PlayFab daily/XP scripts match the repository baseline.
+No production deployment, live payment, live balance change or cloud schema mutation was performed.
+
+Stage 1 — audit and baseline
+PASS: mapped actual economy readers/writers, separate PlayFab and title entity IDs, existing reward semantics and supplied Node storefront.
+PASS: node --test Tools/Tests/daily-rewards.test.cjs Tools/Tests/player-xp.test.cjs (both existing suites).
+Pending: effective live policies/data exports, device-only ownership recovery and approved product mappings/prices.
+See audit.md.
+
+Stages 2/3/5/6 — PostgreSQL, API, payments and migration tooling
+PASS: 23 Node 24/PostgreSQL tests, with an actual disposable PostgreSQL 17 database and separate concurrent connections.
+Command: from Backend/Commerce, npm run test:postgres using Node 24.
+Coverage: SQL migration rerun/checksums; restricted runtime role; direct wallet/ledger/catalogue mutation denial; concurrent daily + store + gameplay + spend produces 800 with four receipts and one daily claim; all replays unchanged; overspend rollback; server UTC calendar claims; operation conflicts; cross-game items; unverified order denial; atomic bundles and gross-price eligibility; server pricing; idempotent checkout; permanent-item reservations; receipt-token protection; payment reference/amount/currency/environment checks; duplicate/reordered/unknown webhooks; refund review; worker lease recovery; game-scoped jobs; zero-balance snapshot import; dry-run/no writes; conflicting import rejection; audited opening ledger; ownership review gate; per-player reconciliation and extra-player detection; immutable order/ledger; no fresh wallet for old unreviewed players; concurrent first login initializes exactly once.
+Protocol checks also cover timestamped raw-body signatures, no signature downgrade, expired sessions, authenticated recipient corroboration, explicit live flags, arbitrary grant rejection, client-price rejection and redacted errors. The PlayFab guard preserves unrelated XP handlers.
+Providers are mocked. No real Google, PlayFab, Supabase or Paystack account is used in these tests.
+
+Stage 4 — Unity adapters
+PASS: 17 native Unity adapter/ownership checks in Unity 6000.2.6f2.
+Commands: python3 Tools/prepare_economy_validation.py; Unity -batchmode -projectPath /private/tmp/lt-ahmed-rewards-validation -executeMethod EconomyClientValidation.Run.
+Actual economy, wallet, daily rewards, character selector/activator/catalogue, weapon selector/activator, takedown and bundle source is compiled. Unrelated character rendering, equipment and world services are stubbed.
+Coverage: missing settings preserve old authority; immutable account binding; API daily rewards work without an entity-token dependency; no ownership before state; valid versioned responses; malformed/negative data rejected; confirmed ownership only; stale versions ignored; refresh requested during response retained; local purchase flags ignored in selected new mode; delivered characters/packs/bundles visible; changed-session data rejected; durable operation identity without tickets; pending reload; corrupt pending state retained and blocked; disabled mode preserves legacy ownership behavior.
+PASS: existing daily reward Unity fixture, 22 checks, including original cloud serialization, claims, retries, wallet updates and account switching.
+PASS: GoogleAccountValidation.Run, 26 checks, confirming direct Google signup, independent email login, optional Settings binding, saved username and stable IDs remain intact.
+No enabled EconomySettings asset was installed in the game. Native fixtures use isolated preferences and simulated state/transport; a real staging device/API end-to-end check remains required.
+
+Store browser verification
+PASS: installed Chrome through Playwright, desktop 1440px and mobile 390px. Nine provisional products, disabled purchase buttons, category filters and no horizontal overflow verified. Mocked guest checkout verifies canonical Player ID, quantity, absence of client price fields, generated receipt token, mocked Paystack navigation and delivered receipt view. No browser script errors or real payment requests.
+Command: npm run test:browser with Node 24 and installed Chrome (CHROME_PATH overrides executable).
+Store stylesheet and logo match the supplied source byte-for-byte. Captures: store-desktop.png and store-mobile.png.
+
+General checks
+PASS: Node 24 syntax checks across all commerce source/tools/tests and the cutover guard; git diff --check.
+Production dependencies and test tooling are locked in package-lock.json. Node 24 is the intended deployment runtime.
+
+Remaining release gates
+Actual Supabase/PlayFab staging resources and policies; provider credentials and browser callback; approved cash-product prices/mappings; stable weapon IDs; trusted 25-coin gameplay pickup proof; reviewed device ownership recovery; full encrypted backup/restore and final-delta rehearsal; signed reconciliation; minimum-client/write-freeze enforcement; staff support permissions and receipt-email configuration; actual device/gameplay and payment tests. Production execution is owner-approved only. Staging commands do not enable live migration or live payments.

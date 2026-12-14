@@ -44,6 +44,7 @@
 - [Mission Failed UI](Docs/MissionFailedUI.txt) — shared failure overlay, mission state, retry/menu routes and validation.
 - [Imported bundle shop](Docs/BundleShop.md) — bundle characters, previews, coin purchases and catalog setup.
 - [Imported takedown shop](Docs/TakedownShop.md) — coin pack purchases, preview controls, catalog setup and validation.
+- [Supabase economy staging setup](Docs/Economy/deployment.md) — exact database uploads, backend settings, Unity configuration and PlayFab cutover steps.
 - [Daily rewards and PlayFab setup](Docs/DailyRewards.md) — rotating rewards, account wallet, server deployment and validation.
 - [Body carry controls and animation sequence](Docs/BodyCarry.md) — pick up dead enemies, move with the joystick, and drop them.
 - [Paired takedown setup and configuration](Tools/TAKEDOWNS.md) — enable takedowns, configure animations and camera angles, and add new types.

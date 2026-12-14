@@ -1,4 +1,5 @@
 using TMPro;
+using SleepySailor.Economy;
 using UnityEngine;
 using UnityEngine.SceneManagement; // For handling scene changes
 using System;
@@ -68,11 +69,12 @@ public class CurrencyManager : MonoBehaviour
 
     private void LoadCurrency()
     {
-        CurrentCurrency = PlayerPrefs.GetInt(CURRENCY_KEY, 3000); // Default starting currency
+        CurrentCurrency = EconomyClient.Enabled ? 0 : PlayerPrefs.GetInt(CURRENCY_KEY, 3000); // Default starting currency
     }
 
     public bool TryPurchase(int amount)
     {
+        if (EconomyClient.Enabled) return false;
         // Signed-in purchases must await the account transaction before unlocking an item.
         if (PlayFab.PlayFabClientAPI.IsClientLoggedIn() || amount < 0) return false;
         if (CurrentCurrency >= amount)
@@ -90,6 +92,7 @@ public class CurrencyManager : MonoBehaviour
     public void AddCurrency(int amount)
     {
         if (amount <= 0) return;
+        if (EconomyClient.Enabled) { Debug.LogWarning("Cash rewards require a verified gameplay event in the new economy."); return; }
         if (PlayFab.PlayFabClientAPI.IsClientLoggedIn())
         {
             DailyRewardsService.Instance?.AddGameplayCash(amount);
@@ -104,6 +107,7 @@ public class CurrencyManager : MonoBehaviour
 
     public void Purchase(int amount, Action<bool, string> completed)
     {
+        if (EconomyClient.Enabled) { completed?.Invoke(false, "This purchase is not available yet."); return; }
         if (!PlayFab.PlayFabClientAPI.IsClientLoggedIn())
         {
             bool purchased = TryPurchase(amount);
@@ -113,6 +117,16 @@ public class CurrencyManager : MonoBehaviour
         if (DailyRewardsService.Instance == null)
         { completed?.Invoke(false, "Your account balance is unavailable."); return; }
         DailyRewardsService.Instance.Spend(amount, completed);
+    }
+
+    public void PurchaseItem(string sku, int legacyPrice, Action<bool, string> completed)
+    {
+        if (EconomyClient.Enabled)
+        {
+            EconomyClient.Ensure().Purchase(sku, completed);
+            return;
+        }
+        Purchase(legacyPrice, completed);
     }
 
     public void SetAccountBalance(string playerAccountId, int balance)
@@ -126,13 +140,20 @@ public class CurrencyManager : MonoBehaviour
     void Update()
     {
         var service = DailyRewardsService.Instance;
-        string currentAccount = service != null ? service.AccountId : null;
+        string currentAccount = EconomyClient.Enabled ? EconomyClient.Ensure()?.AccountId : service != null ? service.AccountId : null;
         if (accountId != currentAccount)
         {
             accountId = currentAccount;
-            CurrentCurrency = currentAccount == null ? PlayerPrefs.GetInt(CURRENCY_KEY, 3000) : 0;
+            CurrentCurrency = !EconomyClient.Enabled && currentAccount == null ? PlayerPrefs.GetInt(CURRENCY_KEY, 3000) : 0;
             OnCurrencyChanged?.Invoke(CurrentCurrency);
             UpdateCurrencyDisplay(CurrentCurrency);
+        }
+        if (EconomyClient.Enabled)
+        {
+            var remote = EconomyClient.Ensure();
+            if (remote != null && remote.IsReady && (CurrentCurrency != remote.State.Balance || accountId != remote.AccountId))
+                SetAccountBalance(remote.AccountId, remote.State.Balance);
+            return;
         }
         if (service != null && service.IsReady && CurrentCurrency != service.State.Balance)
             SetAccountBalance(currentAccount, service.State.Balance);

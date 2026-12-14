@@ -1,4 +1,5 @@
 using System;
+using SleepySailor.Economy;
 using System.Collections.Generic;
 using System.Globalization;
 using Newtonsoft.Json;
@@ -12,7 +13,8 @@ namespace SixPathStudios.DailyRewards
     public sealed class DailyRewardsState
     {
         public bool Success, CanClaim;
-        public string Message, ServerUtc, NextResetUtc;
+        public string Message, ServerUtc, NextResetUtc, Version;
+        public string[] Inventory;
         public int Balance, CurrentDay, ClaimedCount, ClaimedAmount;
         public int[] DailyCoins;
     }
@@ -69,8 +71,12 @@ namespace SixPathStudios.DailyRewards
             else Refresh();
         }
 
-        static string CurrentAccount() => PlayFabClientAPI.IsClientLoggedIn() && PlayFabSettings.staticPlayer.IsEntityLoggedIn()
-            ? PlayFabSettings.staticPlayer.EntityId : null;
+        static string CurrentAccount()
+        {
+            if (!PlayFabClientAPI.IsClientLoggedIn()) return null;
+            if (EconomyClient.Enabled) return PlayFabSettings.staticPlayer.PlayFabId;
+            return PlayFabSettings.staticPlayer.IsEntityLoggedIn() ? PlayFabSettings.staticPlayer.EntityId : null;
+        }
 
         void BindAccount(string account)
         {
@@ -129,6 +135,16 @@ namespace SixPathStudios.DailyRewards
             int requestGeneration = generation;
             Message = operation.Function == "ClaimDailyReward" ? "Claiming your reward…" : "Syncing your account…";
             Changed?.Invoke();
+            if (EconomyClient.Enabled)
+            {
+                EconomyClient.Ensure().Legacy(operation.Function, operation.Id, (state, failure) => {
+                    if (this == null || generation != requestGeneration || AccountId != CurrentAccount()) return;
+                    if (state == null) { Failed(operation, failure, EconomyClient.Instance.FailureMayHaveCommitted); return; }
+                    try { ReceiveState(operation, state); }
+                    catch (Exception exception) { Failed(operation, exception.Message, true); }
+                });
+                return;
+            }
             try { PlayFabCloudScriptAPI.ExecuteEntityCloudScript(new ExecuteEntityCloudScriptRequest {
                 FunctionName = operation.Function, RevisionSelection = CloudScriptRevisionOption.Live,
                 FunctionParameter = new { requestId = operation.Id, issuedUtc = operation.IssuedUtc, amount = operation.Amount }
@@ -138,22 +154,7 @@ namespace SixPathStudios.DailyRewards
                 try
                 {
                     var state = JsonConvert.DeserializeObject<DailyRewardsState>(JsonConvert.SerializeObject(result.FunctionResult));
-                    if (state == null || state.DailyCoins == null || state.DailyCoins.Length != 7 ||
-                        state.CurrentDay < 1 || state.CurrentDay > 7 || state.ClaimedCount < 0 || state.ClaimedCount > 7 ||
-                        state.Balance < 0 || !DateTime.TryParse(state.ServerUtc, CultureInfo.InvariantCulture,
-                            DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var now) ||
-                        !DateTime.TryParse(state.NextResetUtc, CultureInfo.InvariantCulture,
-                            DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var reset))
-                        throw new InvalidOperationException("Invalid daily rewards response.");
-                    State = state; serverUtc = now; resetUtc = reset;
-                    synchronizedAt = Time.realtimeSinceStartupAsDouble;
-                    IsBusy = false; retry = null; active = null; error = null;
-                    Message = state.Message;
-                    nextRefresh = operations.Count > 0 ? synchronizedAt
-                        : synchronizedAt + Math.Min(60, Math.Max(1, SecondsUntilReset));
-                    CurrencyManager.Instance?.SetAccountBalance(AccountId, state.Balance);
-                    operation.Completed?.Invoke(state.Success, state.Message);
-                    Changed?.Invoke();
+                    ReceiveState(operation, state);
                 }
                 catch (Exception exception) { Failed(operation, exception.Message, true); }
             }, failure => {
@@ -161,6 +162,26 @@ namespace SixPathStudios.DailyRewards
                 Failed(operation, failure.ErrorMessage, true);
             }); }
             catch (Exception exception) { Failed(operation, exception.Message, false); }
+        }
+
+        void ReceiveState(Operation operation, DailyRewardsState state)
+        {
+            if (state == null || state.DailyCoins == null || state.DailyCoins.Length != 7 ||
+                state.CurrentDay < 1 || state.CurrentDay > 7 || state.ClaimedCount < 0 || state.ClaimedCount > 7 ||
+                state.Balance < 0 || !DateTime.TryParse(state.ServerUtc, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var now) ||
+                !DateTime.TryParse(state.NextResetUtc, CultureInfo.InvariantCulture,
+                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var reset))
+                throw new InvalidOperationException("Invalid daily rewards response.");
+            State = state; serverUtc = now; resetUtc = reset;
+            synchronizedAt = Time.realtimeSinceStartupAsDouble;
+            IsBusy = false; retry = null; active = null; error = null;
+            Message = state.Message;
+            nextRefresh = operations.Count > 0 ? synchronizedAt
+                : synchronizedAt + Math.Min(60, Math.Max(1, SecondsUntilReset));
+            CurrencyManager.Instance?.SetAccountBalance(EconomyClient.Enabled ? EconomyClient.Instance?.AccountId : AccountId, state.Balance);
+            operation.Completed?.Invoke(state.Success, state.Message);
+            Changed?.Invoke();
         }
 
         void Failed(Operation operation, string detail, bool uncertain)

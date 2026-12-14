@@ -264,6 +264,7 @@ public class PlayFabManager : MonoBehaviour
         UsernameSetupMessage = null;
         OnDisplayNameUpdated?.Invoke(Username);
         OnIdentityChanged?.Invoke();
+        if (SleepySailor.Economy.EconomyClient.Enabled) SleepySailor.Economy.EconomyClient.Ensure().Refresh();
     }
 
     public void SetUsername(string requested)

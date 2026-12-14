@@ -1,4 +1,5 @@
 using UnityEngine;
+using SleepySailor.Economy;
 
 public class WeaponActivator : MonoBehaviour
 {
@@ -11,7 +12,7 @@ public class WeaponActivator : MonoBehaviour
 
     void LoadAndActivateWeapon()
     {
-        int savedIndex = PlayerPrefs.GetInt("SelectedWeaponIndex", 0);
+        int savedIndex = EconomyClient.Enabled ? 0 : PlayerPrefs.GetInt("SelectedWeaponIndex", 0);
         
         if (savedIndex >= 0 && savedIndex < weapons.Length)
         {

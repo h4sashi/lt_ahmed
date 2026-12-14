@@ -1,4 +1,5 @@
 using System;
+using SleepySailor.Economy;
 using System.Collections.Generic;
 using SixPathStudios.TakedownsUI;
 using UnityEngine;
@@ -42,7 +43,7 @@ namespace SixPathStudios.BundlesUI
         static readonly HashSet<string> pending = new HashSet<string>();
         bool Valid(int index) => bundles != null && index >= 0 && index < bundles.Length && bundles[index] != null && !string.IsNullOrEmpty(bundles[index].id);
         static string Key(BundleShopEntry entry, string scope) => "BundlePurchased_" + scope + "_" + entry.id;
-        public bool IsOwned(int index) => Valid(index) && PlayerPrefs.GetInt(Key(bundles[index], TakedownShopCatalog.AccountScope), 0) == 1;
+        public bool IsOwned(int index) => Valid(index) && (EconomyClient.Enabled ? EconomyClient.Ensure().Owns("bundle:" + bundles[index].id) : PlayerPrefs.GetInt(Key(bundles[index], TakedownShopCatalog.AccountScope), 0) == 1);
         public bool IsPending(int index) => Valid(index) && pending.Contains(Key(bundles[index], TakedownShopCatalog.AccountScope));
         public bool CanPurchase(int index) => Valid(index) && !bundles[index].requiresRealMoney && bundles[index].coinPrice >= 0 && bundles[index].contentsConfigured && RewardsValid(bundles[index]);
 
@@ -87,9 +88,9 @@ namespace SixPathStudios.BundlesUI
             if (entry.additionalCharacterIds != null) characters.AddRange(entry.additionalCharacterIds);
             int[] weapons = entry.weaponIndices == null ? Array.Empty<int>() : (int[])entry.weaponIndices.Clone();
             pending.Add(key);
-            wallet.Purchase(settledPrice, (success, message) => {
+            wallet.PurchaseItem("bundle:" + entry.id, settledPrice, (success, message) => {
                 pending.Remove(key);
-                if (success)
+                if (success && !EconomyClient.Enabled)
                 {
                     foreach (string id in characters) PlayerPrefs.SetInt("CharacterPurchased_" + id, 1);
                     foreach (int weapon in weapons) if (weapon >= 0) PlayerPrefs.SetInt("WeaponPurchased_" + weapon, 1);
