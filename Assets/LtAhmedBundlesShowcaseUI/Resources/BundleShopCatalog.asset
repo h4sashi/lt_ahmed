@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 302c96afa263c4b56b399db8edb91cb7, type: 3}
   m_Name: BundleShopCatalog
   m_EditorClassIdentifier: Assembly-CSharp::SixPathStudios.BundlesUI.BundleShopCatalog
-  offerVersion: 5
+  offerVersion: 6
   characterCatalog: {fileID: 11400000, guid: 1338f1f7af82a404b823c38c75516cf8, type: 2}
   bundles:
   - id: scout_kit
@@ -20,8 +20,8 @@ MonoBehaviour:
     tagline: 'Travel light.
 
       Stay ahead.'
-    coinPrice: 800
-    requiresRealMoney: 0
+    coinPrice: -1
+    requiresRealMoney: 1
     contentsConfigured: 1
     characterId: lowtide
     additionalCharacterIds: []
@@ -52,7 +52,7 @@ MonoBehaviour:
     - papyrus
     additionalPreviewPrefabs:
     - {fileID: 8194788475455896435, guid: 8bee9b233fafd48328aa57b9edc090e6, type: 3}
-    bonusCoins: 500
+    bonusCoins: 200
     weaponIndices: 
     thumbnail: {fileID: 21300000, guid: be1d9478a41394c51afcb28f55e8717f, type: 2}
     heroArtwork: {fileID: 21300000, guid: be1d9478a41394c51afcb28f55e8717f, type: 2}
@@ -65,7 +65,7 @@ MonoBehaviour:
     - title: PAPYRUS
       category: Character
       artwork: {fileID: 21300000, guid: 6b7c9e481dd344ff0a3dc4357fc9f2f9, type: 2}
-    - title: 500 BONUS COINS
+    - title: 200 BONUS COINS
       category: One-time coin benefit
       artwork: {fileID: 21300000, guid: 1d42b7ee8e50520383b485862b3c5b10, type: 3}
   - id: operator_pack
@@ -81,7 +81,7 @@ MonoBehaviour:
     - rook
     additionalPreviewPrefabs:
     - {fileID: 4818492829637441685, guid: 7b3f575d79b0a4998b0a5dc003f911e3, type: 3}
-    bonusCoins: 1000
+    bonusCoins: 300
     weaponIndices: 
     thumbnail: {fileID: 21300000, guid: a3848f6e6e57047c69665283e3ca0f86, type: 2}
     heroArtwork: {fileID: 21300000, guid: a3848f6e6e57047c69665283e3ca0f86, type: 2}
@@ -94,6 +94,6 @@ MonoBehaviour:
     - title: ROOK
       category: Character
       artwork: {fileID: 21300000, guid: 335186860cc5b447f9f4aa2d3346482c, type: 2}
-    - title: 1,000 BONUS COINS
+    - title: 300 BONUS COINS
       category: One-time coin benefit
       artwork: {fileID: 21300000, guid: 1d42b7ee8e50520383b485862b3c5b10, type: 3}

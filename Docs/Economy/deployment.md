@@ -1,5 +1,8 @@
 # Staging setup: what goes where
 
+Current review (14 December 2026): [fair-value-v1 pricing and implementation status](pricing-review.md) supersedes the historical catalogue and deployment values below. The current catalogue has 29 products. Existing initialized staging databases should apply only `Backend/Commerce/deploy/fair-value-catalogue.sql` (migration 007), not rerun the older installers. The storefront is on Vercel; Render serves the API. Native Google Play/App Store billing and real receipt verification are still required for in-app cash purchases. All paid offers remain test-only.
+
+
 This is a local implementation awaiting staging configuration and real-service tests. It does not approve production migration or live payments. The current Unity login remains Google/email/device PlayFab login; the store has no customer account registration.
 
 ## 1. Create isolated staging resources

@@ -40,12 +40,11 @@ namespace SixPathStudios.TakedownsUI
             if (!Valid(index)) { completed?.Invoke(false, "Pack unavailable."); return; }
             var pack = packs[index];
             if (IsOwned(index)) { completed?.Invoke(true, "OWNED"); return; }
-            if (pack.coinPrice < 0) { completed?.Invoke(false, "PRICE UNAVAILABLE"); return; }
             string key = Key(pack, AccountScope);
             if (pending.Contains(key)) return;
             if (CurrencyManager.Instance == null) { completed?.Invoke(false, "WALLET UNAVAILABLE"); return; }
             pending.Add(key);
-            CurrencyManager.Instance.PurchaseItem("takedown:" + pack.id, pack.coinPrice, (success, message) => {
+            GameShop.Purchase("takedown:" + pack.id, (success, message) => {
                 pending.Remove(key);
                 // Finish the captured account's purchase even if its view has closed.
                 if (success && !EconomyClient.Enabled) { PlayerPrefs.SetInt(key, 1); PlayerPrefs.Save(); }

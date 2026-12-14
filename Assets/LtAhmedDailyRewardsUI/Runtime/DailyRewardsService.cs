@@ -12,6 +12,7 @@ namespace SixPathStudios.DailyRewards
     [Serializable]
     public sealed class DailyRewardsState
     {
+        public string CatalogueVersion;
         public bool Success, CanClaim;
         public string Message, ServerUtc, NextResetUtc, Version;
         public string[] Inventory;

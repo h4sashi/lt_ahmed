@@ -1,5 +1,8 @@
 # Economy audit — 13 December 2026
 
+Current review (14 December 2026): [fair-value-v1 pricing and implementation status](pricing-review.md) supersedes the historical catalogue and deployment values below. The current catalogue has 29 products. Existing initialized staging databases should apply only `Backend/Commerce/deploy/fair-value-catalogue.sql` (migration 007), not rerun the older installers. The storefront is on Vercel; Render serves the API. Native Google Play/App Store billing and real receipt verification are still required for in-app cash purchases. All paid offers remain test-only.
+
+
 Update: the user deployed staging and confirmed fresh-player registration. The enabled Unity resource uses title 42891 and https://cold-state-backend.onrender.com. The later game-shop alignment supersedes the provisional-product table below: migration 004 contains the actual 20 offers. Covert Pack grants Switch/Papyrus/500 coins; Operator Pack grants Kairo/Rook/1,000 coins. The user approved test prices only (coin packs NGN 2,000/2,000/4,500; Covert NGN 2,015; Operator NGN 2,500). The six prototype item/bundle SKUs are hidden, and server-side test-only checks prevent live checkout. The SQL is supplied for the user to run; remote database application must be confirmed separately. See ../../Backend/Commerce/deploy/paystack-testing.md.
 
 Branch: `codex/supabase-economy-integration`. User confirmed the deployed PlayFab CloudScript matches the repository's daily-rewards.js and player-xp.js. Live API policies, actual player records, database schema, staff permissions and production balances have not been inspected. No deployment has been performed.

@@ -1,4 +1,5 @@
 using System;
+using SleepySailor.Economy;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -178,13 +179,13 @@ public class CharacterSelectionScreen : MonoBehaviour
         var data = dossiers[index];
         title.text = character.name;
         roleTag.text = data.role;
-        description.text = data.description;
+        description.text = data.description + "\n\nAppearance only. Operatives share combat, movement and health.";
         specialties.text = data.role == "SUPPORT" ? "FIELD SUPPORT    //    RECOVERY    //    INTEL" : data.role == "SPECIALIST" ? "SPECIAL OPERATIONS    //    PRECISION    //    RECON" : "FIELD OPERATIVE    //    INFILTRATION    //    RECON";
         int[] values = { data.attack, data.defense, data.mobility, data.control };
         for (int i = 0; i < 4; i++)
         {
-            statValues[i].text = values[i].ToString();
-            statFills[i].rectTransform.sizeDelta = new Vector2(198 * values[i] / 100f, 9);
+            statValues[i].text = "BASE";
+            statFills[i].rectTransform.sizeDelta = new Vector2(198 * .5f, 9);
         }
         for (int i = 0; i < rows.Length && i < selector.characters.Length; i++)
         {
@@ -196,14 +197,15 @@ public class CharacterSelectionScreen : MonoBehaviour
                 rows[i].portrait.texture = selector.characters[i].portrait;
                 rows[i].portrait.uvRect = new Rect(0, 0, 1, 1);
             }
-            rows[i].state.text = selector.IsPurchased(i) ? (selector.SavedIndex == i ? "EQUIPPED" : "") : selector.characters[i].price.ToString("N0") + " C";
+            rows[i].state.text = selector.IsPurchased(i) ? (selector.SavedIndex == i ? "EQUIPPED" : "") : GameShop.Price("character:" + selector.characters[i].id);
             rows[i].state.color = active ? Gold : Muted;
         }
         bool owned = selector.IsPurchased(index);
         bool equipped = owned && selector.SavedIndex == index;
         equippedCheck.gameObject.SetActive(equipped);
-        actionLabel.text = equipped ? "SELECTED" : owned ? "SELECT OPERATIVE" : "UNLOCK  /  " + character.price.ToString("N0") + " C";
-        select.interactable = !equipped;
+        actionLabel.text = equipped ? "SELECTED" : owned ? "SELECT OPERATIVE" : GameShop.ActionLabel("character:" + character.id);
+        select.interactable = !equipped && (owned || GameShop.CanPurchase("character:" + character.id));
+        if (string.IsNullOrEmpty(notice.text)) notice.text = GameShop.Status("character:" + character.id);
         // CharacterSelector owns the body/accessory activation on PlayerCharacterSelect.
         // Composite those live scene renderers over the existing outpost background.
         if (hero != null) hero.gameObject.SetActive(false);

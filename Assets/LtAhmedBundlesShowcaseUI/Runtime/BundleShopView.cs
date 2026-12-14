@@ -1,4 +1,5 @@
 using TMPro;
+using SleepySailor.Economy;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -93,13 +94,14 @@ namespace SixPathStudios.BundlesUI
             Label("WalletBalance").text = balance.ToString("N0");
             var bundle = catalog.bundles[selected];
             bool owned = catalog.IsOwned(selected), pending = catalog.IsPending(selected), available = catalog.CanPurchase(selected);
-            Label("Price").text = owned ? "OWNED" : (bundle.requiresRealMoney || bundle.coinPrice < 0) ? "UNAVAILABLE" : bundle.coinPrice.ToString("N0") + " COINS";
-            Label("BuyLabel").text = pending ? "PROCESSING..." : owned ? "OWNED" : !available ? "UNAVAILABLE" : balance < bundle.coinPrice ? "NOT ENOUGH COINS" : "BUY BUNDLE";
-            Control("BuyButton").interactable = available && !owned && !pending && CurrencyManager.Instance != null && balance >= bundle.coinPrice;
+            string sku = "bundle:" + bundle.id;
+            Label("Price").text = owned ? "OWNED" : GameShop.Price(sku);
+            Label("BuyLabel").text = pending ? "PROCESSING..." : owned ? "OWNED" : GameShop.ActionLabel(sku);
+            Control("BuyButton").interactable = available && !owned && !pending;
             Label("BuyLabel").color = Control("BuyButton").interactable ? new Color(.086f, .082f, .07f) : new Color(.96f, .94f, .89f);
             Label("PreviewLabel").text = preview.Actors.Count > 1 ? "ROTATE CHARACTERS" : "ROTATE CHARACTER";
             Control("PreviewButton").interactable = preview.Available;
-            Label("BundleStatus").text = !string.IsNullOrEmpty(message) ? message : !available && !owned ? (bundle.requiresRealMoney ? "Real-money bundle. Currently unavailable." : "This bundle is not available yet.") : "";
+            Label("BundleStatus").text = !string.IsNullOrEmpty(message) ? message : GameShop.Status(sku);
             for (int i = 0; i < 3; i++)
             {
                 bool exists = i < catalog.bundles.Length;
@@ -109,9 +111,9 @@ namespace SixPathStudios.BundlesUI
                 Label("BundleName" + i).text = entry.title;
                 Picture("BundleArt" + i).sprite = entry.thumbnail;
                 Picture("BundleArt" + i).preserveAspect = true;
-                Label("BundlePrice" + i).text = catalog.IsOwned(i) ? "OWNED" : (entry.requiresRealMoney || entry.coinPrice < 0) ? "UNAVAILABLE" : entry.coinPrice.ToString("N0");
+                Label("BundlePrice" + i).text = catalog.IsOwned(i) ? "OWNED" : GameShop.Price("bundle:" + entry.id);
             }
-            Node("BundleCoin0").gameObject.SetActive(catalog.bundles.Length > 0 && catalog.bundles[0].coinPrice >= 0 && !catalog.IsOwned(0));
+            Node("BundleCoin0").gameObject.SetActive(catalog.bundles.Length > 0 && GameShop.Product("bundle:" + catalog.bundles[0].id)?.coinPrice >= 0 && !catalog.IsOwned(0));
         }
     }
 }

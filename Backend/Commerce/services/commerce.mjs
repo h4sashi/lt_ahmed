@@ -1,11 +1,11 @@
 import { randomBytes,randomUUID } from 'node:crypto';
 import { transaction } from './db.mjs';
 import { requireThat,hash,digest,publicId,integer,safeInteger,equalSecret } from './core.mjs';
-import { productView } from './catalogue.mjs';
+import { productView,alreadyIncluded } from './catalogue.mjs';
 export class Commerce {
  constructor(pool,config,identity,economy) { Object.assign(this,{pool,config,identity,economy}); }
  async products() {
-  const {rows}=await this.pool.query('SELECT * FROM economy.products WHERE game_id=$1 AND store_visible ORDER BY sku',[this.config.gameId]);
+  const {rows}=await this.pool.query(`SELECT p.*,COALESCE(to_jsonb(g)->>'catalogue_version','game-shop-v2') AS catalogue_version FROM economy.products p JOIN economy.games g USING(game_id) WHERE p.game_id=$1 AND p.store_visible ORDER BY sku`,[this.config.gameId]);
   return rows.map(p=>productView(p,this.config));
  }
  async recipient(value) {
@@ -29,8 +29,11 @@ export class Commerce {
    const {rows:[existing]}=await db.query('SELECT * FROM economy.orders WHERE checkout_key=$1',[input.checkoutKey]);
    if(existing) { requireThat(existing.checkout_digest===digest(requested),'checkout_conflict',409);return {reference:existing.reference}; }
    const {rows:[p]}=await db.query('SELECT * FROM economy.products WHERE game_id=$1 AND sku=$2',[player.game_id,input.sku]);
+   requireThat(!alreadyIncluded(input.sku),'included_in_build',409);
    requireThat(p?.enabled&&p.mapping_approved&&p.price_kobo!==null,'product_unavailable',409);
    requireThat(!p.test_only||this.config.mode==='test','test_product_requires_test_mode',409);
+   const {rows:[included]}=await db.query('SELECT default_items FROM economy.games WHERE game_id=$1',[player.game_id]);
+   requireThat(!p.item_grants.some(item=>(included?.default_items||[]).includes(item)),'already_owned',409);
    requireThat(p.item_grants.length===0||quantity===1,'permanent_item_quantity',409);
    requireThat(p.item_grants.length>0||safeInteger(p.coin_grant)>0,'product_unavailable',409);
    const {rows:[owned]}=await db.query('SELECT item_id FROM economy.inventory WHERE game_id=$1 AND player_id=$2 AND item_id=ANY($3)',[player.game_id,player.player_id,p.item_grants]);

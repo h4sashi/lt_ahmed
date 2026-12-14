@@ -72,7 +72,7 @@ public class CharacterSelector : MonoBehaviour
     bool HasSavedPurchase(int index)
     {
         return characters != null && index >= 0 && index < characters.Length &&
-            (characters[index].price <= 0 || (catalog == null && index == 11) ||
+            (GameShop.Included("character:" + characters[index].id) || (catalog == null && index == 11) ||
              PlayerPrefs.GetInt(PurchaseKey(index), LegacyPurchase(index)) == 1);
     }
 
@@ -290,7 +290,7 @@ public class CharacterSelector : MonoBehaviour
         int index = currentIndex;
         if (IsPurchased(index)) { completed?.Invoke(true, ""); return; }
         purchasePending = true;
-        CurrencyManager.Instance.PurchaseItem("character:" + characters[index].id, characters[index].price, (success, message) => {
+        GameShop.Purchase("character:" + characters[index].id, (success, message) => {
             purchasePending = false;
             if (this == null) return;
             if (success)
@@ -304,18 +304,11 @@ public class CharacterSelector : MonoBehaviour
         });
     }
 
+    // A synchronous caller cannot confirm a server or native-store purchase.
     public bool TryPurchaseCurrent()
     {
         EnsureInitialized();
-        if (characters == null || characters.Length == 0) return false;
-        if (IsPurchased(currentIndex)) return true;
-        Character currentCharacter = characters[currentIndex];
-        if (CurrencyManager.Instance == null || !CurrencyManager.Instance.TryPurchase(currentCharacter.price)) return false;
-        purchasedCharacters[currentIndex] = true;
-        SavePurchasedCharacters();
-        UpdatePurchaseUI();
-        Changed?.Invoke();
-        return true;
+        return characters != null && characters.Length > 0 && IsPurchased(currentIndex);
     }
 
     void EnableCharacter(int index)
@@ -370,7 +363,7 @@ public class CharacterSelector : MonoBehaviour
 
         if (priceText != null)
         {
-            priceText.text = FreeCharactersForTesting ? "FREE" : $"{currentCharacter.price}";
+            priceText.text = FreeCharactersForTesting ? "FREE" : GameShop.Price("character:" + currentCharacter.id);
         }
         else
         {

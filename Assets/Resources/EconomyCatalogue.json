@@ -1,0 +1,476 @@
+{
+  "version": "fair-value-v1",
+  "testPricingOnly": true,
+  "sources": {
+    "characters": {
+      "path": "Assets/Resources/PlayableCharacters.asset",
+      "sha256": "fda5d4b0b244428785a039108954dfd572609408dce3023c23f1ddd679833bc6"
+    },
+    "takedowns": {
+      "path": "Assets/LtAhmedTakedownsUI/Resources/TakedownShopCatalog.asset",
+      "sha256": "81bd0170e6d940a18f55357063bb8dff93de5136184337c3e7d91a85a51f31f8"
+    },
+    "bundles": {
+      "path": "Assets/LtAhmedBundlesShowcaseUI/Data/BundleOffers.json",
+      "sha256": "453eef768ff3d14ac03b75c50f8a7d5af221c3f48802d08d1afb275a25b6e1bd"
+    },
+    "weapons": {
+      "path": "Assets/Scenes/Game_Menu.unity",
+      "sha256": "39705d0649d0e42c38f66ae4975020a1a81c9cc5f168353f1ddec44feb7c855c"
+    }
+  },
+  "products": [
+    {
+      "sku": "credits-100",
+      "name": "100 Coins",
+      "category": "Coins",
+      "description": "Cold State in-game currency",
+      "itemGrants": [],
+      "coinGrant": 100,
+      "coinPrice": null,
+      "priceKobo": 10000,
+      "art": "coin",
+      "testOnly": true,
+      "storeProductId": "coldstate.credits_100"
+    },
+    {
+      "sku": "credits-500",
+      "name": "500 Coins",
+      "category": "Coins",
+      "description": "Cold State in-game currency",
+      "itemGrants": [],
+      "coinGrant": 500,
+      "coinPrice": null,
+      "priceKobo": 40000,
+      "art": "coins",
+      "testOnly": true,
+      "storeProductId": "coldstate.credits_500"
+    },
+    {
+      "sku": "credits-1200",
+      "name": "1,200 Coins",
+      "category": "Coins",
+      "description": "Cold State in-game currency",
+      "itemGrants": [],
+      "coinGrant": 1200,
+      "coinPrice": null,
+      "priceKobo": 90000,
+      "art": "stack",
+      "testOnly": true,
+      "storeProductId": "coldstate.credits_1200"
+    },
+    {
+      "sku": "character:ahmed",
+      "name": "LT. AHMED",
+      "category": "Characters",
+      "description": "Field Operative \u00b7 Included with every account",
+      "itemGrants": [
+        "character:ahmed"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 0,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false,
+      "storeProductId": null
+    },
+    {
+      "sku": "character:dial",
+      "name": "DIAL",
+      "category": "Characters",
+      "description": "Recon Specialist \u00b7 Included with every account",
+      "itemGrants": [
+        "character:dial"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 0,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false,
+      "storeProductId": null
+    },
+    {
+      "sku": "character:lowtide",
+      "name": "LOWTIDE",
+      "category": "Characters",
+      "description": "Field Support \u00b7 Appearance unlock; shared gameplay stats",
+      "itemGrants": [
+        "character:lowtide"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 400,
+      "priceKobo": 10000,
+      "art": "character",
+      "testOnly": true,
+      "storeProductId": "coldstate.character.lowtide"
+    },
+    {
+      "sku": "character:rook",
+      "name": "ROOK",
+      "category": "Characters",
+      "description": "Assault Operative \u00b7 Appearance unlock; shared gameplay stats",
+      "itemGrants": [
+        "character:rook"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 600,
+      "priceKobo": 15000,
+      "art": "character",
+      "testOnly": true,
+      "storeProductId": "coldstate.character.rook"
+    },
+    {
+      "sku": "character:switch",
+      "name": "SWITCH",
+      "category": "Characters",
+      "description": "Tactical Specialist \u00b7 Appearance unlock; shared gameplay stats",
+      "itemGrants": [
+        "character:switch"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 15000,
+      "art": "character",
+      "testOnly": true,
+      "storeProductId": "coldstate.character.switch"
+    },
+    {
+      "sku": "character:yaaz",
+      "name": "YAAZ",
+      "category": "Characters",
+      "description": "Support Specialist \u00b7 Included with every account",
+      "itemGrants": [
+        "character:yaaz"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 0,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false,
+      "storeProductId": null
+    },
+    {
+      "sku": "character:kenji",
+      "name": "KENJI",
+      "category": "Characters",
+      "description": "Infiltration Specialist \u00b7 Appearance unlock; shared gameplay stats",
+      "itemGrants": [
+        "character:kenji"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 20000,
+      "art": "character",
+      "testOnly": true,
+      "storeProductId": "coldstate.character.kenji"
+    },
+    {
+      "sku": "character:papyrus",
+      "name": "PAPYRUS",
+      "category": "Characters",
+      "description": "Recon Operative \u00b7 Appearance unlock; shared gameplay stats",
+      "itemGrants": [
+        "character:papyrus"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 15000,
+      "art": "character",
+      "testOnly": true,
+      "storeProductId": "coldstate.character.papyrus"
+    },
+    {
+      "sku": "character:octane",
+      "name": "OCTANE",
+      "category": "Characters",
+      "description": "Mobility Specialist \u00b7 Appearance unlock; shared gameplay stats",
+      "itemGrants": [
+        "character:octane"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 20000,
+      "art": "character",
+      "testOnly": true,
+      "storeProductId": "coldstate.character.octane"
+    },
+    {
+      "sku": "character:taji",
+      "name": "TAJI",
+      "category": "Characters",
+      "description": "Assault Operative \u00b7 Appearance unlock; shared gameplay stats",
+      "itemGrants": [
+        "character:taji"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 25000,
+      "art": "character",
+      "testOnly": true,
+      "storeProductId": "coldstate.character.taji"
+    },
+    {
+      "sku": "character:kairo",
+      "name": "KAIRO",
+      "category": "Characters",
+      "description": "Recon Specialist \u00b7 Appearance unlock; shared gameplay stats",
+      "itemGrants": [
+        "character:kairo"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 30000,
+      "art": "character",
+      "testOnly": true,
+      "storeProductId": "coldstate.character.kairo"
+    },
+    {
+      "sku": "takedown:silent_approach",
+      "name": "SILENT APPROACH",
+      "category": "Takedowns",
+      "description": "Head Stomp, Neck Break",
+      "itemGrants": [
+        "takedown:silent_approach"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 600,
+      "priceKobo": 200000,
+      "art": "strike",
+      "testOnly": true,
+      "storeProductId": "coldstate.takedown.silent_approach",
+      "includedInBuild": true
+    },
+    {
+      "sku": "takedown:close_quarters",
+      "name": "CLOSE QUARTERS",
+      "category": "Takedowns",
+      "description": "Reverse Ddt, Karate Chop Ko, Sleeper Choke",
+      "itemGrants": [
+        "takedown:close_quarters"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 250000,
+      "art": "strike",
+      "testOnly": true,
+      "storeProductId": "coldstate.takedown.close_quarters",
+      "includedInBuild": true
+    },
+    {
+      "sku": "takedown:blade_work",
+      "name": "BLADE WORK",
+      "category": "Takedowns",
+      "description": "Grab Flip Stab, Spin Stab, Clavicle Stab",
+      "itemGrants": [
+        "takedown:blade_work"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 300000,
+      "art": "strike",
+      "testOnly": true,
+      "storeProductId": "coldstate.takedown.blade_work",
+      "includedInBuild": true
+    },
+    {
+      "sku": "bundle:scout_kit",
+      "name": "SCOUT KIT",
+      "category": "Bundles",
+      "description": "LOWTIDE + 100 coins",
+      "itemGrants": [
+        "bundle:scout_kit",
+        "character:lowtide"
+      ],
+      "coinGrant": 100,
+      "coinPrice": null,
+      "priceKobo": 15000,
+      "art": "bundle",
+      "testOnly": true,
+      "storeProductId": "coldstate.bundle.scout_kit"
+    },
+    {
+      "sku": "bundle:covert_pack",
+      "name": "COVERT PACK",
+      "category": "Bundles",
+      "description": "SWITCH + PAPYRUS + 200 coins",
+      "itemGrants": [
+        "bundle:covert_pack",
+        "character:switch",
+        "character:papyrus"
+      ],
+      "coinGrant": 200,
+      "coinPrice": null,
+      "priceKobo": 40000,
+      "art": "bundle",
+      "testOnly": true,
+      "storeProductId": "coldstate.bundle.covert_pack"
+    },
+    {
+      "sku": "bundle:operator_pack",
+      "name": "OPERATOR PACK",
+      "category": "Bundles",
+      "description": "KAIRO + ROOK + 300 coins",
+      "itemGrants": [
+        "bundle:operator_pack",
+        "character:kairo",
+        "character:rook"
+      ],
+      "coinGrant": 300,
+      "coinPrice": null,
+      "priceKobo": 60000,
+      "art": "bundle",
+      "testOnly": true,
+      "storeProductId": "coldstate.bundle.operator_pack"
+    },
+    {
+      "sku": "weapon:swiss_army_nomad",
+      "name": "Swiss Army Nomad",
+      "category": "Weapons",
+      "description": "Included starter weapon",
+      "itemGrants": [
+        "weapon:swiss_army_nomad"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 0,
+      "priceKobo": null,
+      "art": "weapon",
+      "testOnly": false,
+      "legacyIndex": 0,
+      "storeProductId": null
+    },
+    {
+      "sku": "weapon:stornguard_axe",
+      "name": "Stornguard Axe",
+      "category": "Weapons",
+      "description": "Weapon appearance \u00b7 No damage or range bonus",
+      "itemGrants": [
+        "weapon:stornguard_axe"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 300,
+      "priceKobo": 10000,
+      "art": "weapon",
+      "testOnly": true,
+      "legacyIndex": 1,
+      "storeProductId": "coldstate.weapon.stornguard_axe"
+    },
+    {
+      "sku": "weapon:razorclaw_kukri",
+      "name": "Razorclaw Kukri",
+      "category": "Weapons",
+      "description": "Weapon appearance \u00b7 No damage or range bonus",
+      "itemGrants": [
+        "weapon:razorclaw_kukri"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 450,
+      "priceKobo": 15000,
+      "art": "weapon",
+      "testOnly": true,
+      "legacyIndex": 2,
+      "storeProductId": "coldstate.weapon.razorclaw_kukri"
+    },
+    {
+      "sku": "weapon:blazeheart_knife",
+      "name": "Blazeheart Knife",
+      "category": "Weapons",
+      "description": "Weapon appearance \u00b7 No damage or range bonus",
+      "itemGrants": [
+        "weapon:blazeheart_knife"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 15000,
+      "art": "weapon",
+      "testOnly": true,
+      "legacyIndex": 3,
+      "storeProductId": "coldstate.weapon.blazeheart_knife"
+    },
+    {
+      "sku": "weapon:celestial_dagger",
+      "name": "Celestial Dagger",
+      "category": "Weapons",
+      "description": "Weapon appearance \u00b7 No damage or range bonus",
+      "itemGrants": [
+        "weapon:celestial_dagger"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 20000,
+      "art": "weapon",
+      "testOnly": true,
+      "legacyIndex": 4,
+      "storeProductId": "coldstate.weapon.celestial_dagger"
+    },
+    {
+      "sku": "weapon:karambit_emberfang",
+      "name": "Karambit Emberfang",
+      "category": "Weapons",
+      "description": "Weapon appearance \u00b7 No damage or range bonus",
+      "itemGrants": [
+        "weapon:karambit_emberfang"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 20000,
+      "art": "weapon",
+      "testOnly": true,
+      "legacyIndex": 5,
+      "storeProductId": "coldstate.weapon.karambit_emberfang"
+    },
+    {
+      "sku": "weapon:karambit_bloodthorn",
+      "name": "Karambit Bloodthorn",
+      "category": "Weapons",
+      "description": "Weapon appearance \u00b7 No damage or range bonus",
+      "itemGrants": [
+        "weapon:karambit_bloodthorn"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 25000,
+      "art": "weapon",
+      "testOnly": true,
+      "legacyIndex": 6,
+      "storeProductId": "coldstate.weapon.karambit_bloodthorn"
+    },
+    {
+      "sku": "weapon:karambit_stormfang",
+      "name": "Karambit Stormfang",
+      "category": "Weapons",
+      "description": "Weapon appearance \u00b7 No damage or range bonus",
+      "itemGrants": [
+        "weapon:karambit_stormfang"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 25000,
+      "art": "weapon",
+      "testOnly": true,
+      "legacyIndex": 7,
+      "storeProductId": "coldstate.weapon.karambit_stormfang"
+    },
+    {
+      "sku": "weapon:natos_kunai",
+      "name": "Nato's Kunai",
+      "category": "Weapons",
+      "description": "Weapon appearance \u00b7 No damage or range bonus",
+      "itemGrants": [
+        "weapon:natos_kunai"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": 30000,
+      "art": "weapon",
+      "testOnly": true,
+      "legacyIndex": 8,
+      "storeProductId": "coldstate.weapon.natos_kunai"
+    }
+  ],
+  "defaultItems": [
+    "character:ahmed",
+    "character:dial",
+    "character:yaaz",
+    "weapon:swiss_army_nomad"
+  ]
+}

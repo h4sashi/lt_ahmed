@@ -22,22 +22,53 @@ test('public catalogue distinguishes real money, game coins, free items and unav
 });
 
 test('exported game shop includes actual bundle contents and never sells the free character',async()=>{
- assert.equal(catalogue.products.length,20);
+ assert.equal(catalogue.products.length,29);
  const offers=new Map(catalogue.products.map(p=>[p.sku,p]));
  assert.deepEqual(offers.get('bundle:covert_pack').itemGrants,['bundle:covert_pack','character:switch','character:papyrus']);
- assert.equal(offers.get('bundle:covert_pack').coinGrant,500);
+ assert.equal(offers.get('bundle:covert_pack').coinGrant,200);
  assert.deepEqual(offers.get('bundle:operator_pack').itemGrants,['bundle:operator_pack','character:kairo','character:rook']);
- assert.equal(offers.get('bundle:operator_pack').coinGrant,1000);
- assert.equal(offers.get('bundle:scout_kit').coinPrice,800);assert.equal(offers.get('bundle:scout_kit').coinGrant,100);
+ assert.equal(offers.get('bundle:operator_pack').coinGrant,300);
+ assert.equal(offers.get('bundle:scout_kit').coinPrice,null);assert.equal(offers.get('bundle:scout_kit').coinGrant,100);
  assert.equal(offers.get('character:ahmed').coinPrice,0);assert.equal(offers.get('character:ahmed').priceKobo,null);
  assert.equal(offers.get('takedown:silent_approach').coinPrice,600);assert.equal(offers.get('takedown:close_quarters').coinPrice,null);
- assert.equal(catalogue.products.filter(p=>p.testOnly).length,5);
- assert.equal(offers.get('bundle:operator_pack').priceKobo,250000);
- assert.equal(offers.get('bundle:covert_pack').priceKobo,201500);
- assert.equal(offers.get('credits-100').priceKobo,200000);
- assert.ok(catalogue.products.filter(p=>p.priceKobo!==null).every(p=>p.priceKobo>=200000));
+ assert.equal(catalogue.products.filter(p=>p.testOnly).length,25);
+ assert.equal(offers.get('bundle:operator_pack').priceKobo,60000);
+ assert.equal(offers.get('bundle:covert_pack').priceKobo,40000);
+ assert.equal(offers.get('credits-100').priceKobo,10000);
+ assert.ok(catalogue.products.filter(p=>p.priceKobo!==null).every(p=>p.priceKobo>=5000));
  const preview=JSON.parse(await readFile(new URL('../config/catalogue-preview.json',import.meta.url),'utf8'));
- assert.equal(preview.length,20);assert.ok(preview.every(p=>!p.enabled));
- assert.equal(preview.filter(p=>p.purchaseType==='coins').length,12);
- assert.equal(preview.filter(p=>p.purchaseType==='included').length,1);
+ assert.equal(preview.length,29);assert.ok(preview.every(p=>!p.enabled));
+ assert.equal(preview.filter(p=>p.purchaseType==='coins').length,0);
+ assert.equal(preview.filter(p=>p.purchaseType==='included').length,4);
+});
+
+test('takedown cash prices stay in the approved range with exact permanent grants and no live checkout',()=>{
+ for(const [sku,price] of [['takedown:silent_approach',200000],['takedown:close_quarters',250000],['takedown:blade_work',300000]]) {
+  const p=catalogue.products.find(p=>p.sku===sku);
+  assert.equal(p.priceKobo,price);assert.ok(price>=200000&&price<=300000);
+  assert.deepEqual(p.itemGrants,[sku]);assert.equal(p.coinGrant,0);assert.equal(p.testOnly,true);
+  const row={...product,sku,price_kobo:String(price),coin_cost:p.coinPrice,item_grants:p.itemGrants};
+  assert.equal(productView(row,config).price,price/100);assert.equal(productView(row,config).purchaseType,'cash');
+  assert.equal(productView(row,{...config,mode:'live',liveApproved:true}).enabled,false);
+  assert.equal(productView(row,config).enabled,false);assert.equal(productView(row,config).includedInBuild,true);
+ }
+});
+
+test('affordable roster has exactly three included characters, eight cash prices capped at 300 naira and honest bundle value',()=>{
+ const chars=catalogue.products.filter(p=>p.category==='Characters');
+ assert.deepEqual(chars.filter(p=>p.coinPrice===0).map(p=>p.sku).sort(),['character:ahmed','character:dial','character:yaaz']);
+ assert.equal(chars.filter(p=>p.priceKobo>0&&p.priceKobo<=30000).length,8);
+ assert.equal(chars.filter(p=>p.coinPrice>0).length,2);
+ const offers=new Map(catalogue.products.map(p=>[p.sku,p]));
+ for(const bundle of catalogue.products.filter(p=>p.category==='Bundles')) {
+  const characters=bundle.itemGrants.filter(i=>i.startsWith('character:')).map(i=>offers.get(i));
+  assert.ok(characters.every(p=>p.priceKobo>0));
+  const separate=characters.reduce((sum,p)=>sum+p.priceKobo,0)+bundle.coinGrant*100;
+  assert.ok(bundle.priceKobo<separate);assert.ok(bundle.priceKobo>=separate*.7);
+ }
+ const packs=catalogue.products.filter(p=>p.category==='Coins').sort((a,b)=>a.coinGrant-b.coinGrant);
+ assert.ok(packs[1].priceKobo/packs[1].coinGrant<packs[0].priceKobo/packs[0].coinGrant);
+ assert.ok(packs[2].priceKobo/packs[2].coinGrant<packs[1].priceKobo/packs[1].coinGrant);
+ const weapons=catalogue.products.filter(p=>p.category==='Weapons');assert.equal(weapons.length,9);
+ assert.equal(weapons.filter(p=>p.coinPrice===0).length,1);assert.equal(new Set(weapons.map(p=>p.storeProductId).filter(Boolean)).size,8);
 });

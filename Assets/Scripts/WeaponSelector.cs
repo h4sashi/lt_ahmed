@@ -7,6 +7,7 @@ using UnityEngine.EventSystems;
 public class WeaponDetails
 {
     public string name;
+    public string id;
     public GameObject weapon;
     public int price;
     public string alias; // Single alias field
@@ -67,6 +68,7 @@ public class WeaponSelector : MonoBehaviour
 
     void OnDestroy()
     {
+        if (EconomyClient.Instance != null) EconomyClient.Instance.Changed -= EconomyChanged;
         // Unsubscribe from currency changes
         if (CurrencyManager.Instance != null) CurrencyManager.Instance.OnCurrencyChanged -= UpdateCurrencyDisplay;
     }
@@ -134,7 +136,7 @@ public class WeaponSelector : MonoBehaviour
 
         if (priceText != null)
         {
-            priceText.text = $"{currentWeapon.price}";
+            priceText.text = GameShop.Price("weapon:" + currentWeapon.id);
         }
         else
         {
@@ -157,6 +159,10 @@ public class WeaponSelector : MonoBehaviour
         bool isPurchased = purchasedWeapons[currentIndex];
         purchaseButton.SetActive(!isPurchased);
         selectButton.SetActive(isPurchased);
+        var label = purchaseButton.GetComponentInChildren<TMP_Text>();
+        if (label != null) label.text = GameShop.ActionLabel("weapon:" + weapons[currentIndex].id);
+        var button = purchaseButton.GetComponent<UnityEngine.UI.Button>();
+        if (button != null) button.interactable = !isPurchased && GameShop.CanPurchase("weapon:" + weapons[currentIndex].id);
     }
 
     void UpdateCurrencyDisplay(int newAmount)
@@ -174,7 +180,7 @@ public class WeaponSelector : MonoBehaviour
         for (int i = 0; i < weapons.Length; i++)
         {
             // Load the purchase status from PlayerPrefs
-            purchasedWeapons[i] = EconomyClient.Enabled ? i == 0 : PlayerPrefs.GetInt($"WeaponPurchased_{i}", i == 0 ? 1 : 0) == 1;
+            purchasedWeapons[i] = EconomyClient.Enabled ? GameShop.Owns("weapon:" + weapons[i].id) : PlayerPrefs.GetInt($"WeaponPurchased_{i}", i == 0 ? 1 : 0) == 1;
         }
     }
 
@@ -193,6 +199,7 @@ public class WeaponSelector : MonoBehaviour
         LoadPurchasedWeapons();
         if (EconomyClient.Enabled && !purchasedWeapons[currentIndex]) return;
         PlayerPrefs.SetInt("SelectedWeaponIndex", currentIndex);
+        PlayerPrefs.SetString("SelectedWeaponId", weapons[currentIndex].id);
         PlayerPrefs.Save();
         Debug.Log($"Saved selected weapon index: {currentIndex}");
     }
@@ -200,18 +207,17 @@ public class WeaponSelector : MonoBehaviour
     bool purchasePending;
     public void OnPurchaseButton()
     {
-        if (EconomyClient.Enabled) { Debug.LogWarning("Weapon purchases need an approved stable item mapping."); return; }
         LoadPurchasedWeapons();
         if (purchasePending || purchasedWeapons[currentIndex] || CurrencyManager.Instance == null) return;
         int index = currentIndex;
         WeaponDetails currentWeapon = weapons[currentIndex];
         purchasePending = true;
-        CurrencyManager.Instance.Purchase(currentWeapon.price, (success, message) => {
+        GameShop.Purchase("weapon:" + currentWeapon.id, (success, message) => {
             purchasePending = false;
             if (this == null) return;
             if (!success) { Debug.LogWarning(message); return; }
             purchasedWeapons[index] = true;
-            SavePurchasedWeapons(); // Save the purchased status
+            if (!EconomyClient.Enabled) SavePurchasedWeapons(); // Paid ownership stays on the server.
 
             // Update currency display after successful purchase
             UpdateCurrencyDisplay(CurrencyManager.Instance.CurrentCurrency);
@@ -283,5 +289,8 @@ public class WeaponSelector : MonoBehaviour
         _weaponParent.transform.Rotate(rotationX, rotationY, rotationZ);
     }
 
-    void OnDisable() => swipeStarted = false;
+    void OnDisable() { swipeStarted = false; if (EconomyClient.Instance != null) EconomyClient.Instance.Changed -= EconomyChanged; }
+
+    void OnEnable() { if (EconomyClient.Enabled) EconomyClient.Ensure().Changed += EconomyChanged; }
+    void EconomyChanged() { if (weapons != null && weapons.Length > 0 && purchaseButton != null) UpdatePurchaseUI(); }
 }

@@ -12,7 +12,13 @@ public class WeaponActivator : MonoBehaviour
 
     void LoadAndActivateWeapon()
     {
-        int savedIndex = EconomyClient.Enabled ? 0 : PlayerPrefs.GetInt("SelectedWeaponIndex", 0);
+        int savedIndex = PlayerPrefs.GetInt("SelectedWeaponIndex", 0);
+        string savedId = PlayerPrefs.GetString("SelectedWeaponId", "");
+        if (!string.IsNullOrEmpty(savedId)) {
+            int match = System.Array.FindIndex(weapons, entry => entry.id == savedId);
+            if (match >= 0) savedIndex = match;
+        }
+        if (EconomyClient.Enabled && (savedIndex < 0 || savedIndex >= weapons.Length || !GameShop.Owns("weapon:" + weapons[savedIndex].id))) savedIndex = 0;
         
         if (savedIndex >= 0 && savedIndex < weapons.Length)
         {

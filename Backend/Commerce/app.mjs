@@ -2,9 +2,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { AppError,requireThat,hash,databaseErrors } from './services/core.mjs';
 import { verifyWebhook } from './services/paystack.mjs';
-import { catalogueVersion,portraitNames } from './services/catalogue.mjs';
-const files={'/':'index.html','/app.js':'app.js','/style.css':'style.css','/logo.png':'logo.png'};
-for(const name of portraitNames)files['/portraits/'+name+'.png']='portraits/'+name+'.png';
+import { catalogueVersion } from './services/catalogue.mjs';
 async function body(req,max=32768) {
  let length=0;const chunks=[];
  for await(const chunk of req) { length+=chunk.length;requireThat(length<=max,'request_too_large',413);chunks.push(chunk); }
@@ -31,9 +29,10 @@ export function createApp({config,pool,identity,economy,commerce,logger=console}
   const send=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify(value));};
   try {
    const path=new URL(req.url,'http://localhost').pathname;
-   if(req.method==='GET'&&files[path]) {
-    const file=files[path],data=await readFile(new URL('./public/'+file,import.meta.url));
-    res.writeHead(200,{'Content-Type':file.endsWith('.png')?'image/png':file.endsWith('.js')?'text/javascript; charset=utf-8':file.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8'});return res.end(data);
+   if(['GET','HEAD'].includes(req.method)&&(path==='/'||path==='/payment/callback')) {
+    const destination=new URL('/',config.storeUrl||'https://store.sleepysailor.xyz');
+    destination.search=new URL(req.url,'http://localhost').search;
+    res.writeHead(302,{Location:destination.href});return res.end();
    }
    if(req.method==='GET'&&path==='/health') return send(200,{service:'Sleepy Sailor commerce',configured:config.configured,paymentsEnabled:config.paymentsEnabled,economyEnabled:config.economyEnabled,paymentMode:config.mode,workerEnabled:config.workerEnabled,catalogueVersion});
    if(req.method==='GET'&&path==='/api/games') return send(200,[{id:'cold-state',name:'Cold State',description:'Gear up. Unlock your characters. Make every encounter count.'}]);

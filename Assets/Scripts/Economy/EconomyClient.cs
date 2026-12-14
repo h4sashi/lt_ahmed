@@ -81,7 +81,7 @@ namespace SleepySailor.Economy
             }
             refreshAt = 0; Changed?.Invoke();
         }
-        public bool Owns(string item) => IsReady && State.Inventory != null && Array.IndexOf(State.Inventory, item) >= 0;
+        public bool Owns(string item) => GameShop.Included(item) || (IsReady && State.Inventory != null && Array.IndexOf(State.Inventory, item) >= 0);
         public void Refresh() { refreshRequested = true; refreshAt = 0; }
         public void Legacy(string function, string operation, Action<DailyRewardsState, string> completed)
         {

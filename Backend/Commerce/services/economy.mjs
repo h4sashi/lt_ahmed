@@ -1,4 +1,5 @@
 import { transaction } from './db.mjs';
+import { alreadyIncluded } from './catalogue.mjs';
 import { AppError, digest, requireThat, safeInteger, operationId } from './core.mjs';
 export class Economy {
  constructor(pool,config) { this.pool=pool;this.config=config; }
@@ -42,12 +43,13 @@ export class Economy {
  async state(player,db=this.pool) {
   const {rows:[row]}=await db.query(`SELECT w.balance::text,w.version::text,r.total_claims::text,r.last_claim_day::text,
     now() AS server_utc,(date_trunc('day',now() AT TIME ZONE 'UTC')+interval '1 day') AT TIME ZONE 'UTC' AS next_reset,
-    coalesce((SELECT jsonb_agg(item_id ORDER BY item_id) FROM economy.inventory i WHERE i.game_id=w.game_id AND i.player_id=w.player_id),'[]') AS inventory
-   FROM economy.wallets w JOIN economy.reward_state r USING(game_id,player_id) WHERE w.game_id=$1 AND w.player_id=$2`,[player.game_id,player.player_id]);
+    coalesce((SELECT jsonb_agg(item_id ORDER BY item_id) FROM (SELECT item_id FROM economy.inventory i WHERE i.game_id=w.game_id AND i.player_id=w.player_id UNION SELECT unnest(g.default_items)) AS entitlements),'[]') AS inventory,
+    COALESCE(to_jsonb(g)->>'catalogue_version','game-shop-v2') AS catalogue_version
+   FROM economy.wallets w JOIN economy.reward_state r USING(game_id,player_id) JOIN economy.games g ON g.game_id=w.game_id WHERE w.game_id=$1 AND w.player_id=$2`,[player.game_id,player.player_id]);
   requireThat(row,'migration_required',409);
   const total=safeInteger(row.total_claims),today=row.server_utc.toISOString().slice(0,10),claimed=row.last_claim_day>=today;
   const complete=total%7,count=claimed&&complete===0&&total>0?7:complete;
-  return {Success:true,Message:'',Balance:safeInteger(row.balance),Version:row.version,Inventory:row.inventory,
+  return {Success:true,Message:'',Balance:safeInteger(row.balance),Version:row.version,Inventory:row.inventory,CatalogueVersion:row.catalogue_version,
    DailyCoins:[20,25,30,35,40,50,100],CurrentDay:claimed?Math.max(1,count):complete+1,ClaimedCount:count,CanClaim:!claimed,
    ClaimedAmount:0,ServerUtc:row.server_utc.toISOString(),NextResetUtc:row.next_reset.toISOString()};
  }
@@ -65,8 +67,11 @@ export class Economy {
     requireThat(old.player_id===player.player_id&&old.source==='spend'&&old.receipt.metadata?.sku===sku,'operation_conflict',409);
     return this.state(player,db);
    }
+   requireThat(!alreadyIncluded(sku),'included_in_build',409);
    const {rows:[product]}=await db.query('SELECT * FROM economy.products WHERE game_id=$1 AND sku=$2',[player.game_id,sku]);
    requireThat(product?.mapping_approved&&product.coin_cost!==null&&product.item_grants.length>0,'item_unavailable',409);
+   const {rows:[game]}=await db.query('SELECT default_items FROM economy.games WHERE game_id=$1',[player.game_id]);
+   requireThat(!product.item_grants.some(item=>(game?.default_items||[]).includes(item)),'already_owned',409);
    const cost=safeInteger(product.coin_cost),bonus=safeInteger(product.coin_grant);
    requireThat(bonus<cost||bonus===0,'invalid_shop_definition',409);
    const {rows:[wallet]}=await db.query('SELECT balance FROM economy.wallets WHERE game_id=$1 AND player_id=$2',[player.game_id,player.player_id]);

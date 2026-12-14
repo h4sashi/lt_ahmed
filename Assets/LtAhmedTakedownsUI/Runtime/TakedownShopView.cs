@@ -1,4 +1,5 @@
 using TMPro;
+using SleepySailor.Economy;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -121,14 +122,15 @@ namespace SixPathStudios.TakedownsUI
             if (weaponsPage) return;
             var pack = catalog.packs[packIndex];
             bool owned = catalog.IsOwned(packIndex), pending = catalog.IsPending(packIndex);
-            Label("Price").text = owned ? "OWNED" : pack.coinPrice < 0 ? "UNAVAILABLE" : pack.coinPrice.ToString("N0") + " COINS";
-            Label("BuyLabel").text = pending ? "PROCESSING..." : owned ? "OWNED" : pack.coinPrice < 0 ? "UNAVAILABLE" : balance < pack.coinPrice ? "NOT ENOUGH COINS" : "BUY PACK";
-            Label("BuyLabel").color = owned || pending || pack.coinPrice < 0 || balance < pack.coinPrice ? new Color(.96f, .94f, .89f) : new Color(.086f, .082f, .07f);
-            Control("BuyButton").interactable = !owned && !pending && pack.coinPrice >= 0 && CurrencyManager.Instance != null && balance >= pack.coinPrice;
-            Label("PreviewHelp").text = !string.IsNullOrEmpty(message) ? message : "Select a takedown to preview.";
+            string sku = "takedown:" + pack.id;
+            Label("Price").text = owned ? "OWNED" : GameShop.Price(sku);
+            Label("BuyLabel").text = pending ? "PROCESSING..." : owned ? "OWNED" : GameShop.ActionLabel(sku);
+            Label("BuyLabel").color = owned || pending || !GameShop.CanPurchase(sku) ? new Color(.96f, .94f, .89f) : new Color(.086f, .082f, .07f);
+            Control("BuyButton").interactable = !owned && !pending && GameShop.CanPurchase(sku);
+            Label("PreviewHelp").text = !string.IsNullOrEmpty(message) ? message : !string.IsNullOrEmpty(GameShop.Status(sku)) ? GameShop.Status(sku) : "Select a takedown to preview.";
             Control("PreviewButton").interactable = preview.Available;
             for (int i = 0; i < catalog.packs.Length; i++)
-                Label("PackPrice" + i).text = catalog.IsOwned(i) ? "OWNED" : catalog.packs[i].coinPrice < 0 ? "UNAVAILABLE" : catalog.packs[i].coinPrice.ToString("N0");
+                Label("PackPrice" + i).text = catalog.IsOwned(i) ? "OWNED" : GameShop.Price("takedown:" + catalog.packs[i].id);
         }
     }
 }

@@ -138,16 +138,20 @@ dbtest('concurrent first login provisions one 400-coin wallet and the approved d
  assert.equal((await f.owner.query('SELECT count(*) FROM economy.wallet_transactions WHERE player_id=$1',[a.player_id])).rows[0].count,'1');
 });
 
-dbtest('catalogue migration aligns 20 offers, enables only five staging test products and preserves wallets on rerun',async f=>{
+dbtest('catalogue migration aligns 29 offers, enables affordable staging products and preserves wallets on rerun',async f=>{
  const before=await f.owner.query('SELECT game_id,player_id,balance,version FROM economy.wallets ORDER BY game_id,player_id');
  await f.owner.query("UPDATE economy.games SET authority='staging' WHERE game_id='cold-state'");
  const sql=await readFile(new URL('../migrations/004_game_shop_catalogue.sql',import.meta.url),'utf8');
  await f.owner.query(sql);await f.owner.query(sql);
  const prices=await readFile(new URL('../migrations/005_test_shop_prices.sql',import.meta.url),'utf8');
  await f.owner.query(prices);await f.owner.query(prices);
+ const takedowns=await readFile(new URL('../migrations/006_takedown_test_prices.sql',import.meta.url),'utf8');
+ await f.owner.query(takedowns);await f.owner.query(takedowns);
+ const fair=await readFile(new URL('../migrations/007_fair_value_catalogue.sql',import.meta.url),'utf8');
+ await f.owner.query(fair);await f.owner.query(fair);
  assert.deepEqual((await f.owner.query('SELECT game_id,player_id,balance,version FROM economy.wallets ORDER BY game_id,player_id')).rows,before.rows);
  const {rows}=await f.owner.query("SELECT * FROM economy.products WHERE game_id='cold-state' AND store_visible");
- assert.equal(rows.length,20);assert.equal(rows.filter(p=>p.enabled).length,5);
+ assert.equal(rows.length,29);assert.equal(rows.filter(p=>p.enabled).length,22);
  for(const expected of catalogue.products) {
   const actual=rows.find(p=>p.sku===expected.sku);assert.ok(actual,expected.sku);
   assert.equal(actual.name,expected.name);assert.equal(actual.description,expected.description);
@@ -157,7 +161,7 @@ dbtest('catalogue migration aligns 20 offers, enables only five staging test pro
   assert.equal(actual.test_only,expected.testOnly);assert.equal(actual.mapping_approved,true);
  }
  assert.equal((await f.owner.query("SELECT count(*) FROM economy.products WHERE game_id='cold-state' AND sku IN ('bundle-kairo','bundle-ahmed','takedown-quick','takedown-counter','character-ahmed','character-kairo') AND (enabled OR store_visible)")).rows[0].count,'0');
- const manual=await readFile(new URL('../deploy/paystack-test-catalogue.sql',import.meta.url),'utf8');
+ const manual=await readFile(new URL('../deploy/fair-value-catalogue.sql',import.meta.url),'utf8');
  const client=await f.owner.connect();
  try {
   await client.query("UPDATE economy.games SET title_id='42891',authority='active' WHERE game_id='cold-state'");
@@ -165,7 +169,8 @@ dbtest('catalogue migration aligns 20 offers, enables only five staging test pro
   await client.query('ROLLBACK');
   await client.query("UPDATE economy.games SET authority='staging' WHERE game_id='cold-state'");
   await client.query(manual);
-  assert.equal((await client.query("SELECT count(*) FROM economy.products WHERE game_id='cold-state' AND store_visible AND enabled AND test_only")).rows[0].count,'5');
+  await client.query(manual);
+  assert.equal((await client.query("SELECT count(*) FROM economy.products WHERE game_id='cold-state' AND store_visible AND enabled AND test_only")).rows[0].count,'22');
  } finally {await client.query('ROLLBACK');client.release();}
  assert.deepEqual((await f.owner.query('SELECT game_id,player_id,balance,version FROM economy.wallets ORDER BY game_id,player_id')).rows,before.rows);
 });
@@ -194,6 +199,28 @@ dbtest('verified Covert and Operator test purchases deliver exact characters, ow
   assert.equal((await f.commerce.receipt(reference,input.receiptToken)).delivery_state,'delivered');
   await assert.rejects(f.commerce.checkout(f.input(sku)),/already_owned/);
  }
- assert.equal((await f.economy.state(f.player)).Balance,1800);
+ assert.equal((await f.economy.state(f.player)).Balance,800);
  assert.equal((await f.owner.query("SELECT count(*) FROM economy.wallet_transactions WHERE game_id=$1 AND source='store'",[f.config.gameId])).rows[0].count,'2');
+});
+
+dbtest('already playable takedowns show planned prices but cannot create a duplicate paid entitlement',async f=>{
+ for(const sku of ['takedown:silent_approach','takedown:close_quarters','takedown:blade_work']) {
+  const p=catalogue.products.find(p=>p.sku===sku);
+  await f.owner.query('INSERT INTO economy.items(game_id,item_id,kind) VALUES($1,$2,$3)',[f.config.gameId,sku,'takedown']);
+  await f.owner.query(`INSERT INTO economy.products(game_id,sku,name,category,description,art,price_kobo,preview_price_kobo,coin_grant,item_grants,test_only,enabled,mapping_approved)
+   VALUES($1,$2,$3,'Takedowns',$4,'strike',$5,$5,0,$6,true,true,true)`,[f.config.gameId,sku,p.name,p.description,p.priceKobo,[sku]]);
+  await assert.rejects(f.commerce.checkout(f.input(sku)),/included_in_build/);
+ }
+ assert.equal((await f.owner.query('SELECT count(*) FROM economy.orders WHERE game_id=$1',[f.config.gameId])).rows[0].count,'0');
+ assert.equal((await f.economy.state(f.player)).Balance,300);
+});
+
+dbtest('included defaults apply to an existing account without wallet writes and cannot be resold in a bundle',async f=>{
+ await f.owner.query("UPDATE economy.games SET default_items=ARRAY['character:test'] WHERE game_id=$1",[f.config.gameId]);
+ const before=await f.economy.state(f.player);assert.ok(before.Inventory.includes('character:test'));
+ assert.equal(before.Balance,300);assert.equal(before.Version,'0');
+ await assert.rejects(f.commerce.checkout(f.input('item')),/already_owned/);
+ await assert.rejects(f.commerce.checkout(f.input('bundle')),/already_owned/);
+ await assert.rejects(f.economy.purchase(f.player,'free-bypass','item'),/already_owned/);
+ assert.equal((await f.owner.query('SELECT count(*) FROM economy.orders WHERE game_id=$1',[f.config.gameId])).rows[0].count,'0');
 });
