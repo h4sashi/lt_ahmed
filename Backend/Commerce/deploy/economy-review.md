@@ -8,7 +8,7 @@ Three characters are included: Ahmed, Dial and Yaaz. Eight characters have perma
 
 Swiss Army Nomad remains included. The eight other weapon appearances have stable IDs and cash prices; Axe and Kukri also have coin alternatives. The current player weapon selection changes the held model, not damage or range. Do not advertise power upgrades.
 
-The current design includes Default Stab and Sleeper Choke for everyone. The other seven animations are optional permanent pack unlocks, priced at NGN 150 / 200 / 250. This deliberately replaces the earlier eight-free-moves prototype at the user's request. Existing purchased pack entitlements remain valid. Silent Approach also has a 200-coin route; a fresh, unspent 400-coin account can earn or choose it without cash. No mission requires a paid takedown.
+The current design includes Default Stab and Sleeper Choke for everyone. The other seven animations are optional permanent pack unlocks, priced at NGN 1,500 / 2,000 / 2,500. This deliberately replaces the earlier eight-free-moves prototype at the user's request. Existing purchased pack entitlements remain valid. Silent Approach also has a 200-coin route; a fresh, unspent 400-coin account can earn or choose it without cash. No mission requires a paid takedown.
 
 Every campaign launch opens a minimalist loadout before loading the mission, including Continue, mission selection, Next and Retry. There are at most three equipped moves, with Default Stab permanently occupying one slot. Choke is selected in slot two initially; the optional slots can be changed or left empty. Tap a slot to choose the starting move. The existing attack button offers only the equipped moves during combat. No inventory screen or shop is added inside the mission.
 
@@ -30,12 +30,12 @@ Every campaign launch opens a minimalist loadout before loading the mission, inc
 | OCTANE | 200 | — | Mobility Specialist · Appearance unlock; shared gameplay stats |
 | TAJI | 250 | — | Assault Operative · Appearance unlock; shared gameplay stats |
 | KAIRO | 300 | — | Recon Specialist · Appearance unlock; shared gameplay stats |
-| SILENT APPROACH | 150 | 200 | Head Stomp + Neck Break |
-| CLOSE QUARTERS | 200 | — | Reverse DDT + Karate Chop KO; choke is already free |
-| BLADE WORK | 250 | — | Grab Flip Stab + Spin Stab + Clavicle Stab |
-| SCOUT KIT | 150 | — | LOWTIDE + 100 coins |
-| COVERT PACK | 400 | — | SWITCH + PAPYRUS + 200 coins |
-| OPERATOR PACK | 600 | — | KAIRO + ROOK + 300 coins |
+| SILENT APPROACH | 1500 | 200 | Head Stomp + Neck Break |
+| CLOSE QUARTERS | 2000 | — | Reverse DDT + Karate Chop KO; choke is already free |
+| BLADE WORK | 2500 | — | Grab Flip Stab + Spin Stab + Clavicle Stab |
+| SCOUT KIT | 1500 | — | LOWTIDE + SILENT APPROACH + 100 coins |
+| COVERT PACK | 2000 | — | SWITCH + PAPYRUS + CLOSE QUARTERS + 200 coins |
+| OPERATOR PACK | 2500 | — | KAIRO + ROOK + BLADE WORK + 300 coins |
 | Swiss Army Nomad | Included | — | Included starter weapon |
 | Stornguard Axe | 100 | 300 | Weapon appearance · No damage or range bonus |
 | Razorclaw Kukri | 150 | 450 | Weapon appearance · No damage or range bonus |
@@ -58,11 +58,11 @@ Cash pickups currently display a local +25 but the selected server economy refus
 
 | Bundle | Separate exact contents | Bundle | Reduction |
 | --- | ---: | ---: | ---: |
-| Scout Kit: Lowtide + 100 coins | NGN 200 | NGN 150 | 25% |
-| Covert: Switch + Papyrus + 200 coins | NGN 500 | NGN 400 | 20% |
-| Operator: Kairo + Rook + 300 coins | NGN 750 | NGN 600 | 20% |
+| Scout: Lowtide + Silent Approach + 100 coins | NGN 1,700 | NGN 1,500 | 11.8% |
+| Covert: Switch + Papyrus + Close Quarters + 200 coins | NGN 2,500 | NGN 2,000 | 20% |
+| Operator: Kairo + Rook + Blade Work + 300 coins | NGN 3,250 | NGN 2,500 | 23.1% |
 
-The comparison uses the exact standalone contents and 100-coin packs. No invented reference price or expiring discount is needed. Overlapping owned/reserved items block a full-price duplicate bundle; there is no automatic complete-my-bundle discount in this implementation. Present the reason and standalone choices instead of charging again. Existing orders retain their original immutable price, grants and coin bonuses, including older 500/1,000-coin bundle snapshots.
+The comparison uses exact standalone cash prices and 100-coin packs (the cheapest exact way to buy these 100/200/300 coin bonuses). Silent Approach and selected characters also have earned-coin alternatives, so this is a cash comparison, not a claim that spending is necessary. The bundle prices were explicitly raised by the user to NGN 1,500–2,500; matching takedown packs were added with their approval to make those contents worth more than the bundle price without exceeding the NGN 300 individual-character cap. No invented reference price or expiring discount is needed. Overlapping owned/reserved items block a full-price duplicate bundle; there is no automatic complete-my-bundle discount in this implementation. Present the reason and standalone choices instead of charging again. Existing orders retain their original immutable price, grants and coin bonuses. Matching takedown packs apply to new orders only; older bundles do not gain a retroactive pack entitlement. The game shows an original-contents note where an earlier bundle purchase lacks the newly added pack. A pack already owned through a new bundle cannot be purchased again.
 
 ## Player flow and purchase psychology
 
@@ -88,9 +88,9 @@ A product link looks like `https://store.sleepysailor.xyz/?sku=takedown%3Ablade_
 
 `Assets/Resources/WebsitePurchaseSettings.json` defaults `approvedMobileExternalLinks` to false. Editor/desktop links work; Android/iOS links and purchase prompts in the loadout stay disabled until the actual distribution and eligible territories are configured. This is a build-wide switch, **not** a country detector or enrollment implementation. Enable only for a build distributed entirely under conditions that permit the links, with any required external-purchase disclosures/APIs/reporting implemented. Hiding links alone does not solve Apple's underlying IAP requirements. Do not enable globally based on a device locale or the fact that checkout is hosted elsewhere.
 
-Supabase is connected, but SQL execution tools are not exposed in this conversation. For the existing initialized database, use only `deploy/loadout-website-catalogue.sql`. It is one transaction with the full final 29-product upsert and free defaults, and works after 006 whether or not 007 was applied. Do not run the older fair-value installer afterward. The new numbered migration is 008; applied migrations 001–007 are unchanged. All paid entries remain test-only and this work does not enable live payments.
+Supabase is connected, but SQL execution tools are not exposed in this conversation. For the existing initialized database, use only `deploy/pack-pricing-catalogue.sql`. It is one transaction with the full final 29-product upsert and free defaults, and works on the initialized schema after 006, 007 or 008. Do not run the older fair-value installer afterward. The new numbered migration is 009; applied migrations 001–008 are unchanged. All paid entries remain test-only and this work does not enable live payments.
 
-The backend refuses new cash/coin orders for Cold State while the database's catalogue version differs from `loadout-web-v2`. Existing checkout/operation retries and immutable paid orders remain valid. The SQL preserves wallet balances, claims, ownership and existing order prices/grants. See `deploy/loadout-handoff.md` for the handoff prompt and validation steps.
+The backend refuses new cash/coin orders for Cold State while the database's catalogue version differs from `pack-pricing-v3`. Existing checkout/operation retries and immutable paid orders remain valid. The SQL preserves wallet balances, claims, ownership and existing order prices/grants. See `deploy/loadout-handoff.md` for the handoff prompt and validation steps.
 
 ## Measurement before repricing
 

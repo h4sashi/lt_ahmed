@@ -1,3 +1,4 @@
+using System.Linq;
 using TMPro;
 using SleepySailor.Economy;
 using UnityEngine;
@@ -69,7 +70,11 @@ namespace SixPathStudios.BundlesUI
             }
             preview.Show(bundle.previewPrefab, bundle.additionalPreviewPrefabs);
             int count = 1 + (bundle.additionalCharacterIds == null ? 0 : bundle.additionalCharacterIds.Length);
-            Label("BundleBenefit").text = count + (count == 1 ? " CHARACTER" : " CHARACTERS") + (bundle.bonusCoins > 0 ? "\n+ " + bundle.bonusCoins.ToString("N0") + " BONUS COINS" : "");
+            int moves = TakedownLoadout.Moves.Count(move => move.Pack == bundle.takedownPackId && move.Pack != null);
+            Label("BundleBenefit").fontSize = 24;
+            Label("BundleBenefit").text = count + (count == 1 ? " CHARACTER" : " CHARACTERS") +
+                (moves > 0 ? "\n+ " + moves + " TAKEDOWNS" : "") +
+                (bundle.bonusCoins > 0 ? "\n+ " + bundle.bonusCoins.ToString("N0") + " BONUS COINS" : "");
             Refresh();
         }
         void TogglePreview() => preview.Rotate();

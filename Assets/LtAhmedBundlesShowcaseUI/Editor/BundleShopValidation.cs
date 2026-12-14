@@ -87,20 +87,15 @@ namespace SixPathStudios.BundlesUI.Editor
                 Button(view, "BundleCard" + i).onClick.Invoke(); yield return .25f;
                 Check(view.design.Find("RightTitle").GetComponent<TMP_Text>().text == view.catalog.bundles[i].title, "Card updates the title: " + i);
                 Check(((RectTransform)view.design.Find("BundleSelection")).anchoredPosition == ((RectTransform)view.design.Find("BundleCard" + i)).anchoredPosition, "Selection outline follows card: " + i);
-                if (i == 0)
-                {
-                    Check(view.catalog.CanPurchase(i) && view.catalog.bundles[i].coinPrice == 800, "Scout retains its 800-coin purchase");
-                    Check(view.catalog.bundles[i].bonusCoins == 100 && view.design.Find("InclusionName1").GetComponent<TMP_Text>().text == "100 BONUS COINS", "Scout includes 100 bonus coins");
-                    Check(view.design.Find("BundleBenefit").GetComponent<TMP_Text>().text.Contains("100 BONUS COINS"), "Scout summary displays the coin bonus");
-                }
-                else
-                {
-                    Check(view.catalog.bundles[i].requiresRealMoney && view.catalog.bundles[i].coinPrice < 0 && !view.catalog.CanPurchase(i), "Premium bundle requires real money and has no coin price: " + i);
-                    Check(view.design.Find("Price").GetComponent<TMP_Text>().text == "UNAVAILABLE" && view.design.Find("BuyLabel").GetComponent<TMP_Text>().text == "UNAVAILABLE" && !Button(view, "BuyButton").interactable, "Premium price and buy control remain unavailable: " + i);
-                    Check(view.design.Find("BundlePrice" + i).GetComponent<TMP_Text>().text == "UNAVAILABLE", "Premium carousel card remains unavailable: " + i);
-                    Check(view.catalog.bundles[i].bonusCoins == (i == 1 ? 500 : 1000), "Premium package retains bonus coins: " + i);
-                    Check(view.design.Find("InclusionName2").GetComponent<TMP_Text>().text.Contains("BONUS COINS"), "Bonus coins are displayed as package contents: " + i);
-                }
+                string sku = "bundle:" + view.catalog.bundles[i].id;
+                var offer = SleepySailor.Economy.GameShop.Product(sku);
+                Check(offer != null && offer.priceKobo == new long[] {150000, 200000, 250000}[i], "Bundle price follows the approved range: " + i);
+                Check(view.catalog.bundles[i].requiresRealMoney && view.catalog.bundles[i].coinPrice < 0, "Bundles use website cash checkout: " + i);
+                Check(view.catalog.bundles[i].bonusCoins == new[] {100, 200, 300}[i], "Existing coin bonuses remain intact: " + i);
+                Check(view.catalog.bundles[i].takedownPackId == new[] {"silent_approach", "close_quarters", "blade_work"}[i], "Matching takedown pack is included: " + i);
+                Check(view.design.Find("InclusionName1").GetComponent<TMP_Text>().text == view.catalog.bundles[i].takedownPackId.Replace("_", " ").ToUpperInvariant(), "Paid pack is visible in the bundle contents: " + i);
+                Check(view.design.Find("InclusionName2").GetComponent<TMP_Text>().text == new[] {100, 200, 300}[i] + " BONUS COINS", "Coin benefit is displayed: " + i);
+                Check(view.design.Find("BundleBenefit").GetComponent<TMP_Text>().text.Contains("TAKEDOWNS"), "Summary discloses included takedowns: " + i);
                 Check(view.catalog.bundles[i].characterId == new[] { "lowtide", "switch", "kairo" }[i] &&
                     (i == 0 || view.catalog.bundles[i].additionalCharacterIds[0] == (i == 1 ? "papyrus" : "rook")), "Bundle uses the requested roster: " + i);
                 Check(view.preview.Actors.Count == (i == 0 ? 1 : 2), "Bundle previews every included character: " + i);

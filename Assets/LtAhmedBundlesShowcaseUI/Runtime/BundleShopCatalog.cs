@@ -23,7 +23,7 @@ namespace SixPathStudios.BundlesUI
         public bool requiresRealMoney;
         [Tooltip("Enable only after the displayed contents and reward bindings have been confirmed.")]
         public bool contentsConfigured;
-        public string characterId;
+        public string characterId, takedownPackId;
         public string[] additionalCharacterIds = Array.Empty<string>();
         public GameObject[] additionalPreviewPrefabs = Array.Empty<GameObject>();
         [Tooltip("Bonus credited once with a successful bundle purchase.")]

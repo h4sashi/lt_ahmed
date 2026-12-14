@@ -13,8 +13,16 @@ for(const path of ['Assets/Scenes/Game_Menu.unity','Assets/Prefabs/Player.prefab
  for(const p of unity.products.filter(p=>p.category==='Weapons'))assert.ok(text.includes('id: '+p.sku.slice(7)+'\n'),'Missing stable weapon ID '+p.sku+' in '+path);
 }
 const bundle=await load('Assets/LtAhmedBundlesShowcaseUI/Data/BundleOffers.json');
-for(const p of bundle.offers){const target=unity.products.find(item=>item.sku==='bundle:'+p.id);assert.equal(p.bonusCoins,target.coinGrant);assert.deepEqual(p.characters,target.itemGrants.filter(id=>id.startsWith('character:')).map(id=>id.slice(10)));}
-assert.equal(unity.version,'loadout-web-v2');
+for(const p of bundle.offers){const target=unity.products.find(item=>item.sku==='bundle:'+p.id);assert.equal(p.bonusCoins,target.coinGrant);assert.ok(target.itemGrants.includes('takedown:'+p.takedownPackId));assert.deepEqual(p.characters,target.itemGrants.filter(id=>id.startsWith('character:')).map(id=>id.slice(10)));}
+assert.equal(unity.version,'pack-pricing-v3');
+const bundleAsset=await readFile(new URL('Assets/LtAhmedBundlesShowcaseUI/Resources/BundleShopCatalog.asset',root),'utf8');
+for(const offer of bundle.offers){
+ const section=bundleAsset.split('  - id: '+offer.id+'\n')[1].split('  - id: ')[0];
+ assert.ok(section.includes('takedownPackId: '+offer.takedownPackId+'\n'));
+ assert.ok(section.includes('title: '+offer.takedownPackId.replaceAll('_',' ').toUpperCase()+'\n'));
+}
+for(const item of unity.products.filter(p=>['Bundles','Takedowns'].includes(p.category)))assert.ok(item.priceKobo>=150000&&item.priceKobo<=250000);
+
 assert.deepEqual(unity.takedownLoadout.freeMoves,[0,7]);
 assert.equal(unity.takedownLoadout.capacity,3);
 const packAsset=await readFile(new URL('Assets/LtAhmedTakedownsUI/Resources/TakedownShopCatalog.asset',root),'utf8');

@@ -1,13 +1,13 @@
--- COMPATIBILITY ALIAS: this path now installs loadout-web-v2. Prefer loadout-website-catalogue.sql.
--- ONE script for the existing Cold State database after migrations 001-006 or 007.
--- Replaces the earlier fair-value-catalogue.sql installer. Run as one transaction.
+-- COMPATIBILITY ALIAS: installs pack-pricing-v3. Prefer pack-pricing-catalogue.sql.
+-- FINAL installer for an initialized Cold State database (001-006, 007 or 008).
+-- Includes the previous loadout defaults plus the requested pack prices and matching bundle packs.
 BEGIN;
 DO $$ BEGIN
  IF NOT EXISTS(SELECT 1 FROM economy.games WHERE game_id='cold-state' AND title_id='42891' AND authority='staging') THEN
   RAISE EXCEPTION 'Expected the Cold State staging database mapped to PlayFab title 42891';
  END IF;
 END $$;
--- Website prices and pre-mission loadout v2. Full additive catalogue; no wallet, order or ownership rewrites.
+-- Bundle and takedown prices v3. Full additive catalogue; no wallet, order or ownership rewrites.
 ALTER TABLE economy.games ADD COLUMN IF NOT EXISTS catalogue_version text NOT NULL DEFAULT 'game-shop-v2';
 INSERT INTO economy.items(game_id,item_id,kind)
 SELECT 'cold-state', v.item_id, v.kind FROM (VALUES
@@ -58,12 +58,12 @@ VALUES
  ('cold-state','character:octane','OCTANE','Characters','Mobility Specialist · Appearance unlock; shared gameplay stats','character',20000,20000,0,ARRAY['character:octane']::text[],NULL,true,true,true),
  ('cold-state','character:taji','TAJI','Characters','Assault Operative · Appearance unlock; shared gameplay stats','character',25000,25000,0,ARRAY['character:taji']::text[],NULL,true,true,true),
  ('cold-state','character:kairo','KAIRO','Characters','Recon Specialist · Appearance unlock; shared gameplay stats','character',30000,30000,0,ARRAY['character:kairo']::text[],NULL,true,true,true),
- ('cold-state','takedown:silent_approach','SILENT APPROACH','Takedowns','Head Stomp, Neck Break','strike',15000,15000,0,ARRAY['takedown:silent_approach']::text[],200,true,true,true),
- ('cold-state','takedown:close_quarters','CLOSE QUARTERS','Takedowns','Reverse DDT, Karate Chop KO; Sleeper Choke is free for everyone','strike',20000,20000,0,ARRAY['takedown:close_quarters']::text[],NULL,true,true,true),
- ('cold-state','takedown:blade_work','BLADE WORK','Takedowns','Grab Flip Stab, Spin Stab, Clavicle Stab','strike',25000,25000,0,ARRAY['takedown:blade_work']::text[],NULL,true,true,true),
- ('cold-state','bundle:scout_kit','SCOUT KIT','Bundles','LOWTIDE + 100 coins','bundle',15000,15000,100,ARRAY['bundle:scout_kit','character:lowtide']::text[],NULL,true,true,true),
- ('cold-state','bundle:covert_pack','COVERT PACK','Bundles','SWITCH + PAPYRUS + 200 coins','bundle',40000,40000,200,ARRAY['bundle:covert_pack','character:papyrus','character:switch']::text[],NULL,true,true,true),
- ('cold-state','bundle:operator_pack','OPERATOR PACK','Bundles','KAIRO + ROOK + 300 coins','bundle',60000,60000,300,ARRAY['bundle:operator_pack','character:kairo','character:rook']::text[],NULL,true,true,true),
+ ('cold-state','takedown:silent_approach','SILENT APPROACH','Takedowns','Head Stomp, Neck Break','strike',150000,150000,0,ARRAY['takedown:silent_approach']::text[],200,true,true,true),
+ ('cold-state','takedown:close_quarters','CLOSE QUARTERS','Takedowns','Reverse DDT, Karate Chop KO; Sleeper Choke is free for everyone','strike',200000,200000,0,ARRAY['takedown:close_quarters']::text[],NULL,true,true,true),
+ ('cold-state','takedown:blade_work','BLADE WORK','Takedowns','Grab Flip Stab, Spin Stab, Clavicle Stab','strike',250000,250000,0,ARRAY['takedown:blade_work']::text[],NULL,true,true,true),
+ ('cold-state','bundle:scout_kit','SCOUT KIT','Bundles','LOWTIDE + SILENT APPROACH + 100 coins','bundle',150000,150000,100,ARRAY['bundle:scout_kit','character:lowtide','takedown:silent_approach']::text[],NULL,true,true,true),
+ ('cold-state','bundle:covert_pack','COVERT PACK','Bundles','SWITCH + PAPYRUS + CLOSE QUARTERS + 200 coins','bundle',200000,200000,200,ARRAY['bundle:covert_pack','character:papyrus','character:switch','takedown:close_quarters']::text[],NULL,true,true,true),
+ ('cold-state','bundle:operator_pack','OPERATOR PACK','Bundles','KAIRO + ROOK + BLADE WORK + 300 coins','bundle',250000,250000,300,ARRAY['bundle:operator_pack','character:kairo','character:rook','takedown:blade_work']::text[],NULL,true,true,true),
  ('cold-state','weapon:swiss_army_nomad','Swiss Army Nomad','Weapons','Included starter weapon','weapon',NULL,1,0,ARRAY['weapon:swiss_army_nomad']::text[],0,true,true,false),
  ('cold-state','weapon:stornguard_axe','Stornguard Axe','Weapons','Weapon appearance · No damage or range bonus','weapon',10000,10000,0,ARRAY['weapon:stornguard_axe']::text[],300,true,true,true),
  ('cold-state','weapon:razorclaw_kukri','Razorclaw Kukri','Weapons','Weapon appearance · No damage or range bonus','weapon',15000,15000,0,ARRAY['weapon:razorclaw_kukri']::text[],450,true,true,true),
@@ -78,10 +78,10 @@ ON CONFLICT(game_id,sku) DO UPDATE SET
  price_kobo=excluded.price_kobo,preview_price_kobo=excluded.preview_price_kobo,
  coin_grant=excluded.coin_grant,item_grants=excluded.item_grants,coin_cost=excluded.coin_cost,
  mapping_approved=true,store_visible=true,test_only=excluded.test_only;
-UPDATE economy.games SET default_items=ARRAY['character:ahmed','character:dial','character:yaaz','weapon:swiss_army_nomad','takedown:default_stab','takedown:sleeper_choke']::text[],catalogue_version='loadout-web-v2' WHERE game_id='cold-state';
+UPDATE economy.games SET default_items=ARRAY['character:ahmed','character:dial','character:yaaz','weapon:swiss_army_nomad','takedown:default_stab','takedown:sleeper_choke']::text[],catalogue_version='pack-pricing-v3' WHERE game_id='cold-state';
 UPDATE economy.products p SET enabled=(g.authority='staging' AND p.price_kobo IS NOT NULL)
 FROM economy.games g WHERE p.game_id=g.game_id AND p.game_id='cold-state' AND p.store_visible AND p.mapping_approved;
 
 SELECT catalogue_version,default_items FROM economy.games WHERE game_id='cold-state';
-SELECT sku,price_kobo,coin_cost,enabled,test_only FROM economy.products WHERE game_id='cold-state' AND store_visible ORDER BY category,sku;
+SELECT sku,price_kobo,coin_cost,coin_grant,item_grants,enabled,test_only FROM economy.products WHERE game_id='cold-state' AND store_visible ORDER BY category,sku;
 COMMIT;

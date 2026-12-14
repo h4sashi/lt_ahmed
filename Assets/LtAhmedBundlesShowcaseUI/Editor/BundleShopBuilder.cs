@@ -16,7 +16,7 @@ namespace SixPathStudios.BundlesUI.Editor
         const string Root = "Assets/LtAhmedBundlesShowcaseUI";
         const string Output = Root + "/Resources";
         [Serializable] sealed class Offers { public int version; public Offer[] offers; }
-        [Serializable] sealed class Offer { public string id, title, tagline; public int coinPrice, bonusCoins; public bool requiresRealMoney; public string[] characters; }
+        [Serializable] sealed class Offer { public string id, title, tagline, takedownPackId; public int coinPrice, bonusCoins; public bool requiresRealMoney; public string[] characters; }
         [Serializable] sealed class Layout { public Element[] elements; }
         [Serializable] sealed class Element { public string name, sprite, text, font, color, imageType; public float[] rect; public float fontSize; }
         static BundleShopBuilder() { EditorApplication.update += Tick; }
@@ -46,7 +46,7 @@ namespace SixPathStudios.BundlesUI.Editor
                 catalog.bundles = offers.offers.Select(offer => new BundleShopEntry {
                     id = offer.id, title = offer.title, tagline = offer.tagline, coinPrice = offer.coinPrice,
                     bonusCoins = offer.bonusCoins, requiresRealMoney = offer.requiresRealMoney, contentsConfigured = true, characterId = offer.characters[0],
-                    additionalCharacterIds = offer.characters.Skip(1).ToArray()
+                    additionalCharacterIds = offer.characters.Skip(1).ToArray(), takedownPackId = offer.takedownPackId
                 }).ToArray();
                 catalog.offerVersion = offers.version;
             }
@@ -58,9 +58,15 @@ namespace SixPathStudios.BundlesUI.Editor
                 bundle.previewPrefab = Model(characters[0]);
                 bundle.additionalPreviewPrefabs = characters.Skip(1).Select(Model).ToArray();
                 bundle.thumbnail = Portrait(characters[0]); bundle.heroArtwork = bundle.thumbnail;
-                var items = characters.Select(character => new BundleShopItem {
-                    title = character.displayName, category = "Character", artwork = Portrait(character)
-                }).ToList();
+                var pack = Resources.Load<SixPathStudios.TakedownsUI.TakedownShopCatalog>("TakedownShopCatalog")?.packs
+                    .FirstOrDefault(value => value.id == bundle.takedownPackId);
+                var items = new System.Collections.Generic.List<BundleShopItem> {
+                    new BundleShopItem { title = string.Join(" + ", characters.Select(character => character.displayName)),
+                        category = characters.Length == 1 ? "Character" : characters.Length + " Characters", artwork = Portrait(characters[0]) }
+                };
+                if (pack != null) items.Add(new BundleShopItem {
+                    title = pack.title, category = pack.moves.Length + " Takedowns", artwork = pack.moves.FirstOrDefault()?.thumbnail
+                });
                 if (bundle.bonusCoins > 0) items.Add(new BundleShopItem {
                     title = bundle.bonusCoins.ToString("N0") + " BONUS COINS", category = "One-time coin benefit", artwork = Sprite("coins_stack")
                 });
@@ -123,7 +129,7 @@ namespace SixPathStudios.BundlesUI.Editor
                 var status = Rect("BundleStatus", view.design, new float[] { 1178, 895, 453, 32 }).gameObject.AddComponent<TextMeshProUGUI>();
                 status.font = Font("SemiBold"); status.fontSize = 24; status.color = new Color(.96f, .94f, .89f); status.raycastTarget = false;
                 var benefit = Rect("BundleBenefit", view.design, new float[] { 60, 515, 350, 90 }).gameObject.AddComponent<TextMeshProUGUI>();
-                benefit.font = Font("SemiBold"); benefit.fontSize = 30; benefit.color = new Color(1, .82f, .1f); benefit.raycastTarget = false;
+                benefit.font = Font("SemiBold"); benefit.fontSize = 24; benefit.color = new Color(1, .82f, .1f); benefit.raycastTarget = false;
                 view.backButton = view.design.Find("MainMenuButton").GetComponent<Button>();
                 root.SetActive(false);
                 PrefabUtility.SaveAsPrefabAsset(root, Output + "/LtAhmedBundleShop.prefab");

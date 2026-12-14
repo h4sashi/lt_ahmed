@@ -151,6 +151,8 @@ dbtest('catalogue migration aligns 29 offers, enables affordable staging product
  await f.owner.query(fair);await f.owner.query(fair);
  const latest=await readFile(new URL('../migrations/008_loadout_website_catalogue.sql',import.meta.url),'utf8');
  await f.owner.query(latest);await f.owner.query(latest);
+ const repriced=await readFile(new URL('../migrations/009_pack_pricing.sql',import.meta.url),'utf8');
+ await f.owner.query(repriced);await f.owner.query(repriced);
  assert.deepEqual((await f.owner.query('SELECT game_id,player_id,balance,version FROM economy.wallets ORDER BY game_id,player_id')).rows,before.rows);
  const {rows}=await f.owner.query("SELECT * FROM economy.products WHERE game_id='cold-state' AND store_visible");
  assert.equal(rows.length,29);assert.equal(rows.filter(p=>p.enabled).length,25);
@@ -163,7 +165,7 @@ dbtest('catalogue migration aligns 29 offers, enables affordable staging product
   assert.equal(actual.test_only,expected.testOnly);assert.equal(actual.mapping_approved,true);
  }
  assert.equal((await f.owner.query("SELECT count(*) FROM economy.products WHERE game_id='cold-state' AND sku IN ('bundle-kairo','bundle-ahmed','takedown-quick','takedown-counter','character-ahmed','character-kairo') AND (enabled OR store_visible)")).rows[0].count,'0');
- const manual=await readFile(new URL('../deploy/loadout-website-catalogue.sql',import.meta.url),'utf8');
+ const manual=await readFile(new URL('../deploy/pack-pricing-catalogue.sql',import.meta.url),'utf8');
  const client=await f.owner.connect();
  try {
   await client.query("UPDATE economy.games SET title_id='42891',authority='active' WHERE game_id='cold-state'");
@@ -184,7 +186,7 @@ dbtest('test-only products reject live checkout before creating an order or cont
  assert.equal((await f.owner.query('SELECT count(*) FROM economy.orders WHERE game_id=$1',[f.config.gameId])).rows[0].count,'0');
 });
 
-dbtest('verified Covert and Operator test purchases deliver exact characters, ownership and bonus coins once',async f=>{
+dbtest('verified Covert and Operator purchases deliver characters, matching takedown pack and bonus coins once',async f=>{
  for(const sku of ['bundle:covert_pack','bundle:operator_pack']) {
   const p=catalogue.products.find(p=>p.sku===sku);
   for(const item of p.itemGrants)await f.owner.query('INSERT INTO economy.items(game_id,item_id,kind) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[f.config.gameId,item,item.split(':')[0]]);
@@ -199,6 +201,10 @@ dbtest('verified Covert and Operator test purchases deliver exact characters, ow
   const state=await f.economy.state(f.player);
   for(const item of p.itemGrants)assert.ok(state.Inventory.includes(item));
   assert.equal((await f.commerce.receipt(reference,input.receiptToken)).delivery_state,'delivered');
+  const pack=catalogue.products.find(offer=>offer.sku===p.itemGrants.find(id=>id.startsWith('takedown:')));
+  await f.owner.query(`INSERT INTO economy.products(game_id,sku,name,category,description,art,price_kobo,preview_price_kobo,coin_grant,item_grants,test_only,enabled,mapping_approved)
+   VALUES($1,$2,$3,'Takedowns',$4,'strike',$5,$5,0,$6,true,true,true)`,[f.config.gameId,pack.sku,pack.name,pack.description,pack.priceKobo,[pack.sku]]);
+  await assert.rejects(f.commerce.checkout(f.input(pack.sku)),/already_owned/);
   await assert.rejects(f.commerce.checkout(f.input(sku)),/already_owned/);
  }
  assert.equal((await f.economy.state(f.player)).Balance,800);
@@ -254,4 +260,22 @@ dbtest('stale Cold State catalogue blocks new cash and coin purchases but keeps 
  const snapshot=(await f.owner.query('SELECT amount_kobo,coin_grant FROM economy.orders WHERE reference=$1',[order.reference])).rows[0];
  assert.equal(snapshot.amount_kobo,'10000');assert.equal(snapshot.coin_grant,'100');
  await f.owner.query("UPDATE economy.games SET catalogue_version=$1 WHERE game_id='cold-state'",[catalogue.version]);
+});
+
+
+dbtest('repricing a bundle preserves an existing order amount and contents without granting the newly added pack',async f=>{
+ const p=catalogue.products.find(offer=>offer.sku==='bundle:covert_pack');
+ for(const item of p.itemGrants)await f.owner.query('INSERT INTO economy.items(game_id,item_id,kind) VALUES($1,$2,$3)',[f.config.gameId,item,item.split(':')[0]]);
+ const oldGrants=p.itemGrants.filter(item=>!item.startsWith('takedown:')).sort();
+ await f.owner.query(`INSERT INTO economy.products(game_id,sku,name,category,description,art,price_kobo,preview_price_kobo,coin_grant,item_grants,test_only,enabled,mapping_approved)
+  VALUES($1,$2,$3,'Bundles','Earlier contents','bundle',40000,40000,200,$4,true,true,true)`,[f.config.gameId,p.sku,p.name,oldGrants]);
+ const input=f.input(p.sku),{reference}=await f.commerce.checkout(input);
+ await f.owner.query('UPDATE economy.products SET price_kobo=$1,preview_price_kobo=$1,item_grants=$2 WHERE game_id=$3 AND sku=$4',[p.priceKobo,[...p.itemGrants].sort(),f.config.gameId,p.sku]);
+ const order=(await f.owner.query('SELECT * FROM economy.orders WHERE reference=$1',[reference])).rows[0];
+ assert.equal(order.amount_kobo,'40000');assert.deepEqual(order.item_grants,oldGrants);
+ await f.worker.verify(order);await f.worker.perform({kind:'fulfill',order_id:order.order_id});
+ assert.equal((await f.commerce.checkout(input)).reference,reference);
+ const state=await f.economy.state(f.player);assert.equal(state.Balance,500);
+ for(const item of oldGrants)assert.ok(state.Inventory.includes(item));
+ assert.equal(state.Inventory.includes('takedown:close_quarters'),false);
 });

@@ -1,6 +1,6 @@
 # Staging setup: what goes where
 
-**Current update:** [loadout and website handoff](loadout-handoff.md) supersedes earlier takedown, native-billing and migration guidance below. Use only the final `loadout-website-catalogue.sql` on the initialized database.
+**Current update:** [loadout and website handoff](loadout-handoff.md) supersedes earlier takedown, native-billing and migration guidance below. Use only the final `pack-pricing-catalogue.sql` on the initialized database.
 
 Current review (14 December 2026): [fair-value-v1 pricing and implementation status](pricing-review.md) supersedes the historical catalogue and deployment values below. The current catalogue has 29 products. Existing initialized staging databases should apply only `Backend/Commerce/deploy/fair-value-catalogue.sql` (migration 007), not rerun the older installers. The storefront is on Vercel; Render serves the API. Native Google Play/App Store billing and real receipt verification are still required for in-app cash purchases. All paid offers remain test-only.
 

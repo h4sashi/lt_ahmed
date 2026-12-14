@@ -90,7 +90,14 @@ namespace SleepySailor.Economy
         public static string Status(string sku)
         {
             if (Product(sku)?.includedInBuild == true) return "These animations are already playable in this build. No purchase is needed.";
-            if (Owns(sku)) return "";
+            if (Owns(sku))
+            {
+                var owned = Product(sku);
+                if (owned?.category == "Bundles" && owned.itemGrants != null)
+                    foreach (string item in owned.itemGrants)
+                        if (!Owns(item)) return "Earlier purchase: original contents only.";
+                return "";
+            }
             if (!CatalogueReady) return "Your account and the current catalogue must finish syncing before purchases are available.";
             var p = Product(sku);
             if (p?.priceKobo != null) return WebsiteLinksAllowed

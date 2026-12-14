@@ -1,5 +1,5 @@
 {
-  "version": "loadout-web-v2",
+  "version": "pack-pricing-v3",
   "testPricingOnly": true,
   "sources": {
     "characters": {
@@ -12,7 +12,7 @@
     },
     "bundles": {
       "path": "Assets/LtAhmedBundlesShowcaseUI/Data/BundleOffers.json",
-      "sha256": "453eef768ff3d14ac03b75c50f8a7d5af221c3f48802d08d1afb275a25b6e1bd"
+      "sha256": "6ab36ef717f59a4755e1086bb554b798bd817985cf7650dbd6603a34f35892ab"
     },
     "weapons": {
       "path": "Assets/Scenes/Game_Menu.unity",
@@ -234,7 +234,7 @@
       ],
       "coinGrant": 0,
       "coinPrice": 200,
-      "priceKobo": 15000,
+      "priceKobo": 150000,
       "art": "strike",
       "testOnly": true,
       "storeProductId": "coldstate.takedown.silent_approach"
@@ -249,7 +249,7 @@
       ],
       "coinGrant": 0,
       "coinPrice": null,
-      "priceKobo": 20000,
+      "priceKobo": 200000,
       "art": "strike",
       "testOnly": true,
       "storeProductId": "coldstate.takedown.close_quarters"
@@ -264,7 +264,7 @@
       ],
       "coinGrant": 0,
       "coinPrice": null,
-      "priceKobo": 25000,
+      "priceKobo": 250000,
       "art": "strike",
       "testOnly": true,
       "storeProductId": "coldstate.takedown.blade_work"
@@ -273,14 +273,15 @@
       "sku": "bundle:scout_kit",
       "name": "SCOUT KIT",
       "category": "Bundles",
-      "description": "LOWTIDE + 100 coins",
+      "description": "LOWTIDE + SILENT APPROACH + 100 coins",
       "itemGrants": [
         "bundle:scout_kit",
-        "character:lowtide"
+        "character:lowtide",
+        "takedown:silent_approach"
       ],
       "coinGrant": 100,
       "coinPrice": null,
-      "priceKobo": 15000,
+      "priceKobo": 150000,
       "art": "bundle",
       "testOnly": true,
       "storeProductId": "coldstate.bundle.scout_kit"
@@ -289,15 +290,16 @@
       "sku": "bundle:covert_pack",
       "name": "COVERT PACK",
       "category": "Bundles",
-      "description": "SWITCH + PAPYRUS + 200 coins",
+      "description": "SWITCH + PAPYRUS + CLOSE QUARTERS + 200 coins",
       "itemGrants": [
         "bundle:covert_pack",
         "character:switch",
-        "character:papyrus"
+        "character:papyrus",
+        "takedown:close_quarters"
       ],
       "coinGrant": 200,
       "coinPrice": null,
-      "priceKobo": 40000,
+      "priceKobo": 200000,
       "art": "bundle",
       "testOnly": true,
       "storeProductId": "coldstate.bundle.covert_pack"
@@ -306,15 +308,16 @@
       "sku": "bundle:operator_pack",
       "name": "OPERATOR PACK",
       "category": "Bundles",
-      "description": "KAIRO + ROOK + 300 coins",
+      "description": "KAIRO + ROOK + BLADE WORK + 300 coins",
       "itemGrants": [
         "bundle:operator_pack",
         "character:kairo",
-        "character:rook"
+        "character:rook",
+        "takedown:blade_work"
       ],
       "coinGrant": 300,
       "coinPrice": null,
-      "priceKobo": 60000,
+      "priceKobo": 250000,
       "art": "bundle",
       "testOnly": true,
       "storeProductId": "coldstate.bundle.operator_pack"

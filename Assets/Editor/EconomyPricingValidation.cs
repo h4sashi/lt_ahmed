@@ -31,7 +31,12 @@ public static class EconomyPricingValidation
         {
             string label = GameShop.Price("takedown:" + id);
             if (!label.Contains("NGN") || label.Contains("UNAVAILABLE")) throw new Exception("Missing takedown price: " + id);
-            if (GameShop.Product("takedown:" + id).priceKobo > 25000) throw new Exception("Takedown price exceeds the approved pack cap.");
+            if ((GameShop.Product("takedown:" + id).priceKobo < 150000 || GameShop.Product("takedown:" + id).priceKobo > 250000)) throw new Exception("Takedown price exceeds the approved pack cap.");
+        }
+        foreach (string id in new[] { "scout_kit", "covert_pack", "operator_pack" })
+        {
+            long? price = GameShop.Product("bundle:" + id)?.priceKobo;
+            if (!price.HasValue || price < 150000 || price > 250000) throw new Exception("Bundle cash price mismatch: " + id);
         }
         var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab").GetComponent<WeaponActivator>();
         if (player.weapons.Length != 9 || player.weapons.Select(w => w.id).Distinct().Count() != 9) throw new Exception("Weapon mapping mismatch.");
