@@ -143,6 +143,8 @@ dbtest('catalogue migration aligns 20 offers, enables only five staging test pro
  await f.owner.query("UPDATE economy.games SET authority='staging' WHERE game_id='cold-state'");
  const sql=await readFile(new URL('../migrations/004_game_shop_catalogue.sql',import.meta.url),'utf8');
  await f.owner.query(sql);await f.owner.query(sql);
+ const prices=await readFile(new URL('../migrations/005_test_shop_prices.sql',import.meta.url),'utf8');
+ await f.owner.query(prices);await f.owner.query(prices);
  assert.deepEqual((await f.owner.query('SELECT game_id,player_id,balance,version FROM economy.wallets ORDER BY game_id,player_id')).rows,before.rows);
  const {rows}=await f.owner.query("SELECT * FROM economy.products WHERE game_id='cold-state' AND store_visible");
  assert.equal(rows.length,20);assert.equal(rows.filter(p=>p.enabled).length,5);
@@ -184,7 +186,7 @@ dbtest('verified Covert and Operator test purchases deliver exact characters, ow
   await assert.rejects(f.commerce.checkout({...f.input(sku),quantity:2}),/permanent_item_quantity/);
   const input=f.input(sku),{reference}=await f.commerce.checkout(input);
   const order=(await f.owner.query('SELECT * FROM economy.orders WHERE reference=$1',[reference])).rows[0];
-  assert.equal(order.amount_kobo,'10000');assert.equal(order.payment_mode,'test');
+  assert.equal(order.amount_kobo,String(p.priceKobo));assert.equal(order.payment_mode,'test');
   await f.worker.verify(order);
   await Promise.all([f.worker.perform({kind:'fulfill',order_id:order.order_id}),f.worker.perform({kind:'fulfill',order_id:order.order_id})]);
   const state=await f.economy.state(f.player);

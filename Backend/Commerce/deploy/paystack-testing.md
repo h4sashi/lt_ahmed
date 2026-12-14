@@ -4,11 +4,11 @@ The user approved these prices for Paystack test mode only:
 
 | Product | Test price | Delivery |
 | --- | --- | --- |
-| 100 Coins | NGN 500 | 100 coins |
+| 100 Coins | NGN 2,000 | 100 coins |
 | 500 Coins | NGN 2,000 | 500 coins |
 | 1,200 Coins | NGN 4,500 | 1,200 coins |
-| Covert Pack | NGN 100 | Switch, Papyrus, Covert Pack ownership, 500 coins |
-| Operator Pack | NGN 100 | Kairo, Rook, Operator Pack ownership, 1,000 coins |
+| Covert Pack | NGN 2,015 | Switch, Papyrus, Covert Pack ownership, 500 coins |
+| Operator Pack (Kairo/Rook) | NGN 2,500 | Kairo, Rook, Operator Pack ownership, 1,000 coins |
 
 These are not approved live prices. All five products have `test_only=true`; the backend rejects them when PAYSTACK_MODE is live, even if a live approval flag is set.
 
@@ -22,7 +22,7 @@ Leave payments and the worker disabled until the database step below is complete
 
 ## 2. Run the single SQL file
 
-In the staging Supabase project, open SQL Editor and run **the entire `deploy/paystack-test-catalogue.sql` file**. It wraps migration 004 in a transaction and checks that Cold State is mapped to title `42891` with `authority=staging`. Do not rerun 001, 002, or 003. The script alters the product catalogue only; it does not reset wallets, inventory, rewards, or existing order snapshots. A separate SQL migration tool is not needed for this already manually initialized database.
+In the staging Supabase project, open SQL Editor and run **the entire `deploy/paystack-test-catalogue.sql` file**. It wraps catalogue migration 004 and revised-price migration 005 in a transaction and checks that Cold State is mapped to title `42891` with `authority=staging`. Do not rerun 001, 002, or 003. If the aligned 20-product catalogue is already installed, run only `deploy/paystack-test-prices.sql` instead. Migration 004 remains unchanged; migration 005 updates the five cash prices with a minimum of NGN 2,000. The script alters the product catalogue only; it does not reset wallets, inventory, rewards, or existing order snapshots. A separate SQL migration tool is not needed for this already manually initialized database.
 
 After success, check:
 
@@ -34,7 +34,7 @@ WHERE game_id = 'cold-state' AND store_visible
 ORDER BY category, sku;
 ```
 
-Expect 20 visible offers, of which five are enabled cash offers. `price_kobo` is an integer: 10,000 kobo = NGN 100. Coin offers have a `coin_cost` and no chargeable cash price. Existing pending/paid orders keep their original immutable grants and prices.
+Expect 20 visible offers, of which five are enabled cash offers. `price_kobo` is an integer: 250,000 kobo = NGN 2,500. Coin offers have a `coin_cost` and no chargeable cash price. Existing pending/paid orders keep their original immutable grants and prices.
 
 ## 3. Enable the test service
 
@@ -62,7 +62,7 @@ https://cold-state-backend.onrender.com/api/webhook/paystack
 
 Generate the test-mode webhook signing secret there. See [Paystack's signing instructions](https://paystack.com/docs/v2/developer-tools/integration/webhooks).
 
-Save and redeploy. At `/health`, expect `configured=true`, `economyEnabled=true`, `paymentsEnabled=true`, `workerEnabled=true`, `paymentMode="test"`, and `catalogueVersion="game-shop-v1"`. At `/api/products/cold-state`, expect 20 offers and five enabled `purchaseType="cash"` offers. If the site still shows nine old products, check that the SQL was applied to the same Supabase project used by Render's DATABASE_URL.
+Save and redeploy. At `/health`, expect `configured=true`, `economyEnabled=true`, `paymentsEnabled=true`, `workerEnabled=true`, `paymentMode="test"`, and `catalogueVersion="game-shop-v2"`. At `/api/products/cold-state`, expect 20 offers and five enabled `purchaseType="cash"` offers. If the site still shows nine old products, check that the SQL was applied to the same Supabase project used by Render's DATABASE_URL.
 
 ## 4. Make a test purchase
 

@@ -17,9 +17,10 @@ The database files to upload/run, in this order, are:
 1. Backend/Commerce/migrations/001_economy.sql — private schema, tables, constraints, RLS and runtime role.
 2. Backend/Commerce/migrations/002_operations.sql — atomic wallet/ownership/reward/order operation.
 3. Backend/Commerce/migrations/003_catalogue.sql — disabled provisional store catalogue and known in-game offers.
-4. Backend/Commerce/migrations/004_game_shop_catalogue.sql — actual game catalogue and approved test-only cash offers.
+4. Backend/Commerce/migrations/004_game_shop_catalogue.sql — actual game catalogue and initial test-only cash offers.
+5. Backend/Commerce/migrations/005_test_shop_prices.sql — revised test prices, minimum NGN 2,000.
 
-For the existing staging project where 001-003 were already run manually, use only `Backend/Commerce/deploy/paystack-test-catalogue.sql` in SQL Editor. It checks staging/title 42891 and applies catalogue migration 004 atomically. Do not rerun the first three migrations. See [the current Paystack test guide](../../Backend/Commerce/deploy/paystack-testing.md).
+For the existing staging project where 001-003 were already run manually, use only `Backend/Commerce/deploy/paystack-test-catalogue.sql` in SQL Editor. It checks staging/title 42891 and applies catalogue migration 004 and price migration 005 atomically. If the 20-offer catalogue is already installed, run only `Backend/Commerce/deploy/paystack-test-prices.sql` instead. Do not rerun the first three migrations. See [the current Paystack test guide](../../Backend/Commerce/deploy/paystack-testing.md).
 
 Preferred: run the checked migration tool from the repository rather than manually pasting separate files. Use Node 24. In Backend/Commerce, run `npm ci`, copy `.env.example` to a private `.env`, fill MIGRATION_DATABASE_URL using the staging database owner connection, and set DEPLOYMENT_ENVIRONMENT=staging. Then run:
 
@@ -55,7 +56,7 @@ Review Backend/Commerce/deploy/staging-config.example.sql. Replace its developme
 
 For brand-new test players, set `new_accounts_after` to the actual agreed UTC provisioning boundary before creating those players. Only verified PlayFab accounts created after that boundary may receive a new 400-coin wallet. Older accounts require an explicit snapshot/import. A missing wallet never silently means a fresh 400 coins.
 
-Migration 004 retires the prototype store SKUs and aligns 20 visible offers with the game. The user approved test-only coin packs (100/500/1,200 coins at NGN 500/2,000/4,500) and Covert/Operator packs at NGN 100 each. All five cash offers have `test_only=true` and can only check out in Paystack test mode. Character and bundle grants use the actual game IDs; free Ahmed is included, coin offers retain their real game prices, and unpriced takedown packs remain unavailable. Stable weapon IDs, trusted pickups and approved production prices remain release gates.
+Migration 004 retires the prototype store SKUs and aligns 20 visible offers with the game. The user approved test-only coin packs (100/500/1,200 coins at NGN 2,000/2,000/4,500), Covert Pack at NGN 2,015 and Operator Pack (Kairo/Rook) at NGN 2,500. All five cash offers have `test_only=true` and can only check out in Paystack test mode. Character and bundle grants use the actual game IDs; free Ahmed is included, coin offers retain their real game prices, and unpriced takedown packs remain unavailable. Stable weapon IDs, trusted pickups and approved production prices remain release gates.
 
 ## 5. Deploy the Node service
 

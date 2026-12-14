@@ -19,6 +19,9 @@ try {
  await page.getByText('PAYSTACK TEST MODE',{exact:true}).waitFor();
  assert.equal(await page.locator('button[data-game-item]').count(),12);
  assert.equal(await page.locator('[data-sku="character:ahmed"] .price').textContent(),'FREE · INCLUDED');
+ assert.equal(await page.locator('[data-sku="bundle:covert_pack"] .price').textContent(),'₦2,015');
+ assert.equal(await page.locator('[data-sku="bundle:operator_pack"] .price').textContent(),'₦2,500');
+ assert.equal(await page.locator('[data-sku="credits-100"] .price').textContent(),'₦2,000');
  assert.equal(await page.locator('[data-sku="bundle:covert_pack"] img').count(),2);
  const portrait=await page.request.get(origin+'/portraits/switch.png');assert.equal(portrait.status(),200);
  assert.equal((await page.request.get(origin+'/portraits/not-a-portrait.png')).status(),404);

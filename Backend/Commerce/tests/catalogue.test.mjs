@@ -6,11 +6,11 @@ import { productView } from '../services/catalogue.mjs';
 
 const config={mode:'test',economyEnabled:true,paymentsEnabled:true};
 const product={sku:'bundle:covert_pack',game_id:'cold-state',name:'COVERT PACK',category:'Bundles',
- description:'SWITCH + PAPYRUS + 500 bonus coins',art:'bundle',price_kobo:'10000',coin_cost:null,
+ description:'SWITCH + PAPYRUS + 500 bonus coins',art:'bundle',price_kobo:'201500',coin_cost:null,
  item_grants:['bundle:covert_pack','character:switch','character:papyrus'],test_only:true,enabled:true,mapping_approved:true};
 
 test('public catalogue distinguishes real money, game coins, free items and unavailable prices',()=>{
- const paid=productView(product,config);assert.equal(paid.price,100);assert.equal(paid.purchaseType,'cash');assert.equal(paid.enabled,true);
+ const paid=productView(product,config);assert.equal(paid.price,2015);assert.equal(paid.purchaseType,'cash');assert.equal(paid.enabled,true);
  assert.deepEqual(paid.images,['/portraits/switch.png','/portraits/papyrus.png']);
  assert.equal(productView(product,{...config,mode:'live',liveApproved:true}).enabled,false);
  assert.equal(productView(product,{...config,paymentsEnabled:false}).enabled,false);
@@ -32,6 +32,10 @@ test('exported game shop includes actual bundle contents and never sells the fre
  assert.equal(offers.get('character:ahmed').coinPrice,0);assert.equal(offers.get('character:ahmed').priceKobo,null);
  assert.equal(offers.get('takedown:silent_approach').coinPrice,600);assert.equal(offers.get('takedown:close_quarters').coinPrice,null);
  assert.equal(catalogue.products.filter(p=>p.testOnly).length,5);
+ assert.equal(offers.get('bundle:operator_pack').priceKobo,250000);
+ assert.equal(offers.get('bundle:covert_pack').priceKobo,201500);
+ assert.equal(offers.get('credits-100').priceKobo,200000);
+ assert.ok(catalogue.products.filter(p=>p.priceKobo!==null).every(p=>p.priceKobo>=200000));
  const preview=JSON.parse(await readFile(new URL('../config/catalogue-preview.json',import.meta.url),'utf8'));
  assert.equal(preview.length,20);assert.ok(preview.every(p=>!p.enabled));
  assert.equal(preview.filter(p=>p.purchaseType==='coins').length,12);
