@@ -149,9 +149,11 @@ dbtest('catalogue migration aligns 29 offers, enables affordable staging product
  await f.owner.query(takedowns);await f.owner.query(takedowns);
  const fair=await readFile(new URL('../migrations/007_fair_value_catalogue.sql',import.meta.url),'utf8');
  await f.owner.query(fair);await f.owner.query(fair);
+ const latest=await readFile(new URL('../migrations/008_loadout_website_catalogue.sql',import.meta.url),'utf8');
+ await f.owner.query(latest);await f.owner.query(latest);
  assert.deepEqual((await f.owner.query('SELECT game_id,player_id,balance,version FROM economy.wallets ORDER BY game_id,player_id')).rows,before.rows);
  const {rows}=await f.owner.query("SELECT * FROM economy.products WHERE game_id='cold-state' AND store_visible");
- assert.equal(rows.length,29);assert.equal(rows.filter(p=>p.enabled).length,22);
+ assert.equal(rows.length,29);assert.equal(rows.filter(p=>p.enabled).length,25);
  for(const expected of catalogue.products) {
   const actual=rows.find(p=>p.sku===expected.sku);assert.ok(actual,expected.sku);
   assert.equal(actual.name,expected.name);assert.equal(actual.description,expected.description);
@@ -161,7 +163,7 @@ dbtest('catalogue migration aligns 29 offers, enables affordable staging product
   assert.equal(actual.test_only,expected.testOnly);assert.equal(actual.mapping_approved,true);
  }
  assert.equal((await f.owner.query("SELECT count(*) FROM economy.products WHERE game_id='cold-state' AND sku IN ('bundle-kairo','bundle-ahmed','takedown-quick','takedown-counter','character-ahmed','character-kairo') AND (enabled OR store_visible)")).rows[0].count,'0');
- const manual=await readFile(new URL('../deploy/fair-value-catalogue.sql',import.meta.url),'utf8');
+ const manual=await readFile(new URL('../deploy/loadout-website-catalogue.sql',import.meta.url),'utf8');
  const client=await f.owner.connect();
  try {
   await client.query("UPDATE economy.games SET title_id='42891',authority='active' WHERE game_id='cold-state'");
@@ -170,7 +172,7 @@ dbtest('catalogue migration aligns 29 offers, enables affordable staging product
   await client.query("UPDATE economy.games SET authority='staging' WHERE game_id='cold-state'");
   await client.query(manual);
   await client.query(manual);
-  assert.equal((await client.query("SELECT count(*) FROM economy.products WHERE game_id='cold-state' AND store_visible AND enabled AND test_only")).rows[0].count,'22');
+  assert.equal((await client.query("SELECT count(*) FROM economy.products WHERE game_id='cold-state' AND store_visible AND enabled AND test_only")).rows[0].count,'25');
  } finally {await client.query('ROLLBACK');client.release();}
  assert.deepEqual((await f.owner.query('SELECT game_id,player_id,balance,version FROM economy.wallets ORDER BY game_id,player_id')).rows,before.rows);
 });
@@ -203,15 +205,22 @@ dbtest('verified Covert and Operator test purchases deliver exact characters, ow
  assert.equal((await f.owner.query("SELECT count(*) FROM economy.wallet_transactions WHERE game_id=$1 AND source='store'",[f.config.gameId])).rows[0].count,'2');
 });
 
-dbtest('already playable takedowns show planned prices but cannot create a duplicate paid entitlement',async f=>{
+dbtest('paid takedown packs charge the new website price and deliver ownership exactly once',async f=>{
  for(const sku of ['takedown:silent_approach','takedown:close_quarters','takedown:blade_work']) {
   const p=catalogue.products.find(p=>p.sku===sku);
   await f.owner.query('INSERT INTO economy.items(game_id,item_id,kind) VALUES($1,$2,$3)',[f.config.gameId,sku,'takedown']);
   await f.owner.query(`INSERT INTO economy.products(game_id,sku,name,category,description,art,price_kobo,preview_price_kobo,coin_grant,item_grants,test_only,enabled,mapping_approved)
    VALUES($1,$2,$3,'Takedowns',$4,'strike',$5,$5,0,$6,true,true,true)`,[f.config.gameId,sku,p.name,p.description,p.priceKobo,[sku]]);
-  await assert.rejects(f.commerce.checkout(f.input(sku)),/included_in_build/);
+  const input=f.input(sku),{reference}=await f.commerce.checkout(input);
+  const order=(await f.owner.query('SELECT * FROM economy.orders WHERE reference=$1',[reference])).rows[0];
+  assert.equal(order.amount_kobo,String(p.priceKobo));
+  await f.worker.verify(order);
+  await Promise.all([f.worker.perform({kind:'fulfill',order_id:order.order_id}),f.worker.perform({kind:'fulfill',order_id:order.order_id})]);
+  assert.ok((await f.economy.state(f.player)).Inventory.includes(sku));
+  assert.equal((await f.commerce.checkout(input)).reference,reference);
+  await assert.rejects(f.commerce.checkout(f.input(sku)),/already_owned/);
  }
- assert.equal((await f.owner.query('SELECT count(*) FROM economy.orders WHERE game_id=$1',[f.config.gameId])).rows[0].count,'0');
+ assert.equal((await f.owner.query('SELECT count(*) FROM economy.orders WHERE game_id=$1',[f.config.gameId])).rows[0].count,'3');
  assert.equal((await f.economy.state(f.player)).Balance,300);
 });
 
@@ -223,4 +232,26 @@ dbtest('included defaults apply to an existing account without wallet writes and
  await assert.rejects(f.commerce.checkout(f.input('bundle')),/already_owned/);
  await assert.rejects(f.economy.purchase(f.player,'free-bypass','item'),/already_owned/);
  assert.equal((await f.owner.query('SELECT count(*) FROM economy.orders WHERE game_id=$1',[f.config.gameId])).rows[0].count,'0');
+});
+
+
+dbtest('stale Cold State catalogue blocks new cash and coin purchases but keeps existing retries and snapshots',async f=>{
+ const config={...f.config,gameId:'cold-state',playfab:{titleId:'42891'}};
+ await f.owner.query("UPDATE economy.games SET title_id='42891',authority='staging',catalogue_version=$1 WHERE game_id='cold-state'",[catalogue.version]);
+ const {rows:[player]}=await f.owner.query("INSERT INTO economy.players(game_id,playfab_id,entity_id,public_id,ready) VALUES('cold-state',$1,$2,$3,true) RETURNING *",[f.player.playfab_id,f.player.entity_id,f.player.public_id]);
+ await f.owner.query("INSERT INTO economy.wallets(game_id,player_id,balance) VALUES('cold-state',$1,1000)",[player.player_id]);
+ await f.owner.query("INSERT INTO economy.reward_state(game_id,player_id) VALUES('cold-state',$1)",[player.player_id]);
+ const {Economy}=await import('../services/economy.mjs'),{Commerce}=await import('../services/commerce.mjs');
+ const economy=new Economy(f.pool,config),commerce=new Commerce(f.pool,config,f.identity,economy);
+ const input={...f.input('credits-100'),gameId:'cold-state'};
+ const order=await commerce.checkout(input);
+ const spent=await economy.purchase(player,'version-valid-spend','weapon:stornguard_axe');assert.equal(spent.Balance,700);
+ await f.owner.query("UPDATE economy.games SET catalogue_version='game-shop-v2' WHERE game_id='cold-state'");
+ await assert.rejects(commerce.checkout({...input,checkoutKey:f.input().checkoutKey}),/catalogue_update_required/);
+ await assert.rejects(economy.purchase(player,'version-invalid-spend','weapon:razorclaw_kukri'),/catalogue_update_required/);
+ assert.deepEqual(await commerce.checkout(input),order);
+ assert.equal((await economy.purchase(player,'version-valid-spend','weapon:stornguard_axe')).Balance,700);
+ const snapshot=(await f.owner.query('SELECT amount_kobo,coin_grant FROM economy.orders WHERE reference=$1',[order.reference])).rows[0];
+ assert.equal(snapshot.amount_kobo,'10000');assert.equal(snapshot.coin_grant,'100');
+ await f.owner.query("UPDATE economy.games SET catalogue_version=$1 WHERE game_id='cold-state'",[catalogue.version]);
 });

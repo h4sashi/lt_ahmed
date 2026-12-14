@@ -6,7 +6,7 @@ import { productView } from '../services/catalogue.mjs';
 
 const config={mode:'test',economyEnabled:true,paymentsEnabled:true};
 const product={sku:'bundle:covert_pack',game_id:'cold-state',name:'COVERT PACK',category:'Bundles',
- description:'SWITCH + PAPYRUS + 500 bonus coins',art:'bundle',price_kobo:'201500',coin_cost:null,
+ description:'SWITCH + PAPYRUS + 500 bonus coins',art:'bundle',catalogue_version:catalogue.version,price_kobo:'201500',coin_cost:null,
  item_grants:['bundle:covert_pack','character:switch','character:papyrus'],test_only:true,enabled:true,mapping_approved:true};
 
 test('public catalogue distinguishes real money, game coins, free items and unavailable prices',()=>{
@@ -30,7 +30,7 @@ test('exported game shop includes actual bundle contents and never sells the fre
  assert.equal(offers.get('bundle:operator_pack').coinGrant,300);
  assert.equal(offers.get('bundle:scout_kit').coinPrice,null);assert.equal(offers.get('bundle:scout_kit').coinGrant,100);
  assert.equal(offers.get('character:ahmed').coinPrice,0);assert.equal(offers.get('character:ahmed').priceKobo,null);
- assert.equal(offers.get('takedown:silent_approach').coinPrice,600);assert.equal(offers.get('takedown:close_quarters').coinPrice,null);
+ assert.equal(offers.get('takedown:silent_approach').coinPrice,200);assert.equal(offers.get('takedown:close_quarters').coinPrice,null);
  assert.equal(catalogue.products.filter(p=>p.testOnly).length,25);
  assert.equal(offers.get('bundle:operator_pack').priceKobo,60000);
  assert.equal(offers.get('bundle:covert_pack').priceKobo,40000);
@@ -43,14 +43,14 @@ test('exported game shop includes actual bundle contents and never sells the fre
 });
 
 test('takedown cash prices stay in the approved range with exact permanent grants and no live checkout',()=>{
- for(const [sku,price] of [['takedown:silent_approach',200000],['takedown:close_quarters',250000],['takedown:blade_work',300000]]) {
+ for(const [sku,price] of [['takedown:silent_approach',15000],['takedown:close_quarters',20000],['takedown:blade_work',25000]]) {
   const p=catalogue.products.find(p=>p.sku===sku);
-  assert.equal(p.priceKobo,price);assert.ok(price>=200000&&price<=300000);
+  assert.equal(p.priceKobo,price);assert.ok(price>=15000&&price<=25000);
   assert.deepEqual(p.itemGrants,[sku]);assert.equal(p.coinGrant,0);assert.equal(p.testOnly,true);
   const row={...product,sku,price_kobo:String(price),coin_cost:p.coinPrice,item_grants:p.itemGrants};
   assert.equal(productView(row,config).price,price/100);assert.equal(productView(row,config).purchaseType,'cash');
   assert.equal(productView(row,{...config,mode:'live',liveApproved:true}).enabled,false);
-  assert.equal(productView(row,config).enabled,false);assert.equal(productView(row,config).includedInBuild,true);
+  assert.equal(productView(row,config).enabled,true);assert.equal(productView(row,config).includedInBuild,false);
  }
 });
 
@@ -71,4 +71,15 @@ test('affordable roster has exactly three included characters, eight cash prices
  assert.ok(packs[2].priceKobo/packs[2].coinGrant<packs[1].priceKobo/packs[1].coinGrant);
  const weapons=catalogue.products.filter(p=>p.category==='Weapons');assert.equal(weapons.length,9);
  assert.equal(weapons.filter(p=>p.coinPrice===0).length,1);assert.equal(new Set(weapons.map(p=>p.storeProductId).filter(Boolean)).size,8);
+});
+
+
+test('old database catalogues cannot start new cash purchases, while free moves are explicit defaults',()=>{
+ assert.equal(productView({...product,catalogue_version:'game-shop-v2'},config).enabled,false);
+ assert.equal(productView({...product,catalogue_version:'fair-value-v1'},config).enabled,false);
+ assert.equal(productView({...product,catalogue_version:catalogue.version},config).enabled,true);
+ assert.ok(catalogue.defaultItems.includes('takedown:default_stab'));
+ assert.ok(catalogue.defaultItems.includes('takedown:sleeper_choke'));
+ assert.deepEqual(catalogue.takedownLoadout.freeMoves,[0,7]);
+ assert.deepEqual(Object.values(catalogue.takedownLoadout.packMoves).flat().sort((a,b)=>a-b),[1,2,3,4,5,6,8]);
 });

@@ -8,7 +8,9 @@ Three characters are included: Ahmed, Dial and Yaaz. Eight characters have perma
 
 Swiss Army Nomad remains included. The eight other weapon appearances have stable IDs and cash prices; Axe and Kukri also have coin alternatives. The current player weapon selection changes the held model, not damage or range. Do not advertise power upgrades.
 
-The three takedown packs already have all eight paired moves enabled in the Player prefab. Their previous NGN 2,000 / 2,500 / 3,000 targets are retained as PLANNED prices, but new cash/coin purchases are blocked for these existing included animations. Gameplay availability and existing paid entitlements are preserved. Selling another unlock for content already available would create no player value. Distinct additional animations or a separately designed customization benefit are required before activating those products. Do not silently remove currently available animations to make the price meaningful.
+The current design includes Default Stab and Sleeper Choke for everyone. The other seven animations are optional permanent pack unlocks, priced at NGN 150 / 200 / 250. This deliberately replaces the earlier eight-free-moves prototype at the user's request. Existing purchased pack entitlements remain valid. Silent Approach also has a 200-coin route; a fresh, unspent 400-coin account can earn or choose it without cash. No mission requires a paid takedown.
+
+Every campaign launch opens a minimalist loadout before loading the mission, including Continue, mission selection, Next and Retry. There are at most three equipped moves, with Default Stab permanently occupying one slot. Choke is selected in slot two initially; the optional slots can be changed or left empty. Tap a slot to choose the starting move. The existing attack button offers only the equipped moves during combat. No inventory screen or shop is added inside the mission.
 
 ## Complete catalogue
 
@@ -28,9 +30,9 @@ The three takedown packs already have all eight paired moves enabled in the Play
 | OCTANE | 200 | — | Mobility Specialist · Appearance unlock; shared gameplay stats |
 | TAJI | 250 | — | Assault Operative · Appearance unlock; shared gameplay stats |
 | KAIRO | 300 | — | Recon Specialist · Appearance unlock; shared gameplay stats |
-| SILENT APPROACH | 2000 | — | Already playable; planned price only, no new charge |
-| CLOSE QUARTERS | 2500 | — | Already playable; planned price only, no new charge |
-| BLADE WORK | 3000 | — | Already playable; planned price only, no new charge |
+| SILENT APPROACH | 150 | 200 | Head Stomp + Neck Break |
+| CLOSE QUARTERS | 200 | — | Reverse DDT + Karate Chop KO; choke is already free |
+| BLADE WORK | 250 | — | Grab Flip Stab + Spin Stab + Clavicle Stab |
 | SCOUT KIT | 150 | — | LOWTIDE + 100 coins |
 | COVERT PACK | 400 | — | SWITCH + PAPYRUS + 200 coins |
 | OPERATOR PACK | 600 | — | KAIRO + ROOK + 300 coins |
@@ -64,25 +66,31 @@ The comparison uses the exact standalone contents and 100-coin packs. No invente
 
 ## Player flow and purchase psychology
 
-Login / choose Player ID → choose among three included appearances → play an operation → complete objectives / extract → see progression and daily wallet → optionally browse shop / preview → deliberately choose a known item → verify the full price → platform purchase sheet → verified server entitlement → refreshed account state. The shop is optional and does not interrupt failure, retry or extraction.
+Login / choose Player ID → choose among three included appearances → choose pre-mission loadout → play an operation → complete objectives / extract → see progression and daily wallet → optionally browse shop / preview → deliberately choose a known item → verify the full price → website recipient review / Paystack checkout → verified server entitlement → refreshed account state. The shop is optional and does not interrupt failure, retry or extraction.
 
 Use freely explorable previews, named permanent items, visible fiat totals, small understandable bundles and a modest bulk-coin discount. The reasons to buy are self-expression, liking the art and wanting a clear bundle. Keep basic combat, movement, progression and replay access free. Do not add covert prompts, fake scarcity, loot boxes, pay-to-retry, countdown pressure, personalized prices, or a misleading best-value badge. Paid dossier ratings must not imply non-existent gameplay benefits.
 
 ## Database and implementation findings
 
-The database uses private tables, restricted runtime privileges, atomic player/wallet locks, idempotent operations, immutable order snapshots, durable webhook jobs and verified payment amounts. Those are good foundations. The latest additive migration installs 29 products, 22 cash offers, four included products and three already-playable planned takedowns. Old prototype SKUs remain hidden; ownership, order history, reward timing and wallet balances are preserved.
+The database uses private tables, restricted runtime privileges, atomic player/wallet locks, idempotent operations, immutable order snapshots, durable webhook jobs and verified payment amounts. Those are good foundations. The latest additive migration installs 29 products, 25 test cash offers, four included store products and two additional free takedown defaults. Old prototype SKUs remain hidden; ownership, order history, reward timing and wallet balances are preserved.
 
-Default included items are merged into authenticated inventory reads. Existing accounts receive the same included roster without rewriting wallet balances or creating duplicate paid orders. Both cash and coin purchase routes reject products overlapping included entitlements. Stable weapon IDs are serialized in the menu and Player prefab and saved independently of the UI index. Native and legacy PlayerPrefs purchases are not promoted to server ownership.
+Default included items are merged into authenticated inventory reads. Existing accounts receive the same included roster without rewriting wallet balances or creating duplicate paid orders. Both cash and coin purchase routes reject products overlapping included entitlements. Stable weapon IDs are serialized in the menu and Player prefab and saved independently of the UI index. Legacy PlayerPrefs purchases are not promoted to server ownership.
 
 The Unity shop previously read only serialized coin prices; negative takedown/bundle values became UNAVAILABLE even after website cash prices were updated. All three in-game shop screens now read the versioned pricing manifest. A catalogue version handshake blocks spending against a stale database. GameShop is a routing boundary, not a payment SDK. A local callback or web redirect never writes paid ownership.
 
-## Google Play and App Store activation
+## Website-only checkout and mobile distribution
 
-The user confirmed both storefronts. In-app digital purchases require an appropriate native billing path; this build does not send players to Paystack. The repository currently has no installed com.unity.purchasing package or working native receipt fulfillment. Native cash buttons remain unavailable until a real adapter and backend verification are connected. Displaying a target price is not a completed payment integration.
+All fiat checkout uses https://store.sleepysailor.xyz and the existing Render/Paystack server. No Unity IAP, StoreKit or Google Play Billing adapter is added. The unused native billing interface and native console CSV from the earlier proposal are removed. Coin alternatives still spend through the authenticated economy. Browsing or returning from a website never grants ownership; the game refreshes the account on resume and equipment checks authoritative inventory.
 
-The native product mapping is exported in deploy/native-store-products.csv. Create the non-consumable character, weapon and bundle products and consumable coin products in Play Console and App Store Connect. Set Nigerian prices to the listed targets; actual platform metadata must supply the localized charge. The GameShop adapter rejects Nigerian character amounts above NGN 300, rejects character purchases in territories without an approved cap, and never grants ownership locally. Implement provider-specific receipt/token verification, account binding, transaction deduplication, restore and refund handling on the backend before enabling native sales.
+A product link looks like `https://store.sleepysailor.xyz/?sku=takedown%3Ablade_work`. The site selects that exact pack and, when checkout is enabled, opens its recipient form. It does not start a charge automatically. URLs contain neither session tickets nor receipt bearer tokens nor player IDs. Existing pending receipts take priority over product links. Invalid/unknown products cannot create a checkout.
 
-Supabase is installed and connected, but its SQL execution tools are not exposed in this thread. The tested staging-only script is deploy/fair-value-catalogue.sql (migration 007). Apply that entire script to title 42891 staging; do not rerun migrations 001-006 or old catalogue installers over the new version. This review does not claim the live database has already been updated. All paid catalogue entries remain test-only and live payments remain gated.
+**Distribution limit:** Spotify's reader-app arrangements do not automatically apply to this game. Google Play permits consumption-only games, while purchase links require an applicable exception/program and territory. Apple's general multiplatform-games rule 3.1.3(b) also requires IAP availability; merely hiding links does not establish worldwide App Store compliance. Apple has separate regional external-purchase conditions. Website-only monetization therefore needs a qualifying distribution/storefront arrangement, or a different distribution channel. No worldwide App Store acceptance is claimed.
+
+`Assets/Resources/WebsitePurchaseSettings.json` defaults `approvedMobileExternalLinks` to false. Editor/desktop links work; Android/iOS links and purchase prompts in the loadout stay disabled until the actual distribution and eligible territories are configured. This is a build-wide switch, **not** a country detector or enrollment implementation. Enable only for a build distributed entirely under conditions that permit the links, with any required external-purchase disclosures/APIs/reporting implemented. Hiding links alone does not solve Apple's underlying IAP requirements. Do not enable globally based on a device locale or the fact that checkout is hosted elsewhere.
+
+Supabase is connected, but SQL execution tools are not exposed in this conversation. For the existing initialized database, use only `deploy/loadout-website-catalogue.sql`. It is one transaction with the full final 29-product upsert and free defaults, and works after 006 whether or not 007 was applied. Do not run the older fair-value installer afterward. The new numbered migration is 008; applied migrations 001–007 are unchanged. All paid entries remain test-only and this work does not enable live payments.
+
+The backend refuses new cash/coin orders for Cold State while the database's catalogue version differs from `loadout-web-v2`. Existing checkout/operation retries and immutable paid orders remain valid. The SQL preserves wallet balances, claims, ownership and existing order prices/grants. See `deploy/loadout-handoff.md` for the handoff prompt and validation steps.
 
 ## Measurement before repricing
 
@@ -96,4 +104,4 @@ Start with the fixed public prices above. After enough eligible visitors and pur
 - [Paystack supported currencies](https://paystack.com/docs/v2/api/supported-currencies): NGN amounts are submitted in kobo and the minimum is NGN 50. The earlier NGN 2,000 minimum was a catalogue decision, not a provider requirement.
 - [Google Play payments policy](https://support.google.com/googleplay/android-developer/answer/9858738?hl=en): digital goods generally use Play billing, subject to the listed regional/program exceptions.
 - [Apple review guidelines](https://developer.apple.com/app-store/review/guidelines/): in-app purchase and regional external-purchase conditions.
-- [Apple supported price conventions](https://www.apple.com/newsroom/pdfs/App-Store-Pricing-Update.pdf): Nigeria has NGN price points; confirm the actual chosen price and applicable storefront metadata in App Store Connect.
+- [Google Play consumption-only and earned-currency guidance](https://support.google.com/googleplay/android-developer/answer/10281818?hl=en): any category may be consumption-only; external links and alternative-payment messaging have separate requirements.

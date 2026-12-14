@@ -1,3 +1,4 @@
+using SleepySailor.Economy;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -233,8 +234,8 @@ public class PlayerScript : MonoBehaviour
     void Start()
     {
         Time.timeScale = 1;
-        var shop = Resources.Load<SixPathStudios.TakedownsUI.TakedownShopCatalog>("TakedownShopCatalog");
-        if (shop != null) shop.ApplyOwnedMoves(takedowns);
+        TakedownLoadout.Apply(takedowns);
+        SelectedTakedownId = TakedownLoadout.Primary;
     }
 
     void Update()
@@ -417,7 +418,7 @@ public class PlayerScript : MonoBehaviour
         if (!enablePairedTakedowns || takedowns == null || animator == null || animator.runtimeAnimatorController == null)
             return null;
         foreach (PairedTakedown option in takedowns)
-            if (option != null && option.enabled && option.animatorId == animatorId && animatorId > 0 &&
+            if (option != null && option.enabled && TakedownLoadout.IsEquipped(animatorId) && option.animatorId == animatorId && animatorId > 0 &&
                 !string.IsNullOrEmpty(option.VictimStatePath) && !string.IsNullOrEmpty(option.AttackerStatePath) &&
                 animator.HasState(0, Animator.StringToHash(option.AttackerStatePath)))
                 return option;
@@ -426,7 +427,7 @@ public class PlayerScript : MonoBehaviour
 
     public bool SelectTakedown(int animatorId)
     {
-        if (GetAvailableTakedown(animatorId) == null || IsAttacking)
+        if ((animatorId != 0 && GetAvailableTakedown(animatorId) == null) || IsAttacking)
             return false;
         SelectedTakedownId = animatorId;
         return true;
@@ -464,7 +465,7 @@ public class PlayerScript : MonoBehaviour
     public bool TryGetSelectedTakedownTarget(out NPCController target)
     {
         target = null;
-        if (!CanUseTakedownControls || !CanAcceptGameplayInput || GetAvailableTakedown(SelectedTakedownId) == null ||
+        if (!CanUseTakedownControls || !CanAcceptGameplayInput || (SelectedTakedownId != 0 && GetAvailableTakedown(SelectedTakedownId) == null) ||
             agent == null || !agent.enabled || !agent.isOnNavMesh || killDistance <= 0f)
             return false;
         int count;
@@ -479,7 +480,7 @@ public class PlayerScript : MonoBehaviour
             if (enemy == null || !takedownCandidates.Add(enemy)) continue;
             float distanceSquared = (enemy.transform.position - transform.position).sqrMagnitude;
             if (distanceSquared >= nearest || !TryGetRearAttackGround(enemy, out Vector3 ground) ||
-                !TrySelectTakedown(enemy, ground, out _, out _, false)) continue;
+                (SelectedTakedownId != 0 && !TrySelectTakedown(enemy, ground, out _, out _, false))) continue;
             nearest = distanceSquared;
             target = enemy;
         }
@@ -704,7 +705,7 @@ public class PlayerScript : MonoBehaviour
     {
         selected = null;
         alignedPosition = transform.position;
-        if (!enablePairedTakedowns || takedowns == null)
+        if (SelectedTakedownId == 0 || !enablePairedTakedowns || takedowns == null)
             return false;
         Animator other = enemy.GetComponent<Animator>();
         if (other == null || !other.isActiveAndEnabled)
@@ -714,7 +715,7 @@ public class PlayerScript : MonoBehaviour
         NavMeshQueryFilter filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
         foreach (PairedTakedown option in takedowns)
         {
-            if (option == null || !option.enabled || string.IsNullOrEmpty(option.AttackerStatePath) ||
+            if (option == null || !option.enabled || !TakedownLoadout.IsEquipped(option.animatorId) || string.IsNullOrEmpty(option.AttackerStatePath) ||
                 (SelectedTakedownId > 0 && option.animatorId != SelectedTakedownId) ||
                 string.IsNullOrEmpty(option.VictimStatePath) ||
                 !animator.HasState(0, Animator.StringToHash(option.AttackerStatePath)) ||

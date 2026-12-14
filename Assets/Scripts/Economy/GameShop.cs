@@ -20,22 +20,10 @@ namespace SleepySailor.Economy
             public bool Included => priceKobo == null && coinPrice == 0;
         }
         [Serializable] sealed class Catalogue { public string version; public Offer[] products; }
-        // Native adapters must validate receipts on the backend, then refresh EconomyClient before reporting delivery.
-        // Never grant an entitlement from a local store success callback or redirect.
-        public interface INativePurchases
-        {
-            bool IsAvailable(string productId);
-            string LocalizedPrice(string productId);
-            string CurrencyCode(string productId);
-            decimal LocalizedAmount(string productId);
-            void Purchase(string productId, Action<bool, string> completed);
-            void Restore(Action<string> completed);
-        }
         static Dictionary<string, Offer> offers;
         public static string Version { get; private set; }
-        public static INativePurchases NativePurchases { get; set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { offers = null; Version = null; NativePurchases = null; }
+        static void Reset() { offers = null; Version = null; }
         static void Load()
         {
             if (offers != null) return;
@@ -64,27 +52,30 @@ namespace SleepySailor.Economy
             if (p.Included) return "FREE";
             if (p.priceKobo.HasValue)
             {
-                var local = NativePurchases?.LocalizedPrice(p.storeProductId);
-                string cash = string.IsNullOrEmpty(local) ? "NGN " + (p.priceKobo.Value / 100m).ToString("N0", CultureInfo.InvariantCulture) : local;
+                string cash = "NGN " + (p.priceKobo.Value / 100m).ToString("N0", CultureInfo.InvariantCulture);
                 if (p.includedInBuild) return cash + " (PLANNED)";
                 return p.coinPrice > 0 ? cash + " OR " + p.coinPrice.Value.ToString("N0") + " COINS" : cash;
             }
             return p.coinPrice >= 0 ? p.coinPrice.Value.ToString("N0") + " COINS" : "PRICE PENDING";
         }
-        static bool NativeReady(Offer p)
+        [Serializable] sealed class WebSettings { public bool approvedMobileExternalLinks; }
+        // Mobile store eligibility must be reviewed for the actual distribution and storefront.
+        public static bool WebsiteLinksAllowed => Application.isEditor || !Application.isMobilePlatform ||
+            JsonUtility.FromJson<WebSettings>(Resources.Load<TextAsset>("WebsitePurchaseSettings")?.text ?? "{}").approvedMobileExternalLinks;
+        public static string ProductUrl(string sku) => Product(sku) == null ? null :
+            "https://store.sleepysailor.xyz/?sku=" + Uri.EscapeDataString(sku);
+        public static bool OpenWebsite(string sku)
         {
-            if (p == null || !p.priceKobo.HasValue || NativePurchases?.IsAvailable(p.storeProductId) != true) return false;
-            decimal amount = NativePurchases.LocalizedAmount(p.storeProductId);
-            if (amount <= 0) return false;
-            // The approved character cap applies to the Nigerian storefront. Other territories need their own approved cap.
-            return p.category != "Characters" || (NativePurchases.CurrencyCode(p.storeProductId) == "NGN" && amount <= 300m);
+            if (!WebsiteLinksAllowed || ProductUrl(sku) == null) return false;
+            Application.OpenURL(ProductUrl(sku));
+            return true;
         }
         public static bool CanPurchase(string sku)
         {
             var p = Product(sku);
             if (p == null || p.Included || p.includedInBuild || !CatalogueReady || Owns(sku)) return false;
             bool coins = p.coinPrice > 0 && CurrencyManager.Instance != null && CurrencyManager.Instance.CurrentCurrency >= p.coinPrice;
-            return coins || NativeReady(p);
+            return coins || (p.priceKobo.HasValue && WebsiteLinksAllowed);
         }
         public static string ActionLabel(string sku)
         {
@@ -94,8 +85,7 @@ namespace SleepySailor.Economy
             if (Owns(sku)) return "OWNED";
             if (!CatalogueReady) return "SYNCING PRICES";
             if (p.coinPrice > 0 && CurrencyManager.Instance != null && CurrencyManager.Instance.CurrentCurrency >= p.coinPrice) return "UNLOCK / " + p.coinPrice + " COINS";
-            if (p.coinPrice > 0 && !NativeReady(p)) return "NOT ENOUGH COINS";
-            return CanPurchase(sku) ? "BUY / " + Price(sku) : "NOT AVAILABLE YET";
+            return p.priceKobo.HasValue && WebsiteLinksAllowed ? "VIEW ON WEBSITE" : "LOCKED";
         }
         public static string Status(string sku)
         {
@@ -103,8 +93,9 @@ namespace SleepySailor.Economy
             if (Owns(sku)) return "";
             if (!CatalogueReady) return "Your account and the current catalogue must finish syncing before purchases are available.";
             var p = Product(sku);
-            if (p?.priceKobo != null && p.coinPrice == null && NativePurchases?.IsAvailable(p.storeProductId) != true)
-                return "The price is shown above. In-app purchases are not enabled in this build yet.";
+            if (p?.priceKobo != null) return WebsiteLinksAllowed
+                ? "Cash purchases are completed on the website. Return here to sync your items."
+                : "This item is locked. Owned items sync when you sign in.";
             return "";
         }
         public static void Purchase(string sku, Action<bool, string> completed)
@@ -113,11 +104,9 @@ namespace SleepySailor.Economy
             if (Owns(sku)) { completed?.Invoke(true, ""); return; }
             if (!CanPurchase(sku)) { completed?.Invoke(false, Status(sku) is string status && status.Length > 0 ? status : "Not enough coins or purchase unavailable."); return; }
             if (p.coinPrice > 0 && CurrencyManager.Instance != null && CurrencyManager.Instance.CurrentCurrency >= p.coinPrice) { CurrencyManager.Instance.PurchaseItem(sku, p.coinPrice.Value, completed); return; }
-            NativePurchases.Purchase(p.storeProductId, (success, message) => {
-                EconomyClient.Ensure()?.Refresh();
-                // A native purchase callback never bypasses authoritative ownership.
-                completed?.Invoke(success && Owns(sku), success && !Owns(sku) ? "Your purchase is being synchronized. Keep your store receipt." : message);
-            });
+            OpenWebsite(sku);
+            // Opening a browser is not payment or delivery. Refresh on app resume verifies ownership.
+            completed?.Invoke(false, "Complete checkout on the website, then return to sync your items.");
         }
     }
 }

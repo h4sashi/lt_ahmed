@@ -227,7 +227,13 @@ public partial class GameManager
             if (validationRetry) UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene, new LoadSceneParameters(LoadSceneMode.Single));
             else
 #endif
-                SceneManager.LoadScene(scene);
+                if (scene == "Game_Menu") SceneManager.LoadScene(scene);
+                else CampaignProgressionManager.LaunchScene(scene, () => {
+                    navigationPending = false;
+                    Time.timeScale = previousScale;
+                    if (MissionEnded) GuardAlertCoordinator.SetScenePaused(gameObject.scene, true);
+                    FailureView?.NavigationFailed(""); CompletionView?.NavigationFailed("");
+                });
             return true;
         }
         catch (Exception error)

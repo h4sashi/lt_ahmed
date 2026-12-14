@@ -39,8 +39,8 @@ namespace SixPathStudios.TakedownsUI.Editor
                 catalog = ScriptableObject.CreateInstance<TakedownShopCatalog>();
                 var moves = Moves();
                 catalog.packs = new[] {
-                    new TakedownShopPack { id = "silent_approach", title = "SILENT APPROACH", coinPrice = 600, moves = new[] { moves[1], moves[4] } },
-                    new TakedownShopPack { id = "close_quarters", title = "CLOSE QUARTERS", moves = new[] { moves[2], moves[5], moves[6] } },
+                    new TakedownShopPack { id = "silent_approach", title = "SILENT APPROACH", coinPrice = 200, moves = new[] { moves[1], moves[4] } },
+                    new TakedownShopPack { id = "close_quarters", title = "CLOSE QUARTERS", moves = new[] { moves[2], moves[5] } },
                     new TakedownShopPack { id = "blade_work", title = "BLADE WORK", moves = new[] { moves[0], moves[3], moves[7] } }
                 };
                 AssetDatabase.CreateAsset(catalog, Output + "/TakedownShopCatalog.asset");

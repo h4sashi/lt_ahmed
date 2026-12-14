@@ -1,5 +1,5 @@
 import { transaction } from './db.mjs';
-import { alreadyIncluded } from './catalogue.mjs';
+import { alreadyIncluded,catalogueCurrent } from './catalogue.mjs';
 import { AppError, digest, requireThat, safeInteger, operationId } from './core.mjs';
 export class Economy {
  constructor(pool,config) { this.pool=pool;this.config=config; }
@@ -70,7 +70,8 @@ export class Economy {
    requireThat(!alreadyIncluded(sku),'included_in_build',409);
    const {rows:[product]}=await db.query('SELECT * FROM economy.products WHERE game_id=$1 AND sku=$2',[player.game_id,sku]);
    requireThat(product?.mapping_approved&&product.coin_cost!==null&&product.item_grants.length>0,'item_unavailable',409);
-   const {rows:[game]}=await db.query('SELECT default_items FROM economy.games WHERE game_id=$1',[player.game_id]);
+   const {rows:[game]}=await db.query(`SELECT game_id,default_items,COALESCE(to_jsonb(g)->>'catalogue_version','game-shop-v2') AS catalogue_version FROM economy.games g WHERE game_id=$1`,[player.game_id]);
+   requireThat(catalogueCurrent(game),'catalogue_update_required',503);
    requireThat(!product.item_grants.some(item=>(game?.default_items||[]).includes(item)),'already_owned',409);
    const cost=safeInteger(product.coin_cost),bonus=safeInteger(product.coin_grant);
    requireThat(bonus<cost||bonus===0,'invalid_shop_definition',409);

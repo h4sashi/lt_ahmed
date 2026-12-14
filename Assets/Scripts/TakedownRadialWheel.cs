@@ -1,3 +1,5 @@
+using SleepySailor.Economy;
+using System.Linq;
 using System;
 using TMPro;
 using UnityEngine;
@@ -109,7 +111,13 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         guideGroup = guides.gameObject.AddComponent<CanvasGroup>();
         Graphic("Fan Arc", guides, fanArc, new Vector2(-115, 72), new Vector2(220, 138));
         Graphic("Upper Spoke", guides, fanSpoke, new Vector2(0, 130), new Vector2(5, 72));
-        views = new View[Mathf.Min(4, skills.Length)];
+        // Reuse the existing attack control, showing only the pre-mission equipped moves.
+        Skill[] artwork = skills;
+        skills = TakedownLoadout.Equipped.Select(id => {
+            var existing = Array.Find(artwork, skill => skill.animatorId == id);
+            return new Skill { animatorId = id, plate = existing?.plate ?? selectedRim, icon = existing?.icon };
+        }).ToArray();
+        views = new View[skills.Length];
         for (int i = 0; i < views.Length; i++)
         {
             int index = i;
@@ -155,7 +163,7 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
     {
         if (!player.CanUseTakedownControls || Time.timeScale <= 0f) return false;
         foreach (Skill skill in skills)
-            if (player.GetAvailableTakedown(skill.animatorId) != null) return true;
+            if (skill.animatorId == 0 || player.GetAvailableTakedown(skill.animatorId) != null) return true;
         return false;
     }
 
@@ -166,10 +174,10 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         for (int i = 0; i < views.Length; i++)
         {
             PairedTakedown option = player.GetAvailableTakedown(skills[i].animatorId);
-            views[i].available = option != null;
-            views[i].button.interactable = option != null;
-            views[i].label.text = option == null ? "UNAVAILABLE" : ShortName(option.displayName);
-            if (option == null) continue;
+            views[i].available = skills[i].animatorId == 0 || option != null;
+            views[i].button.interactable = views[i].available;
+            views[i].label.text = skills[i].animatorId == 0 ? "DEFAULT STAB" : option == null ? "UNAVAILABLE" : ShortName(option.displayName);
+            if (!views[i].available) continue;
             if (firstAvailable < 0) firstAvailable = i;
             selectionAvailable |= player.SelectedTakedownId == skills[i].animatorId;
         }
@@ -289,7 +297,7 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
     void Commit(int index)
     {
         if (!open || holding || !player.CanUseTakedownControls || !player.SelectTakedown(skills[index].animatorId)) return;
-        ShowFeedback(ShortName(player.GetAvailableTakedown(skills[index].animatorId).displayName).Replace('\n', ' ') + " SELECTED");
+        ShowFeedback(ShortName(TakedownLoadout.Find(skills[index].animatorId).Name).Replace('\n', ' ') + " SELECTED");
         UpdateTriggerIcon(); Cancel();
     }
 

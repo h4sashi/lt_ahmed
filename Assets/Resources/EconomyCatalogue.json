@@ -1,5 +1,5 @@
 {
-  "version": "fair-value-v1",
+  "version": "loadout-web-v2",
   "testPricingOnly": true,
   "sources": {
     "characters": {
@@ -8,7 +8,7 @@
     },
     "takedowns": {
       "path": "Assets/LtAhmedTakedownsUI/Resources/TakedownShopCatalog.asset",
-      "sha256": "81bd0170e6d940a18f55357063bb8dff93de5136184337c3e7d91a85a51f31f8"
+      "sha256": "94299c173f9d46ee5fa472f259aa696a2eb353500f199cd6a4b13d2ede6beb05"
     },
     "bundles": {
       "path": "Assets/LtAhmedBundlesShowcaseUI/Data/BundleOffers.json",
@@ -233,28 +233,26 @@
         "takedown:silent_approach"
       ],
       "coinGrant": 0,
-      "coinPrice": 600,
-      "priceKobo": 200000,
+      "coinPrice": 200,
+      "priceKobo": 15000,
       "art": "strike",
       "testOnly": true,
-      "storeProductId": "coldstate.takedown.silent_approach",
-      "includedInBuild": true
+      "storeProductId": "coldstate.takedown.silent_approach"
     },
     {
       "sku": "takedown:close_quarters",
       "name": "CLOSE QUARTERS",
       "category": "Takedowns",
-      "description": "Reverse Ddt, Karate Chop Ko, Sleeper Choke",
+      "description": "Reverse DDT, Karate Chop KO; Sleeper Choke is free for everyone",
       "itemGrants": [
         "takedown:close_quarters"
       ],
       "coinGrant": 0,
       "coinPrice": null,
-      "priceKobo": 250000,
+      "priceKobo": 20000,
       "art": "strike",
       "testOnly": true,
-      "storeProductId": "coldstate.takedown.close_quarters",
-      "includedInBuild": true
+      "storeProductId": "coldstate.takedown.close_quarters"
     },
     {
       "sku": "takedown:blade_work",
@@ -266,11 +264,10 @@
       ],
       "coinGrant": 0,
       "coinPrice": null,
-      "priceKobo": 300000,
+      "priceKobo": 25000,
       "art": "strike",
       "testOnly": true,
-      "storeProductId": "coldstate.takedown.blade_work",
-      "includedInBuild": true
+      "storeProductId": "coldstate.takedown.blade_work"
     },
     {
       "sku": "bundle:scout_kit",
@@ -471,6 +468,31 @@
     "character:ahmed",
     "character:dial",
     "character:yaaz",
-    "weapon:swiss_army_nomad"
-  ]
+    "weapon:swiss_army_nomad",
+    "takedown:default_stab",
+    "takedown:sleeper_choke"
+  ],
+  "takedownLoadout": {
+    "capacity": 3,
+    "mandatoryMove": 0,
+    "freeMoves": [
+      0,
+      7
+    ],
+    "packMoves": {
+      "silent_approach": [
+        2,
+        5
+      ],
+      "close_quarters": [
+        3,
+        6
+      ],
+      "blade_work": [
+        1,
+        4,
+        8
+      ]
+    }
+  }
 }

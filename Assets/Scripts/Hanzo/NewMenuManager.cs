@@ -143,10 +143,10 @@ public class NewMenuManager : MonoBehaviour
             case "Continue":
                 string resume = MenuCampaignProgress.ResumeMission;
                 if (resume == null && CampaignProgressionManager.Current.CampaignCompleted) Open("Missions");
-                else Deploy(resume, () => CampaignProgressionManager.LaunchScene(resume)); break;
+                else Deploy(resume, () => CampaignProgressionManager.LaunchScene(resume, RecoverDeparture)); break;
             case "FeaturedMission":
                 string featured = ResolvedFeaturedMission();
-                Deploy(featured, () => CampaignProgressionManager.LaunchScene(featured)); break;
+                Deploy(featured, () => CampaignProgressionManager.LaunchScene(featured, RecoverDeparture)); break;
             case "Missions": Open("Missions"); break;
             case "Character": case "Squad": Open("Character"); break;
             case "Shop": Open("Shop"); break;
@@ -476,7 +476,7 @@ public class NewMenuManager : MonoBehaviour
     public void DeploySelectedMission(string scene)
     {
         if (CurrentPage != "Missions" || IsDeparting || IsTransitioning) return;
-        Deploy(scene, () => CampaignProgressionManager.LaunchScene(scene));
+        Deploy(scene, () => CampaignProgressionManager.LaunchScene(scene, RecoverDeparture));
     }
 
     string ResolvedFeaturedMission()
@@ -496,6 +496,14 @@ public class NewMenuManager : MonoBehaviour
         IsDeparting = true; // Set before the first yield: repeated presses cannot load twice.
         SetInteraction(false);
         flow = StartCoroutine(Departure(load));
+    }
+
+    void RecoverDeparture()
+    {
+        IsDeparting = false;
+        veil.alpha = 0f; veil.gameObject.SetActive(false);
+        SetInteraction(true);
+        if (missionScreen != null) missionScreen.Controller.NavigationFailed("");
     }
 
     IEnumerator Departure(Action load)

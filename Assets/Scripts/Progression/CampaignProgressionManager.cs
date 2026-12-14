@@ -70,13 +70,12 @@ namespace LtAhmed.Progression
             return mission != null && Current.CanLaunch(mission.missionId);
         }
         // All mission menu loaders use this check immediately before loading.
-        public static void LaunchScene(string scene)
+        public static void LaunchScene(string scene, Action cancelled = null)
         {
             var mission = Catalog == null ? null : Catalog.ForScene(scene);
             if (mission == null || !Current.CanLaunch(mission.missionId))
                 throw new InvalidOperationException(Current.Error ?? "Mission is locked or unavailable.");
-            Time.timeScale = 1f;
-            SceneManager.LoadScene(mission.scenePath);
+            SleepySailor.Economy.MissionLoadoutScreen.Show(mission.scenePath, cancelled);
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reset() { current = null; catalog = null; scope = null; profiles.Clear(); }

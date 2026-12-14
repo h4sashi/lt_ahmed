@@ -1,7 +1,7 @@
 import { randomBytes,randomUUID } from 'node:crypto';
 import { transaction } from './db.mjs';
 import { requireThat,hash,digest,publicId,integer,safeInteger,equalSecret } from './core.mjs';
-import { productView,alreadyIncluded } from './catalogue.mjs';
+import { productView,alreadyIncluded,catalogueCurrent } from './catalogue.mjs';
 export class Commerce {
  constructor(pool,config,identity,economy) { Object.assign(this,{pool,config,identity,economy}); }
  async products() {
@@ -32,7 +32,8 @@ export class Commerce {
    requireThat(!alreadyIncluded(input.sku),'included_in_build',409);
    requireThat(p?.enabled&&p.mapping_approved&&p.price_kobo!==null,'product_unavailable',409);
    requireThat(!p.test_only||this.config.mode==='test','test_product_requires_test_mode',409);
-   const {rows:[included]}=await db.query('SELECT default_items FROM economy.games WHERE game_id=$1',[player.game_id]);
+   const {rows:[included]}=await db.query(`SELECT game_id,default_items,COALESCE(to_jsonb(g)->>'catalogue_version','game-shop-v2') AS catalogue_version FROM economy.games g WHERE game_id=$1`,[player.game_id]);
+   requireThat(catalogueCurrent(included),'catalogue_update_required',503);
    requireThat(!p.item_grants.some(item=>(included?.default_items||[]).includes(item)),'already_owned',409);
    requireThat(p.item_grants.length===0||quantity===1,'permanent_item_quantity',409);
    requireThat(p.item_grants.length>0||safeInteger(p.coin_grant)>0,'product_unavailable',409);

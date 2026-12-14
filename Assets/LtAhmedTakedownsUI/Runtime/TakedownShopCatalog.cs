@@ -31,7 +31,7 @@ namespace SixPathStudios.TakedownsUI
         public static string AccountScope => DailyRewardsService.Instance != null &&
             !string.IsNullOrEmpty(DailyRewardsService.Instance.AccountId) ? DailyRewardsService.Instance.AccountId : "guest";
         static string Key(TakedownShopPack pack, string scope) => "TakedownPackPurchased_" + scope + "_" + pack.id;
-        public bool IsOwned(int index) => Valid(index) && (EconomyClient.Enabled ? EconomyClient.Ensure().Owns("takedown:" + packs[index].id) : PlayerPrefs.GetInt(Key(packs[index], AccountScope), 0) == 1);
+        public bool IsOwned(int index) => Valid(index) && GameShop.Owns("takedown:" + packs[index].id);
         public bool IsPending(int index) => Valid(index) && pending.Contains(Key(packs[index], AccountScope));
         bool Valid(int index) => packs != null && index >= 0 && index < packs.Length && packs[index] != null;
 
@@ -47,20 +47,10 @@ namespace SixPathStudios.TakedownsUI
             GameShop.Purchase("takedown:" + pack.id, (success, message) => {
                 pending.Remove(key);
                 // Finish the captured account's purchase even if its view has closed.
-                if (success && !EconomyClient.Enabled) { PlayerPrefs.SetInt(key, 1); PlayerPrefs.Save(); }
                 completed?.Invoke(success, success ? "OWNED" : message);
             });
         }
 
-        // Preserve each mission's authored availability; purchases add the matching existing pairs.
-        public void ApplyOwnedMoves(List<PairedTakedown> options)
-        {
-            if (options == null || packs == null) return;
-            for (int i = 0; i < packs.Length; i++)
-                if (IsOwned(i) && packs[i].moves != null)
-                    foreach (var move in packs[i].moves)
-                        foreach (var option in options)
-                            if (option != null && option.animatorId == move.animatorId) option.enabled = true;
-        }
+        public void ApplyOwnedMoves(List<PairedTakedown> options) => TakedownLoadout.Apply(options);
     }
 }

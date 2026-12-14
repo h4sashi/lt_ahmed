@@ -14,4 +14,16 @@ for(const path of ['Assets/Scenes/Game_Menu.unity','Assets/Prefabs/Player.prefab
 }
 const bundle=await load('Assets/LtAhmedBundlesShowcaseUI/Data/BundleOffers.json');
 for(const p of bundle.offers){const target=unity.products.find(item=>item.sku==='bundle:'+p.id);assert.equal(p.bonusCoins,target.coinGrant);assert.deepEqual(p.characters,target.itemGrants.filter(id=>id.startsWith('character:')).map(id=>id.slice(10)));}
+assert.equal(unity.version,'loadout-web-v2');
+assert.deepEqual(unity.takedownLoadout.freeMoves,[0,7]);
+assert.equal(unity.takedownLoadout.capacity,3);
+const packAsset=await readFile(new URL('Assets/LtAhmedTakedownsUI/Resources/TakedownShopCatalog.asset',root),'utf8');
+assert.ok(!packAsset.includes('animatorId: 7'),'Free choke must not be advertised as a paid move');
+for(const [name,moves] of Object.entries(unity.takedownLoadout.packMoves)) {
+ const section=packAsset.split('  - id: '+name+'\n')[1].split('  - id: ')[0];
+ assert.deepEqual([...section.matchAll(/animatorId: (\d+)/g)].map(match=>Number(match[1])),moves);
+}
+const manager=await readFile(new URL('Assets/Scripts/Progression/CampaignProgressionManager.cs',root),'utf8');
+assert.ok(manager.includes('MissionLoadoutScreen.Show(mission.scenePath, cancelled)'));
+assert.ok(!manager.includes('SceneManager.LoadScene(mission.scenePath)'));
 console.log('PASS: 29 products, exact client/server catalogue parity, three included characters, capped cash prices, stable menu/gameplay weapon IDs, and matching bundle rewards.');

@@ -1,6 +1,6 @@
 # Cold State: test the aligned shop
 
-**Superseded prices:** this page records the earlier catalogue. The current 29-product `fair-value-v1` model is in [economy-review.md](economy-review.md). For an existing initialized staging database, apply only [fair-value-catalogue.sql](fair-value-catalogue.sql). Do not rerun the older catalogue/price scripts below after migration 007. All cash offers remain test-only. Already included takedowns cannot be purchased again.
+**Superseded prices:** use the current `loadout-web-v2` [economy review](economy-review.md) and only [loadout-website-catalogue.sql](loadout-website-catalogue.sql) for an existing initialized staging database. Do not run the older catalogue/price installers below afterward. Takedown packs are NGN 150/200/250; Default Stab and Sleeper Choke are free. All cash offers remain test-only.
 
 
 The user approved these prices for Paystack test mode only:

@@ -14,7 +14,7 @@ public static class EconomyPricingValidation
         const string request = "Library/EconomyPricingValidation.request";
         if (!File.Exists(request) || EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.isPlayingOrWillChangePlaymode) return;
         File.Delete(request);
-        try { Validate(); File.WriteAllText("Library/EconomyPricingValidation.txt", "PASS: Unity catalogue, labels, free roster, native billing gate and stable weapon bindings.\n"); }
+        try { Validate(); File.WriteAllText("Library/EconomyPricingValidation.txt", "PASS: Unity catalogue, labels, free roster, website routing and stable weapon bindings.\n"); }
         catch (Exception error) { File.WriteAllText("Library/EconomyPricingValidation.txt", error.ToString()); Debug.LogException(error); }
     }
     [MenuItem("Tools/Lt. Ahmed/Economy/Validate Pricing")]
@@ -31,12 +31,17 @@ public static class EconomyPricingValidation
         {
             string label = GameShop.Price("takedown:" + id);
             if (!label.Contains("NGN") || label.Contains("UNAVAILABLE")) throw new Exception("Missing takedown price: " + id);
-            if (GameShop.CanPurchase("takedown:" + id)) throw new Exception("Already playable takedowns must not charge players.");
+            if (GameShop.Product("takedown:" + id).priceKobo > 25000) throw new Exception("Takedown price exceeds the approved pack cap.");
         }
         var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab").GetComponent<WeaponActivator>();
         if (player.weapons.Length != 9 || player.weapons.Select(w => w.id).Distinct().Count() != 9) throw new Exception("Weapon mapping mismatch.");
         foreach (var weapon in player.weapons) if (GameShop.Product("weapon:" + weapon.id) == null) throw new Exception("Unknown weapon " + weapon.id);
-        if (GameShop.NativePurchases == null && GameShop.CanPurchase("character:kairo")) throw new Exception("A missing native provider must fail closed.");
+        if (GameShop.ProductUrl("takedown:blade_work") != "https://store.sleepysailor.xyz/?sku=takedown%3Ablade_work") throw new Exception("Website link mismatch.");
+        if (GameShop.ProductUrl("unknown") != null) throw new Exception("Unknown product link must fail closed.");
+        if (!TakedownLoadout.Normalize(new[] {7, 1, 2, 3, 8}, id => true).SequenceEqual(new[] {0, 7, 1})) throw new Exception("Loadout must cap at three slots.");
+        if (!TakedownLoadout.Normalize(new[] {8, 7, 7, 100}, id => id == 0 || id == 7).SequenceEqual(new[] {0, 7})) throw new Exception("Unowned and invalid moves must remain locked.");
+        if (TakedownLoadout.Moves.Count(move => move.Pack == null) != 2) throw new Exception("Only stab and choke are free.");
+        if (TakedownLoadout.Find(7).Pack != null) throw new Exception("Choke must never require a paid pack.");
         Debug.Log("PASS: Economy pricing validation.");
     }
 }
