@@ -30,7 +30,7 @@ test('exported game shop includes actual bundle contents and never sells the fre
  assert.equal(offers.get('bundle:operator_pack').coinGrant,300);
  assert.equal(offers.get('bundle:scout_kit').coinPrice,null);assert.equal(offers.get('bundle:scout_kit').coinGrant,100);
  assert.equal(offers.get('character:ahmed').coinPrice,0);assert.equal(offers.get('character:ahmed').priceKobo,null);
- assert.equal(offers.get('takedown:silent_approach').coinPrice,200);assert.equal(offers.get('takedown:close_quarters').coinPrice,null);
+ assert.equal(offers.get('takedown:silent_approach').coinPrice,3000);assert.equal(offers.get('takedown:close_quarters').coinPrice,null);
  assert.equal(catalogue.products.filter(p=>p.testOnly).length,25);
  assert.equal(offers.get('bundle:operator_pack').priceKobo,250000);
  assert.equal(offers.get('bundle:covert_pack').priceKobo,200000);
@@ -80,6 +80,7 @@ test('old database catalogues cannot start new cash purchases, while free moves 
  assert.equal(productView({...product,catalogue_version:'game-shop-v2'},config).enabled,false);
  assert.equal(productView({...product,catalogue_version:'fair-value-v1'},config).enabled,false);
  assert.equal(productView({...product,catalogue_version:'loadout-web-v2'},config).enabled,false);
+ assert.equal(productView({...product,catalogue_version:'pack-pricing-v3'},config).enabled,false);
  assert.equal(productView({...product,catalogue_version:catalogue.version},config).enabled,true);
  assert.ok(catalogue.defaultItems.includes('takedown:default_stab'));
  assert.ok(catalogue.defaultItems.includes('takedown:sleeper_choke'));

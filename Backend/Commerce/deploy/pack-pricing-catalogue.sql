@@ -1,4 +1,4 @@
--- FINAL installer for an initialized Cold State database (001-006, 007 or 008).
+-- FINAL installer for an initialized Cold State database (001-006, 007, 008 or 009).
 -- Includes the previous loadout defaults plus the requested pack prices and matching bundle packs.
 BEGIN;
 DO $$ BEGIN
@@ -57,7 +57,7 @@ VALUES
  ('cold-state','character:octane','OCTANE','Characters','Mobility Specialist · Appearance unlock; shared gameplay stats','character',20000,20000,0,ARRAY['character:octane']::text[],NULL,true,true,true),
  ('cold-state','character:taji','TAJI','Characters','Assault Operative · Appearance unlock; shared gameplay stats','character',25000,25000,0,ARRAY['character:taji']::text[],NULL,true,true,true),
  ('cold-state','character:kairo','KAIRO','Characters','Recon Specialist · Appearance unlock; shared gameplay stats','character',30000,30000,0,ARRAY['character:kairo']::text[],NULL,true,true,true),
- ('cold-state','takedown:silent_approach','SILENT APPROACH','Takedowns','Head Stomp, Neck Break','strike',150000,150000,0,ARRAY['takedown:silent_approach']::text[],200,true,true,true),
+ ('cold-state','takedown:silent_approach','SILENT APPROACH','Takedowns','Head Stomp, Neck Break','strike',150000,150000,0,ARRAY['takedown:silent_approach']::text[],3000,true,true,true),
  ('cold-state','takedown:close_quarters','CLOSE QUARTERS','Takedowns','Reverse DDT, Karate Chop KO; Sleeper Choke is free for everyone','strike',200000,200000,0,ARRAY['takedown:close_quarters']::text[],NULL,true,true,true),
  ('cold-state','takedown:blade_work','BLADE WORK','Takedowns','Grab Flip Stab, Spin Stab, Clavicle Stab','strike',250000,250000,0,ARRAY['takedown:blade_work']::text[],NULL,true,true,true),
  ('cold-state','bundle:scout_kit','SCOUT KIT','Bundles','LOWTIDE + SILENT APPROACH + 100 coins','bundle',150000,150000,100,ARRAY['bundle:scout_kit','character:lowtide','takedown:silent_approach']::text[],NULL,true,true,true),
@@ -77,7 +77,7 @@ ON CONFLICT(game_id,sku) DO UPDATE SET
  price_kobo=excluded.price_kobo,preview_price_kobo=excluded.preview_price_kobo,
  coin_grant=excluded.coin_grant,item_grants=excluded.item_grants,coin_cost=excluded.coin_cost,
  mapping_approved=true,store_visible=true,test_only=excluded.test_only;
-UPDATE economy.games SET default_items=ARRAY['character:ahmed','character:dial','character:yaaz','weapon:swiss_army_nomad','takedown:default_stab','takedown:sleeper_choke']::text[],catalogue_version='pack-pricing-v3' WHERE game_id='cold-state';
+UPDATE economy.games SET default_items=ARRAY['character:ahmed','character:dial','character:yaaz','weapon:swiss_army_nomad','takedown:default_stab','takedown:sleeper_choke']::text[],catalogue_version='pack-pricing-v4' WHERE game_id='cold-state';
 UPDATE economy.products p SET enabled=(g.authority='staging' AND p.price_kobo IS NOT NULL)
 FROM economy.games g WHERE p.game_id=g.game_id AND p.game_id='cold-state' AND p.store_visible AND p.mapping_approved;
 

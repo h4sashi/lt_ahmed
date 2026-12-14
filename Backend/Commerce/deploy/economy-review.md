@@ -8,7 +8,7 @@ Three characters are included: Ahmed, Dial and Yaaz. Eight characters have perma
 
 Swiss Army Nomad remains included. The eight other weapon appearances have stable IDs and cash prices; Axe and Kukri also have coin alternatives. The current player weapon selection changes the held model, not damage or range. Do not advertise power upgrades.
 
-The current design includes Default Stab and Sleeper Choke for everyone. The other seven animations are optional permanent pack unlocks, priced at NGN 1,500 / 2,000 / 2,500. This deliberately replaces the earlier eight-free-moves prototype at the user's request. Existing purchased pack entitlements remain valid. Silent Approach also has a 200-coin route; a fresh, unspent 400-coin account can earn or choose it without cash. No mission requires a paid takedown.
+The current design includes Default Stab and Sleeper Choke for everyone. The other seven animations are optional permanent pack unlocks, priced at NGN 1,500 / 2,000 / 2,500. This deliberately replaces the earlier eight-free-moves prototype at the user's request. Existing purchased pack entitlements remain valid. Silent Approach also has a 3,000-coin route. From the initial 400 coins, the remaining 2,600 take 62 daily claims if no coins are spent elsewhere (the current daily sequence totals 300 per seven claims). No mission requires a paid takedown.
 
 Every campaign launch opens a minimalist loadout before loading the mission, including Continue, mission selection, Next and Retry. There are at most three equipped moves, with Default Stab permanently occupying one slot. Choke is selected in slot two initially; the optional slots can be changed or left empty. Tap a slot to choose the starting move. The existing attack button offers only the equipped moves during combat. No inventory screen or shop is added inside the mission.
 
@@ -30,7 +30,7 @@ Every campaign launch opens a minimalist loadout before loading the mission, inc
 | OCTANE | 200 | — | Mobility Specialist · Appearance unlock; shared gameplay stats |
 | TAJI | 250 | — | Assault Operative · Appearance unlock; shared gameplay stats |
 | KAIRO | 300 | — | Recon Specialist · Appearance unlock; shared gameplay stats |
-| SILENT APPROACH | 1500 | 200 | Head Stomp + Neck Break |
+| SILENT APPROACH | 1500 | 3000 | Head Stomp + Neck Break |
 | CLOSE QUARTERS | 2000 | — | Reverse DDT + Karate Chop KO; choke is already free |
 | BLADE WORK | 2500 | — | Grab Flip Stab + Spin Stab + Clavicle Stab |
 | SCOUT KIT | 1500 | — | LOWTIDE + SILENT APPROACH + 100 coins |
@@ -88,9 +88,9 @@ A product link looks like `https://store.sleepysailor.xyz/?sku=takedown%3Ablade_
 
 `Assets/Resources/WebsitePurchaseSettings.json` defaults `approvedMobileExternalLinks` to false. Editor/desktop links work; Android/iOS links and purchase prompts in the loadout stay disabled until the actual distribution and eligible territories are configured. This is a build-wide switch, **not** a country detector or enrollment implementation. Enable only for a build distributed entirely under conditions that permit the links, with any required external-purchase disclosures/APIs/reporting implemented. Hiding links alone does not solve Apple's underlying IAP requirements. Do not enable globally based on a device locale or the fact that checkout is hosted elsewhere.
 
-Supabase is connected, but SQL execution tools are not exposed in this conversation. For the existing initialized database, use only `deploy/pack-pricing-catalogue.sql`. It is one transaction with the full final 29-product upsert and free defaults, and works on the initialized schema after 006, 007 or 008. Do not run the older fair-value installer afterward. The new numbered migration is 009; applied migrations 001–008 are unchanged. All paid entries remain test-only and this work does not enable live payments.
+Supabase is connected, but SQL execution tools are not exposed in this conversation. For the existing initialized database, use only `deploy/pack-pricing-catalogue.sql`. It is one transaction with the full final 29-product upsert and free defaults, and works on the initialized schema after 006, 007, 008 or 009. Do not run the older fair-value installer afterward. The new numbered migration is 010; applied migrations 001–009 are unchanged. All paid entries remain test-only and this work does not enable live payments.
 
-The backend refuses new cash/coin orders for Cold State while the database's catalogue version differs from `pack-pricing-v3`. Existing checkout/operation retries and immutable paid orders remain valid. The SQL preserves wallet balances, claims, ownership and existing order prices/grants. See `deploy/loadout-handoff.md` for the handoff prompt and validation steps.
+The backend refuses new cash/coin orders for Cold State while the database's catalogue version differs from `pack-pricing-v4`. Existing checkout/operation retries and immutable paid orders remain valid. The SQL preserves wallet balances, claims, ownership and existing order prices/grants. See `deploy/loadout-handoff.md` for the handoff prompt and validation steps.
 
 ## Measurement before repricing
 

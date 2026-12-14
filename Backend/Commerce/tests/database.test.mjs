@@ -153,6 +153,8 @@ dbtest('catalogue migration aligns 29 offers, enables affordable staging product
  await f.owner.query(latest);await f.owner.query(latest);
  const repriced=await readFile(new URL('../migrations/009_pack_pricing.sql',import.meta.url),'utf8');
  await f.owner.query(repriced);await f.owner.query(repriced);
+ const coins=await readFile(new URL('../migrations/010_silent_approach_coin_price.sql',import.meta.url),'utf8');
+ await f.owner.query(coins);await f.owner.query(coins);
  assert.deepEqual((await f.owner.query('SELECT game_id,player_id,balance,version FROM economy.wallets ORDER BY game_id,player_id')).rows,before.rows);
  const {rows}=await f.owner.query("SELECT * FROM economy.products WHERE game_id='cold-state' AND store_visible");
  assert.equal(rows.length,29);assert.equal(rows.filter(p=>p.enabled).length,25);
@@ -278,4 +280,18 @@ dbtest('repricing a bundle preserves an existing order amount and contents witho
  const state=await f.economy.state(f.player);assert.equal(state.Balance,500);
  for(const item of oldGrants)assert.ok(state.Inventory.includes(item));
  assert.equal(state.Inventory.includes('takedown:close_quarters'),false);
+});
+
+
+dbtest('Silent Approach requires 3000 earned coins; insufficient funds do not grant the pack',async f=>{
+ const p=catalogue.products.find(offer=>offer.sku==='takedown:silent_approach');
+ await f.owner.query("INSERT INTO economy.items(game_id,item_id,kind) VALUES($1,$2,'takedown')",[f.config.gameId,p.sku]);
+ await f.owner.query(`INSERT INTO economy.products(game_id,sku,name,category,description,art,price_kobo,preview_price_kobo,coin_grant,item_grants,coin_cost,enabled,mapping_approved,test_only)
+  VALUES($1,$2,$3,'Takedowns',$4,'strike',150000,150000,0,$5,$6,true,true,true)`,[f.config.gameId,p.sku,p.name,p.description,[p.sku],p.coinPrice]);
+ await assert.rejects(f.economy.purchase(f.player,'insufficient-silent',p.sku),/insufficient_or_excess_balance/);
+ assert.equal((await f.economy.state(f.player)).Balance,300);
+ assert.equal((await f.economy.state(f.player)).Inventory.includes(p.sku),false);
+ await f.owner.query('UPDATE economy.wallets SET balance=3000 WHERE player_id=$1',[f.player.player_id]);
+ const state=await f.economy.purchase(f.player,'purchase-silent',p.sku);assert.equal(state.Balance,0);assert.ok(state.Inventory.includes(p.sku));
+ assert.equal((await f.economy.purchase(f.player,'purchase-silent',p.sku)).Balance,0);
 });
