@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto';
 import { fixture } from './helpers.mjs';
 import { Worker } from '../services/fulfillment.mjs';
 import { migrate } from '../tools/migrate.mjs';
+import { readFile } from 'node:fs/promises';
+import catalogue from '../config/game-catalogue.json' with {type:'json'};
 const enabled=Boolean(process.env.ECONOMY_TEST_DATABASE_URL);
 const dbtest=(name,fn)=>test(name,{skip:!enabled},async()=>{const f=await fixture();try{await fn(f);}finally{await f.close();}});
 dbtest('migrations rerun unchanged and runtime cannot directly edit wallets, ledgers or products',async f=>{
@@ -134,4 +136,62 @@ dbtest('concurrent first login provisions one 400-coin wallet and the approved d
  const [a,b]=await Promise.all([f.economy.player(identity),f.economy.player(identity)]);assert.equal(a.player_id,b.player_id);
  const state=await f.economy.state(a);assert.equal(state.Balance,400);assert.deepEqual(state.Inventory,['character:test']);
  assert.equal((await f.owner.query('SELECT count(*) FROM economy.wallet_transactions WHERE player_id=$1',[a.player_id])).rows[0].count,'1');
+});
+
+dbtest('catalogue migration aligns 20 offers, enables only five staging test products and preserves wallets on rerun',async f=>{
+ const before=await f.owner.query('SELECT game_id,player_id,balance,version FROM economy.wallets ORDER BY game_id,player_id');
+ await f.owner.query("UPDATE economy.games SET authority='staging' WHERE game_id='cold-state'");
+ const sql=await readFile(new URL('../migrations/004_game_shop_catalogue.sql',import.meta.url),'utf8');
+ await f.owner.query(sql);await f.owner.query(sql);
+ assert.deepEqual((await f.owner.query('SELECT game_id,player_id,balance,version FROM economy.wallets ORDER BY game_id,player_id')).rows,before.rows);
+ const {rows}=await f.owner.query("SELECT * FROM economy.products WHERE game_id='cold-state' AND store_visible");
+ assert.equal(rows.length,20);assert.equal(rows.filter(p=>p.enabled).length,5);
+ for(const expected of catalogue.products) {
+  const actual=rows.find(p=>p.sku===expected.sku);assert.ok(actual,expected.sku);
+  assert.equal(actual.name,expected.name);assert.equal(actual.description,expected.description);
+  assert.equal(actual.price_kobo,expected.priceKobo===null?null:String(expected.priceKobo));
+  assert.equal(actual.coin_cost,expected.coinPrice===null?null:String(expected.coinPrice));
+  assert.equal(actual.coin_grant,String(expected.coinGrant));assert.deepEqual(actual.item_grants,[...expected.itemGrants].sort());
+  assert.equal(actual.test_only,expected.testOnly);assert.equal(actual.mapping_approved,true);
+ }
+ assert.equal((await f.owner.query("SELECT count(*) FROM economy.products WHERE game_id='cold-state' AND sku IN ('bundle-kairo','bundle-ahmed','takedown-quick','takedown-counter','character-ahmed','character-kairo') AND (enabled OR store_visible)")).rows[0].count,'0');
+ const manual=await readFile(new URL('../deploy/paystack-test-catalogue.sql',import.meta.url),'utf8');
+ const client=await f.owner.connect();
+ try {
+  await client.query("UPDATE economy.games SET title_id='42891',authority='active' WHERE game_id='cold-state'");
+  await assert.rejects(client.query(manual),/Expected the Cold State staging database/);
+  await client.query('ROLLBACK');
+  await client.query("UPDATE economy.games SET authority='staging' WHERE game_id='cold-state'");
+  await client.query(manual);
+  assert.equal((await client.query("SELECT count(*) FROM economy.products WHERE game_id='cold-state' AND store_visible AND enabled AND test_only")).rows[0].count,'5');
+ } finally {await client.query('ROLLBACK');client.release();}
+ assert.deepEqual((await f.owner.query('SELECT game_id,player_id,balance,version FROM economy.wallets ORDER BY game_id,player_id')).rows,before.rows);
+});
+
+dbtest('test-only products reject live checkout before creating an order or contacting a provider',async f=>{
+ await f.owner.query("UPDATE economy.products SET test_only=true WHERE game_id=$1 AND sku='coins'",[f.config.gameId]);
+ f.config.mode='live';f.config.liveApproved=true;
+ await assert.rejects(f.commerce.checkout(f.input()),/test_product_requires_test_mode/);
+ assert.equal((await f.owner.query('SELECT count(*) FROM economy.orders WHERE game_id=$1',[f.config.gameId])).rows[0].count,'0');
+});
+
+dbtest('verified Covert and Operator test purchases deliver exact characters, ownership and bonus coins once',async f=>{
+ for(const sku of ['bundle:covert_pack','bundle:operator_pack']) {
+  const p=catalogue.products.find(p=>p.sku===sku);
+  for(const item of p.itemGrants)await f.owner.query('INSERT INTO economy.items(game_id,item_id,kind) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[f.config.gameId,item,item.split(':')[0]]);
+  await f.owner.query(`INSERT INTO economy.products(game_id,sku,name,category,description,art,price_kobo,preview_price_kobo,coin_grant,item_grants,test_only,enabled,mapping_approved)
+   VALUES($1,$2,$3,'Bundles',$4,'bundle',$5,$5,$6,$7,true,true,true)`,[f.config.gameId,p.sku,p.name,p.description,p.priceKobo,p.coinGrant,[...p.itemGrants].sort()]);
+  await assert.rejects(f.commerce.checkout({...f.input(sku),quantity:2}),/permanent_item_quantity/);
+  const input=f.input(sku),{reference}=await f.commerce.checkout(input);
+  const order=(await f.owner.query('SELECT * FROM economy.orders WHERE reference=$1',[reference])).rows[0];
+  assert.equal(order.amount_kobo,'10000');assert.equal(order.payment_mode,'test');
+  await f.worker.verify(order);
+  await Promise.all([f.worker.perform({kind:'fulfill',order_id:order.order_id}),f.worker.perform({kind:'fulfill',order_id:order.order_id})]);
+  const state=await f.economy.state(f.player);
+  for(const item of p.itemGrants)assert.ok(state.Inventory.includes(item));
+  assert.equal((await f.commerce.receipt(reference,input.receiptToken)).delivery_state,'delivered');
+  await assert.rejects(f.commerce.checkout(f.input(sku)),/already_owned/);
+ }
+ assert.equal((await f.economy.state(f.player)).Balance,1800);
+ assert.equal((await f.owner.query("SELECT count(*) FROM economy.wallet_transactions WHERE game_id=$1 AND source='store'",[f.config.gameId])).rows[0].count,'2');
 });

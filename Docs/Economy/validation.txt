@@ -1,3 +1,14 @@
+Game shop alignment validation — current update
+PASS: 30 Node 24 / PostgreSQL 17 checks, including the real catalogue migration and the guarded SQL Editor transaction.
+PASS: 20 actual game offers, five approved test-only cash offers, exact Covert/Operator characters and coin bonuses, atomic/replayed fulfillment, live checkout rejection for test products, and unchanged wallet rows after catalogue updates.
+PASS: guarded SQL refuses a non-staging target; title 42891 staging succeeds. Source catalogue and 11 unmodified portraits match Unity assets.
+PASS: Chrome/Playwright desktop and mobile: 20 products, actual portraits, correct coin/free/test labels, disabled previews, in-game purchase guidance, guest review/quantity, receipt-token handling, mocked provider navigation, and permanent bundle checkout. No external payment requests.
+The revised screenshots below show the aligned game shop. The original logo is preserved; the stylesheet now includes portrait and test-mode label rules.
+No new Supabase schema changes or real Paystack payments were executed by these local checks. The user chose to run deploy/paystack-test-catalogue.sql manually. Live prices remain unapproved.
+The user previously confirmed staging registrations work; the Unity settings asset is enabled for title 42891 and the deployed Commerce service.
+
+Previous implementation validation (historical; nine-product screenshots and the disabled settings state below were superseded):
+
 Economy integration validation — 14 December 2026
 
 Branch: codex/supabase-economy-integration

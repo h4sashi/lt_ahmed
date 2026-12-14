@@ -16,6 +16,6 @@ try {
  await postgres.initialise();await postgres.start();await postgres.createDatabase('economy_tests');
  const url=`postgresql://postgres:${password}@127.0.0.1:${port}/economy_tests`;
  const pool=createPool(url);await migrate(pool);await pool.end();
- const child=spawn(process.execPath,['--test','--test-concurrency=1','tests/database.test.mjs','tests/http.test.mjs'],{stdio:'inherit',env:{...process.env,ECONOMY_TEST_DATABASE_URL:url}});
+ const child=spawn(process.execPath,['--test','--test-concurrency=1','tests/database.test.mjs','tests/http.test.mjs','tests/db-startup.test.mjs','tests/catalogue.test.mjs'],{stdio:'inherit',env:{...process.env,ECONOMY_TEST_DATABASE_URL:url}});
  const code=await new Promise(resolve=>child.once('exit',resolve));process.exitCode=code??1;
 } finally { await postgres.stop().catch(()=>{});await rm(directory,{recursive:true,force:true}); }

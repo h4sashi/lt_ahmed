@@ -17,6 +17,9 @@ The database files to upload/run, in this order, are:
 1. Backend/Commerce/migrations/001_economy.sql — private schema, tables, constraints, RLS and runtime role.
 2. Backend/Commerce/migrations/002_operations.sql — atomic wallet/ownership/reward/order operation.
 3. Backend/Commerce/migrations/003_catalogue.sql — disabled provisional store catalogue and known in-game offers.
+4. Backend/Commerce/migrations/004_game_shop_catalogue.sql — actual game catalogue and approved test-only cash offers.
+
+For the existing staging project where 001-003 were already run manually, use only `Backend/Commerce/deploy/paystack-test-catalogue.sql` in SQL Editor. It checks staging/title 42891 and applies catalogue migration 004 atomically. Do not rerun the first three migrations. See [the current Paystack test guide](../../Backend/Commerce/deploy/paystack-testing.md).
 
 Preferred: run the checked migration tool from the repository rather than manually pasting separate files. Use Node 24. In Backend/Commerce, run `npm ci`, copy `.env.example` to a private `.env`, fill MIGRATION_DATABASE_URL using the staging database owner connection, and set DEPLOYMENT_ENVIRONMENT=staging. Then run:
 
@@ -52,7 +55,7 @@ Review Backend/Commerce/deploy/staging-config.example.sql. Replace its developme
 
 For brand-new test players, set `new_accounts_after` to the actual agreed UTC provisioning boundary before creating those players. Only verified PlayFab accounts created after that boundary may receive a new 400-coin wallet. Older accounts require an explicit snapshot/import. A missing wallet never silently means a fresh 400 coins.
 
-All nine store SKUs remain disabled. Approve real prices and exact grants in a new reviewed migration before enabling a test product. The preview prices in `preview_price_kobo` cannot be charged. The paid Ahmed variant, Quick/Counter Strike and store bundle contents are unresolved; see audit.md. The known coin-only character, Silent Approach and Scout Kit offers are separate from these cash products.
+Migration 004 retires the prototype store SKUs and aligns 20 visible offers with the game. The user approved test-only coin packs (100/500/1,200 coins at NGN 500/2,000/4,500) and Covert/Operator packs at NGN 100 each. All five cash offers have `test_only=true` and can only check out in Paystack test mode. Character and bundle grants use the actual game IDs; free Ahmed is included, coin offers retain their real game prices, and unpriced takedown packs remain unavailable. Stable weapon IDs, trusted pickups and approved production prices remain release gates.
 
 ## 5. Deploy the Node service
 
@@ -77,7 +80,7 @@ Enter these values in the backend host's environment settings:
 | WORKER_ENABLED | false initially; true with test checkout |
 | LIVE_CUTOVER_APPROVED | false |
 
-PORT is assigned by the host or defaults to 3000. Do not deploy MIGRATION_DATABASE_URL, raw snapshots, test PostgreSQL binaries, or the .env file. `/health` reports configuration flags without credentials. Confirm the displayed nine products and unavailable purchase buttons before enabling anything.
+PORT is assigned by the host or defaults to 3000. Do not deploy MIGRATION_DATABASE_URL, raw snapshots, test PostgreSQL binaries, or the .env file. `/health` reports configuration flags without credentials. Confirm the displayed 20 game offers and unavailable cash purchase buttons before enabling payments.
 
 ## 6. Configure Paystack test notifications
 
@@ -91,7 +94,7 @@ Enable PAYMENTS_ENABLED and WORKER_ENABLED only for approved staging products, t
 
 ## 7. Configure the Unity staging build
 
-No enabled economy settings asset is installed by this change. Existing builds keep their current economy.
+The project now includes an enabled staging asset at Assets/Resources/EconomySettings.asset, pointing to https://cold-state-backend.onrender.com and PlayFab title 42891. The user confirmed fresh players register in Supabase. Keep these settings in staging builds; changing the asset requires rebuilding installed clients.
 
 In Unity create an Economy Settings asset through Create > Sleepy Sailor > Economy Settings. Place it at Assets/Resources/EconomySettings.asset. Set apiBaseUrl to the HTTPS staging backend, playFabTitleId to the development title, and useSupabaseEconomy=true only in the coordinated staging build. Make sure PlayFab itself is also configured for that development title. Rebuild the game.
 

@@ -1,12 +1,12 @@
 import { randomBytes,randomUUID } from 'node:crypto';
 import { transaction } from './db.mjs';
 import { requireThat,hash,digest,publicId,integer,safeInteger,equalSecret } from './core.mjs';
+import { productView } from './catalogue.mjs';
 export class Commerce {
  constructor(pool,config,identity,economy) { Object.assign(this,{pool,config,identity,economy}); }
  async products() {
   const {rows}=await this.pool.query('SELECT * FROM economy.products WHERE game_id=$1 AND store_visible ORDER BY sku',[this.config.gameId]);
-  return rows.map(p=>({id:p.sku,gameId:p.game_id,name:p.name,cat:p.category,desc:p.description,art:p.art,
-   price:safeInteger(p.price_kobo??p.preview_price_kobo)/100,enabled:this.config.paymentsEnabled&&p.enabled&&p.mapping_approved}));
+  return rows.map(p=>productView(p,this.config));
  }
  async recipient(value) {
   await this.economy.game();
@@ -30,6 +30,7 @@ export class Commerce {
    if(existing) { requireThat(existing.checkout_digest===digest(requested),'checkout_conflict',409);return {reference:existing.reference}; }
    const {rows:[p]}=await db.query('SELECT * FROM economy.products WHERE game_id=$1 AND sku=$2',[player.game_id,input.sku]);
    requireThat(p?.enabled&&p.mapping_approved&&p.price_kobo!==null,'product_unavailable',409);
+   requireThat(!p.test_only||this.config.mode==='test','test_product_requires_test_mode',409);
    requireThat(p.item_grants.length===0||quantity===1,'permanent_item_quantity',409);
    requireThat(p.item_grants.length>0||safeInteger(p.coin_grant)>0,'product_unavailable',409);
    const {rows:[owned]}=await db.query('SELECT item_id FROM economy.inventory WHERE game_id=$1 AND player_id=$2 AND item_id=ANY($3)',[player.game_id,player.player_id,p.item_grants]);

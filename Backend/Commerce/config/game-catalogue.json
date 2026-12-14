@@ -1,0 +1,299 @@
+{
+  "version": "game-shop-v1",
+  "testPricingOnly": true,
+  "sources": {
+    "characters": {
+      "path": "Assets/Resources/PlayableCharacters.asset",
+      "sha256": "819730b4574ad8478a9866b7c36260e3dd9ec8a504fbb0981ab4260bd07db7d8"
+    },
+    "takedowns": {
+      "path": "Assets/LtAhmedTakedownsUI/Resources/TakedownShopCatalog.asset",
+      "sha256": "81bd0170e6d940a18f55357063bb8dff93de5136184337c3e7d91a85a51f31f8"
+    },
+    "bundles": {
+      "path": "Assets/LtAhmedBundlesShowcaseUI/Data/BundleOffers.json",
+      "sha256": "c18d580fe15610ede08940544e6911303f088711457fd7a732f53437af449837"
+    }
+  },
+  "products": [
+    {
+      "sku": "credits-100",
+      "name": "100 Coins",
+      "category": "Coins",
+      "description": "Cold State in-game currency",
+      "itemGrants": [],
+      "coinGrant": 100,
+      "coinPrice": null,
+      "priceKobo": 50000,
+      "art": "coin",
+      "testOnly": true
+    },
+    {
+      "sku": "credits-500",
+      "name": "500 Coins",
+      "category": "Coins",
+      "description": "Cold State in-game currency",
+      "itemGrants": [],
+      "coinGrant": 500,
+      "coinPrice": null,
+      "priceKobo": 200000,
+      "art": "coins",
+      "testOnly": true
+    },
+    {
+      "sku": "credits-1200",
+      "name": "1,200 Coins",
+      "category": "Coins",
+      "description": "Cold State in-game currency",
+      "itemGrants": [],
+      "coinGrant": 1200,
+      "coinPrice": null,
+      "priceKobo": 450000,
+      "art": "stack",
+      "testOnly": true
+    },
+    {
+      "sku": "character:ahmed",
+      "name": "LT. AHMED",
+      "category": "Characters",
+      "description": "Field Operative \u00b7 Included with every new account",
+      "itemGrants": [
+        "character:ahmed"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 0,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false
+    },
+    {
+      "sku": "character:dial",
+      "name": "DIAL",
+      "category": "Characters",
+      "description": "Recon Specialist \u00b7 Playable character unlock",
+      "itemGrants": [
+        "character:dial"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 800,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false
+    },
+    {
+      "sku": "character:lowtide",
+      "name": "LOWTIDE",
+      "category": "Characters",
+      "description": "Field Support \u00b7 Playable character unlock",
+      "itemGrants": [
+        "character:lowtide"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 1000,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false
+    },
+    {
+      "sku": "character:rook",
+      "name": "ROOK",
+      "category": "Characters",
+      "description": "Assault Operative \u00b7 Playable character unlock",
+      "itemGrants": [
+        "character:rook"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 1200,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false
+    },
+    {
+      "sku": "character:switch",
+      "name": "SWITCH",
+      "category": "Characters",
+      "description": "Tactical Specialist \u00b7 Playable character unlock",
+      "itemGrants": [
+        "character:switch"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 1400,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false
+    },
+    {
+      "sku": "character:yaaz",
+      "name": "YAAZ",
+      "category": "Characters",
+      "description": "Support Specialist \u00b7 Playable character unlock",
+      "itemGrants": [
+        "character:yaaz"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 1600,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false
+    },
+    {
+      "sku": "character:kenji",
+      "name": "KENJI",
+      "category": "Characters",
+      "description": "Infiltration Specialist \u00b7 Playable character unlock",
+      "itemGrants": [
+        "character:kenji"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 1800,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false
+    },
+    {
+      "sku": "character:papyrus",
+      "name": "PAPYRUS",
+      "category": "Characters",
+      "description": "Recon Operative \u00b7 Playable character unlock",
+      "itemGrants": [
+        "character:papyrus"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 2000,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false
+    },
+    {
+      "sku": "character:octane",
+      "name": "OCTANE",
+      "category": "Characters",
+      "description": "Mobility Specialist \u00b7 Playable character unlock",
+      "itemGrants": [
+        "character:octane"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 2200,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false
+    },
+    {
+      "sku": "character:taji",
+      "name": "TAJI",
+      "category": "Characters",
+      "description": "Assault Operative \u00b7 Playable character unlock",
+      "itemGrants": [
+        "character:taji"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 2400,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false
+    },
+    {
+      "sku": "character:kairo",
+      "name": "KAIRO",
+      "category": "Characters",
+      "description": "Recon Specialist \u00b7 Playable character unlock",
+      "itemGrants": [
+        "character:kairo"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 2600,
+      "priceKobo": null,
+      "art": "character",
+      "testOnly": false
+    },
+    {
+      "sku": "takedown:silent_approach",
+      "name": "SILENT APPROACH",
+      "category": "Takedowns",
+      "description": "Head Stomp, Neck Break",
+      "itemGrants": [
+        "takedown:silent_approach"
+      ],
+      "coinGrant": 0,
+      "coinPrice": 600,
+      "priceKobo": null,
+      "art": "strike",
+      "testOnly": false
+    },
+    {
+      "sku": "takedown:close_quarters",
+      "name": "CLOSE QUARTERS",
+      "category": "Takedowns",
+      "description": "Reverse Ddt, Karate Chop Ko, Sleeper Choke",
+      "itemGrants": [
+        "takedown:close_quarters"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": null,
+      "art": "strike",
+      "testOnly": false
+    },
+    {
+      "sku": "takedown:blade_work",
+      "name": "BLADE WORK",
+      "category": "Takedowns",
+      "description": "Grab Flip Stab, Spin Stab, Clavicle Stab",
+      "itemGrants": [
+        "takedown:blade_work"
+      ],
+      "coinGrant": 0,
+      "coinPrice": null,
+      "priceKobo": null,
+      "art": "strike",
+      "testOnly": false
+    },
+    {
+      "sku": "bundle:scout_kit",
+      "name": "SCOUT KIT",
+      "category": "Bundles",
+      "description": "LOWTIDE + 100 bonus coins",
+      "itemGrants": [
+        "bundle:scout_kit",
+        "character:lowtide"
+      ],
+      "coinGrant": 100,
+      "coinPrice": 800,
+      "priceKobo": null,
+      "art": "bundle",
+      "testOnly": false
+    },
+    {
+      "sku": "bundle:covert_pack",
+      "name": "COVERT PACK",
+      "category": "Bundles",
+      "description": "SWITCH + PAPYRUS + 500 bonus coins",
+      "itemGrants": [
+        "bundle:covert_pack",
+        "character:switch",
+        "character:papyrus"
+      ],
+      "coinGrant": 500,
+      "coinPrice": null,
+      "priceKobo": 10000,
+      "art": "bundle",
+      "testOnly": true
+    },
+    {
+      "sku": "bundle:operator_pack",
+      "name": "OPERATOR PACK",
+      "category": "Bundles",
+      "description": "KAIRO + ROOK + 1,000 bonus coins",
+      "itemGrants": [
+        "bundle:operator_pack",
+        "character:kairo",
+        "character:rook"
+      ],
+      "coinGrant": 1000,
+      "coinPrice": null,
+      "priceKobo": 10000,
+      "art": "bundle",
+      "testOnly": true
+    }
+  ]
+}

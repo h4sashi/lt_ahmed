@@ -1,5 +1,7 @@
 # Economy audit — 13 December 2026
 
+Update: the user deployed staging and confirmed fresh-player registration. The enabled Unity resource uses title 42891 and https://cold-state-backend.onrender.com. The later game-shop alignment supersedes the provisional-product table below: migration 004 contains the actual 20 offers. Covert Pack grants Switch/Papyrus/500 coins; Operator Pack grants Kairo/Rook/1,000 coins. The user approved test prices only (coin packs NGN 500/2,000/4,500; premium bundles NGN 100). The six prototype item/bundle SKUs are hidden, and server-side test-only checks prevent live checkout. The SQL is supplied for the user to run; remote database application must be confirmed separately. See ../../Backend/Commerce/deploy/paystack-testing.md.
+
 Branch: `codex/supabase-economy-integration`. User confirmed the deployed PlayFab CloudScript matches the repository's daily-rewards.js and player-xp.js. Live API policies, actual player records, database schema, staff permissions and production balances have not been inspected. No deployment has been performed.
 
 The implementation reference is the supplied Sleepy_Sailor_Supabase_Economy_Integration.docx. Its architecture is applied locally; its production approval gates remain in effect. The recent direct Google login and optional Settings binding are preserved.
