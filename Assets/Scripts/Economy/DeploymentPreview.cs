@@ -17,6 +17,7 @@ namespace SleepySailor.Economy
         GameObject stage, actor;
         Camera cameraView;
         RenderTexture texture;
+        VolumeProfile grading;
         RawImage output;
         RectTransform modelRegion;
         float framingWidth;
@@ -64,6 +65,12 @@ namespace SleepySailor.Economy
                 holder.transform.position += stage.transform.position - focus + (weapon ? Vector3.up * 1.05f : Vector3.zero);
             }
             holder.transform.RotateAround(stage.transform.position + Vector3.up * 1.05f, Vector3.up, 35);
+            if (!weapon)
+            {
+                // Use the Shop's posed mesh measurement so the soles meet the shadow receiver.
+                float sole = SixPathStudios.BundlesUI.BundleShopPreview.LowestVertex(holder);
+                if (!float.IsInfinity(sole)) holder.transform.position += Vector3.up * (stage.transform.position.y + .005f - sole);
+            }
             framingWidth = weapon ? 1.65f : 1.1f;
         }
         public void Rotate(float degrees)
@@ -85,8 +92,9 @@ namespace SleepySailor.Economy
             cameraView.clearFlags = catalog.sky != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             cameraView.backgroundColor = new Color(.09f, .10f, .09f);
             if (catalog.sky != null) cameraView.gameObject.AddComponent<Skybox>().material = catalog.sky;
-            texture = new RenderTexture(1600, 900, 24) { name = "Deployment Model Preview", antiAliasing = 2 };
+            texture = new RenderTexture(1600, 900, 24, RenderTextureFormat.DefaultHDR) { name = "Deployment Model Preview", antiAliasing = 2 };
             texture.Create(); cameraView.targetTexture = texture; output.texture = texture;
+            grading = MenuPreviewLighting.Apply(stage, cameraView, PreviewMask);
         }
         void LateUpdate()
         {
@@ -121,15 +129,14 @@ namespace SleepySailor.Economy
         static void SetLayer(GameObject root, int layer = Layer)
         {
             foreach (Transform item in root.GetComponentsInChildren<Transform>(true)) item.gameObject.layer = layer;
-            var ambient = new SphericalHarmonicsL2(); ambient.AddAmbientLight(new Color(.26f, .27f, .30f));
-            var properties = new MaterialPropertyBlock(); properties.CopySHCoefficientArraysFrom(new[] { ambient });
-            foreach (var renderer in root.GetComponentsInChildren<Renderer>(true)) { renderer.lightProbeUsage = LightProbeUsage.CustomProvided; renderer.SetPropertyBlock(properties); }
+            MenuPreviewLighting.Ambient(root);
         }
         void OnDestroy()
         {
             foreach (var item in previousMasks) if (item.Key != null && item.Key.cullingMask == (item.Value & ~PreviewMask)) item.Key.cullingMask = item.Value;
             if (cameraView != null) cameraView.targetTexture = null;
             if (texture != null) { texture.Release(); Destroy(texture); }
+            MenuPreviewLighting.Release(grading);
             if (stage != null) Destroy(stage);
         }
     }

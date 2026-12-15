@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SleepySailor.Economy;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -116,13 +117,7 @@ namespace SixPathStudios.TakedownsUI
             victim = victimRoot.GetComponentInChildren<Animator>();
             foreach (Transform child in stage.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = PreviewLayer;
             // Supply stage ambient light without changing the live menu's RenderSettings.
-            var ambient = new SphericalHarmonicsL2(); ambient.AddAmbientLight(new Color(.23f, .25f, .30f));
-            var properties = new MaterialPropertyBlock(); properties.CopySHCoefficientArraysFrom(new[] { ambient });
-            foreach (var renderer in stage.GetComponentsInChildren<Renderer>())
-            {
-                renderer.lightProbeUsage = LightProbeUsage.CustomProvided;
-                renderer.SetPropertyBlock(properties);
-            }
+            MenuPreviewLighting.Ambient(stage);
             previewCamera = new GameObject("Preview Camera").AddComponent<Camera>();
             previewCamera.transform.SetParent(stage.transform, false);
             previewCamera.clearFlags = CameraClearFlags.Skybox;
@@ -138,19 +133,7 @@ namespace SixPathStudios.TakedownsUI
                 name = "Takedown outpost cinema", antiAliasing = 2, filterMode = FilterMode.Bilinear
             };
             texture.Create(); previewCamera.targetTexture = texture; previewCamera.aspect = aspect;
-            var data = previewCamera.GetUniversalAdditionalCameraData();
-            data.volumeLayerMask = 1 << PreviewLayer;
-            data.renderPostProcessing = true;
-            data.requiresDepthTexture = true;
-            data.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
-            data.renderShadows = true;
-            var volume = stage.AddComponent<Volume>(); stage.layer = PreviewLayer;
-            volume.isGlobal = true; volume.priority = 100;
-            grading = ScriptableObject.CreateInstance<VolumeProfile>(); volume.sharedProfile = grading;
-            var color = grading.Add<ColorAdjustments>(true);
-            color.postExposure.value = .15f; color.contrast.value = 8; color.saturation.value = -5;
-            var tone = grading.Add<Tonemapping>(true); tone.mode.value = TonemappingMode.Neutral;
-            var bloom = grading.Add<Bloom>(true); bloom.intensity.value = .12f; bloom.threshold.value = 1.2f;
+            grading = MenuPreviewLighting.Apply(stage, previewCamera, 1 << PreviewLayer);
             depthOfField = grading.Add<DepthOfField>(true);
             depthOfField.mode.value = DepthOfFieldMode.Gaussian;
             depthOfField.gaussianMaxRadius.value = .7f;

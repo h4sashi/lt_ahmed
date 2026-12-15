@@ -9,6 +9,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -72,7 +73,7 @@ public static class DeploymentPresentationValidation
     static void Finish(Exception error)
     {
         SessionState.SetBool(Key + ".finishing", true); routine = null;
-        File.WriteAllText(DirectoryPath + "/preview.txt", error == null ? "PASS: Real Unity deployment tabs, owned equipment, draft cancellation, landscape/portrait layout, model rendering, full-scene character composition and preview-only single-pointer rotation.\n" : error.ToString());
+        File.WriteAllText(DirectoryPath + "/preview.txt", error == null ? "PASS: Deployment tabs, draft cancellation, landscape/portrait layout, swipe rotation, and shared main-menu lighting in Deploy, Takedowns and Bundles; lighting isolation and cleanup.\n" : error.ToString());
         if (error != null) Debug.LogException(error);
         EditorApplication.isPlaying = false;
     }
@@ -82,6 +83,7 @@ public static class DeploymentPresentationValidation
         Directory.CreateDirectory(DirectoryPath);
         var catalog = Resources.Load<DeploymentCatalog>(DeploymentCatalog.ResourcePath);
         Check(catalog != null && catalog.characters != null && catalog.characters.characters.Length == 11, "Character catalogue missing.");
+        Check(MenuPreviewLighting.Settings != null && MenuPreviewLighting.Settings.sky == AssetDatabase.LoadAssetAtPath<Material>("Assets/LucirgoSoft/LCRG Skyboxes/Nigth/Materials/LS SkyBox Nigth 01.mat"), "Preview lighting must reference the actual main-menu night sky.");
         Check(catalog.weapons.Length == 9 && catalog.weapons.Select(item => item.id).Distinct().Count() == 9, "Weapon catalogue must have nine stable IDs.");
         var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab").GetComponent<WeaponActivator>();
         foreach (var weapon in catalog.weapons)
@@ -105,6 +107,8 @@ public static class DeploymentPresentationValidation
         for (int i = 0; i < 5; i++) yield return null;
         string previousCharacter = PlayerPrefs.GetString("SelectedCharacterId", ""), previousWeapon = PlayerPrefs.GetString("SelectedWeaponId", "");
         float previousScale = Time.timeScale;
+        var originalSky = RenderSettings.skybox;
+        var originalAmbient = RenderSettings.ambientSkyColor;
         string mission = CampaignProgressionManager.Catalog.Ordered.First().scenePath;
         bool cancelled = false;
         MissionLoadoutScreen.Show(mission, () => cancelled = true);
@@ -140,6 +144,44 @@ public static class DeploymentPresentationValidation
         for (int i = 0; i < 3; i++) yield return null;
         Check(cancelled && Object.FindFirstObjectByType<MissionLoadoutScreen>() == null && Time.timeScale == previousScale, "Back must close preparation and restore the old scene.");
         Check(GameObject.Find("Deployment Visual Stage") == null, "Closing deployment must dispose the scene preview.");
+        PlayModeWindow.SetCustomRenderingResolution(1600, 900, "Shop lighting landscape");
+        for (int i = 0; i < 5; i++) yield return null;
+        var shopCanvas = new GameObject("Shop Lighting Validation Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        shopCanvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay; shopCanvas.GetComponent<Canvas>().sortingOrder = 32001;
+        var shopScaler = shopCanvas.GetComponent<CanvasScaler>(); shopScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        shopScaler.referenceResolution = new Vector2(1672, 941); shopScaler.matchWidthOrHeight = .5f;
+        var takedowns = Object.Instantiate(Resources.Load<GameObject>("LtAhmedTakedownShop"), shopCanvas.transform, false).GetComponent<SixPathStudios.TakedownsUI.TakedownShopView>();
+        takedowns.Show(null);
+        for (int i = 0; i < 12; i++) yield return null;
+        takedowns.preview.Seek(.35f); takedowns.preview.Toggle();
+        ValidateLighting(GameObject.Find("Takedown Shop Preview Stage"), takedowns.preview.PreviewCamera);
+        ScreenCapture.CaptureScreenshot(DirectoryPath + "/shop-lighting.png");
+        for (int i = 0; i < 5; i++) yield return null;
+        takedowns.Hide(); Object.Destroy(takedowns.gameObject);
+        for (int i = 0; i < 3; i++) yield return null;
+        Check(GameObject.Find("Takedown Shop Preview Stage") == null, "Takedown lighting must be released when the Shop closes.");
+        var bundles = Object.Instantiate(Resources.Load<GameObject>("LtAhmedBundleShop"), shopCanvas.transform, false).GetComponent<SixPathStudios.BundlesUI.BundleShopView>();
+        bundles.Show(null);
+        for (int i = 0; i < 12; i++) yield return null;
+        ValidateLighting(bundles.preview.Stage, bundles.preview.PreviewCamera);
+        ScreenCapture.CaptureScreenshot(DirectoryPath + "/bundle-lighting.png");
+        for (int i = 0; i < 5; i++) yield return null;
+        bundles.Hide(); Object.Destroy(bundles.gameObject);
+        for (int i = 0; i < 3; i++) yield return null;
+        Check(GameObject.Find("Bundle Shop Preview Stage") == null, "Bundle lighting must be released when the Shop closes.");
+        Object.Destroy(shopCanvas);
+        Check(RenderSettings.skybox == originalSky && RenderSettings.ambientSkyColor == originalAmbient, "Preview lighting must not change the live scene's sky or ambient light.");
+    }
+    static void ValidateLighting(GameObject stage, Camera camera)
+    {
+        var rig = stage.transform.Find("Main Menu Preview Lighting");
+        Check(rig != null && rig.GetComponentsInChildren<Light>().Length == 3, "All previews must use the shared main-menu lighting rig.");
+        var key = rig.GetComponentsInChildren<Light>().Single(light => light.type == LightType.Directional);
+        Check(key.shadows == LightShadows.Soft && key.shadowStrength > 0, "The menu key must cast soft shadows.");
+        Check(Quaternion.Angle(key.transform.localRotation, Quaternion.Euler(50, -30, 0)) < .01f, "Shadow direction must match the main-menu sun.");
+        Check(rig.GetComponentsInChildren<Light>().All(light => (light.cullingMask & ~camera.cullingMask) == 0), "Preview lights must stay isolated from the live scene.");
+        Check(camera.GetComponent<Skybox>().material == MenuPreviewLighting.Settings.sky && camera.GetUniversalAdditionalCameraData().renderShadows, "Night sky and shadows must be active on the preview camera.");
+        Check(stage.GetComponent<Volume>().sharedProfile != null, "Preview grading must be isolated to its own volume.");
     }
     static void ValidateComposition(MissionLoadoutScreen screen)
     {
@@ -147,6 +189,7 @@ public static class DeploymentPresentationValidation
         Check(scene.texture is RenderTexture texture && texture.IsCreated(), "Full-scene preview must render the outpost and subject.");
         var stage = GameObject.Find("Deployment Visual Stage").transform;
         var camera = stage.Find("Deployment Camera").GetComponent<Camera>();
+        ValidateLighting(stage.gameObject, camera);
         Check(stage.GetComponentsInChildren<Camera>().Length == 1, "The continuous outpost must use a single preview camera.");
         var actor = stage.Find("Visual Model");
         Check((stage.Find("Deployment Camera").GetComponent<Camera>().cullingMask & (1 << actor.gameObject.layer)) != 0, "Foreground camera must include the selected model.");

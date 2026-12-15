@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SleepySailor.Economy;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -112,16 +113,7 @@ namespace SixPathStudios.BundlesUI
             Vector3 focus = stage.transform.position + Vector3.up * 1.05f;
             previewCamera.transform.SetPositionAndRotation(focus - rotation * Vector3.forward * distance, rotation);
             UpdateProjection();
-            var data = previewCamera.GetUniversalAdditionalCameraData();
-            data.volumeLayerMask = 1 << PreviewLayer;
-            data.renderPostProcessing = true; data.requiresDepthTexture = true;
-            data.antialiasing = AntialiasingMode.FastApproximateAntialiasing; data.renderShadows = true;
-            var volume = stage.AddComponent<Volume>(); volume.isGlobal = true; volume.priority = 100;
-            grading = ScriptableObject.CreateInstance<VolumeProfile>(); volume.sharedProfile = grading;
-            var color = grading.Add<ColorAdjustments>(true);
-            color.postExposure.value = .15f; color.contrast.value = 8; color.saturation.value = -5;
-            grading.Add<Tonemapping>(true).mode.value = TonemappingMode.Neutral;
-            var bloom = grading.Add<Bloom>(true); bloom.intensity.value = .12f; bloom.threshold.value = 1.2f;
+            grading = MenuPreviewLighting.Apply(stage, previewCamera, 1 << PreviewLayer);
             var depth = grading.Add<DepthOfField>(true); depth.mode.value = DepthOfFieldMode.Gaussian;
             depth.gaussianMaxRadius.value = .7f; depth.gaussianStart.value = distance + 5; depth.gaussianEnd.value = distance + 28;
             output.texture = texture; output.enabled = true;
@@ -174,13 +166,7 @@ namespace SixPathStudios.BundlesUI
         }
         static void SetAmbient(GameObject root)
         {
-            var ambient = new SphericalHarmonicsL2(); ambient.AddAmbientLight(new Color(.23f, .25f, .30f));
-            var properties = new MaterialPropertyBlock(); properties.CopySHCoefficientArraysFrom(new[] { ambient });
-            foreach (var renderer in root.GetComponentsInChildren<Renderer>())
-            {
-                renderer.lightProbeUsage = LightProbeUsage.CustomProvided;
-                renderer.SetPropertyBlock(properties);
-            }
+            MenuPreviewLighting.Ambient(root);
         }
         public void Clear()
         {
