@@ -62,27 +62,24 @@ namespace SleepySailor.Economy
             scaler = gameObject.AddComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.matchWidthOrHeight = .5f;
             gameObject.AddComponent<GraphicRaycaster>();
             Image("Backdrop", transform, Vector2.zero, Vector2.one, null, new Color(.035f, .034f, .031f)).raycastTarget = true;
-            var environment = Rect("Outpost Environment", transform, Vector2.zero, Vector2.one).gameObject.AddComponent<RawImage>(); environment.raycastTarget = false;
-            Image("Environment Shade", transform, Vector2.zero, Vector2.one, null, new Color(.025f, .035f, .04f, .38f));
+            var cinema = Rect("Outpost Preview", transform, Vector2.zero, Vector2.one).gameObject.AddComponent<RawImage>(); cinema.raycastTarget = true;
+            Image("Environment Shade", transform, Vector2.zero, Vector2.one, null, new Color(.025f, .035f, .04f, .12f));
             Image("Header Shade", transform, new Vector2(0, .92f), Vector2.one, null, new Color(.025f, .03f, .035f, .30f));
-            Image("Footer Shade", transform, Vector2.zero, new Vector2(1, .19f), null, new Color(.025f, .03f, .035f, .35f));
+            Image("Footer Shade", transform, Vector2.zero, new Vector2(1, .10f), null, new Color(.025f, .03f, .035f, .35f));
             Image("Top Rule", transform, new Vector2(0, .996f), Vector2.one, null, Accent);
             safe = Rect("Safe Area", transform, Vector2.zero, Vector2.one);
             if (EventSystem.current == null) new GameObject("Loadout Events", typeof(EventSystem), typeof(StandaloneInputModule)).transform.SetParent(transform);
             back = Button("BACK", safe, new Vector2(.03f, .93f), new Vector2(.19f, .985f), Cancel);
             missionName = Text("", safe, new Vector2(.23f, .93f), new Vector2(.97f, .985f), 34, Cream);
             hero = Rect("Equipment Preview", safe, Vector2.zero, Vector2.one);
-            Image("Preview Frame", hero, Vector2.zero, Vector2.one, catalog?.panel, Color.white);
-            var cinema = Rect("Outpost Preview", hero, new Vector2(.005f, .005f), new Vector2(.995f, .995f)).gameObject.AddComponent<RawImage>(); cinema.raycastTarget = true;
             if (catalog != null)
             {
-                preview = gameObject.AddComponent<DeploymentPreview>(); preview.Initialize(catalog, cinema, environment);
-                cinema.gameObject.AddComponent<DeploymentPreviewGesture>().Initialize(preview);
+                preview = gameObject.AddComponent<DeploymentPreview>(); preview.Initialize(catalog, cinema, hero);
+                cinema.gameObject.AddComponent<DeploymentPreviewGesture>().Initialize(preview, hero);
             }
-            Image("Preview Caption", hero, new Vector2(.005f, .005f), new Vector2(.995f, .19f), null, new Color(.035f, .035f, .03f, .88f));
-            Text("SWIPE TO ROTATE", hero, new Vector2(.055f, .92f), new Vector2(.95f, .98f), 23, Cream);
-            heroName = Text("", hero, new Vector2(.055f, .08f), new Vector2(.95f, .18f), 40, Cream);
-            heroDetail = Text("", hero, new Vector2(.055f, .015f), new Vector2(.95f, .08f), 25, Muted);
+            Text("SWIPE TO ROTATE", hero, new Vector2(.03f, .94f), new Vector2(.65f, 1), 20, Muted);
+            heroName = Text("", safe, new Vector2(.055f, .08f), new Vector2(.95f, .18f), 40, Cream);
+            heroDetail = Text("", safe, new Vector2(.055f, .015f), new Vector2(.95f, .08f), 25, Muted);
             panel = Rect("Loadout Panel", safe, Vector2.zero, Vector2.one);
             Image("Equipment Shade", panel, new Vector2(-.015f, -.02f), new Vector2(1.015f, 1.02f), null, new Color(.025f, .03f, .035f, .55f));
             string[] names = { "OPERATIVE", "WEAPON", "TAKEDOWNS" };
@@ -92,7 +89,7 @@ namespace SleepySailor.Economy
                 var tab = Button(names[i], panel, new Vector2(.025f + i * .32f, .88f), new Vector2(.335f + i * .32f, .975f), () => { page = target; Refresh(); });
                 tabs.Add(tab);
             }
-            section = Text("", panel, new Vector2(.035f, .81f), new Vector2(.965f, .87f), 28, Muted);
+            section = Text("", panel, new Vector2(.035f, .81f), new Vector2(.965f, .87f), 23, Muted);
             var scrollRoot = Rect("Owned Equipment", panel, new Vector2(.025f, .34f), new Vector2(.975f, .80f));
             var scroll = scrollRoot.gameObject.AddComponent<ScrollRect>(); scroll.horizontal = false; scroll.scrollSensitivity = 35; scroll.movementType = ScrollRect.MovementType.Clamped;
             var viewport = Rect("Viewport", scrollRoot, Vector2.zero, Vector2.one); viewport.gameObject.AddComponent<RectMask2D>();
@@ -102,10 +99,10 @@ namespace SleepySailor.Economy
             cards.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.viewport = viewport; scroll.content = cards;
             Image("Slot Rule", panel, new Vector2(.005f, .19f), new Vector2(.995f, .192f), null, new Color(.46f, .44f, .38f));
-            Text("STARTING MOVE / TAP TO CHANGE", panel, new Vector2(.005f, .125f), new Vector2(.995f, .18f), 23, Muted);
+            Text("STARTING MOVE / TAP TO CHANGE", panel, new Vector2(.005f, .125f), new Vector2(.995f, .18f), 20, Muted);
             slots = Rect("Equipped Slots", panel, new Vector2(0, 0), new Vector2(1, .115f));
-            status = Text("", safe, new Vector2(.41f, .235f), new Vector2(.92f, .275f), 24, Muted);
-            insight = Text(Tips[0], safe, new Vector2(.08f, .15f), new Vector2(.72f, .21f), 24, Muted);
+            status = Text("", safe, new Vector2(.41f, .235f), new Vector2(.92f, .275f), 20, Muted);
+            insight = Text(Tips[0], safe, new Vector2(.08f, .15f), new Vector2(.72f, .21f), 20, Muted);
             deploy = Button("DEPLOY  >", safe, new Vector2(.77f, .15f), new Vector2(.92f, .21f), BeginLoading, true);
             Layout();
         }
@@ -136,7 +133,7 @@ namespace SleepySailor.Economy
                 string label = id < 0 ? "+ EMPTY" : (id == primary ? "• " : "") + TakedownLoadout.Find(id).Name;
                 var button = Button(label, slots, new Vector2(i / 3f + .004f, 0), new Vector2((i + 1) / 3f - .004f, 1), () => { if (id >= 0) { editedMoves = true; primary = id; Refresh(); } });
                 var labelText = button.GetComponentInChildren<TMP_Text>();
-                labelText.fontSizeMax = portrait ? 28 : 27; labelText.fontSizeMin = labelText.fontSizeMax * .8f;
+                labelText.fontSizeMax = portrait ? 23 : 20; labelText.fontSizeMin = labelText.fontSizeMax * .8f;
                 button.GetComponent<Image>().sprite = catalog?.card;
                 button.GetComponent<Image>().color = id == primary ? new Color(.9f, .82f, .5f) : new Color(.55f, .55f, .52f);
                 button.GetComponentInChildren<TMP_Text>().color = id == primary ? Accent : Muted;
@@ -201,8 +198,8 @@ namespace SleepySailor.Economy
             }
             else if (sprite != null) Image("Move Art", thumb, Vector2.zero, Vector2.one, sprite, Cream).preserveAspect = true;
             else Text(number, thumb, Vector2.zero, Vector2.one, 42, equipped ? Accent : Muted).alignment = TextAlignmentOptions.Center;
-            Text(name.ToUpperInvariant(), rect, new Vector2(.24f, .52f), new Vector2(.92f, .93f), portrait ? 30 : 28, Cream);
-            Text(action, rect, new Vector2(.24f, .10f), new Vector2(.97f, .50f), portrait ? 25 : 24, equipped ? Accent : Muted);
+            Text(name.ToUpperInvariant(), rect, new Vector2(.24f, .52f), new Vector2(.88f, .93f), portrait ? 25 : 24, Cream);
+            Text(action, rect, new Vector2(.24f, .10f), new Vector2(.97f, .50f), 21, equipped ? Accent : Muted);
             rows.Add(rect.gameObject); return button;
         }
         void Choose(int id)
@@ -236,7 +233,7 @@ namespace SleepySailor.Economy
             var area = Screen.safeArea; safe.anchorMin = new Vector2(area.xMin / Screen.width, area.yMin / Screen.height); safe.anchorMax = new Vector2(area.xMax / Screen.width, area.yMax / Screen.height);
             bool changed = portrait != (Screen.width < Screen.height);
             if (changed) { Layout(); Refresh(); }
-            grid.cellSize = new Vector2(Mathf.Max(100, (cards.rect.width - 14) / 2), portrait ? 144 : 132);
+            grid.cellSize = new Vector2(Mathf.Max(100, (cards.rect.width - 4 - grid.spacing.x * (grid.constraintCount - 1)) / grid.constraintCount), portrait ? 104 : 82);
             if (loading) return;
             if (Input.GetKeyDown(KeyCode.Escape)) { Cancel(); return; }
             if (Time.unscaledTime >= refreshAt)
@@ -250,15 +247,20 @@ namespace SleepySailor.Economy
         {
             portrait = Screen.width < Screen.height;
             scaler.referenceResolution = portrait ? new Vector2(900, 1600) : new Vector2(1600, 900);
-            Place(hero, portrait ? new Vector2(.03f, .65f) : new Vector2(.03f, .205f), portrait ? new Vector2(.97f, .91f) : new Vector2(.41f, .895f));
-            Place(panel, portrait ? new Vector2(.03f, .19f) : new Vector2(.44f, .205f), portrait ? new Vector2(.97f, .63f) : new Vector2(.97f, .895f));
+            Place(hero, portrait ? new Vector2(.03f, .49f) : new Vector2(.12f, .18f), portrait ? new Vector2(.97f, .92f) : new Vector2(.66f, .91f));
+            Place(panel, portrait ? new Vector2(.03f, .15f) : new Vector2(.69f, .24f), portrait ? new Vector2(.97f, .39f) : new Vector2(.97f, .89f));
+            grid.constraintCount = portrait ? 2 : 1;
+            foreach (var tab in tabs) { var label = tab.GetComponentInChildren<TMP_Text>(); label.fontSizeMax = portrait ? 27 : 24; label.fontSizeMin = label.fontSizeMax * .8f; }
+            heroName.alignment = heroDetail.alignment = TextAlignmentOptions.Center;
+            Place(heroName.rectTransform, portrait ? new Vector2(.15f, .44f) : new Vector2(.19f, .115f), portrait ? new Vector2(.85f, .48f) : new Vector2(.59f, .17f));
+            Place(heroDetail.rectTransform, portrait ? new Vector2(.10f, .41f) : new Vector2(.13f, .08f), portrait ? new Vector2(.90f, .44f) : new Vector2(.65f, .115f));
             for (int i = 0; i < tabs.Count; i++)
                 Place((RectTransform)tabs[i].transform, new Vector2(i / 3f + .004f, .90f), new Vector2((i + 1) / 3f - .004f, 1));
             Place(section.rectTransform, new Vector2(.005f, .82f), new Vector2(.995f, .88f));
             Place((RectTransform)panel.Find("Owned Equipment"), new Vector2(0, .22f), new Vector2(1, .80f));
-            Place(status.rectTransform, portrait ? new Vector2(.03f, .13f) : new Vector2(.44f, .135f), portrait ? new Vector2(.97f, .175f) : new Vector2(.97f, .185f));
-            Place(insight.rectTransform, new Vector2(.03f, .03f), new Vector2(portrait ? .66f : .74f, .11f));
-            Place((RectTransform)deploy.transform, new Vector2(portrait ? .69f : .78f, .03f), new Vector2(.97f, .115f));
+            Place(status.rectTransform, portrait ? new Vector2(.03f, .105f) : new Vector2(.69f, .15f), portrait ? new Vector2(.97f, .14f) : new Vector2(.97f, .225f));
+            Place(insight.rectTransform, new Vector2(.03f, .02f), new Vector2(.65f, .07f));
+            Place((RectTransform)deploy.transform, new Vector2(portrait ? .69f : .78f, .025f), new Vector2(.97f, portrait ? .095f : .115f));
         }
         void Cancel()
         {

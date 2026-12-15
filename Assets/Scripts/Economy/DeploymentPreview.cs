@@ -13,14 +13,17 @@ namespace SleepySailor.Economy
         const int Layer = 30, ModelLayer = 14;
         const int PreviewMask = (1 << Layer) | (1 << ModelLayer);
         readonly Dictionary<Light, int> previousMasks = new Dictionary<Light, int>();
+        readonly Vector3[] regionCorners = new Vector3[4];
         GameObject stage, actor;
-        Camera cameraView, environmentCamera;
-        RenderTexture texture, environmentTexture;
-        RawImage output, environmentOutput;
+        Camera cameraView;
+        RenderTexture texture;
+        RawImage output;
+        RectTransform modelRegion;
+        float framingWidth;
         DeploymentCatalog catalog;
         GameObject shown;
         bool shownWeapon;
-        public void Initialize(DeploymentCatalog data, RawImage target, RawImage backdrop) { catalog = data; output = target; environmentOutput = backdrop; }
+        public void Initialize(DeploymentCatalog data, RawImage target, RectTransform region) { catalog = data; output = target; modelRegion = region; }
         public void Show(GameObject model, bool weapon)
         {
             if (model == shown && weapon == shownWeapon && stage != null) return;
@@ -61,9 +64,7 @@ namespace SleepySailor.Economy
                 holder.transform.position += stage.transform.position - focus + (weapon ? Vector3.up * 1.05f : Vector3.zero);
             }
             holder.transform.RotateAround(stage.transform.position + Vector3.up * 1.05f, Vector3.up, 35);
-            var rotation = Quaternion.Euler(7, 215, 0);
-            var target = stage.transform.position + Vector3.up * 1.05f;
-            cameraView.transform.SetPositionAndRotation(target - rotation * Vector3.forward * (weapon ? 3.7f : 4.8f), rotation);
+            framingWidth = weapon ? 1.65f : 1.1f;
         }
         public void Rotate(float degrees)
         {
@@ -84,51 +85,39 @@ namespace SleepySailor.Economy
             cameraView.clearFlags = catalog.sky != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             cameraView.backgroundColor = new Color(.09f, .10f, .09f);
             if (catalog.sky != null) cameraView.gameObject.AddComponent<Skybox>().material = catalog.sky;
-            texture = new RenderTexture(768, 768, 24) { name = "Deployment Model Preview", antiAliasing = 2 };
+            texture = new RenderTexture(1600, 900, 24) { name = "Deployment Model Preview", antiAliasing = 2 };
             texture.Create(); cameraView.targetTexture = texture; output.texture = texture;
-            if (environmentOutput != null)
-            {
-                environmentCamera = new GameObject("Deployment Environment Camera").AddComponent<Camera>();
-                environmentCamera.transform.SetParent(stage.transform, false);
-                environmentCamera.CopyFrom(cameraView);
-                environmentCamera.cullingMask = 1 << Layer; environmentCamera.fieldOfView = 55;
-                var rotation = Quaternion.Euler(8, 215, 0);
-                var focus = stage.transform.position + Vector3.up * 1.2f;
-                environmentCamera.transform.SetPositionAndRotation(focus - rotation * Vector3.forward * 6, rotation);
-                if (catalog.sky != null) environmentCamera.gameObject.AddComponent<Skybox>().material = catalog.sky;
-                environmentTexture = new RenderTexture(1280, 720, 24) { name = "Deployment Environment Backdrop" };
-                environmentTexture.Create(); environmentCamera.targetTexture = environmentTexture; environmentOutput.texture = environmentTexture;
-                // The paused outpost needs one frame, then another only if the screen shape changes.
-                RenderPipelineManager.endCameraRendering += OnEnvironmentRendered;
-                Camera.onPostRender += OnCameraRendered;
-            }
         }
         void LateUpdate()
         {
-            if (cameraView == null || output == null) return;
+            if (cameraView == null || output == null || modelRegion == null) return;
             var size = output.rectTransform.rect.size;
-            if (size.x <= 0 || size.y <= 0) return;
+            if (size.x <= 0 || size.y <= 0 || Screen.width <= 0 || Screen.height <= 0) return;
             float aspect = size.x / size.y;
-            int height = Mathf.Clamp(Mathf.RoundToInt(768 / aspect), 256, 1536);
-            if (texture.height != height) { cameraView.targetTexture = null; texture.Release(); texture.height = height; texture.Create(); cameraView.targetTexture = texture; }
-            cameraView.aspect = aspect;
-            if (environmentCamera != null)
+            int width = aspect < 1 ? 900 : 1600;
+            int height = Mathf.Clamp(Mathf.RoundToInt(width / aspect), 256, 1800);
+            if (texture.width != width || texture.height != height)
             {
-                var environmentSize = environmentOutput.rectTransform.rect.size;
-                if (environmentSize.x <= 0 || environmentSize.y <= 0) return;
-                float environmentAspect = environmentSize.x / environmentSize.y;
-                int width = environmentAspect < 1 ? 720 : 1280;
-                int environmentHeight = Mathf.Clamp(Mathf.RoundToInt(width / environmentAspect), 256, 1536);
-                if (environmentTexture.width != width || environmentTexture.height != environmentHeight || !Mathf.Approximately(environmentCamera.aspect, environmentAspect))
-                {
-                    environmentCamera.targetTexture = null; environmentTexture.Release();
-                    environmentTexture.width = width; environmentTexture.height = environmentHeight; environmentTexture.Create();
-                    environmentCamera.targetTexture = environmentTexture; environmentCamera.aspect = environmentAspect; environmentCamera.enabled = true;
-                }
+                cameraView.targetTexture = null; texture.Release(); texture.width = width; texture.height = height; texture.Create(); cameraView.targetTexture = texture;
             }
+            cameraView.aspect = aspect;
+            // Frame the subject inside its safe-area region while rendering one uninterrupted outpost.
+            modelRegion.GetWorldCorners(regionCorners);
+            Vector2 min = RectTransformUtility.WorldToScreenPoint(null, regionCorners[0]);
+            Vector2 max = RectTransformUtility.WorldToScreenPoint(null, regionCorners[2]);
+            var region = new Rect(min.x / Screen.width, min.y / Screen.height, (max.x - min.x) / Screen.width, (max.y - min.y) / Screen.height);
+            if (region.width <= 0 || region.height <= 0) return;
+            float tangent = Mathf.Tan(cameraView.fieldOfView * .5f * Mathf.Deg2Rad);
+            float modelHeight = shownWeapon ? 1.65f : 2.1f;
+            float distance = Mathf.Max(modelHeight / (2 * tangent * region.height * .98f), framingWidth / (2 * tangent * aspect * region.width * .9f));
+            float viewHeight = 2 * distance * tangent;
+            var rotation = Quaternion.Euler(5, 215, 0);
+            var focus = stage.transform.position + Vector3.up * 1.05f;
+            var position = focus - rotation * Vector3.forward * distance
+                + rotation * Vector3.right * ((.5f - region.center.x) * viewHeight * aspect)
+                + rotation * Vector3.up * ((.5f - region.center.y) * viewHeight);
+            cameraView.transform.SetPositionAndRotation(position, rotation);
         }
-        void OnEnvironmentRendered(ScriptableRenderContext context, Camera renderedCamera) => OnCameraRendered(renderedCamera);
-        void OnCameraRendered(Camera renderedCamera) { if (renderedCamera == environmentCamera) environmentCamera.enabled = false; }
         static void SetLayer(GameObject root, int layer = Layer)
         {
             foreach (Transform item in root.GetComponentsInChildren<Transform>(true)) item.gameObject.layer = layer;
@@ -138,13 +127,9 @@ namespace SleepySailor.Economy
         }
         void OnDestroy()
         {
-            RenderPipelineManager.endCameraRendering -= OnEnvironmentRendered;
-            Camera.onPostRender -= OnCameraRendered;
             foreach (var item in previousMasks) if (item.Key != null && item.Key.cullingMask == (item.Value & ~PreviewMask)) item.Key.cullingMask = item.Value;
             if (cameraView != null) cameraView.targetTexture = null;
-            if (environmentCamera != null) environmentCamera.targetTexture = null;
             if (texture != null) { texture.Release(); Destroy(texture); }
-            if (environmentTexture != null) { environmentTexture.Release(); Destroy(environmentTexture); }
             if (stage != null) Destroy(stage);
         }
     }

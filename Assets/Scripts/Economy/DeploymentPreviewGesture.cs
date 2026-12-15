@@ -7,15 +7,16 @@ namespace SleepySailor.Economy
     public sealed class DeploymentPreviewGesture : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         DeploymentPreview preview;
+        RectTransform region;
         int? pointer;
         Vector2 previous;
 
-        public void Initialize(DeploymentPreview target) => preview = target;
+        public void Initialize(DeploymentPreview target, RectTransform inputRegion) { preview = target; region = inputRegion; }
 
         public void OnBeginDrag(PointerEventData data)
         {
             if (pointer.HasValue || data.button != PointerEventData.InputButton.Left) return;
-            var rect = (RectTransform)transform;
+            var rect = region != null ? region : (RectTransform)transform;
             if (!RectTransformUtility.RectangleContainsScreenPoint(rect, data.pressPosition, data.pressEventCamera)) return;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, data.position, data.pressEventCamera, out previous)) return;
             pointer = data.pointerId;
@@ -24,7 +25,7 @@ namespace SleepySailor.Economy
         public void OnDrag(PointerEventData data)
         {
             if (pointer != data.pointerId) return;
-            var rect = (RectTransform)transform;
+            var rect = region != null ? region : (RectTransform)transform;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, data.position, data.pressEventCamera, out var position)) return;
             if (rect.rect.width > 0) preview?.Rotate(-(position.x - previous.x) / rect.rect.width * 180);
             previous = position;

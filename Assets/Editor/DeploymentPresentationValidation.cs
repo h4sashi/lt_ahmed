@@ -72,7 +72,7 @@ public static class DeploymentPresentationValidation
     static void Finish(Exception error)
     {
         SessionState.SetBool(Key + ".finishing", true); routine = null;
-        File.WriteAllText(DirectoryPath + "/preview.txt", error == null ? "PASS: Real Unity deployment tabs, owned equipment, draft cancellation, landscape/portrait layout, model rendering, environment backdrop and preview-only single-pointer rotation.\n" : error.ToString());
+        File.WriteAllText(DirectoryPath + "/preview.txt", error == null ? "PASS: Real Unity deployment tabs, owned equipment, draft cancellation, landscape/portrait layout, model rendering, full-scene character composition and preview-only single-pointer rotation.\n" : error.ToString());
         if (error != null) Debug.LogException(error);
         EditorApplication.isPlaying = false;
     }
@@ -125,30 +125,30 @@ public static class DeploymentPresentationValidation
                 for (int i = 0; i < 3; i++) yield return null;
             }
             ValidateGesture(screen, raw);
-            ValidateEnvironment(screen);
             ScreenCapture.CaptureScreenshot(DirectoryPath + "/" + tab.ToLowerInvariant() + "-landscape.png");
             for (int i = 0; i < 5; i++) yield return null;
+            ValidateComposition(screen);
         }
         PlayModeWindow.SetCustomRenderingResolution(900, 1600, "Deployment portrait");
         for (int i = 0; i < 10; i++) yield return null;
         ValidateGesture(screen, screen.GetComponentsInChildren<RawImage>().First(image => image.name == "Outpost Preview"));
-        ValidateEnvironment(screen);
+        ValidateComposition(screen);
         ScreenCapture.CaptureScreenshot(DirectoryPath + "/takedowns-portrait.png");
         for (int i = 0; i < 5; i++) yield return null;
         Check(PlayerPrefs.GetString("SelectedCharacterId", "") == previousCharacter && PlayerPrefs.GetString("SelectedWeaponId", "") == previousWeapon, "Draft changes must not change saved equipment.");
         FindButton(screen, "BACK").onClick.Invoke();
         for (int i = 0; i < 3; i++) yield return null;
         Check(cancelled && Object.FindFirstObjectByType<MissionLoadoutScreen>() == null && Time.timeScale == previousScale, "Back must close preparation and restore the old scene.");
-        Check(GameObject.Find("Deployment Visual Stage") == null, "Closing deployment must dispose the preview and environment cameras.");
+        Check(GameObject.Find("Deployment Visual Stage") == null, "Closing deployment must dispose the scene preview.");
     }
-    static void ValidateEnvironment(MissionLoadoutScreen screen)
+    static void ValidateComposition(MissionLoadoutScreen screen)
     {
-        var background = screen.transform.Find("Outpost Environment").GetComponent<RawImage>();
-        Check(background.texture is RenderTexture texture && texture.IsCreated() && !background.raycastTarget, "Environment backdrop must render without intercepting UI gestures.");
+        var scene = screen.transform.Find("Outpost Preview").GetComponent<RawImage>();
+        Check(scene.texture is RenderTexture texture && texture.IsCreated(), "Full-scene preview must render the outpost and subject.");
         var stage = GameObject.Find("Deployment Visual Stage").transform;
-        var camera = stage.Find("Deployment Environment Camera").GetComponent<Camera>();
+        var camera = stage.Find("Deployment Camera").GetComponent<Camera>();
+        Check(stage.GetComponentsInChildren<Camera>().Length == 1, "The continuous outpost must use a single preview camera.");
         var actor = stage.Find("Visual Model");
-        Check((camera.cullingMask & (1 << actor.gameObject.layer)) == 0, "Backdrop must exclude the selected character or weapon.");
         Check((stage.Find("Deployment Camera").GetComponent<Camera>().cullingMask & (1 << actor.gameObject.layer)) != 0, "Foreground camera must include the selected model.");
         if (GraphicsSettings.currentRenderPipeline != null)
         {
@@ -158,7 +158,7 @@ public static class DeploymentPresentationValidation
             var renderer = new SerializedObject(rendererData.GetArrayElementAtIndex(index).objectReferenceValue);
             Check((renderer.FindProperty("m_OpaqueLayerMask").intValue & (1 << actor.gameObject.layer)) != 0, "Current URP renderer must draw the model layer.");
         }
-        Check(!camera.enabled, "The static environment camera must stop after capturing, including after rotation to portrait.");
+
     }
     static void ValidateGesture(MissionLoadoutScreen screen, RawImage raw)
     {
@@ -188,6 +188,11 @@ public static class DeploymentPresentationValidation
         ExecuteEvents.Execute(collection.gameObject, data, ExecuteEvents.dragHandler);
         ExecuteEvents.Execute(collection.gameObject, data, ExecuteEvents.endDragHandler);
         Check(Quaternion.Angle(rotated, model.rotation) < .01f, "Equipment scrolling must not rotate the preview.");
+        data.pressPosition = new Vector2(Screen.width * .99f, Screen.height * .5f); data.position = data.pressPosition;
+        ExecuteEvents.Execute(raw.gameObject, data, ExecuteEvents.beginDragHandler);
+        data.position += Vector2.right * 50;
+        ExecuteEvents.Execute(raw.gameObject, data, ExecuteEvents.dragHandler);
+        Check(Quaternion.Angle(rotated, model.rotation) < .01f, "Dragging outside the subject region must not rotate the character.");
         // Restore the initial angle so captures remain comparable between layouts.
         model.rotation = initial;
     }
