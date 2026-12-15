@@ -8,6 +8,7 @@ using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -71,7 +72,7 @@ public static class DeploymentPresentationValidation
     static void Finish(Exception error)
     {
         SessionState.SetBool(Key + ".finishing", true); routine = null;
-        File.WriteAllText(DirectoryPath + "/preview.txt", error == null ? "PASS: Real Unity deployment tabs, owned equipment, draft cancellation, landscape/portrait layout, model rendering and preview-only single-pointer rotation.\n" : error.ToString());
+        File.WriteAllText(DirectoryPath + "/preview.txt", error == null ? "PASS: Real Unity deployment tabs, owned equipment, draft cancellation, landscape/portrait layout, model rendering, environment backdrop and preview-only single-pointer rotation.\n" : error.ToString());
         if (error != null) Debug.LogException(error);
         EditorApplication.isPlaying = false;
     }
@@ -124,18 +125,40 @@ public static class DeploymentPresentationValidation
                 for (int i = 0; i < 3; i++) yield return null;
             }
             ValidateGesture(screen, raw);
+            ValidateEnvironment(screen);
             ScreenCapture.CaptureScreenshot(DirectoryPath + "/" + tab.ToLowerInvariant() + "-landscape.png");
             for (int i = 0; i < 5; i++) yield return null;
         }
         PlayModeWindow.SetCustomRenderingResolution(900, 1600, "Deployment portrait");
         for (int i = 0; i < 10; i++) yield return null;
         ValidateGesture(screen, screen.GetComponentsInChildren<RawImage>().First(image => image.name == "Outpost Preview"));
+        ValidateEnvironment(screen);
         ScreenCapture.CaptureScreenshot(DirectoryPath + "/takedowns-portrait.png");
         for (int i = 0; i < 5; i++) yield return null;
         Check(PlayerPrefs.GetString("SelectedCharacterId", "") == previousCharacter && PlayerPrefs.GetString("SelectedWeaponId", "") == previousWeapon, "Draft changes must not change saved equipment.");
         FindButton(screen, "BACK").onClick.Invoke();
         for (int i = 0; i < 3; i++) yield return null;
         Check(cancelled && Object.FindFirstObjectByType<MissionLoadoutScreen>() == null && Time.timeScale == previousScale, "Back must close preparation and restore the old scene.");
+        Check(GameObject.Find("Deployment Visual Stage") == null, "Closing deployment must dispose the preview and environment cameras.");
+    }
+    static void ValidateEnvironment(MissionLoadoutScreen screen)
+    {
+        var background = screen.transform.Find("Outpost Environment").GetComponent<RawImage>();
+        Check(background.texture is RenderTexture texture && texture.IsCreated() && !background.raycastTarget, "Environment backdrop must render without intercepting UI gestures.");
+        var stage = GameObject.Find("Deployment Visual Stage").transform;
+        var camera = stage.Find("Deployment Environment Camera").GetComponent<Camera>();
+        var actor = stage.Find("Visual Model");
+        Check((camera.cullingMask & (1 << actor.gameObject.layer)) == 0, "Backdrop must exclude the selected character or weapon.");
+        Check((stage.Find("Deployment Camera").GetComponent<Camera>().cullingMask & (1 << actor.gameObject.layer)) != 0, "Foreground camera must include the selected model.");
+        if (GraphicsSettings.currentRenderPipeline != null)
+        {
+            var pipeline = new SerializedObject(GraphicsSettings.currentRenderPipeline);
+            var rendererData = pipeline.FindProperty("m_RendererDataList");
+            int index = pipeline.FindProperty("m_DefaultRendererIndex").intValue;
+            var renderer = new SerializedObject(rendererData.GetArrayElementAtIndex(index).objectReferenceValue);
+            Check((renderer.FindProperty("m_OpaqueLayerMask").intValue & (1 << actor.gameObject.layer)) != 0, "Current URP renderer must draw the model layer.");
+        }
+        Check(!camera.enabled, "The static environment camera must stop after capturing, including after rotation to portrait.");
     }
     static void ValidateGesture(MissionLoadoutScreen screen, RawImage raw)
     {

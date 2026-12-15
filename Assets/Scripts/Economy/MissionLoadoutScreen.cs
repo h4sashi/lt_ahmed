@@ -62,6 +62,10 @@ namespace SleepySailor.Economy
             scaler = gameObject.AddComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.matchWidthOrHeight = .5f;
             gameObject.AddComponent<GraphicRaycaster>();
             Image("Backdrop", transform, Vector2.zero, Vector2.one, null, new Color(.035f, .034f, .031f)).raycastTarget = true;
+            var environment = Rect("Outpost Environment", transform, Vector2.zero, Vector2.one).gameObject.AddComponent<RawImage>(); environment.raycastTarget = false;
+            Image("Environment Shade", transform, Vector2.zero, Vector2.one, null, new Color(.025f, .035f, .04f, .38f));
+            Image("Header Shade", transform, new Vector2(0, .92f), Vector2.one, null, new Color(.025f, .03f, .035f, .30f));
+            Image("Footer Shade", transform, Vector2.zero, new Vector2(1, .19f), null, new Color(.025f, .03f, .035f, .35f));
             Image("Top Rule", transform, new Vector2(0, .996f), Vector2.one, null, Accent);
             safe = Rect("Safe Area", transform, Vector2.zero, Vector2.one);
             if (EventSystem.current == null) new GameObject("Loadout Events", typeof(EventSystem), typeof(StandaloneInputModule)).transform.SetParent(transform);
@@ -72,7 +76,7 @@ namespace SleepySailor.Economy
             var cinema = Rect("Outpost Preview", hero, new Vector2(.005f, .005f), new Vector2(.995f, .995f)).gameObject.AddComponent<RawImage>(); cinema.raycastTarget = true;
             if (catalog != null)
             {
-                preview = gameObject.AddComponent<DeploymentPreview>(); preview.Initialize(catalog, cinema);
+                preview = gameObject.AddComponent<DeploymentPreview>(); preview.Initialize(catalog, cinema, environment);
                 cinema.gameObject.AddComponent<DeploymentPreviewGesture>().Initialize(preview);
             }
             Image("Preview Caption", hero, new Vector2(.005f, .005f), new Vector2(.995f, .19f), null, new Color(.035f, .035f, .03f, .88f));
@@ -80,6 +84,7 @@ namespace SleepySailor.Economy
             heroName = Text("", hero, new Vector2(.055f, .08f), new Vector2(.95f, .18f), 40, Cream);
             heroDetail = Text("", hero, new Vector2(.055f, .015f), new Vector2(.95f, .08f), 25, Muted);
             panel = Rect("Loadout Panel", safe, Vector2.zero, Vector2.one);
+            Image("Equipment Shade", panel, new Vector2(-.015f, -.02f), new Vector2(1.015f, 1.02f), null, new Color(.025f, .03f, .035f, .55f));
             string[] names = { "OPERATIVE", "WEAPON", "TAKEDOWNS" };
             for (int i = 0; i < names.Length; i++)
             {
