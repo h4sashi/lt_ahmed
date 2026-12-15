@@ -1,0 +1,155 @@
+Sleeper Choke anatomical alignment validation — 2026-12-15
+Unity 6000.2.6f2, real humanoid meshes, paired clips and final contact data.
+
+Ahmed / Taliban, phase 0.35, observed before and after:
+Before: neck clearance to upper arm 0.3083 m, forearm 0.1064 m; support wrist gap 0.3297 m.
+After: neck clearance to upper arm 0.1323 m, forearm 0.1322 m; support wrist gap 0.1123 m.
+The target arm/neck clearance at this phase is about 0.132 m.
+The old single-point contact check missed the open upper-arm side of the hold.
+
+Checks: both neck-to-segment clearances within 0.055 m of target, support wrist gap <0.28 m,
+feet unchanged within 0.003 m, navigation roots unchanged, and repeated paused solves stable.
+101 phases per case include anticipation, hold, release and final fallen pose.
+Arm inclination is recorded; each avatar retains its retargeted limb orientation.
+Available roster: 11 players, Taliban/FaceOff/Bigman enemies, four root-scale combinations.
+Asawana's model is absent; legacy Insurgent is excluded from this isolated roster fixture.
+
+Ending regression: head seating eases in over phases 0.58–0.74, holds through 0.80,
+and eases fully back to the authored pose by phase 0.86, before the rapid fall.
+The neck rotates at most 30 degrees. Dense ending sampling uses phase steps of 0.002.
+The check count below includes both standard contacts and dense ending checks.
+
+PASS Ahmed/Taliban, roots 1/1: max arm-clearance error 0.0144 m, support wrist gap 0.1386 m
+PASS Ahmed/FaceOff, roots 1/1: max arm-clearance error 0.0163 m, support wrist gap 0.1264 m
+PASS Ahmed/Bigman, roots 1/1: max arm-clearance error 0.0154 m, support wrist gap 0.1296 m
+PASS Dial/Taliban, roots 1/1: max arm-clearance error 0.0143 m, support wrist gap 0.1580 m
+PASS Dial/FaceOff, roots 1/1: max arm-clearance error 0.0162 m, support wrist gap 0.1351 m
+PASS Dial/Bigman, roots 1/1: max arm-clearance error 0.0152 m, support wrist gap 0.1516 m
+PASS Kairo/Taliban, roots 1/1: max arm-clearance error 0.0139 m, support wrist gap 0.1860 m
+PASS Kairo/FaceOff, roots 1/1: max arm-clearance error 0.0163 m, support wrist gap 0.1499 m
+PASS Kairo/Bigman, roots 1/1: max arm-clearance error 0.0146 m, support wrist gap 0.1881 m
+PASS Kenji/Taliban, roots 1/1: max arm-clearance error 0.0172 m, support wrist gap 0.1833 m
+PASS Kenji/FaceOff, roots 1/1: max arm-clearance error 0.0149 m, support wrist gap 0.1623 m
+PASS Kenji/Bigman, roots 1/1: max arm-clearance error 0.0154 m, support wrist gap 0.1797 m
+PASS Lowtide/Taliban, roots 1/1: max arm-clearance error 0.0145 m, support wrist gap 0.1129 m
+PASS Lowtide/FaceOff, roots 1/1: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Lowtide/Bigman, roots 1/1: max arm-clearance error 0.0155 m, support wrist gap 0.1057 m
+PASS Octane/Taliban, roots 1/1: max arm-clearance error 0.0145 m, support wrist gap 0.1129 m
+PASS Octane/FaceOff, roots 1/1: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Octane/Bigman, roots 1/1: max arm-clearance error 0.0155 m, support wrist gap 0.1057 m
+PASS Papyrus/Taliban, roots 1/1: max arm-clearance error 0.0144 m, support wrist gap 0.1138 m
+PASS Papyrus/FaceOff, roots 1/1: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Papyrus/Bigman, roots 1/1: max arm-clearance error 0.0155 m, support wrist gap 0.1057 m
+PASS Rook/Taliban, roots 1/1: max arm-clearance error 0.0144 m, support wrist gap 0.1284 m
+PASS Rook/FaceOff, roots 1/1: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Rook/Bigman, roots 1/1: max arm-clearance error 0.0154 m, support wrist gap 0.1197 m
+PASS Switch/Taliban, roots 1/1: max arm-clearance error 0.0144 m, support wrist gap 0.1559 m
+PASS Switch/FaceOff, roots 1/1: max arm-clearance error 0.0163 m, support wrist gap 0.1402 m
+PASS Switch/Bigman, roots 1/1: max arm-clearance error 0.0154 m, support wrist gap 0.1505 m
+PASS Taji/Taliban, roots 1/1: max arm-clearance error 0.0144 m, support wrist gap 0.1328 m
+PASS Taji/FaceOff, roots 1/1: max arm-clearance error 0.0163 m, support wrist gap 0.1272 m
+PASS Taji/Bigman, roots 1/1: max arm-clearance error 0.0155 m, support wrist gap 0.1226 m
+PASS Yaaz/Taliban, roots 1/1: max arm-clearance error 0.0143 m, support wrist gap 0.1487 m
+PASS Yaaz/FaceOff, roots 1/1: max arm-clearance error 0.0163 m, support wrist gap 0.1285 m
+PASS Yaaz/Bigman, roots 1/1: max arm-clearance error 0.0153 m, support wrist gap 0.1410 m
+PASS Ahmed/Taliban, roots 1/1.8: max arm-clearance error 0.0144 m, support wrist gap 0.1386 m
+PASS Ahmed/FaceOff, roots 1/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1264 m
+PASS Ahmed/Bigman, roots 1/1.8: max arm-clearance error 0.0154 m, support wrist gap 0.1296 m
+PASS Dial/Taliban, roots 1/1.8: max arm-clearance error 0.0143 m, support wrist gap 0.1580 m
+PASS Dial/FaceOff, roots 1/1.8: max arm-clearance error 0.0162 m, support wrist gap 0.1351 m
+PASS Dial/Bigman, roots 1/1.8: max arm-clearance error 0.0152 m, support wrist gap 0.1516 m
+PASS Kairo/Taliban, roots 1/1.8: max arm-clearance error 0.0139 m, support wrist gap 0.1860 m
+PASS Kairo/FaceOff, roots 1/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1499 m
+PASS Kairo/Bigman, roots 1/1.8: max arm-clearance error 0.0146 m, support wrist gap 0.1881 m
+PASS Kenji/Taliban, roots 1/1.8: max arm-clearance error 0.0172 m, support wrist gap 0.1833 m
+PASS Kenji/FaceOff, roots 1/1.8: max arm-clearance error 0.0149 m, support wrist gap 0.1623 m
+PASS Kenji/Bigman, roots 1/1.8: max arm-clearance error 0.0154 m, support wrist gap 0.1797 m
+PASS Lowtide/Taliban, roots 1/1.8: max arm-clearance error 0.0145 m, support wrist gap 0.1129 m
+PASS Lowtide/FaceOff, roots 1/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Lowtide/Bigman, roots 1/1.8: max arm-clearance error 0.0155 m, support wrist gap 0.1057 m
+PASS Octane/Taliban, roots 1/1.8: max arm-clearance error 0.0145 m, support wrist gap 0.1129 m
+PASS Octane/FaceOff, roots 1/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Octane/Bigman, roots 1/1.8: max arm-clearance error 0.0155 m, support wrist gap 0.1057 m
+PASS Papyrus/Taliban, roots 1/1.8: max arm-clearance error 0.0144 m, support wrist gap 0.1138 m
+PASS Papyrus/FaceOff, roots 1/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Papyrus/Bigman, roots 1/1.8: max arm-clearance error 0.0155 m, support wrist gap 0.1057 m
+PASS Rook/Taliban, roots 1/1.8: max arm-clearance error 0.0144 m, support wrist gap 0.1284 m
+PASS Rook/FaceOff, roots 1/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Rook/Bigman, roots 1/1.8: max arm-clearance error 0.0154 m, support wrist gap 0.1197 m
+PASS Switch/Taliban, roots 1/1.8: max arm-clearance error 0.0144 m, support wrist gap 0.1559 m
+PASS Switch/FaceOff, roots 1/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1402 m
+PASS Switch/Bigman, roots 1/1.8: max arm-clearance error 0.0154 m, support wrist gap 0.1505 m
+PASS Taji/Taliban, roots 1/1.8: max arm-clearance error 0.0144 m, support wrist gap 0.1328 m
+PASS Taji/FaceOff, roots 1/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1272 m
+PASS Taji/Bigman, roots 1/1.8: max arm-clearance error 0.0155 m, support wrist gap 0.1226 m
+PASS Yaaz/Taliban, roots 1/1.8: max arm-clearance error 0.0143 m, support wrist gap 0.1487 m
+PASS Yaaz/FaceOff, roots 1/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1285 m
+PASS Yaaz/Bigman, roots 1/1.8: max arm-clearance error 0.0153 m, support wrist gap 0.1410 m
+PASS Ahmed/Taliban, roots 1.8/1: max arm-clearance error 0.0144 m, support wrist gap 0.1386 m
+PASS Ahmed/FaceOff, roots 1.8/1: max arm-clearance error 0.0163 m, support wrist gap 0.1264 m
+PASS Ahmed/Bigman, roots 1.8/1: max arm-clearance error 0.0154 m, support wrist gap 0.1296 m
+PASS Dial/Taliban, roots 1.8/1: max arm-clearance error 0.0143 m, support wrist gap 0.1580 m
+PASS Dial/FaceOff, roots 1.8/1: max arm-clearance error 0.0162 m, support wrist gap 0.1351 m
+PASS Dial/Bigman, roots 1.8/1: max arm-clearance error 0.0152 m, support wrist gap 0.1516 m
+PASS Kairo/Taliban, roots 1.8/1: max arm-clearance error 0.0139 m, support wrist gap 0.1860 m
+PASS Kairo/FaceOff, roots 1.8/1: max arm-clearance error 0.0163 m, support wrist gap 0.1499 m
+PASS Kairo/Bigman, roots 1.8/1: max arm-clearance error 0.0146 m, support wrist gap 0.1881 m
+PASS Kenji/Taliban, roots 1.8/1: max arm-clearance error 0.0172 m, support wrist gap 0.1833 m
+PASS Kenji/FaceOff, roots 1.8/1: max arm-clearance error 0.0149 m, support wrist gap 0.1623 m
+PASS Kenji/Bigman, roots 1.8/1: max arm-clearance error 0.0154 m, support wrist gap 0.1797 m
+PASS Lowtide/Taliban, roots 1.8/1: max arm-clearance error 0.0145 m, support wrist gap 0.1129 m
+PASS Lowtide/FaceOff, roots 1.8/1: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Lowtide/Bigman, roots 1.8/1: max arm-clearance error 0.0155 m, support wrist gap 0.1057 m
+PASS Octane/Taliban, roots 1.8/1: max arm-clearance error 0.0145 m, support wrist gap 0.1129 m
+PASS Octane/FaceOff, roots 1.8/1: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Octane/Bigman, roots 1.8/1: max arm-clearance error 0.0155 m, support wrist gap 0.1057 m
+PASS Papyrus/Taliban, roots 1.8/1: max arm-clearance error 0.0144 m, support wrist gap 0.1138 m
+PASS Papyrus/FaceOff, roots 1.8/1: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Papyrus/Bigman, roots 1.8/1: max arm-clearance error 0.0155 m, support wrist gap 0.1057 m
+PASS Rook/Taliban, roots 1.8/1: max arm-clearance error 0.0144 m, support wrist gap 0.1284 m
+PASS Rook/FaceOff, roots 1.8/1: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Rook/Bigman, roots 1.8/1: max arm-clearance error 0.0154 m, support wrist gap 0.1197 m
+PASS Switch/Taliban, roots 1.8/1: max arm-clearance error 0.0144 m, support wrist gap 0.1559 m
+PASS Switch/FaceOff, roots 1.8/1: max arm-clearance error 0.0163 m, support wrist gap 0.1402 m
+PASS Switch/Bigman, roots 1.8/1: max arm-clearance error 0.0154 m, support wrist gap 0.1505 m
+PASS Taji/Taliban, roots 1.8/1: max arm-clearance error 0.0144 m, support wrist gap 0.1328 m
+PASS Taji/FaceOff, roots 1.8/1: max arm-clearance error 0.0163 m, support wrist gap 0.1272 m
+PASS Taji/Bigman, roots 1.8/1: max arm-clearance error 0.0155 m, support wrist gap 0.1226 m
+PASS Yaaz/Taliban, roots 1.8/1: max arm-clearance error 0.0143 m, support wrist gap 0.1487 m
+PASS Yaaz/FaceOff, roots 1.8/1: max arm-clearance error 0.0163 m, support wrist gap 0.1285 m
+PASS Yaaz/Bigman, roots 1.8/1: max arm-clearance error 0.0153 m, support wrist gap 0.1410 m
+PASS Ahmed/Taliban, roots 1.8/1.8: max arm-clearance error 0.0144 m, support wrist gap 0.1386 m
+PASS Ahmed/FaceOff, roots 1.8/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1264 m
+PASS Ahmed/Bigman, roots 1.8/1.8: max arm-clearance error 0.0154 m, support wrist gap 0.1296 m
+PASS Dial/Taliban, roots 1.8/1.8: max arm-clearance error 0.0143 m, support wrist gap 0.1580 m
+PASS Dial/FaceOff, roots 1.8/1.8: max arm-clearance error 0.0162 m, support wrist gap 0.1351 m
+PASS Dial/Bigman, roots 1.8/1.8: max arm-clearance error 0.0152 m, support wrist gap 0.1516 m
+PASS Kairo/Taliban, roots 1.8/1.8: max arm-clearance error 0.0139 m, support wrist gap 0.1860 m
+PASS Kairo/FaceOff, roots 1.8/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1499 m
+PASS Kairo/Bigman, roots 1.8/1.8: max arm-clearance error 0.0146 m, support wrist gap 0.1881 m
+PASS Kenji/Taliban, roots 1.8/1.8: max arm-clearance error 0.0172 m, support wrist gap 0.1833 m
+PASS Kenji/FaceOff, roots 1.8/1.8: max arm-clearance error 0.0149 m, support wrist gap 0.1623 m
+PASS Kenji/Bigman, roots 1.8/1.8: max arm-clearance error 0.0154 m, support wrist gap 0.1797 m
+PASS Lowtide/Taliban, roots 1.8/1.8: max arm-clearance error 0.0145 m, support wrist gap 0.1129 m
+PASS Lowtide/FaceOff, roots 1.8/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Lowtide/Bigman, roots 1.8/1.8: max arm-clearance error 0.0155 m, support wrist gap 0.1057 m
+PASS Octane/Taliban, roots 1.8/1.8: max arm-clearance error 0.0145 m, support wrist gap 0.1129 m
+PASS Octane/FaceOff, roots 1.8/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Octane/Bigman, roots 1.8/1.8: max arm-clearance error 0.0155 m, support wrist gap 0.1057 m
+PASS Papyrus/Taliban, roots 1.8/1.8: max arm-clearance error 0.0144 m, support wrist gap 0.1138 m
+PASS Papyrus/FaceOff, roots 1.8/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Papyrus/Bigman, roots 1.8/1.8: max arm-clearance error 0.0155 m, support wrist gap 0.1057 m
+PASS Rook/Taliban, roots 1.8/1.8: max arm-clearance error 0.0144 m, support wrist gap 0.1284 m
+PASS Rook/FaceOff, roots 1.8/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1203 m
+PASS Rook/Bigman, roots 1.8/1.8: max arm-clearance error 0.0154 m, support wrist gap 0.1197 m
+PASS Switch/Taliban, roots 1.8/1.8: max arm-clearance error 0.0144 m, support wrist gap 0.1559 m
+PASS Switch/FaceOff, roots 1.8/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1402 m
+PASS Switch/Bigman, roots 1.8/1.8: max arm-clearance error 0.0154 m, support wrist gap 0.1505 m
+PASS Taji/Taliban, roots 1.8/1.8: max arm-clearance error 0.0144 m, support wrist gap 0.1328 m
+PASS Taji/FaceOff, roots 1.8/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1272 m
+PASS Taji/Bigman, roots 1.8/1.8: max arm-clearance error 0.0155 m, support wrist gap 0.1226 m
+PASS Yaaz/Taliban, roots 1.8/1.8: max arm-clearance error 0.0143 m, support wrist gap 0.1487 m
+PASS Yaaz/FaceOff, roots 1.8/1.8: max arm-clearance error 0.0163 m, support wrist gap 0.1285 m
+PASS Yaaz/Bigman, roots 1.8/1.8: max arm-clearance error 0.0153 m, support wrist gap 0.1410 m
+PASS: 132 rig/scale combinations, 13332 sampled poses, 215952 checks. Max arm-clearance error 0.0172 m, support wrist gap 0.1881 m, forearm vertical ratio 0.6472.
+PASS: 25212 dense ending samples; max head-correction step 2.007 degrees, head second difference 0.0192 m per 0.002 phase step. Head seated through last squeeze, bounded neck rotation, fixed neck/head length, stable pause, complete release.

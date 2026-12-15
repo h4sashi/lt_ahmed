@@ -6,3 +6,4 @@ WHERE game_id='cold-state' AND title_id='UNCONFIGURED-COLD-STATE';
 -- Existing accounts before this boundary must use snapshot/import; they never receive a replacement starting wallet.
 -- UPDATE economy.games SET new_accounts_after='REPLACE_ACTUAL_UTC_TIMESTAMP' WHERE game_id='cold-state';
 -- All nine cash-price products remain disabled. Use a reviewed product migration to enable an approved SKU.
+s

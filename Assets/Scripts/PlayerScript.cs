@@ -15,6 +15,7 @@ public class PlayerScript : MonoBehaviour
     const string STAB = "Stab";
     const string RUN = "Run";
     const string STAB_STATE = "Base Layer.Stabbing";
+    static readonly int defaultStabState = Animator.StringToHash(PairedTakedown.DefaultStab.AttackerStatePath);
     static readonly float[] rearApproachAngles = { 0f, 0.4f, -0.4f, 0.75f, -0.75f, 0.95f, -0.95f };
 
     NavMeshAgent agent;
@@ -31,6 +32,8 @@ public class PlayerScript : MonoBehaviour
     {
         characterAnimator = value;
         animator = value;
+        if (value != null && value.gameObject != gameObject)
+            (value.GetComponent<PlayerAnimationEvents>() ?? value.gameObject.AddComponent<PlayerAnimationEvents>()).Initialize(this);
     }
 
     [Header("Movement")]
@@ -77,6 +80,7 @@ public class PlayerScript : MonoBehaviour
     NPCController activeEnemy;
     Animator victimAnimator;
     bool playingTakedown;
+    bool defaultStabSoundPlayed;
     int activeAttackerState, activeVictimState;
     bool playerRootMotion, victimRootMotion;
     float victimAnimationSpeed;
@@ -118,7 +122,7 @@ public class PlayerScript : MonoBehaviour
 
     [Header("Paired Takedowns")]
     [FormerlySerializedAs("enableBreakNeckTakedown")]
-    [Tooltip("Master switch for paired takedowns. Each list entry also has its own Enabled toggle. No usable pair falls back to stabbing.")]
+    [Tooltip("Enable equipped optional takedowns. Default Stab always uses its aligned neck-stab pair.")]
     public bool enablePairedTakedowns = false;
     public List<PairedTakedown> takedowns = new List<PairedTakedown> {
         new PairedTakedown {
@@ -705,7 +709,7 @@ public class PlayerScript : MonoBehaviour
     {
         selected = null;
         alignedPosition = transform.position;
-        if (SelectedTakedownId == 0 || !enablePairedTakedowns || takedowns == null)
+        if (SelectedTakedownId != 0 && (!enablePairedTakedowns || takedowns == null))
             return false;
         Animator other = enemy.GetComponent<Animator>();
         if (other == null || !other.isActiveAndEnabled)
@@ -713,9 +717,10 @@ public class PlayerScript : MonoBehaviour
 
         int eligibleCount = 0;
         NavMeshQueryFilter filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
-        foreach (PairedTakedown option in takedowns)
+        IEnumerable<PairedTakedown> options = SelectedTakedownId == 0 ? new[] { PairedTakedown.DefaultStab } : takedowns;
+        foreach (PairedTakedown option in options)
         {
-            if (option == null || !option.enabled || !TakedownLoadout.IsEquipped(option.animatorId) || string.IsNullOrEmpty(option.AttackerStatePath) ||
+            if (option == null || !option.enabled || (SelectedTakedownId != 0 && !TakedownLoadout.IsEquipped(option.animatorId)) || string.IsNullOrEmpty(option.AttackerStatePath) ||
                 (SelectedTakedownId > 0 && option.animatorId != SelectedTakedownId) ||
                 string.IsNullOrEmpty(option.VictimStatePath) ||
                 !animator.HasState(0, Animator.StringToHash(option.AttackerStatePath)) ||
@@ -752,27 +757,24 @@ public class PlayerScript : MonoBehaviour
         Vector3 alignedPosition;
         bool useTakedown = TrySelectTakedown(enemy, victimGroundPosition, out selected, out alignedPosition);
 
-        // An explicit wheel choice must never silently turn into a different attack.
-        if (SelectedTakedownId > 0 && !useTakedown)
+        // Every wheel choice needs a supported, reachable contact pose.
+        if (!useTakedown)
             return false;
 
         if (!enemy.TryBeginExecution())
             return false;
 
-        if (useTakedown && !agent.Warp(alignedPosition))
+        if (!agent.Warp(alignedPosition))
         {
-            if (SelectedTakedownId > 0)
-            {
-                enemy.CancelExecution();
-                return false;
-            }
-            useTakedown = false;
+            enemy.CancelExecution();
+            return false;
         }
         activeEnemy = enemy;
         IsAttacking = true;
         takedownSilhouettes = new TakedownSilhouettes();
         takedownUI = new TakedownUI(this);
         playingTakedown = useTakedown;
+        defaultStabSoundPlayed = false;
         agent.ResetPath();
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
@@ -867,6 +869,14 @@ public class PlayerScript : MonoBehaviour
         if (playingTakedown && victimAnimator != null)
         {
             SynchronizeTakedownSpeed();
+            var current = animator.GetCurrentAnimatorStateInfo(0);
+            if (!combatPaused && !defaultStabSoundPlayed &&
+                activeAttackerState == defaultStabState &&
+                current.fullPathHash == activeAttackerState && current.normalizedTime >= .4f)
+            {
+                defaultStabSoundPlayed = true;
+                Stab();
+            }
             // Separate Animator components can evaluate in different phases (or
             // be externally slowed). Keep contact frames on the attacker's clock.
             // Avoid resampling on pause and during state cancellation/cleanup.
@@ -875,7 +885,7 @@ public class PlayerScript : MonoBehaviour
                 AnimatorStateInfo attacker = animator.GetCurrentAnimatorStateInfo(0);
                 AnimatorStateInfo victim = victimAnimator.GetCurrentAnimatorStateInfo(0);
                 if (attacker.fullPathHash == activeAttackerState && victim.fullPathHash == activeVictimState &&
-                    Mathf.Abs(attacker.normalizedTime - victim.normalizedTime) > .002f)
+                    Mathf.Abs(attacker.normalizedTime - victim.normalizedTime) > .00001f)
                 {
                     victimAnimator.Play(activeVictimState, 0, Mathf.Clamp01(attacker.normalizedTime));
                     victimAnimator.Update(0f);
@@ -1137,10 +1147,10 @@ public class PlayerScript : MonoBehaviour
 
 
     //== Animation Event==//
-    void Stab()
+    public void Stab()
     {
-        Debug.Log("Stab() is carried out");
-        if (stabSfx != null && IsAttacking && !playingTakedown)
+        if (stabSfx != null && IsAttacking && (!playingTakedown ||
+            activeAttackerState == defaultStabState))
             stabSfx.Play();
 
     }

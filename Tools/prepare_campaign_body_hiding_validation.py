@@ -8,7 +8,7 @@ import prepare_body_carry_validation  # Prepares the existing real-animation fix
 
 root = Path(__file__).resolve().parent.parent
 fixture = Path('/private/tmp/lt-ahmed-takedown-validation')
-for source in (root / 'Tools/EvidenceConcealmentValidation.cs', root / 'Assets/Editor/BodyHidingSpotEditor.cs'):
+for source in (root / 'Tools/EvidenceConcealmentValidation.cs', root / 'Tools/TakedownLegacyEventValidation.cs', root / 'Assets/Editor/BodyHidingSpotEditor.cs'):
     shutil.copy2(source, fixture / 'Assets/Editor' / source.name)
 
 # Current combat/UI sources reference the shared economy and loadout types.

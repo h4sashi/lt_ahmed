@@ -144,6 +144,7 @@ public static class EvidenceConcealmentValidation
         var removal = Extra("Removal anchor").transform;
         removal.SetParent(spot.transform, false); removal.localPosition = Vector3.back * .5f;
         Set(spot, "storageAnchor", storage); Set(spot, "removalAnchor", removal);
+        Set(spot, "concealer", Extra("Closed physical container").transform);
         return spot;
     }
     static void Observe(NPCController watcher, NPCController body)
@@ -241,6 +242,7 @@ public static class EvidenceConcealmentValidation
         Check(hideButton.gameObject.activeInHierarchy && hideButton.interactable && dropButton.interactable,
             "An available container enables HIDE while preserving the existing DROP action");
         var eventSystem = Extra("Hide input events").AddComponent<EventSystem>();
+        var originalVisibility = guard.GetComponentsInChildren<Renderer>(true).ToDictionary(renderer => renderer, renderer => renderer.enabled);
         hideButton.OnPointerClick(new PointerEventData(eventSystem) { button = PointerEventData.InputButton.Left });
         Check(carry.Phase == BodyCarry.CarryPhase.Dropping && !guard.IsBodyHidden,
             "An actual HIDE button pointer click starts the paired drop without granting early concealment");
@@ -250,6 +252,7 @@ public static class EvidenceConcealmentValidation
         yield return Until(() => !carry.IsActive);
         Check(guard.IsBodyHidden && spot.StoredBody == guard && guard.Carrier == null,
             "Only successful paired-drop completion commits designated concealment");
+        Check(originalVisibility.Keys.All(renderer => !renderer.enabled), "Stored corpse renderers cannot clip through the closed container");
         Observe(observer, guard);
         Check(observer.ConfirmedIncidents.Count == 0 && observer.LastDiscoveredBody == null,
             "A body hidden before discovery is excluded even with an otherwise clear view");
@@ -260,6 +263,7 @@ public static class EvidenceConcealmentValidation
             "The existing HUD styling exposes removal after a successful hide");
         Check(carry.TryRemoveHiddenBody(spot) && !guard.IsBodyHidden && spot.StoredBody == null,
             "Removal restores exposed detection and places the body at the authored exit");
+        Check(originalVisibility.All(item => item.Key.enabled == item.Value), "Removing the corpse restores each renderer visibility state");
         Set(observer, "inspectionDuration", 20f);
         Observe(observer, guard);
         Check(observer.ConfirmedIncidents.Any(record => record.Evidence == GuardEvidence.Body) &&

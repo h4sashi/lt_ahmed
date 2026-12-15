@@ -9,12 +9,17 @@ public sealed class BodyHidingSpot : MonoBehaviour
     [SerializeField] Transform storageAnchor;
     [Tooltip("Reachable interaction and body removal position outside the container. Required.")]
     [SerializeField] Transform removalAnchor;
+    [Tooltip("Opaque physical container enclosing Storage Anchor.")]
+    [SerializeField] Transform concealer;
     [SerializeField, Min(.1f)] float interactionRange = 2.5f;
     public static readonly HashSet<BodyHidingSpot> ActiveSpots = new HashSet<BodyHidingSpot>();
     NPCController storedBody;
     BodyCarry reservation;
     GameObject bodyHideAura;
     PlayerScript player;
+    readonly Dictionary<Renderer, bool> storedVisibility = new Dictionary<Renderer, bool>();
+    public Transform Concealer => concealer;
+    public Vector3 StoragePosition => storageAnchor != null ? storageAnchor.position : transform.position;
     public NPCController StoredBody => Contains(storedBody) ? storedBody : null;
     public Vector3 RemovalPosition => removalAnchor != null ? removalAnchor.position : transform.position;
     public Vector3 InteractionPosition => RemovalPosition;
@@ -56,6 +61,14 @@ public sealed class BodyHidingSpot : MonoBehaviour
         storedBody = body;
         body.transform.SetPositionAndRotation(storageAnchor.position, storageAnchor.rotation);
         body.HidingSpot = this;
+        // A stored body is inside a closed container. Keep its simulation alive,
+        // but prevent the final death pose clipping through the doors or lid.
+        if (concealer != null)
+            foreach (var renderer in body.GetComponentsInChildren<Renderer>(true))
+            {
+                storedVisibility[renderer] = renderer.enabled;
+                renderer.enabled = false;
+            }
         return true;
     }
 
@@ -76,6 +89,9 @@ public sealed class BodyHidingSpot : MonoBehaviour
 
     void ReleaseStoredBody(bool placeOutside)
     {
+        foreach (var item in storedVisibility)
+            if (item.Key != null) item.Key.enabled = item.Value;
+        storedVisibility.Clear();
         if (storedBody != null)
         {
             if (storedBody.HidingSpot == this) storedBody.HidingSpot = null;

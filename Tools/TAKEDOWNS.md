@@ -12,11 +12,13 @@ detached duplicate takedown objects, and saves/reimports both controllers throug
 Unity's asset database. Missing built-in states are created from the matching imported
 attacker/victim clips. To run it again, use **Tools > Combat > Repair Paired
 Takedown Controllers**. The verification report is saved under
-`Library/PairedTakedownGraphUpgrade-v6.txt`.
+`Library/PairedTakedownGraphUpgrade-v7.txt`.
 
 ## Configure takedowns
 
-- **Enable Paired Takedowns** is the master switch. Off uses the original stab/death.
+- **Enable Paired Takedowns** enables optional equipped moves. Default Stab remains
+  available and uses the aligned neck-stab attacker/victim pair (internal selector 9).
+  Both clips play once; the victim holds the fallen final pose for pickup.
 - Each entry in **Takedowns** has its own **Enabled** checkbox. Enable several for
   an equal random choice, or enable just one to use only that type.
 - Knife Grab Flip Stab (ID 1), Hand To Hand Grab Flip Head Stomp (ID 2),
@@ -38,6 +40,10 @@ Takedown Controllers**. The verification report is saved under
   uses the original full-length clips. Each option uses the standard cinematic
   view with Automatic camera angle. ARCANE BREEZE and MEMO MELTDOWN keep their
   existing single-type selections; enable the new entries there to include them.
+  Sleeper Choke fits the neck inside the choking arm's bend, lowers the player's
+  stance while preserving planted feet, and brings the support hand onto the wrist.
+  The victim's head eases inward during the final hold, with a bounded neck
+  adjustment that fully releases before the fall. Paused poses do not accumulate it.
 - **Camera Angle** defaults to Automatic: Head Stomp uses a higher, 38-degree
   downward view; Knife Grab Flip Stab retains its original camera angle. Select
   Standard or Elevated to override the view for an individual takedown. The
@@ -78,9 +84,9 @@ Takedown Controllers**. The verification report is saved under
 
 ## Runtime behavior
 
-The list is checked against each target's controller before random selection.
-Disabled entries, missing states, and unreachable alignment positions are
-excluded. If no pair is usable, the original stab/death runs. The chosen pair
+The equipped choice is checked against each target's controller. Disabled optional
+entries, missing states, and unreachable contact positions are rejected before
+reserving either actor. Default Stab also requires a reachable paired contact. The chosen pair
 remains fixed until completion or cancellation, including across pause/resume.
 Both clips start together, playback accounts for clip length and state speed,
 and the victim holds that pair's final pose. All pairs use the cinematic camera.
@@ -188,3 +194,6 @@ from 0.674 m to 0.094 m (worst combination: 0.218 m). These measurements cover
 the selected anatomical anchors and contact intervals; they are not a claim of
 zero mesh intersection throughout every animation. The eight Ahmed contact poses
 were also rendered and visually inspected in the isolated fixture.
+
+Current contact, Default Stab, roster playback and campaign concealment validation:
+[contact and physical concealment](../Docs/TakedownAndConcealmentFixes.md).

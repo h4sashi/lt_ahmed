@@ -1,0 +1,38 @@
+Takedown and concealment validation — 2026-12-15
+Unity 6000.2.6f2
+
+PASS: 297 complete execution/pickup/drop sequences, 10857 phase samples, 42042 checks.
+Latest playback (including corrected Sleeper Choke) regression: non-looping clips, stable fallen pose, nearby-body discovery, pickup and drop after every kill.
+11 playable characters x 3 available enemy models x 9 takedowns.
+Simulated frame interval 1/60 s; playback time scale 5.
+The earlier playback pass checked completion but missed the looping Default Stab corpse/pickup regression.
+PASS: 132 Sleeper Choke rig/scale combinations, 13332 standard contact poses + 25212 dense ending poses, 215952 checks.
+Max arm-clearance error 0.0172 m; max support wrist gap 0.1881 m.
+Neck clearance to both arm segments, grip, planted feet, navigation roots and pause stability checked.
+Ending head seating, 30-degree neck limit, fixed neck/head length, smooth motion and full release checked.
+Max head-correction step 2.007 degrees per 0.002 phase step; max head second difference 0.0192 m.
+PASS: 8316 contact samples; mean 0.121 m, worst 0.172 m. Standing heights, floor placement, contact, planted feet and paused-repeat stability verified.
+PASS: original Stab animation event on all 11 selectable character Animators.
+PASS: 98 checks
+PASS: 237 physical containers across 31 scenes.
+2026-12-15T14:44:16.8101070Z
+PASS: 237 authored hiding spots across 31 scenes.
+
+80 office cabinets, 156 supply crates, one utility locker.
+Ten interaction approaches repaired; four further adjusted for carried-body clearance.
+All ten PERFORMANCE REVIEW PANIC spots have office cabinets.
+Asawana has no model asset in this checkout and is excluded from rig playback.
+No complete mission/device playthrough was performed.
+
+Validated runtime source and clip-setting hashes:
+fd1deeec395486a0f33794c16f1af40638b375dd97bc5877f7edaf469f7a425f  Assets/Scripts/PlayerScript.cs
+b60102f8ba24341846f464332513de97d372176bb54b15f78c321fff12bba4c3  Assets/Scripts/PlayerAnimationEvents.cs
+f483389949dc59ef3dee546fa22c49fb9908ad0d95ea71f9a427f70bf0def097  Assets/Scripts/PairedTakedown.cs
+00ec3416bbc1c3985c1cc589c8ea7fb8f5bab680272067c27f6414c89995fa7a  Assets/Scripts/TakedownContact.cs
+46c40be3f6d7149b7fb17c9d0eba91cadd4a926499ad40636a3cf782286059ff  Assets/Scripts/BodyHidingSpot.cs
+41859ae0f1caf6e061f67bc53f53be26aca91c659535e059bcebe8a6c1c1e4f8  Assets/Resources/PairedTakedownAlignment.asset
+4fa67737b72522fa9176140a5c31892cfa669f94c341de450596c64b9985e3d6  Assets/StealthFinishers_Knife_and_Hand/Animations/Knife_Stealth/Paired_Knife_Stealth_NeckStab_Att.FBX.meta
+cd5d6493c4618a848d3831cf373304f306418103d327b83a80fd9300987bc182  Assets/StealthFinishers_Knife_and_Hand/Animations/Knife_Stealth/Paired_Knife_Stealth_NeckStab_Vic.FBX.meta
+050327b83d1aa234479877f340a0d1dae90d7d8008be69dab0433f996e423cc6  Tools/TakedownRosterPlaybackValidation.cs
+5f16ab801eeed907638f0eb5aac4caa9dcc22b1c600d5ea3820a7cf23317b64f  Assets/Editor/PairedTakedownAlignmentSetup.cs
+f8107f391bfcf7b045edbc46ac59b3a3710b528fd95df9eaf76e53944fe481c7  Tools/SleeperChokeAlignmentValidation.cs

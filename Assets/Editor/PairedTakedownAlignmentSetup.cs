@@ -19,11 +19,13 @@ public static class PairedTakedownAlignmentSetup
         if (!attacker)
         {
             if (pair == 3) return Bone(HumanBodyBones.Chest);
-            if (pair == 5 || pair == 6) return Bone(HumanBodyBones.Neck);
+            if (pair == 5 || pair == 6 || pair == 8) return Bone(HumanBodyBones.Neck);
             return Bone(HumanBodyBones.Head);
         }
+        if (pair == 6) return TakedownContact.ChokeNeckPoint(animator,
+            Vector3.Distance(Bone(HumanBodyBones.LeftUpperArm), Bone(HumanBodyBones.RightUpperArm)) * .22f);
         if (pair == 1) return Bone(HumanBodyBones.RightFoot);
-        if (pair == 3 || pair == 5) return Bone(HumanBodyBones.RightHand);
+        if (pair == 3 || pair == 5 || pair == 8) return Bone(HumanBodyBones.RightHand);
         if (pair == 4 || pair == 6) return (Bone(HumanBodyBones.LeftHand) + Bone(HumanBodyBones.RightHand)) * .5f;
         return Bone(HumanBodyBones.LeftHand);
     }

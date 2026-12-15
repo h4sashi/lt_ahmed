@@ -7,11 +7,11 @@ prerequisites and validation.
 - **On:** the selected or randomly chosen enabled pair plays its matching attacker
   and victim clips together. Joystick controls require a manual TAKEDOWN tap;
   legacy click-to-move controls approach the target from behind.
-- **Off:** the existing `Stab` / `Death` flow runs with `stabAnimationDuration`.
+- **Off:** optional moves are unavailable; Default Stab still plays the paired neck stab.
 
 In both cases the **Player attacks and the enemy dies**. The Player enters the
-chosen paired attacker state or `Stabbing`, then returns to `Idle`. The enemy
-enters the matching victim state or `Death`. The takedown has no transition to
+chosen paired attacker state, then returns to `Idle`. The enemy
+enters the matching victim state and holds its fallen pose. The takedown has no transition to
 the Player's Death state. PlayerHealth ignores incoming damage while a committed
 melee attack is running; ordinary damage resumes afterwards.
 
@@ -30,7 +30,7 @@ Both shared animator controllers include a `Takedown` bool. The combat code ente
 
 During either melee attack, `PlayerScript.IsAttacking` blocks movement input, and `NPCController.IsBeingExecuted` reserves the victim and blocks AI, hearing responses, shooting, and Rampage speed changes. Enemy death releases the waypoint, enables the existing loot/minimap death component, and disables navigation/FOV/all enemy hitboxes. The visible corpse remains active for the [body carry system](BodyCarry.md). Score and mission completion run once through the existing ScoreSystem.
 
-Disabling Player, removing the victim, or interrupting a paired animation cancels the attack without awarding a kill and releases the victim. Missing paired animation states or an unsafe alignment point fall back to the existing stab.
+Disabling Player, removing the victim, or interrupting a paired animation cancels the attack without awarding a kill and releases the victim. Missing animation states or an unsafe contact position reject the attack before either actor is reserved.
 
 The enemy drops its rifle as soon as either melee execution starts. The rifle falls under gravity with its own collider and stays on the floor independently of the corpse, including when the body is carried or removed. It cannot fire or follow the enemy's aim while dropped. Cancelling an execution restores the surviving enemy's original weapon attachment, scale, collider settings and layers. Pausing freezes the drop with the rest of gameplay.
 
@@ -66,3 +66,6 @@ Use `-executeMethod TakedownValidation.RunWeaponDrop` for focused weapon-drop ch
 The harness checks both attack modes, synchronized playback for a slowed victim, navigation locks, duplicate attacks, score/mission completion, death cleanup, cancellation/retry, target removal, missing-state fallback, pause-menu transitions, and navigation into attacks against moving enemies. It also checks suppression and restoration of both silhouette passes, previously disabled effects, and overlapping executions using real URP Render Objects features in a headless fixture. Rear-approach regressions use the scene's 1.8 character scale, 0.5 agent radii and different character root heights. It also checks that the Player never enters Death, lethal incoming damage is ignored during an attack, stabbing starts from Idle, enemies without waypoints work, and child-hitbox clicks resolve correctly. Camera regressions sample all eight pairs over a solid floor at scales 1 and 1.8 with the scene's negative navigation base offset, and check the push-in/pullback, open and obstructed return paths, corridors, low ceilings, rooms, and invisible solid event volumes. Results are written to `/private/tmp/lt-ahmed-takedown-result.txt`.
 
 The preparation script also prints an `AorticCameraValidation.Run` command. This reconstructs the level's 152 exported collision shapes using their real source meshes, projects all 27 enemy locations onto the level's baked NavMesh using real NavMeshAgents, and checks all eight camera entries and sampled animation poses. It asserts that each execution enters the cinematic and that active camera poses stay outside physical geometry, reports overhead recovery and any later safe fallbacks, and checks camera release after destroying its victim. Results and individual cases are written to `/private/tmp/lt-ahmed-aortic-camera-result.txt` and `/private/tmp/lt-ahmed-aortic-camera-cases.csv`. The snapshot is `Tools/Fixtures/AorticArsenalCamera.json`; **Tools → Combat → Export Camera Scene Geometry** captures the currently loaded scene to `/private/tmp/lt-ahmed-takedown-scene.json` without saving or changing the scene.
+
+Default Stab and the current full roster checks are documented in
+[Takedown contact and physical concealment](TakedownAndConcealmentFixes.md).

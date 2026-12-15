@@ -36,7 +36,8 @@ public static class CampaignBodyHidingSetup
     }
     [Serializable] public sealed class AnchorRepair
     {
-        public long transform;
+        public long transform, instance;
+        public string sourceGuid;
         public Vector3 localPosition;
     }
     [Serializable] public sealed class ScenePlan
@@ -70,7 +71,7 @@ public static class CampaignBodyHidingSetup
             plans.Clear();
             if (resume && File.Exists(Folder + "/placements.json")) plans.AddRange(JsonUtility.FromJson<PlanFile>(File.ReadAllText(Folder + "/placements.json")).scenes);
             pending = new Queue<string>(Scenes().Where(path => plans.All(plan => plan.scene != path)));
-            if (!verify) CreatePrefab();
+            if (!verify && AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null) CreatePrefab();
         }
         if (pending == null) return;
         try
@@ -185,12 +186,12 @@ public static class CampaignBodyHidingSetup
                         anchor.position = floor + Vector3.up * (onMesh ? original.y - removal.y : rootHeight);
                         long id = (long)GlobalObjectId.GetGlobalObjectIdSlow(anchor).targetObjectId;
                         Require(id != 0, "Cannot identify the authored removal anchor in " + path);
-                        plan.anchors.Add(new AnchorRepair {transform = id, localPosition = anchor.localPosition});
+                        plan.anchors.Add(AnchorChange(anchor));
                         repaired = true;
                     }
                     // A few old markers sit underneath non-walkable buildings. Move the entire
                     // authored spot to the nearest usable ground so its aura and anchors stay together.
-                    for (int radius = 7; radius <= 60 && !repaired; radius++)
+                    for (int radius = 7; radius <= 60 && !repaired && spot.Concealer == null; radius++)
                     for (int angle = 0; angle < 24 && !repaired; angle++)
                     {
                         var test = original + Quaternion.Euler(0, angle * 15, 0) * Vector3.forward * radius;
@@ -203,7 +204,7 @@ public static class CampaignBodyHidingSetup
                         spot.transform.position += delta;
                         long id = (long)GlobalObjectId.GetGlobalObjectIdSlow(spot.transform).targetObjectId;
                         Require(id != 0, "Cannot identify the obstructed hiding spot in " + path);
-                        plan.anchors.Add(new AnchorRepair {transform = id, localPosition = spot.transform.localPosition});
+                        plan.anchors.Add(AnchorChange(spot.transform));
                         repaired = true;
                     }
                     Require(repaired, path + ": Unable to repair the blocked removal anchor for " + spot.name);
@@ -280,6 +281,15 @@ public static class CampaignBodyHidingSetup
             }
         }
         return true;
+    }
+    static AnchorRepair AnchorChange(Transform anchor)
+    {
+        var source = PrefabUtility.GetCorrespondingObjectFromSource(anchor);
+        var repair = new AnchorRepair { localPosition = anchor.localPosition,
+            instance = (long)GlobalObjectId.GetGlobalObjectIdSlow(anchor).targetPrefabId };
+        if (source != null) AssetDatabase.TryGetGUIDAndLocalFileIdentifier(source, out repair.sourceGuid, out repair.transform);
+        else repair.transform = (long)GlobalObjectId.GetGlobalObjectIdSlow(anchor).targetObjectId;
+        return repair;
     }
     static bool Approach(Vector3 removal, Vector3[] actors, Collider[] colliders, NavMeshQueryFilter filter, out Vector3 approach)
     {

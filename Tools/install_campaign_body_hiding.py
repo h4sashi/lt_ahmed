@@ -47,10 +47,25 @@ for scene in plan['scenes']:
         updated, count = re.subn(pattern, lambda m: m[1] + str(collect_children), updated, count=1, flags=re.M | re.S)
         assert count == 1, f'Navigation collection setting absent: {path}'
     for repair in scene.get('anchors', []):
-        pattern = rf'(^--- !u!4 &{repair["transform"]}\n.*?m_LocalPosition: )\{{[^}}]+\}}'
-        value = '{' + ', '.join(f'{axis}: {number(repair["localPosition"][axis])}' for axis in 'xyz') + '}'
-        updated, count = re.subn(pattern, lambda m: m[1] + value, updated, count=1, flags=re.M | re.S)
-        assert count == 1, f'Anchor transform absent: {path} / {repair["transform"]}'
+        if repair.get('sourceGuid'):
+            instance = repair['instance']
+            pattern = rf'(^--- !u!1001 &{instance}\n.*?)(?=^--- !u!|\Z)'
+            match = re.search(pattern, updated, re.M | re.S)
+            assert match, f'Anchor prefab instance absent: {path} / {instance}'
+            block = match[0]
+            for axis in 'xyz':
+                prop = 'm_LocalPosition.' + axis
+                prefix = f"    - target: {{fileID: {repair['transform']}, guid: {repair['sourceGuid']}, type: 3}}\n      propertyPath: {prop}\n      value: "
+                replacement = prefix + number(repair['localPosition'][axis]) + '\n      objectReference: {fileID: 0}\n'
+                block, count = re.subn(re.escape(prefix) + r'[^\n]*\n      objectReference: \{[^}]+\}\n', lambda _: replacement, block)
+                assert count <= 1
+                if not count: block = block.replace('    m_RemovedComponents:', replacement + '    m_RemovedComponents:', 1)
+            updated = updated[:match.start()] + block + updated[match.end():]
+        else:
+            pattern = rf'(^--- !u!4 &{repair["transform"]}\n.*?m_LocalPosition: )\{{[^}}]+\}}'
+            value = '{' + ', '.join(f'{axis}: {number(repair["localPosition"][axis])}' for axis in 'xyz') + '}'
+            updated, count = re.subn(pattern, lambda m: m[1] + value, updated, count=1, flags=re.M | re.S)
+            assert count == 1, f'Anchor transform absent: {path} / {repair["transform"]}'
     existing_instances = updated.count('m_SourcePrefab: {fileID: 100100000, guid: ' + guid + ', type: 3}')
     if existing_instances:
         expected = len(scene['placements']) if scene['placements'] else scene['existing']

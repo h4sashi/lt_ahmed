@@ -30,10 +30,21 @@ def prepare():
     manifest = {"dependencies": {f"com.unity.modules.{module}": "1.0.0" for module in modules}}
     (project / "Packages/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
-    scripts = ("EnemyModelCatalog", "EnemyModelReplacement", "StoneThrow", "StoneThrowButton", "StoneFlight", "PairedTakedownAlignment", "TakedownContact", "CharacterVisualScale", "CharacterActivator", "HandWeaponGrip", "HandWeaponGripCatalog", "PlayerFootPlacement", "PlayableCharacterCatalog", "WeaponActivator", "CharacterSelector", "WeaponSelector", "CurrencyManager", "PlayerScript", "BodyCarry", "BodyCollision", "BodyHidingSpot", "PlayerJoystick", "PlayerCameraOrbit", "CameraZoom", "PauseScript", "PairedTakedown", "TakedownCamera", "TakedownCameraPlacement", "TakedownSilhouettes", "TakedownUI", "TriggerEvent", "PlayerHealth", "NPCcontroller", "GuardAlertCoordinator", "GuardAlertPresentation", "GuardIncident", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective", "ObjectivePresentation")
+    scripts = ("EnemyModelCatalog", "EnemyModelReplacement", "StoneThrow", "StoneThrowButton", "StoneFlight", "PairedTakedownAlignment", "TakedownContact", "CharacterVisualScale", "CharacterActivator", "HandWeaponGrip", "HandWeaponGripCatalog", "PlayerFootPlacement", "PlayableCharacterCatalog", "WeaponActivator", "CharacterSelector", "WeaponSelector", "CurrencyManager", "PlayerScript", "PlayerAnimationEvents", "BodyCarry", "BodyCollision", "BodyHidingSpot", "PlayerJoystick", "PlayerCameraOrbit", "CameraZoom", "PauseScript", "PairedTakedown", "TakedownCamera", "TakedownCameraPlacement", "TakedownSilhouettes", "TakedownUI", "TriggerEvent", "PlayerHealth", "NPCcontroller", "GuardAlertCoordinator", "GuardAlertPresentation", "GuardIncident", "RampageAbility", "Weapon", "Die", "Waypoint", "TriggerSound", "ScoreSystem", "MissionObjective", "ObjectivePresentation")
     for name in scripts:
         for suffix in (".cs", ".cs.meta"):
             shutil.copy2(source_root / f"Assets/Scripts/{name}{suffix}", project / f"Assets/Scripts/{name}{suffix}")
+    # Compile the actual loadout/ownership adapters without starting network economy.
+    for relative in ("Economy/EconomyClient", "Economy/EconomySettings", "Economy/GameShop",
+                     "Economy/EquipmentLoadout", "Economy/TakedownLoadout", "Economy/TakedownFanLayout",
+                     "Progression/CampaignSaveData", "Progression/CampaignSaveStore"):
+        for suffix in (".cs", ".cs.meta"):
+            origin = source_root / ("Assets/Scripts/" + relative + suffix)
+            target = project / ("Assets/Scripts/" + relative + suffix)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(origin, target)
+    manifest["dependencies"]["com.unity.modules.unitywebrequest"] = "1.0.0"
+    (project / "Packages/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     # Combat checks drive pause through PlayerScript directly. The menu's scene
     # navigation, blur and campaign presentation are outside this fixture.
     for suffix in (".cs", ".cs.meta"):

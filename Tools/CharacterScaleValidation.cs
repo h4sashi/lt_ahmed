@@ -58,8 +58,9 @@ public static class CharacterScaleValidation
             if (!replacement.ApplyModel(new EnemyModelCatalog.Entry { id = enemyName,
                 model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/EnemyModels/" + enemyName + ".prefab") }))
                 throw new Exception("Enemy replacement failed");
-            foreach (var pair in player.takedowns) pair.enabled = pair.animatorId == index + 1;
-            player.SelectTakedown(index + 1);
+            int selection = index == 8 ? 0 : index + 1;
+            foreach (var pair in player.takedowns) pair.enabled = pair.animatorId == selection;
+            player.SelectTakedown(selection);
             yield return null; yield return null;
             Vector3 visual = player.CharacterAnimator.transform.localPosition;
             Time.timeScale = 12;

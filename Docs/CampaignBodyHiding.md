@@ -65,7 +65,9 @@ stand-ins. Economy settings are omitted, so no network economy boots. Results:
 
 237 spots across 31 scenes: 215 new prefab instances and 22 retained spots.
 Seven missing navigation bindings and ten existing anchor/marker transforms were repaired.
-Coordinates: [placement manifest](CampaignBodyHiding-placements.json).
+Original coordinates: [initial placement manifest](CampaignBodyHiding-placements.json).
+The later physical-container pass and current coordinates are described in
+[Takedown contact and physical concealment](TakedownAndConcealmentFixes.md).
 
 | Scene | Hiding spots |
 | --- | ---: |

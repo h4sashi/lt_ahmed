@@ -12,7 +12,7 @@ using UnityEngine;
 // leave the editor holding an older state-machine graph and disconnected copies.
 public static class PairedTakedownGraphUpgrade
 {
-    const string CompletionPath = "Library/PairedTakedownGraphUpgrade-v6.txt";
+    const string CompletionPath = "Library/PairedTakedownGraphUpgrade-v7.txt";
 
     [InitializeOnLoadMethod]
     static void ScheduleUpgrade()
@@ -42,8 +42,9 @@ public static class PairedTakedownGraphUpgrade
             throw new InvalidOperationException("The Player prefab needs its paired takedown list.");
 
         var report = new StringBuilder();
-        Repair("Assets/Animation/playerAnim.controller", player.takedowns, true, report);
-        Repair("Assets/Animation/enemyAnim.controller", player.takedowns, false, report);
+        var options = player.takedowns.Concat(new[] { PairedTakedown.DefaultStab }).ToList();
+        Repair("Assets/Animation/playerAnim.controller", options, true, report);
+        Repair("Assets/Animation/enemyAnim.controller", options, false, report);
         foreach (PlayerScript scenePlayer in UnityEngine.Object.FindObjectsByType<PlayerScript>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             Animator animator = scenePlayer.GetComponent<Animator>();

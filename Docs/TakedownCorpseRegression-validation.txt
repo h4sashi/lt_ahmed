@@ -1,0 +1,26 @@
+Takedown corpse / carry regression — 2026-12-15
+Unity 6000.2.6f2; isolated Play mode with real runtime sources, controllers, meshes and clips.
+
+REPRODUCED BEFORE FIX: Ahmed / Taliban / Default Stab
+Victim normalized time 1.001077, loop=True.
+Hips (0.03, 1.61, -0.04), head (0.00, 2.70, 0.00).
+FAIL: Corpse is still upright.
+The looping neck-stab clip returned to its opening pose when CompleteExecution sampled time 1.
+Standing hips were above the carry system's 1.5 m vertical pickup limit.
+
+FIX: Disable Loop Time on both Paired_Knife_Stealth_NeckStab clips.
+AFTER: Ahmed / Taliban / Default Stab
+Hips (-1.42, 0.15, -1.86), head (-1.64, 0.04, -2.88), loop=False.
+Fallen pose remains stable, FindNearbyBody returns the victim, TryPickup succeeds,
+pickup reaches Carrying, drop completes, death and single score remain intact.
+
+PASS: all 33 Default Stab player/enemy combinations.
+PASS: 297 complete execution/pickup/drop sequences, 10857 phase samples, 42042 checks.
+11 playable models x 3 available enemy models x 9 takedowns.
+Also checks approach, shared phase, injected drift/speed changes, pause/resume,
+non-looping attacker/victim clips, navigation restoration and body ownership.
+
+Full results: TakedownRosterPlayback-validation.txt
+Harness: Tools/TakedownRosterPlaybackValidation.cs
+Command: Unity -batchmode -nographics -projectPath /private/tmp/lt-ahmed-takedown-validation -executeMethod TakedownRosterPlaybackValidation.Run -logFile /private/tmp/lt-ahmed-corpse-after.log
+Asawana remains excluded because its model asset is absent from this checkout.

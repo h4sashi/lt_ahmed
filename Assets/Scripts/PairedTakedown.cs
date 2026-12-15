@@ -13,6 +13,13 @@ public enum TakedownCameraAngle
 [Serializable]
 public class PairedTakedown
 {
+    // The free stab uses the authored neck-stab pair, including the victim reaction.
+    // Selector 9 is internal; the loadout still exposes Default Stab as id 0.
+    public static PairedTakedown DefaultStab => new PairedTakedown {
+        displayName = "Default Stab", animatorId = 9,
+        attackerState = "Paired_Knife_Stealth_NeckStab_Att",
+        victimState = "Paired_Knife_Stealth_NeckStab_Vic", hitText = "Stab!"
+    };
     public const string ActiveParameter = "Takedown";
     public const string SelectionParameter = "TakedownId";
 

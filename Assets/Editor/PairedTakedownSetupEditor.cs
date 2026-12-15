@@ -88,6 +88,10 @@ public class PairedTakedownSetupEditor : Editor
         EnsureParameter(controller, PairedTakedown.ActiveParameter, AnimatorControllerParameterType.Bool);
         EnsureParameter(controller, PairedTakedown.SelectionParameter, AnimatorControllerParameterType.Int);
         AnimatorStateMachine machine = controller.layers[0].stateMachine;
+        var defaultStab = PairedTakedown.DefaultStab;
+        if (!options.Any(option => option != null && option.animatorId == defaultStab.animatorId) &&
+            FindState(controller, attacker ? defaultStab.AttackerStatePath : defaultStab.VictimStatePath) != null)
+            options = options.Concat(new[] { defaultStab }).ToList();
         Undo.RecordObject(machine, UndoLabel);
         // Remove generated routes for deleted/renamed entries as well: their old
         // IDs could otherwise redirect a newly added takedown into another state.
