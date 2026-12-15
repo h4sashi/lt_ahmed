@@ -12,6 +12,7 @@ namespace SleepySailor.Economy
         // The existing Renderer layer is included in every project URP quality preset.
         const int Layer = 30, ModelLayer = 14;
         const int PreviewMask = (1 << Layer) | (1 << ModelLayer);
+        const float CharacterHeight = CharacterVisualScale.PreviewHeight * .9f;
         readonly Dictionary<Light, int> previousMasks = new Dictionary<Light, int>();
         readonly Vector3[] regionCorners = new Vector3[4];
         GameObject stage, actor;
@@ -55,13 +56,13 @@ namespace SleepySailor.Economy
             if (animator != null && animator.runtimeAnimatorController != null) { animator.Rebind(); animator.Update(0); }
             var renderers = visual.GetComponentsInChildren<Renderer>().FindAllVisible();
             if (!weapon && animator != null && animator.isHuman)
-                CharacterVisualScale.FitStanding(holder.transform, animator, renderers.ToArray(), CharacterVisualScale.PreviewHeight, stage.transform.position.y);
+                CharacterVisualScale.FitStanding(holder.transform, animator, renderers.ToArray(), CharacterHeight, stage.transform.position.y);
             else if (renderers.Count > 0)
             {
                 Bounds bounds = renderers[0].bounds;
                 foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
                 float size = weapon ? Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z) : bounds.size.y;
-                if (size > .0001f) holder.transform.localScale = Vector3.one * ((weapon ? 1.65f : CharacterVisualScale.PreviewHeight) / size);
+                if (size > .0001f) holder.transform.localScale = Vector3.one * ((weapon ? 1.65f : CharacterHeight) / size);
                 bounds = renderers[0].bounds; foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
                 Vector3 focus = weapon ? bounds.center : new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
                 holder.transform.position += stage.transform.position - focus + (weapon ? Vector3.up * 1.05f : Vector3.zero);
@@ -118,6 +119,7 @@ namespace SleepySailor.Economy
             var region = new Rect(min.x / Screen.width, min.y / Screen.height, (max.x - min.x) / Screen.width, (max.y - min.y) / Screen.height);
             if (region.width <= 0 || region.height <= 0) return;
             float tangent = Mathf.Tan(cameraView.fieldOfView * .5f * Mathf.Deg2Rad);
+            // Keep the original camera framing so the smaller character leaves headroom below the header.
             float modelHeight = shownWeapon ? 1.65f : CharacterVisualScale.PreviewHeight;
             float distance = Mathf.Max(modelHeight / (2 * tangent * region.height * .98f), framingWidth / (2 * tangent * aspect * region.width * .9f));
             float viewHeight = 2 * distance * tangent;
