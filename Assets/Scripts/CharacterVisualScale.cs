@@ -5,6 +5,8 @@ using UnityEngine;
 public static class CharacterVisualScale
 {
     public const float Height = 1.65f;
+    // Presentation uses one standing-mesh target, regardless of avatar proportions.
+    public const float PreviewHeight = 2.1f;
     // Older mission actors use a 1.8 root; newer Ahmed actors bake that scale
     // into their collider/model and use a unit root. Their bodies must match.
     public const float GameplayHeight = Height * 1.8f;

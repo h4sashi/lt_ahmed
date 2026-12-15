@@ -27,7 +27,7 @@ namespace SixPathStudios.TakedownsUI
         [Range(25, 50)] public float fieldOfView = 35;
         [Range(0, 15)] public float orbitDegrees = 7;
         public Vector2 compositionCenter = new Vector2(.435f, .56f);
-        [Min(.5f)] public float standingHeight = 2.1f;
+        [Min(.5f)] public float standingHeight = CharacterVisualScale.PreviewHeight;
         readonly Dictionary<Light, int> sceneLightMasks = new Dictionary<Light, int>();
         GameObject stage;
         Transform attackerRoot, victimRoot, environment;
@@ -141,22 +141,7 @@ namespace SixPathStudios.TakedownsUI
         }
         void NormalizeHeight(Transform root, Animator actor)
         {
-            // Standing stature comes from bone lengths, independent of a crouched
-            // opening pose or stale skinned-renderer bounds after retargeting.
-            HumanBodyBones[] chain = { HumanBodyBones.LeftFoot, HumanBodyBones.LeftLowerLeg,
-                HumanBodyBones.LeftUpperLeg, HumanBodyBones.Hips, HumanBodyBones.Spine,
-                HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head };
-            float height = 0; Transform previous = null;
-            foreach (var bone in chain)
-            {
-                Transform joint = actor.GetBoneTransform(bone);
-                if (joint == null) continue;
-                if (previous != null) height += Vector3.Distance(previous.position, joint.position);
-                previous = joint;
-            }
-            height += Vector3.Distance(actor.GetBoneTransform(HumanBodyBones.Head).position,
-                actor.GetBoneTransform(HumanBodyBones.Neck).position) * 1.25f;
-            if (height > .01f) root.localScale *= standingHeight / height;
+            CharacterVisualScale.FitStanding(root, actor, root.GetComponentsInChildren<Renderer>(), standingHeight, stage.transform.position.y);
         }
         void GroundActor(Transform root, Animator actor)
         {

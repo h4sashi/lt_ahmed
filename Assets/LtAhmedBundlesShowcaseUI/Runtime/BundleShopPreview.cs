@@ -11,7 +11,7 @@ namespace SixPathStudios.BundlesUI
     public sealed class BundleShopPreview : MonoBehaviour
     {
         const int PreviewLayer = 30;
-        const float StandingHeight = 2.1f;
+        const float StandingHeight = CharacterVisualScale.PreviewHeight;
         public GameObject environmentPrefab;
         public Material skyMaterial;
         public RawImage output;
@@ -121,22 +121,7 @@ namespace SixPathStudios.BundlesUI
         void NormalizeAndGround(GameObject actor, Animator animator)
         {
             if (!animator.isHuman) return;
-            HumanBodyBones[] chain = { HumanBodyBones.LeftFoot, HumanBodyBones.LeftLowerLeg,
-                HumanBodyBones.LeftUpperLeg, HumanBodyBones.Hips, HumanBodyBones.Spine,
-                HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head };
-            float height = 0; Transform previous = null;
-            foreach (var bone in chain)
-            {
-                var joint = animator.GetBoneTransform(bone);
-                if (joint == null) continue;
-                if (previous != null) height += Vector3.Distance(previous.position, joint.position);
-                previous = joint;
-            }
-            var head = animator.GetBoneTransform(HumanBodyBones.Head);
-            var neck = animator.GetBoneTransform(HumanBodyBones.Neck);
-            if (head != null && neck != null) height += Vector3.Distance(head.position, neck.position) * 1.25f;
-            if (height > .01f) actor.transform.localScale *= StandingHeight / height;
-            animator.Update(0);
+            CharacterVisualScale.FitStanding(actor.transform, animator, actor.GetComponentsInChildren<Renderer>(), StandingHeight, stage.transform.position.y);
             var left = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
             var right = animator.GetBoneTransform(HumanBodyBones.RightFoot);
             if (left == null || right == null) return;

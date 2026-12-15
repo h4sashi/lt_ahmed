@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 public static class PairedTakedownAlignmentSetup
@@ -30,7 +31,8 @@ public static class PairedTakedownAlignmentSetup
     [MenuItem("Tools/Combat/Calibrate Takedowns For Character Roster")]
     public static void Build()
     {
-        Calibrate(new[] {"Ahmed", "Dial", "Lowtide", "Rook", "Switch", "Yaaz", "Kenji", "Papyrus", "Octane", "Taji", "Kairo", "Insurgent"}, false);
+        // Refresh available avatars without deleting cached contacts for optional/missing models.
+        Calibrate(new[] {"Ahmed", "Dial", "Lowtide", "Rook", "Switch", "Yaaz", "Kenji", "Papyrus", "Octane", "Taji", "Kairo", "Insurgent"}, true);
         EnsureEnemyModels();
     }
 
@@ -62,49 +64,54 @@ public static class PairedTakedownAlignmentSetup
             throw new InvalidOperationException("Calibrate takedown contacts outside Play mode.");
         var poses = new List<PairedTakedownAlignment.Pose>();
         var sources = new List<PairedTakedownAlignment.CalibrationSource>();
-        foreach (string model in models)
+        var previewScene = EditorSceneManager.NewPreviewScene();
+        try
         {
-            bool enemyModel = model.StartsWith("Enemy:", StringComparison.Ordinal);
-            bool attacker = model != "Insurgent" && !enemyModel;
-            string path = enemyModel ? "Assets/Prefabs/EnemyModels/" + model.Substring(6) + ".prefab" :
-                attacker ? "Assets/Prefabs/PlayableCharacters/" + model + ".prefab" : "Assets/Prefabs/Terrorist.prefab";
-            var instance = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
-            try
+            foreach (string model in models)
             {
-                instance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-                instance.transform.localScale = Vector3.one;
-                var animator = instance.GetComponentInChildren<Animator>(true);
-                animator.enabled = true;
-                animator.applyRootMotion = false;
-                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
-                    "Assets/Animation/" + (attacker ? "player" : "enemy") + "Anim.controller");
-                sources.Add(new PairedTakedownAlignment.CalibrationSource { avatar = animator.avatar,
-                    dependencyHash = AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(animator.avatar)).ToString() });
-                for (int pair = 0; pair < Pairs.Length; pair++)
+                bool enemyModel = model.StartsWith("Enemy:", StringComparison.Ordinal);
+                bool attacker = model != "Insurgent" && !enemyModel;
+                string path = enemyModel ? "Assets/Prefabs/EnemyModels/" + model.Substring(6) + ".prefab" :
+                    attacker ? "Assets/Prefabs/PlayableCharacters/" + model + ".prefab" : "Assets/Prefabs/Terrorist.prefab";
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), previewScene);
+                try
                 {
-                    string state = Pairs[pair] + (attacker ? "_Att" : "_Vic");
-                    int hash = Animator.StringToHash("Base Layer." + state);
-                    if (!animator.HasState(0, hash)) throw new InvalidOperationException("Missing state: " + state);
-                    PairedTakedown.SetAnimatorSelection(animator, true, pair + 1);
-                    animator.Play(hash, 0, 0f); animator.Update(0f);
-                    Vector3 left = animator.GetBoneTransform(HumanBodyBones.LeftFoot).position;
-                    Vector3 right = animator.GetBoneTransform(HumanBodyBones.RightFoot).position;
-                    Vector3 foot = animator.transform.InverseTransformPoint(left.y < right.y ? left : right);
-                    Vector3 contact = Vector3.zero;
-                    for (int sample = 0; sample < 9; sample++)
+                    instance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                    instance.transform.localScale = Vector3.one;
+                    var animator = instance.GetComponentInChildren<Animator>(true);
+                    animator.enabled = true;
+                    animator.applyRootMotion = false;
+                    animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
+                        "Assets/Animation/" + (attacker ? "player" : "enemy") + "Anim.controller");
+                    sources.Add(new PairedTakedownAlignment.CalibrationSource { avatar = animator.avatar,
+                        dependencyHash = AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(animator.avatar)).ToString() });
+                    for (int pair = 0; pair < Pairs.Length; pair++)
                     {
-                        Vector2 window = ContactWindow(pair);
-                        animator.Play(hash, 0, Mathf.Lerp(window.x, window.y, sample / 8f));
-                        animator.Update(0f);
-                        contact += animator.transform.InverseTransformPoint(Contact(animator, pair, attacker));
+                        string state = Pairs[pair] + (attacker ? "_Att" : "_Vic");
+                        int hash = Animator.StringToHash("Base Layer." + state);
+                        if (!animator.HasState(0, hash)) throw new InvalidOperationException("Missing state: " + state);
+                        PairedTakedown.SetAnimatorSelection(animator, true, pair + 1);
+                        animator.Play(hash, 0, 0f); animator.Update(0f);
+                        Vector3 left = animator.GetBoneTransform(HumanBodyBones.LeftFoot).position;
+                        Vector3 right = animator.GetBoneTransform(HumanBodyBones.RightFoot).position;
+                        Vector3 foot = animator.transform.InverseTransformPoint(left.y < right.y ? left : right);
+                        Vector3 contact = Vector3.zero;
+                        for (int sample = 0; sample < 9; sample++)
+                        {
+                            Vector2 window = ContactWindow(pair);
+                            animator.Play(hash, 0, Mathf.Lerp(window.x, window.y, sample / 8f));
+                            animator.Update(0f);
+                            contact += animator.transform.InverseTransformPoint(Contact(animator, pair, attacker));
+                        }
+                        poses.Add(new PairedTakedownAlignment.Pose {avatar = animator.avatar, state = state,
+                            contact = contact / 9f, openingFoot = foot});
                     }
-                    poses.Add(new PairedTakedownAlignment.Pose {avatar = animator.avatar, state = state,
-                        contact = contact / 9f, openingFoot = foot});
                 }
+                finally { UnityEngine.Object.DestroyImmediate(instance); }
             }
-            finally { UnityEngine.Object.DestroyImmediate(instance); }
         }
+        finally { EditorSceneManager.ClosePreviewScene(previewScene); }
         var asset = AssetDatabase.LoadAssetAtPath<PairedTakedownAlignment>(AssetPath);
         if (asset == null)
         {

@@ -153,7 +153,18 @@ public class CharacterSelector : MonoBehaviour
         reference.SetActive(true);
         var animator = reference.GetComponentInChildren<Animator>();
         if (animator != null) { animator.Rebind(); animator.Update(0); }
-        bool measured = CharacterActivator.TryGetVisibleBounds(reference.GetComponentsInChildren<Renderer>(), out Bounds bounds);
+        var renderers = reference.GetComponentsInChildren<Renderer>();
+        bool measured = animator != null && animator.isHuman && CharacterActivator.TryGetVisibleBounds(renderers, out _);
+        float floor = 0, height = 0;
+        if (measured)
+        {
+            CharacterActivator.TryGetVisibleBounds(renderers, out Bounds idle);
+            floor = idle.min.y;
+            EnemyModelReplacement.SetNeutralPose(animator);
+            measured = CharacterActivator.TryGetVisibleBounds(renderers, out Bounds standing);
+            height = standing.size.y;
+            animator.Rebind(); animator.Update(0);
+        }
         reference.SetActive(referenceActive);
         if (!measured) return;
         foreach (var character in characters)
@@ -163,8 +174,8 @@ public class CharacterSelector : MonoBehaviour
             bool wasActive = model.activeSelf;
             model.SetActive(true);
             animator = model.GetComponentInChildren<Animator>();
-            if (animator != null) { animator.Rebind(); animator.Update(0); }
-            CharacterVisualScale.Fit(model.transform, model.GetComponentsInChildren<Renderer>(), bounds.size.y, bounds.min.y);
+            if (animator != null && animator.isHuman)
+                CharacterVisualScale.FitStanding(model.transform, animator, model.GetComponentsInChildren<Renderer>(), height, floor);
             model.SetActive(wasActive);
         }
         previewHeightsMatched = true;

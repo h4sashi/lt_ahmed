@@ -63,3 +63,40 @@ cannot be measured or regenerated here. Runtime selection skips missing models.
 These tests use a generated flat NavMesh; complete mission and device playtesting
 were not performed. The earlier independent cinematic-grounding limitation is
 recorded in `Docs/BodyCollision-validation.txt`.
+
+
+Update — 2026-12-15
+
+The menu, Deploy, Bundle Shop and paired Shop previews now share the same
+neutral-pose mesh measurement as gameplay. Bone-chain estimates and padded
+renderer bounds no longer determine character height. All available characters
+and enemies use Ahmed's 1.65-unit standing prefab height; presentation scales the
+same standing mesh to a shared 2.10-unit target. Gameplay retains its 2.97-unit
+world height across 1.0/1.8 actor roots. Crouches, hairstyles and authored poses
+still affect the visible silhouette during animation.
+
+Refreshed all available attacker/victim calibration poses. Recalibration retains
+cached records for optional models, including the missing Asawana asset, rather
+than deleting them. Normalization and calibration use isolated editor preview
+scenes, preserving the open mission's objects and settings.
+
+Fresh native checks in the actual Unity project:
+
+- All 11 playable and 3 available enemy prefabs measured at 1.6500 units;
+  their common preview fit measured at 2.1000 units with grounded idle feet.
+- The real menu height-matching code passed for all 11 characters under both
+  1.0 and 1.8 parent scales, including matching floor placement.
+- 7,392 real paired-animation contact samples passed: 11 characters × 3 enemies
+  × 8 moves × 7 contact-window samples × 4 combinations of player/enemy root
+  scales. Mean distance to the target bone centre: 0.133 m; worst: 0.172 m.
+  This includes surface clearance; it is not a claim of zero skin penetration
+  throughout every animation. Planted feet and repeated paused solves checked.
+
+Report: `Library/CharacterRosterValidation.txt`. To reproduce outside Play mode,
+create `Library/CharacterRoster-Apply.request` to normalize prefabs, refresh
+calibration and validate. `Library/CharacterRoster-Validate.request` refreshes
+calibration and runs the checks without resaving model prefabs. Neither harness
+changes inventory or purchases. The earlier 48 complete gameplay sequences above
+are historical; this update reran pose/contact and presentation checks, not full
+mission or device playthroughs. Asawana still has no source/model asset in this
+checkout and cannot be fitted or tested until it is restored.

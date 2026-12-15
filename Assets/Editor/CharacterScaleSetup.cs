@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 public static class CharacterScaleSetup
@@ -15,13 +16,14 @@ public static class CharacterScaleSetup
         {
             var model = PrefabUtility.LoadPrefabContents(path);
             GameObject sample = null;
+            var previewScene = EditorSceneManager.NewPreviewScene();
             try
             {
                 var animator = model.GetComponentInChildren<Animator>();
                 if (animator == null || !animator.isHuman) continue;
                 // Evaluate a separate instance so saving the fit never bakes
                 // animated bone poses into the model prefab.
-                sample = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+                sample = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), previewScene);
                 sample.hideFlags = HideFlags.HideAndDontSave;
                 var sampleAnimator = sample.GetComponentInChildren<Animator>();
                 // Menu instances override the outer playable root's position.
@@ -48,6 +50,7 @@ public static class CharacterScaleSetup
             {
                 if (sample != null) UnityEngine.Object.DestroyImmediate(sample);
                 PrefabUtility.UnloadPrefabContents(model);
+                EditorSceneManager.ClosePreviewScene(previewScene);
             }
         }
         AssetDatabase.SaveAssets();
