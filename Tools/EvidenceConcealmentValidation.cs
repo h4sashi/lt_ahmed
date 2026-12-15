@@ -457,6 +457,27 @@ public static class EvidenceConcealmentValidation
         Check(observer.ConfirmedIncidents.Any(record => record.Evidence == GuardEvidence.Body),
             "Ordinary cover grants no concealment flag: revealing the dropped body permits visual confirmation");
 
+        var authoredPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/BodyHidingSpot.prefab");
+        Check(authoredPrefab != null, "Campaign hiding prefab is present in the integration fixture");
+        yield return SetupCarry();
+        var authored = Object.Instantiate(authoredPrefab, player.transform.position, Quaternion.identity); extras.Add(authored);
+        var authoredSpot = authored.GetComponent<BodyHidingSpot>();
+        var authoredAura = authored.transform.Find("BodyHideAura").gameObject;
+        yield return null;
+        Check(authoredSpot.HasPlacement && authored.GetComponentsInChildren<ParticleSystem>(true).Length > 0 && authoredAura.activeSelf,
+            "Authored campaign anchors and child aura are available while carrying a real corpse");
+        BuildUi();
+        var authoredButton = Get<Button>(carry, "hidingButton");
+        Check(authoredButton.interactable && Get<TMP_Text>(carry, "hidingLabel").text == "HIDE", "The campaign prefab enables the real HIDE button");
+        var authoredEvents = Extra("Campaign hide pointer events").AddComponent<EventSystem>();
+        authoredButton.OnPointerClick(new PointerEventData(authoredEvents) {button = PointerEventData.InputButton.Left});
+        Check(carry.Phase == BodyCarry.CarryPhase.Dropping && !guard.IsBodyHidden, "Campaign hiding plays the full paired drop before concealment");
+        yield return Until(() => !carry.IsActive); yield return null;
+        Check(authoredSpot.StoredBody == guard && guard.IsBodyHidden && guard.gameObject.activeInHierarchy && !authoredAura.activeSelf,
+            "Campaign hiding stores the dead body and extinguishes the carry-only particle marker");
+        Check(carry.TryRemoveHiddenBody(authoredSpot) && !guard.IsBodyHidden && authoredSpot.StoredBody == null,
+            "Campaign body removal clears concealment and releases the single-body hiding spot");
+
         foreach (var extra in extras) if (extra != null) Object.DestroyImmediate(extra);
         extras.Clear(); Fixture("Cleanup");
     }
