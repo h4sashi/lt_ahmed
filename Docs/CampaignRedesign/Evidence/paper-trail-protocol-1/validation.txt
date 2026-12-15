@@ -1,0 +1,110 @@
+Unity 6000.2.6f2 / native Editor + PlayMode smoke tests; automated movement fixture, not a timed human clear.
+PASS: Scene GUID preserved; catalog mission LTA_001 unchanged
+PASS: Only the classified file gates extraction; no compulsory eliminations
+PASS: Baked complete path to stage classified-file
+PASS: Baked complete path to stage d17-memo
+PASS: Baked complete path to stage service-route
+PASS: Baked complete path to reception extraction
+PASS: Eight original guards retained
+PASS: Baked complete path to guard Insurgent (23)
+PASS: Baked complete path to patrol Waypoint 31
+PASS: Baked complete path to patrol Waypoint 32
+PASS: Baked complete path to patrol Waypoint 33
+PASS: Baked complete path to guard Insurgent (20)
+PASS: Baked complete path to patrol Waypoint 5
+PASS: Baked complete path to patrol Waypoint 6
+PASS: Baked complete path to patrol Waypoint 7
+PASS: Baked complete path to guard Insurgent (19)
+PASS: Baked complete path to patrol Waypoint 8
+PASS: Baked complete path to patrol Waypoint 9
+PASS: Baked complete path to patrol Waypoint 10
+PASS: Baked complete path to patrol Waypoint 11
+PASS: Baked complete path to guard Insurgent (22)
+PASS: Baked complete path to patrol Waypoint 29
+PASS: Baked complete path to patrol Waypoint 30
+PASS: Baked complete path to guard Insurgent (17)
+PASS: Baked complete path to patrol Waypoint 16
+PASS: Baked complete path to patrol Waypoint 20
+PASS: Baked complete path to patrol Waypoint 21
+PASS: Baked complete path to guard Insurgent (18)
+PASS: Baked complete path to patrol Waypoint 12
+PASS: Baked complete path to patrol Waypoint 13
+PASS: Baked complete path to patrol Waypoint 14
+PASS: Baked complete path to patrol Waypoint 15
+PASS: Baked complete path to guard Insurgent (26)
+PASS: Baked complete path to patrol Waypoint 36
+PASS: Baked complete path to patrol Waypoint 37
+PASS: Baked complete path to patrol Waypoint 38
+PASS: Baked complete path to guard Insurgent (24)
+PASS: Baked complete path to patrol Waypoint 34
+PASS: Baked complete path to patrol Waypoint 35
+PASS: Baked complete path to body removal BodyHide (2)
+PASS: Baked complete path to body removal BodyHide (3)
+PASS: Baked complete path to body removal BodyHide (5)
+PASS: Baked complete path to body removal BodyHide (6)
+PASS: Baked complete path to body removal BodyHide (4)
+PASS: Baked complete path to body removal BodyHide
+PASS: Baked complete path to body removal BodyHide (1)
+PASS: 28-second opening with five authored Cinemachine shots
+PASS: Timeline contains bound humanoid animation and subtitle tracks with explicit actor staging
+PASS: Timeline binding: Arrival → Ahmed → occupied desk → reaction → cover
+PASS: Timeline binding: Subtitles / voice slots unrecorded
+PASS: Timeline binding: Ahmed / walk, listen, react, crouch
+PASS: Timeline binding: Occupied desk / records officer typing
+PASS: Staged Ahmed remains in arrival area at 3 seconds: (-17.00, 0.30, -100.00)
+PASS: Rendered boots align with floor at 3 seconds: 0.2100001
+PASS: Staged Ahmed remains in arrival area at 9 seconds: (-17.00, 0.38, -98.00)
+PASS: Rendered boots align with floor at 9 seconds: 0.2100003
+PASS: Staged Ahmed remains in arrival area at 15 seconds: (-17.00, 0.29, -96.00)
+PASS: Rendered boots align with floor at 15 seconds: 0.2099998
+PASS: Staged Ahmed remains in arrival area at 20 seconds: (-17.00, 0.31, -96.00)
+PASS: Rendered boots align with floor at 20 seconds: 0.2100003
+PASS: Staged Ahmed remains in arrival area at 25 seconds: (-17.00, 0.30, -96.00)
+PASS: Rendered boots align with floor at 25 seconds: 0.21
+PASS: Existing CampaignBodyHidingSetup validator passed for target scene only
+PASS: Existing CampaignConcealerSetup validator passed for target scene only
+Desktop hardware: Intel(R) Core(TM) i5-8257U CPU @ 1.40GHz / Intel(R) Iris(TM) Plus Graphics 645. Physical mobile profiling NOT RUN.
+PASS: Intro locks gameplay and objective interactions
+PASS: Intro rejects damage
+PASS: Gameplay clock excludes intro
+PASS: Failure during intro cleans camera, actor and overlay ownership exactly once
+PASS: Failure cleanup preserves terminal input lock
+PASS: Retry routes through existing pre-mission loadout
+PASS: Retry reload creates a fresh attempt and objective state
+PASS: Retry opening actually plays before natural-end check
+Desktop batch-mode opening sample: 1501 frames, median delta 16.69 ms; allocated Unity memory 758 MiB. Includes Editor and screenshot overhead; not a mobile or gameplay benchmark.
+PASS: Natural opening visits all five shot times
+PASS: Natural Timeline end restores gameplay once
+PASS: Intro restores original guards and removes staged actors
+PASS: Skip after completion is harmless
+PASS: Saved objective flow starts after cinematic handoff
+PASS: 28-second cinematic is excluded from gameplay duration
+PASS: Early extraction cannot bypass the file
+PASS: Legacy completion callbacks cannot satisfy the managed file objective
+PASS: Distant file interaction rejected
+PASS: Clear reachable interaction approach to classified-file
+PASS: Pause blocks interaction and gameplay timing
+PASS: Classified file recoverable through actual interaction API
+PASS: File retrieval is idempotent
+PASS: Optional memo may be ignored
+PASS: Player occupies authored navigation point (-15.00, 0.50, -97.00)
+PASS: File plus extraction commits success through GameManager
+PASS: One receipt unlocks Genesis
+PASS: Persisted debrief records skipped optional intel and gameplay-only time
+PASS: Duplicate success cannot write another receipt
+PASS: Committed success enables Continue to Genesis
+PASS: Campaign save survives service reload
+PASS: Completed mission launches as replay
+PASS: Repeated Skip restores control exactly once
+PASS: Player occupies authored navigation point (21.00, 0.30, -80.00)
+PASS: Service corridor awards local route mastery
+PASS: Clear reachable interaction approach to d17-memo
+PASS: D-17 memo interaction records optional mastery
+PASS: Clear reachable interaction approach to classified-file
+PASS: Replay can recover required file anew
+PASS: Player occupies authored navigation point (-15.00, 0.50, -97.00)
+PASS: Replay persists optional evidence and service route in its debrief
+PASS: Replay uses existing receipt authority; validation profile grants no XP
+PASS: Replay leaves campaign continuation at Genesis
+PASS: No game-script runtime errors during the exercised flows
+PASS: 106 target checks plus existing progression logic checks.

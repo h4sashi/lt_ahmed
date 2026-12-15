@@ -15,6 +15,9 @@ public partial class GameManager
     [Tooltip("Actual required objective stages before the authored extraction trigger. Traversal-only missions use their trigger; the campus uses OfficeMissionFlow.")]
     public MissionObjective[] requiredObjectives = Array.Empty<MissionObjective>();
     public MissionFlowController authoredMission;
+    public MissionCinematicController missionCinematic;
+    public MissionMasteryTracker missionMastery;
+    public bool CinematicBlocksGameplay => missionCinematic != null && missionCinematic.IsBlockingGameplay;
     public MissionCompleteController CompletionView { get; private set; }
     public bool SuccessSaved { get; private set; }
     public MissionSession Session => missionSession;
@@ -137,11 +140,19 @@ public partial class GameManager
             missionId = missionSession?.MissionId,
             completedUtc = DateTime.UtcNow.ToString("O"), objective = objectiveText
         };
+        if (missionMastery != null) {
+            result.eliminations = missionMastery.Eliminations;
+            result.detections = missionMastery.Detections;
+            result.elapsedSeconds = Mathf.FloorToInt(missionMastery.ElapsedSeconds);
+            result.objective += "\n" + missionMastery.Debrief;
+            objectiveText = result.objective;
+        }
         if (!string.IsNullOrEmpty(missionXPPlayerId)) { result.xpPlayerId = missionXPPlayerId; result.xpPolicyVersion = 1; }
         completionResult = new MissionCompleteController.Result {
             attemptId = result.attemptId ?? Guid.NewGuid().ToString("N"),
             missionName = mission?.displayName ?? gameObject.scene.name,
             objective = objectiveText,
+            eliminations = result.eliminations, detections = result.detections, elapsedSeconds = result.elapsedSeconds,
             thumbnail = mission != null ? mission.Thumbnail : GetMissionThumbnail(),
             rewardState = MissionCompleteController.RewardState.NotApplicable
         };
@@ -185,6 +196,7 @@ public partial class GameManager
         else CompletionView.ShowSaveError(completionResult, service.ProfileScope != missionProgression?.ProfileScope
             ? "PROFILE CHANGED — Return to the original profile to save."
             : "RESULT NOT SAVED — Retry save or return to Main Menu.");
+        if (missionMastery != null && (SuccessSaved || outcome == CommitResult.ValidationOnly)) missionMastery.PresentDebrief(CompletionView);
     }
 
     void RefreshCompletionXP()

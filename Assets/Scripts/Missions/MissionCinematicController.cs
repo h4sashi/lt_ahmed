@@ -1,0 +1,136 @@
+using System.Collections.Generic;
+using System.Linq;
+using Cinemachine;
+using TMPro;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Playables;
+
+namespace LtAhmed.Missions
+{
+    // Opt-in scene component. The existing mission manager owns failure, success and time.
+    [DefaultExecutionOrder(50)]
+    public sealed class MissionCinematicController : MonoBehaviour
+    {
+        public GameManager manager;
+        public PlayerScript player;
+        public NPCController[] guards;
+        public PlayableDirector opening;
+        public GameObject stagedActors;
+        public Canvas overlay;
+        public TMP_Text subtitle;
+        public CinemachineVirtualCamera[] shots;
+        [System.Serializable] public sealed class StagedActor
+        {
+            public Animator animator;
+            public Vector3 start, end, euler;
+            public float moveStart=8, moveEnd=10;
+            public bool groundFeet;
+            public float seatedHeadHeight;
+            public AnimationCurve soleCorrection = AnimationCurve.Constant(0,28,0);
+        }
+        [System.Serializable] public sealed class StagedShot
+        {
+            public CinemachineVirtualCamera camera;
+            public Animator actor;
+            public HumanBodyBones focusBone=HumanBodyBones.Chest;
+            public Vector3 offset;
+        }
+        public StagedShot[] shotStaging=System.Array.Empty<StagedShot>();
+        public StagedActor[] actorStaging = System.Array.Empty<StagedActor>();
+        // Timeline drives the verified humanoid pose; world staging is applied after root motion.
+        // This also makes Editor previews and runtime use the same stage coordinates.
+        public void EvaluateStaging()
+        {
+            if(opening==null)return;
+            foreach(var actor in actorStaging) {
+                if(actor.animator==null)continue;
+                var t=actor.animator.transform;
+                t.SetPositionAndRotation(Vector3.Lerp(actor.start,actor.end,Mathf.InverseLerp(actor.moveStart,actor.moveEnd,(float)opening.time)),Quaternion.Euler(actor.euler));
+                if(actor.groundFeet && actor.animator.isHuman) {
+                    var left=actor.animator.GetBoneTransform(HumanBodyBones.LeftFoot);var right=actor.animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                    if(left!=null && right!=null)t.position+=Vector3.up*(actor.start.y+.12f-Mathf.Min(left.position.y,right.position.y)+(actor.soleCorrection!=null?actor.soleCorrection.Evaluate((float)opening.time):0));
+                }
+                if(actor.seatedHeadHeight>0 && actor.animator.isHuman) {
+                    var head=actor.animator.GetBoneTransform(HumanBodyBones.Head);
+                    if(head!=null)t.position+=Vector3.up*(actor.seatedHeadHeight-head.position.y);
+                }
+            }
+            foreach(var shot in shotStaging)if(shot.camera!=null && shot.actor!=null && shot.actor.isHuman) {
+                var bone=shot.actor.GetBoneTransform(shot.focusBone);if(bone==null)continue;
+                var target=bone.position;shot.camera.transform.SetPositionAndRotation(target+shot.offset,Quaternion.LookRotation(-shot.offset));
+            }
+        }
+        void LateUpdate(){if(IsBlockingGameplay && started)EvaluateStaging();}
+        public bool IsBlockingGameplay { get; private set; } = true;
+        public int RestoreCount { get; private set; }
+        readonly Dictionary<Canvas,bool> hud = new Dictionary<Canvas,bool>();
+        readonly Dictionary<Renderer,bool> playerVisuals = new Dictionary<Renderer,bool>();
+        readonly Dictionary<Behaviour,bool> drivers = new Dictionary<Behaviour,bool>();
+        readonly Dictionary<NPCController,bool> guardEnabled = new Dictionary<NPCController,bool>();
+        CinemachineBrain brain;
+        TakedownSilhouettes silhouettes;
+        PlayerCameraOrbit orbit;
+        bool started, restored, brainEnabled, playerEnabled, agentStopped;
+        NavMeshAgent agent;
+        Vector3 cameraPosition;
+        Quaternion cameraRotation;
+        float cameraFov;
+        void Awake(){IsBlockingGameplay=true;}
+        void Start()
+        {
+            if(manager==null || player==null || opening==null){Debug.LogError("Unbound mission cinematic.",this);enabled=false;return;}
+            started=true;
+            silhouettes=new TakedownSilhouettes();
+            var camera=Camera.main;
+            if(camera!=null){cameraPosition=camera.transform.position;cameraRotation=camera.transform.rotation;cameraFov=camera.fieldOfView;brain=camera.GetComponent<CinemachineBrain>();orbit=camera.GetComponent<PlayerCameraOrbit>();}
+            if(orbit!=null)orbit.SuspendForCinematic(this);
+            if(brain!=null){brainEnabled=brain.enabled;brain.enabled=true;}
+            foreach(var canvas in gameObject.scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<Canvas>(true)))
+                if(canvas!=overlay && !canvas.transform.IsChildOf(overlay.transform)){hud[canvas]=canvas.enabled;canvas.enabled=false;}
+            foreach(var pause in gameObject.scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<PauseScript>(true))){drivers[pause]=pause.enabled;pause.enabled=false;}
+            playerEnabled=player.enabled;player.SetCombatPaused(true);
+            agent=player.GetComponent<NavMeshAgent>();
+            if(agent!=null && agent.enabled && agent.isOnNavMesh){agentStopped=agent.isStopped;agent.isStopped=true;}
+            foreach(var r in player.GetComponentsInChildren<Renderer>(true)){playerVisuals[r]=r.enabled;r.enabled=false;}
+            foreach(var guard in guards)if(guard!=null){guardEnabled[guard]=guard.enabled;guard.SetInvestigationPaused(true);guard.enabled=false;
+                foreach(var sensor in guard.GetComponentsInChildren<Behaviour>(true))if(sensor is FieldOfView || sensor is TriggerSound || sensor is Weapon){drivers[sensor]=sensor.enabled;sensor.enabled=false;}
+                var weapon=guard.GetComponent<Weapon>();if(weapon!=null)weapon.StopShooting();}
+            GuardAlertCoordinator.SetScenePaused(gameObject.scene,true);
+            if(stagedActors!=null)stagedActors.SetActive(true);
+            overlay.gameObject.SetActive(true);overlay.enabled=true;
+            opening.stopped+=Stopped;opening.Play();
+        }
+        void Update()
+        {
+            if(IsBlockingGameplay && started && manager.MissionEnded)Restore();
+            else if(IsBlockingGameplay && Input.GetKeyDown(KeyCode.Space))Skip();
+        }
+        public void Skip(){if(started && IsBlockingGameplay){opening.Stop();Restore();}}
+        void Stopped(PlayableDirector source){if(source==opening)Restore();}
+        void Restore()
+        {
+            if(restored)return;restored=true;RestoreCount++;
+            if(opening!=null){opening.stopped-=Stopped;opening.Stop();}
+            if(stagedActors!=null)stagedActors.SetActive(false);
+            foreach(var shot in shots)if(shot!=null)shot.gameObject.SetActive(false);
+            if(overlay!=null)overlay.gameObject.SetActive(false);
+            if(subtitle!=null)subtitle.text="";
+            foreach(var r in playerVisuals)if(r.Key!=null)r.Key.enabled=r.Value;
+            IsBlockingGameplay=false;
+            silhouettes?.Dispose();silhouettes=null;
+            if(manager!=null && manager.MissionEnded)return;
+            foreach(var entry in hud)if(entry.Key!=null)entry.Key.enabled=entry.Value;
+            foreach(var entry in drivers)if(entry.Key!=null)entry.Key.enabled=entry.Value;
+            foreach(var entry in guardEnabled)if(entry.Key!=null){entry.Key.enabled=entry.Value;entry.Key.SetInvestigationPaused(false);}
+            GuardAlertCoordinator.SetScenePaused(gameObject.scene,false);
+            if(player!=null){player.enabled=playerEnabled;player.SetCombatPaused(false);}
+            if(agent!=null && agent.enabled && agent.isOnNavMesh)agent.isStopped=agentStopped;
+            if(brain!=null)brain.enabled=brainEnabled;
+            if(orbit!=null)orbit.ResumeFromCinematic(this,.65f);
+            else if(Camera.main!=null){Camera.main.transform.SetPositionAndRotation(cameraPosition,cameraRotation);Camera.main.fieldOfView=cameraFov;}
+        }
+        void OnDisable(){if(started)Restore();else IsBlockingGameplay=false;}
+        void OnDestroy(){if(opening!=null)opening.stopped-=Stopped;}
+    }
+}

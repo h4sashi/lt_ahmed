@@ -42,7 +42,7 @@ public partial class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (!MissionEnded) missionElapsedSeconds += Time.deltaTime;
+        if (!MissionEnded && !CinematicBlocksGameplay) missionElapsedSeconds += Time.deltaTime;
         RefreshCompletionXP();
 
         // if (fpsText == null)

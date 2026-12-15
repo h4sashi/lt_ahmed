@@ -43,7 +43,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
-        if (isDead || (gameManager != null && gameManager.MissionEnded)) return;
+        if (isDead || (gameManager != null && (gameManager.MissionEnded || gameManager.CinematicBlocksGameplay))) return;
         var player = GetComponent<PlayerScript>();
         // Preserve the existing execution protection rule.
         if (player != null && player.IsAttacking) return;

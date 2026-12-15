@@ -1,0 +1,9 @@
+UnityEngine.MissingReferenceException: The object of type 'UnityEngine.Transform' has been destroyed but you are still trying to access it.
+Your script should either check if it is null or you should not destroy the object.
+  at UnityEngine.Object+MarshalledUnityObject.TryThrowEditorNullExceptionObject (UnityEngine.Object unityObj, System.String parameterName) [0x00064] in /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/UnityEngineObject.bindings.cs:1063 
+  at UnityEngine.Bindings.ThrowHelper.ThrowNullReferenceException (System.Object obj) [0x00010] in /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/BindingsHelpers.cs:61 
+  at UnityEngine.Object.GetName () [0x00006] in <191d81fb746e495ea1e86d1f98d9485d>:0 
+  at UnityEngine.Object.get_name () [0x00001] in /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/UnityEngineObject.bindings.cs:419 
+  at ColdStatePaperTrailSetup+<>c.<Build>b__6_6 (UnityEngine.Transform t) [0x00000] in /private/tmp/lt-ahmed-cold-state/Assets/Editor/ColdStatePaperTrailBuild.cs:59 
+  at System.Linq.Enumerable+WhereEnumerableIterator`1[TSource].MoveNext () [0x00037] in <29c6978abd8b41f29ef307e6deb20ae0>:0 
+  at ColdStatePaperTrailSetup.Build () [0x005f2] in /private/tmp/lt-ahmed-cold-state/Assets/Editor/ColdStatePaperTrailBuild.cs:59 

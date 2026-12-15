@@ -47,7 +47,7 @@ namespace LtAhmed.Missions
         public bool RequirementsSatisfied => Initialized && stages.Where(s => s.required).All(s =>
             State(s.objectiveId) == ObjectiveState.Satisfied || State(s.objectiveId) == ObjectiveState.Superseded);
         public bool CanAct => isActiveAndEnabled && Initialized && manager != null && manager.Session != null &&
-            manager.Session.AttemptId == attemptId && !manager.MissionEnded && player != null && player.gameObject.scene == gameObject.scene &&
+            manager.Session.AttemptId == attemptId && !manager.MissionEnded && !manager.CinematicBlocksGameplay && player != null && player.gameObject.scene == gameObject.scene &&
             player.CanAcceptGameplayInput && Time.timeScale > 0;
 
         void Awake()
