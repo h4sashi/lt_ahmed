@@ -18,12 +18,11 @@ namespace SleepySailor.Economy
         DeploymentCatalog catalog;
         GameObject shown;
         bool shownWeapon;
-        float yaw;
         public void Initialize(DeploymentCatalog data, RawImage target) { catalog = data; output = target; }
         public void Show(GameObject model, bool weapon)
         {
             if (model == shown && weapon == shownWeapon && stage != null) return;
-            shown = model; shownWeapon = weapon; yaw = 0;
+            shown = model; shownWeapon = weapon;
             EnsureStage();
             if (actor != null) { actor.SetActive(false); Destroy(actor); }
             if (model == null) return;
@@ -64,9 +63,9 @@ namespace SleepySailor.Economy
             var target = stage.transform.position + Vector3.up * 1.05f;
             cameraView.transform.SetPositionAndRotation(target - rotation * Vector3.forward * (weapon ? 3.7f : 4.8f), rotation);
         }
-        public void Rotate()
+        public void Rotate(float degrees)
         {
-            if (actor != null) { yaw += 45; actor.transform.RotateAround(stage.transform.position + Vector3.up * 1.05f, Vector3.up, 45); }
+            if (actor != null) { actor.transform.RotateAround(stage.transform.position + Vector3.up * 1.05f, Vector3.up, degrees); }
         }
         void EnsureStage()
         {

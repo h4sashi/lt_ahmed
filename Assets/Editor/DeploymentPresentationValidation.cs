@@ -7,6 +7,7 @@ using SleepySailor.Economy;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -70,7 +71,7 @@ public static class DeploymentPresentationValidation
     static void Finish(Exception error)
     {
         SessionState.SetBool(Key + ".finishing", true); routine = null;
-        File.WriteAllText(DirectoryPath + "/preview.txt", error == null ? "PASS: Real Unity deployment tabs, owned equipment, draft cancellation, landscape/portrait layout and model rendering.\n" : error.ToString());
+        File.WriteAllText(DirectoryPath + "/preview.txt", error == null ? "PASS: Real Unity deployment tabs, owned equipment, draft cancellation, landscape/portrait layout, model rendering and preview-only single-pointer rotation.\n" : error.ToString());
         if (error != null) Debug.LogException(error);
         EditorApplication.isPlaying = false;
     }
@@ -122,17 +123,50 @@ public static class DeploymentPresentationValidation
                 FindButton(screen, candidate.displayName).onClick.Invoke();
                 for (int i = 0; i < 3; i++) yield return null;
             }
+            ValidateGesture(screen, raw);
             ScreenCapture.CaptureScreenshot(DirectoryPath + "/" + tab.ToLowerInvariant() + "-landscape.png");
             for (int i = 0; i < 5; i++) yield return null;
         }
         PlayModeWindow.SetCustomRenderingResolution(900, 1600, "Deployment portrait");
         for (int i = 0; i < 10; i++) yield return null;
+        ValidateGesture(screen, screen.GetComponentsInChildren<RawImage>().First(image => image.name == "Outpost Preview"));
         ScreenCapture.CaptureScreenshot(DirectoryPath + "/takedowns-portrait.png");
         for (int i = 0; i < 5; i++) yield return null;
         Check(PlayerPrefs.GetString("SelectedCharacterId", "") == previousCharacter && PlayerPrefs.GetString("SelectedWeaponId", "") == previousWeapon, "Draft changes must not change saved equipment.");
         FindButton(screen, "BACK").onClick.Invoke();
         for (int i = 0; i < 3; i++) yield return null;
         Check(cancelled && Object.FindFirstObjectByType<MissionLoadoutScreen>() == null && Time.timeScale == previousScale, "Back must close preparation and restore the old scene.");
+    }
+    static void ValidateGesture(MissionLoadoutScreen screen, RawImage raw)
+    {
+        Check(!screen.GetComponentsInChildren<Button>().Any(button => button.name == "ROTATE"), "Rotation must use the preview gesture.");
+        var model = GameObject.Find("Deployment Visual Stage").transform.Find("Visual Model");
+        var initial = model.rotation;
+        Vector2 center = RectTransformUtility.WorldToScreenPoint(null, raw.rectTransform.TransformPoint(raw.rectTransform.rect.center));
+        var data = new PointerEventData(EventSystem.current) {pointerId = 1, button = PointerEventData.InputButton.Left, pressPosition = center, position = center};
+        var hits = new System.Collections.Generic.List<RaycastResult>();
+        EventSystem.current.RaycastAll(data, hits);
+        Check(hits.Count > 0 && hits[0].gameObject == raw.gameObject, "Preview must receive pointer input.");
+        ExecuteEvents.Execute(raw.gameObject, data, ExecuteEvents.beginDragHandler);
+        data.position = center + Vector2.right * 100;
+        ExecuteEvents.Execute(raw.gameObject, data, ExecuteEvents.dragHandler);
+        Check(Quaternion.Angle(initial, model.rotation) > 5, "Horizontal preview drag must rotate the model while paused.");
+        var rotated = model.rotation;
+        data.pointerId = 2; data.position += Vector2.right * 50;
+        ExecuteEvents.Execute(raw.gameObject, data, ExecuteEvents.beginDragHandler);
+        ExecuteEvents.Execute(raw.gameObject, data, ExecuteEvents.dragHandler);
+        Check(Quaternion.Angle(rotated, model.rotation) < .01f, "Second touch must not interrupt the active drag.");
+        data.pointerId = 1;
+        ExecuteEvents.Execute(raw.gameObject, data, ExecuteEvents.endDragHandler);
+        ExecuteEvents.Execute(raw.gameObject, data, ExecuteEvents.dragHandler);
+        Check(Quaternion.Angle(rotated, model.rotation) < .01f, "Releasing a drag must stop rotation.");
+        var collection = screen.transform.Find("Safe Area/Loadout Panel/Owned Equipment").GetComponent<ScrollRect>();
+        ExecuteEvents.Execute(collection.gameObject, data, ExecuteEvents.beginDragHandler);
+        ExecuteEvents.Execute(collection.gameObject, data, ExecuteEvents.dragHandler);
+        ExecuteEvents.Execute(collection.gameObject, data, ExecuteEvents.endDragHandler);
+        Check(Quaternion.Angle(rotated, model.rotation) < .01f, "Equipment scrolling must not rotate the preview.");
+        // Restore the initial angle so captures remain comparable between layouts.
+        model.rotation = initial;
     }
     static Button FindButton(MissionLoadoutScreen screen, string name) => screen.GetComponentsInChildren<Button>().First(button => button.name == name);
     static void Check(bool value, string reason) { if (!value) throw new Exception(reason); }

@@ -65,23 +65,21 @@ namespace SleepySailor.Economy
             Image("Top Rule", transform, new Vector2(0, .996f), Vector2.one, null, Accent);
             safe = Rect("Safe Area", transform, Vector2.zero, Vector2.one);
             if (EventSystem.current == null) new GameObject("Loadout Events", typeof(EventSystem), typeof(StandaloneInputModule)).transform.SetParent(transform);
-            back = Button("BACK", safe, new Vector2(.035f, .93f), new Vector2(.19f, .985f), Cancel);
-            missionName = Text("", safe, new Vector2(.23f, .93f), new Vector2(.965f, .985f), 30, Cream);
+            back = Button("BACK", safe, new Vector2(.08f, .85f), new Vector2(.20f, .90f), Cancel);
+            missionName = Text("", safe, new Vector2(.23f, .85f), new Vector2(.92f, .90f), 27, Cream);
             hero = Rect("Equipment Preview", safe, Vector2.zero, Vector2.one);
             Image("Preview Frame", hero, Vector2.zero, Vector2.one, catalog?.panel, Color.white);
-            var cinema = Rect("Outpost Preview", hero, new Vector2(.005f, .005f), new Vector2(.995f, .995f)).gameObject.AddComponent<RawImage>(); cinema.raycastTarget = false;
+            var cinema = Rect("Outpost Preview", hero, new Vector2(.005f, .005f), new Vector2(.995f, .995f)).gameObject.AddComponent<RawImage>(); cinema.raycastTarget = true;
             if (catalog != null)
             {
                 preview = gameObject.AddComponent<DeploymentPreview>(); preview.Initialize(catalog, cinema);
+                cinema.gameObject.AddComponent<DeploymentPreviewGesture>().Initialize(preview);
             }
-            Image("Preview Caption", hero, new Vector2(.02f, .015f), new Vector2(.98f, .25f), null, new Color(.035f, .035f, .03f, .88f));
-            Text("MISSION PREPARATION", hero, new Vector2(.055f, .91f), new Vector2(.95f, .98f), 23, Accent);
-            heroName = Text("", hero, new Vector2(.055f, .11f), new Vector2(.95f, .24f), 40, Cream);
-            heroDetail = Text("", hero, new Vector2(.055f, .025f), new Vector2(.95f, .11f), 23, Muted);
-            var rotate = Button("ROTATE", hero, new Vector2(.70f, .79f), new Vector2(.95f, .88f), () => preview?.Rotate());
-            rotate.GetComponentInChildren<TMP_Text>().fontSize = 21;
+            Image("Preview Caption", hero, new Vector2(.005f, .005f), new Vector2(.995f, .19f), null, new Color(.035f, .035f, .03f, .88f));
+            Text("SWIPE TO ROTATE", hero, new Vector2(.055f, .92f), new Vector2(.95f, .98f), 18, Cream);
+            heroName = Text("", hero, new Vector2(.055f, .08f), new Vector2(.95f, .18f), 30, Cream);
+            heroDetail = Text("", hero, new Vector2(.055f, .015f), new Vector2(.95f, .08f), 20, Muted);
             panel = Rect("Loadout Panel", safe, Vector2.zero, Vector2.one);
-            Image("Panel Art", panel, Vector2.zero, Vector2.one, catalog?.panel, Color.white);
             string[] names = { "OPERATIVE", "WEAPON", "TAKEDOWNS" };
             for (int i = 0; i < names.Length; i++)
             {
@@ -93,17 +91,17 @@ namespace SleepySailor.Economy
             var scrollRoot = Rect("Owned Equipment", panel, new Vector2(.025f, .34f), new Vector2(.975f, .80f));
             var scroll = scrollRoot.gameObject.AddComponent<ScrollRect>(); scroll.horizontal = false; scroll.scrollSensitivity = 35; scroll.movementType = ScrollRect.MovementType.Clamped;
             var viewport = Rect("Viewport", scrollRoot, Vector2.zero, Vector2.one); viewport.gameObject.AddComponent<RectMask2D>();
-            Image("Drag Surface", viewport, Vector2.zero, Vector2.one, null, new Color(0, 0, 0, .005f));
+            Image("Drag Surface", viewport, Vector2.zero, Vector2.one, null, new Color(0, 0, 0, .005f)).raycastTarget = true;
             cards = Rect("Equipment Cards", viewport, Vector2.zero, Vector2.one); cards.pivot = new Vector2(.5f, 1); cards.anchorMin = new Vector2(0, 1); cards.anchorMax = Vector2.one;
-            grid = cards.gameObject.AddComponent<GridLayoutGroup>(); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount; grid.constraintCount = 2; grid.spacing = new Vector2(12, 12); grid.padding = new RectOffset(2, 2, 2, 2);
+            grid = cards.gameObject.AddComponent<GridLayoutGroup>(); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount; grid.constraintCount = 2; grid.spacing = new Vector2(10, 10); grid.padding = new RectOffset(2, 2, 2, 2);
             cards.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.viewport = viewport; scroll.content = cards;
-            Image("Slot Rule", panel, new Vector2(.035f, .325f), new Vector2(.965f, .327f), null, new Color(.46f, .44f, .38f));
-            Text("EQUIPPED TAKEDOWNS / TAP TO SET START", panel, new Vector2(.035f, .255f), new Vector2(.965f, .32f), 23, Muted);
-            slots = Rect("Equipped Slots", panel, new Vector2(.025f, .035f), new Vector2(.975f, .245f));
-            status = Text("", safe, new Vector2(.435f, .13f), new Vector2(.965f, .195f), 23, Cream);
-            insight = Text(Tips[0], safe, new Vector2(.035f, .035f), new Vector2(.72f, .115f), 23, Muted);
-            deploy = Button("DEPLOY  >", safe, new Vector2(.77f, .035f), new Vector2(.965f, .12f), BeginLoading, true);
+            Image("Slot Rule", panel, new Vector2(.005f, .19f), new Vector2(.995f, .192f), null, new Color(.46f, .44f, .38f));
+            Text("STARTING MOVE / TAP TO CHANGE", panel, new Vector2(.005f, .125f), new Vector2(.995f, .18f), 18, Muted);
+            slots = Rect("Equipped Slots", panel, new Vector2(0, 0), new Vector2(1, .115f));
+            status = Text("", safe, new Vector2(.41f, .235f), new Vector2(.92f, .275f), 19, Muted);
+            insight = Text(Tips[0], safe, new Vector2(.08f, .15f), new Vector2(.72f, .21f), 20, Muted);
+            deploy = Button("DEPLOY  >", safe, new Vector2(.77f, .15f), new Vector2(.92f, .21f), BeginLoading, true);
             Layout();
         }
         void Refresh()
@@ -129,17 +127,19 @@ namespace SleepySailor.Economy
             else DrawTakedowns();
             for (int i = 0; i < TakedownLoadout.Capacity; i++)
             {
-                int slot = i, id = i < selected.Count ? selected[i] : -1;
-                string label = id < 0 ? "0" + (i + 1) + " / EMPTY" : (id == primary ? "STARTING MOVE\n" : "0" + (i + 1) + " / EQUIPPED\n") + TakedownLoadout.Find(id).Name;
+                int id = i < selected.Count ? selected[i] : -1;
+                string label = id < 0 ? "+ EMPTY" : (id == primary ? "• " : "") + TakedownLoadout.Find(id).Name;
                 var button = Button(label, slots, new Vector2(i / 3f + .004f, 0), new Vector2((i + 1) / 3f - .004f, 1), () => { if (id >= 0) { editedMoves = true; primary = id; Refresh(); } });
-                button.GetComponentInChildren<TMP_Text>().fontSize = portrait ? 25 : 21;
-                button.GetComponent<Image>().sprite = id == primary ? catalog?.cardSelected : catalog?.card;
-                button.GetComponent<Image>().color = Color.white;
+                var labelText = button.GetComponentInChildren<TMP_Text>();
+                labelText.fontSizeMax = portrait ? 23 : 20; labelText.fontSizeMin = labelText.fontSizeMax * .8f;
+                button.GetComponent<Image>().sprite = catalog?.card;
+                button.GetComponent<Image>().color = id == primary ? new Color(.9f, .82f, .5f) : new Color(.55f, .55f, .52f);
+                button.GetComponentInChildren<TMP_Text>().color = id == primary ? Accent : Muted;
                 button.interactable = id >= 0; rows.Add(button.gameObject);
             }
             var mission = CampaignProgressionManager.Catalog?.ForScene(scene);
             missionName.text = "DEPLOY / " + (mission?.displayName ?? System.IO.Path.GetFileNameWithoutExtension(scene)).ToUpperInvariant();
-            status.text = economy != null && !economy.IsReady ? "Included equipment is ready. Sign in and sync to see purchased items." : selected.Count + "/3 TAKEDOWNS / Loadout changes apply when you deploy.";
+            status.text = economy != null && !economy.IsReady ? "Sign in to sync purchases. Included gear is ready." : "Ready / Changes saved on deploy";
             if (catalog == null) { status.text = "Equipment presentation is unavailable. Go back and try again."; deploy.interactable = false; }
             UpdatePreview();
         }
@@ -151,7 +151,7 @@ namespace SleepySailor.Economy
             {
                 if (!EquipmentLoadout.CanEquip("character", entry.id)) continue;
                 count++;
-                Card(entry.displayName, entry.alias, entry.id == characterId ? "EQUIPPED" : "SELECT OPERATIVE", entry.id == characterId,
+                Card(entry.displayName, entry.id == characterId ? "EQUIPPED" : "SELECT OPERATIVE", entry.id == characterId,
                     entry.portrait, null, "C" + count.ToString("00"), () => { editedEquipment = true; characterId = entry.id; Refresh(); });
             }
             section.text = "OPERATIVES / " + count + " OWNED";
@@ -163,7 +163,7 @@ namespace SleepySailor.Economy
             {
                 if (!EquipmentLoadout.CanEquip("weapon", entry.id)) continue;
                 count++;
-                Card(entry.name, entry.alias, entry.id == weaponId ? "EQUIPPED" : "SELECT WEAPON", entry.id == weaponId,
+                Card(entry.name, entry.id == weaponId ? "EQUIPPED" : "SELECT WEAPON", entry.id == weaponId,
                     null, null, "W" + count.ToString("00"), () => { editedEquipment = true; weaponId = entry.id; Refresh(); });
             }
             section.text = "ARMORY / " + count + " OWNED";
@@ -174,21 +174,20 @@ namespace SleepySailor.Economy
             {
                 bool owned = TakedownLoadout.Owns(move.Id), equipped = selected.Contains(move.Id);
                 var art = move.Id == 0 ? catalog?.defaultStabArt : move.Id == 7 ? catalog?.chokeArt : takedowns?.packs?.Where(pack => pack.moves != null).SelectMany(pack => pack.moves).FirstOrDefault(item => item.animatorId == move.Id)?.thumbnail;
-                string detail = move.Pack == null ? "INCLUDED" : GameShop.Product("takedown:" + move.Pack)?.name ?? "TAKEDOWN PACK";
-                string action = equipped ? (move.Id == 0 ? "ALWAYS EQUIPPED" : "EQUIPPED / REMOVE") : owned ? "EQUIP" : GameShop.Price("takedown:" + move.Pack);
-                var button = Card(move.Name, detail, action, equipped, null, art, move.Id.ToString("00"), () => Choose(move.Id));
+                string action = equipped ? (move.Id == 0 ? "INCLUDED / EQUIPPED" : "EQUIPPED / REMOVE") : owned ? "EQUIP" : GameShop.Price("takedown:" + move.Pack);
+                var button = Card(move.Name, action, equipped, null, art, move.Id.ToString("00"), () => Choose(move.Id));
                 button.interactable = move.Id != 0 && (owned || GameShop.WebsiteLinksAllowed);
                 if (!owned && catalog?.lockIcon != null) Image("Locked", button.transform, new Vector2(.88f, .73f), new Vector2(.96f, .94f), catalog.lockIcon, Muted).preserveAspect = true;
             }
             section.text = "TAKEDOWNS / " + selected.Count + " OF 3 EQUIPPED";
         }
-        Button Card(string name, string detail, string action, bool equipped, Texture portraitTexture, Sprite sprite, string number, Action click)
+        Button Card(string name, string action, bool equipped, Texture portraitTexture, Sprite sprite, string number, Action click)
         {
             var rect = Rect(name, cards, Vector2.zero, Vector2.one);
-            var art = rect.gameObject.AddComponent<Image>(); art.sprite = catalog?.card; art.type = UnityEngine.UI.Image.Type.Sliced; art.color = Color.white;
+            var art = rect.gameObject.AddComponent<Image>(); art.sprite = catalog?.card; art.type = UnityEngine.UI.Image.Type.Sliced; art.color = new Color(.65f, .65f, .62f);
             var button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = art; button.onClick.AddListener(() => click());
-            if (equipped) Image("Selection", rect, Vector2.zero, Vector2.one, catalog?.cardSelected, Color.white);
-            var thumb = Rect("Thumbnail", rect, new Vector2(.025f, .16f), new Vector2(.255f, .90f));
+            if (equipped) Image("Selection", rect, new Vector2(0, .12f), new Vector2(.008f, .88f), null, Accent);
+            var thumb = Rect("Thumbnail", rect, new Vector2(.025f, .16f), new Vector2(.20f, .84f));
             if (portraitTexture != null)
             {
                 thumb.gameObject.AddComponent<RectMask2D>();
@@ -197,9 +196,8 @@ namespace SleepySailor.Economy
             }
             else if (sprite != null) Image("Move Art", thumb, Vector2.zero, Vector2.one, sprite, Cream).preserveAspect = true;
             else Text(number, thumb, Vector2.zero, Vector2.one, 42, equipped ? Accent : Muted).alignment = TextAlignmentOptions.Center;
-            Text(name.ToUpperInvariant(), rect, new Vector2(.285f, .54f), new Vector2(.96f, .94f), portrait ? 29 : 25, Cream);
-            Text(detail, rect, new Vector2(.285f, .30f), new Vector2(.96f, .54f), portrait ? 23 : 20, Muted);
-            Text(action, rect, new Vector2(.285f, .06f), new Vector2(.96f, .31f), portrait ? 23 : 20, equipped ? Accent : Cream);
+            Text(name.ToUpperInvariant(), rect, new Vector2(.24f, .52f), new Vector2(.92f, .93f), portrait ? 25 : 23, Cream);
+            Text(action, rect, new Vector2(.24f, .10f), new Vector2(.97f, .50f), portrait ? 21 : 19, equipped ? Accent : Muted);
             rows.Add(rect.gameObject); return button;
         }
         void Choose(int id)
@@ -233,7 +231,7 @@ namespace SleepySailor.Economy
             var area = Screen.safeArea; safe.anchorMin = new Vector2(area.xMin / Screen.width, area.yMin / Screen.height); safe.anchorMax = new Vector2(area.xMax / Screen.width, area.yMax / Screen.height);
             bool changed = portrait != (Screen.width < Screen.height);
             if (changed) { Layout(); Refresh(); }
-            grid.cellSize = new Vector2(Mathf.Max(100, (cards.rect.width - 16) / 2), portrait ? 160 : 142);
+            grid.cellSize = new Vector2(Mathf.Max(100, (cards.rect.width - 14) / 2), portrait ? 118 : 102);
             if (loading) return;
             if (Input.GetKeyDown(KeyCode.Escape)) { Cancel(); return; }
             if (Time.unscaledTime >= refreshAt)
@@ -247,13 +245,15 @@ namespace SleepySailor.Economy
         {
             portrait = Screen.width < Screen.height;
             scaler.referenceResolution = portrait ? new Vector2(900, 1600) : new Vector2(1672, 941);
-            Place(hero, portrait ? new Vector2(.035f, .66f) : new Vector2(.035f, .225f), portrait ? new Vector2(.965f, .89f) : new Vector2(.405f, .89f));
-            Place(panel, portrait ? new Vector2(.035f, .205f) : new Vector2(.435f, .205f), portrait ? new Vector2(.965f, .645f) : new Vector2(.965f, .89f));
+            Place(hero, portrait ? new Vector2(.08f, .63f) : new Vector2(.08f, .29f), portrait ? new Vector2(.92f, .83f) : new Vector2(.38f, .81f));
+            Place(panel, portrait ? new Vector2(.08f, .23f) : new Vector2(.41f, .29f), portrait ? new Vector2(.92f, .61f) : new Vector2(.92f, .81f));
             for (int i = 0; i < tabs.Count; i++)
-                Place((RectTransform)tabs[i].transform, new Vector2(.025f + i * .32f, portrait ? .84f : .88f), new Vector2(.335f + i * .32f, .985f));
-            Place(section.rectTransform, new Vector2(.035f, portrait ? .77f : .81f), new Vector2(.965f, portrait ? .83f : .87f));
-            Place((RectTransform)panel.Find("Owned Equipment"), new Vector2(.025f, .34f), new Vector2(.975f, portrait ? .76f : .80f));
-            Place(status.rectTransform, portrait ? new Vector2(.035f, .13f) : new Vector2(.435f, .13f), new Vector2(.965f, .195f));
+                Place((RectTransform)tabs[i].transform, new Vector2(i / 3f + .004f, .90f), new Vector2((i + 1) / 3f - .004f, 1));
+            Place(section.rectTransform, new Vector2(.005f, .82f), new Vector2(.995f, .88f));
+            Place((RectTransform)panel.Find("Owned Equipment"), new Vector2(0, .22f), new Vector2(1, .80f));
+            Place(status.rectTransform, portrait ? new Vector2(.08f, .185f) : new Vector2(.41f, .235f), portrait ? new Vector2(.92f, .22f) : new Vector2(.92f, .275f));
+            Place(insight.rectTransform, new Vector2(.08f, portrait ? .09f : .15f), new Vector2(portrait ? .65f : .72f, portrait ? .16f : .21f));
+            Place((RectTransform)deploy.transform, new Vector2(portrait ? .68f : .77f, portrait ? .10f : .15f), new Vector2(.92f, portrait ? .155f : .21f));
         }
         void Cancel()
         {
