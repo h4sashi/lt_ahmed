@@ -176,7 +176,7 @@ public static partial class PaperTrailReconstruction
             var guard=guards[i];guard.name="Registry guard "+(i+1);guard.transform.SetPositionAndRotation(patrols[i][0],Quaternion.LookRotation(patrols[i][1]-patrols[i][0]));guard.enabled=true;guard.gameObject.SetActive(true);
             guard.waypoints=patrols[i].Select((p,j)=>{var point=new GameObject("Registry "+(i+1)+" / "+(j+1)).AddComponent<Waypoint>();point.transform.SetParent(root.transform,false);point.transform.position=p;point.idleDuration=j==1?5:2;return point;}).ToArray();
             var agent=guard.GetComponent<NavMeshAgent>();agent.enabled=true;agent.speed=2.4f;
-            var fov=guard.GetComponent<FieldOfView>();if(fov!=null){fov.viewRadius=15;fov.viewAngle=85;fov.obstacleMask=fov.obstacleMask.value|1;}
+            var fov=guard.GetComponent<FieldOfView>();if(fov!=null){fov.viewRadius=15;fov.viewAngle=85;fov.sightHeight=2.2f;fov.obstacleMask=fov.obstacleMask.value|1;}
             PrefabUtility.RecordPrefabInstancePropertyModifications(guard);PrefabUtility.RecordPrefabInstancePropertyModifications(agent);if(fov!=null)PrefabUtility.RecordPrefabInstancePropertyModifications(fov);EditorUtility.SetDirty(guard);
             log.AppendLine(guard.name+": "+string.Join(" → ",patrols[i].Select(p=>p.ToString())));
         }

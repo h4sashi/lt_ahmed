@@ -1,3 +1,31 @@
+PASS: Opening suspends all guard sight scans
+PASS: All guard controllers and sight sensors resume after Skip
+PASS: Occlusion fixture guard occupies reception floor
+PASS: Player occupies new navigation at (26.00, 0.00, 16.00)
+PASS: Reception/security wall still conceals player
+PASS: Detection fixture guard occupies security floor
+PASS: Player occupies new navigation at (40.00, 0.00, 4.00)
+PASS: Player behind guard is not detected after Skip
+PASS: Player occupies new navigation at (40.00, 0.00, 13.00)
+Detection diagnostics: origin=(40.34, 0.03, 10.13) target=(40.00, -0.10, 13.00) colliders=1 blockers=Floor2_01 at (40.25, 0.00, 10.87) state=Alert
+PASS: Elevated sight ray clears floor toward exposed player
+PASS: Real field-of-view scan detects exposed player after Skip
+PASS: Detection enters guard alert/combat state
+PASS: Guard progresses from alert to shooting/pursuit
+PASS: Opening suspends all guard sight scans
+PASS: All guard controllers and sight sensors resume after natural opening
+PASS: Occlusion fixture guard occupies reception floor
+PASS: Player occupies new navigation at (26.00, 0.00, 16.00)
+PASS: Reception/security wall still conceals player
+PASS: Detection fixture guard occupies security floor
+PASS: Player occupies new navigation at (40.00, 0.00, 4.00)
+PASS: Player behind guard is not detected after natural opening
+PASS: Player occupies new navigation at (40.00, 0.00, 13.00)
+Detection diagnostics: origin=(40.00, 0.03, 8.00) target=(40.00, -0.10, 13.00) colliders=1 blockers=Floor2_01 at (40.00, 0.00, 9.28),Floor2_01 at (40.00, -0.02, 10.00) state=Alert
+PASS: Elevated sight ray clears floor toward exposed player
+PASS: Real field-of-view scan detects exposed player after natural opening
+PASS: Detection enters guard alert/combat state
+PASS: Guard progresses from alert to shooting/pursuit
 PASS: Opening locks player input and interactions
 PASS: Opening rejects damage
 PASS: Failure during intro restores presentation ownership once
@@ -6,7 +34,7 @@ PASS: Reload starts the new arrival Timeline
 PASS: Opening freezes guard navigation as well as perception
 PASS: All five new shots play and natural end returns control once
 PASS: AI resumes and opening Ahmed is removed at handoff
-Desktop Editor intro: 284 frames, median 100.01ms, Unity allocated 682MiB. Intel(R) Core(TM) i5-8257U CPU @ 1.40GHz / Intel(R) Iris(TM) Plus Graphics 645. Includes screenshot/editor overhead; no mobile result.
+Desktop Editor intro: 276 frames, median 100.04ms, Unity allocated 714MiB. Intel(R) Core(TM) i5-8257U CPU @ 1.40GHz / Intel(R) Iris(TM) Plus Graphics 645. Includes screenshot/editor overhead; no mobile result.
 PASS: All eight real guards occupy rebuilt navigation during gameplay
 PASS: Real patrol AI moves through newly authored routes
 PASS: Visible joystick and enabled HUD raycaster after natural-intro-end

@@ -36,7 +36,7 @@ public static partial class PaperTrailReconstruction
         Check(PathLength(flow.player.transform.position,flow.extraction.transform.position)>0,"New NavMesh reaches east loading bay extraction");
         foreach(var route in new[]{PublicRoute,OfficeRoute,ServiceRoute})for(int i=1;i<route.Length;i++)Check(PathLength(route[i-1],route[i])>0,"Final route segment "+route[i-1]+" → "+route[i]);
         var guards=All<NPCController>();Check(guards.Length==8&&guards.All(g=>g.transform.position.z>0),"Eight AI actors placed independently of original mission positions");
-        foreach(var guard in guards){Check(guard.waypoints.Length==4,"New four-stop patrol for "+guard.name);foreach(var point in guard.waypoints)Check(PathLength(guard.transform.position,point.transform.position)>=0,"Guard navigation: "+point.name);Check((guard.GetComponent<FieldOfView>().obstacleMask.value&1)!=0,"New architectural colliders obstruct "+guard.name+" perception");}
+        foreach(var guard in guards){Check(guard.GetComponent<FieldOfView>().sightHeight==2.2f,"Guard sight rays clear floor at torso height: "+guard.name);Check(guard.waypoints.Length==4,"New four-stop patrol for "+guard.name);foreach(var point in guard.waypoints)Check(PathLength(guard.transform.position,point.transform.position)>=0,"Guard navigation: "+point.name);Check((guard.GetComponent<FieldOfView>().obstacleMask.value&1)!=0,"New architectural colliders obstruct "+guard.name+" perception");}
         var spots=All<BodyHidingSpot>();Check(spots.Length==7,"Seven newly positioned physical concealment containers");foreach(var spot in spots)Check(PathLength(flow.player.transform.position,spot.RemovalPosition)>0,"Concealment removal/approach on new navigation: "+spot.name);
         Check(Physics.Raycast(new Vector3(12,2,16),Vector3.right,out var wallHit,20,1,QueryTriggerInteraction.Ignore)&&wallHit.transform.IsChildOf(world),"Opaque reception/security partition blocks sightlines");
         Check(flow.extraction.GetComponents<Collider>().Length==1 && flow.extraction.GetComponent<Collider>().enabled && flow.extraction.GetComponent<Collider>().isTrigger,"Extraction owns one enabled, correctly scaled trigger");
@@ -79,7 +79,7 @@ public static partial class PaperTrailReconstruction
         validation.Clear();count=0;runtimeErrors.Clear();playFinished=false;
         profile=Path.Combine(Path.GetTempPath(),"paper-trail-reconstruction-"+Guid.NewGuid().ToString("N"));CampaignProgressionManager.UseValidationProfile(profile,"PaperTrailReconstruction");
         Open();oldOptionsEnabled=EditorSettings.enterPlayModeOptionsEnabled;oldOptions=EditorSettings.enterPlayModeOptions;EditorSettings.enterPlayModeOptionsEnabled=true;EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.DisableDomainReload;
-        testDeadline=EditorApplication.timeSinceStartup+500;playRoutine=RuntimeScenarios();playStack.Clear();playStack.Push(playRoutine);EditorApplication.playModeStateChanged+=PlayChanged;EditorApplication.update+=PlayTick;Application.logMessageReceived+=RuntimeLog;EditorApplication.isPlaying=true;
+        testDeadline=EditorApplication.timeSinceStartup+500;playRoutine=RuntimeScenarios();playStack.Clear();playStack.Push(playRoutine);playStack.Push(DetectionScenarios());EditorApplication.playModeStateChanged+=PlayChanged;EditorApplication.update+=PlayTick;Application.logMessageReceived+=RuntimeLog;EditorApplication.isPlaying=true;
     }
     static void PlayChanged(PlayModeStateChange state)
     {

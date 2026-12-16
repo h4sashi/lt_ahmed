@@ -33,7 +33,7 @@ Primary route is short but crosses security and central patrol sightlines. The o
 11. Scene-local predawn fill and warm/cool task lighting authored. No global render-pipeline change.
 12. New scene-owned NavMesh baked. Paths to all stages, extraction, guards, patrol stops and seven concealment approaches validated. Both existing concealment validators passed on this scene only.
 13. New 30-second opening and 10-second closing, with five and three shots respectively, authored around the reconstructed facility.
-14. 119 native Editor checks, 84 runtime checks and the existing progression logic suite passed. Human first-clear timing, uninterrupted artistic review and physical mobile QA remain outstanding.
+14. 127 native Editor checks, 110 runtime checks and the existing progression logic suite passed. Human first-clear timing, uninterrupted artistic review and physical mobile QA remain outstanding.
 
 ## Preservation
 
@@ -64,11 +64,11 @@ Mastery records ghost, no eliminations, D-17 correspondence, east service route 
 
 ## Executed validation and evidence
 
-- `edit-validation.txt`: **119 passed** native Unity checks, including final navigation, architectural occlusion, seven concealment containers, actual scene bindings and sampled boot grounding.
-- `runtime-validation.txt`: **84 passed** checks, including natural intro/closing playback, repeated Skip, failure during both sequences, actual Retry loadout handoff, required and optional interaction paths, pause, replay, persisted progression, receipt deduplication, real guard patrol movement, paired body pickup, physical hiding and removal. No game-script errors occurred in the exercised flows.
+- `edit-validation.txt`: **127 passed** native Unity checks, including final navigation, architectural occlusion, seven concealment containers, actual scene bindings and sampled boot grounding.
+- `runtime-validation.txt`: **110 passed** checks, including natural intro/closing playback, repeated Skip, failure during both sequences, actual Retry loadout handoff, required and optional interaction paths, pause, replay, persisted progression, receipt deduplication, real guard patrol movement, paired body pickup, physical hiding and removal. No game-script errors occurred in the exercised flows.
 - `progression-logic.txt`: existing campaign persistence/authority logic suite passed. The run used a temporary isolated validation profile; no live XP was granted and no real save was reset.
 - Runtime automation uses warps and suspended guard perception for objective/containment scenarios; the patrol movement observation runs with real AI. It is not an uninterrupted human stealth clear or a full artistic sign-off.
-- Desktop intro sample: 1,507 frames; median 16.04 ms; Unity allocation 980 MiB on Intel i5-8257U / Iris Plus 645. Includes Editor and screenshot overhead. This is not a mobile or sustained gameplay benchmark.
+- Desktop Editor intro: 276 frames, median 100.04ms, Unity allocated 714MiB. Intel(R) Core(TM) i5-8257U CPU @ 1.40GHz / Intel(R) Iris(TM) Plus Graphics 645. Includes screenshot/editor overhead; no mobile result. This is not a mobile or sustained gameplay benchmark.
 - `before-after.html` compares native overhead screenshots with the same 1600×1000 resolution, 90° camera rotation, orthographic size 78 and height 130, centered on each respective facility. `floor-plan.svg` shows route intent; `blockout-overhead.png` and `blockout-validation.txt` establish the pre-dressing gate.
 - `playback-opening-1.png` through `playback-opening-5.png` and `playback-closing-1.png` through `playback-closing-3.png` are actual runtime captures. `gameplay-reception.png`, `gameplay-director-index.png`, `gameplay-archive-file.png`, `memo-wide.png`, `memo-tablet.png`, and both debrief captures document the gameplay/UI states.
 
@@ -82,6 +82,14 @@ Twenty added runtime checks verify rendered joystick artwork, on-screen bounds, 
 
 Screenshots: [natural opening end](Evidence/paper-trail-reconstruction/mobile-hud-natural-intro-end.png) and [skipped opening](Evidence/paper-trail-reconstruction/mobile-hud-skipped-intro.png). These are Editor touch-event simulations; physical-device validation remains outstanding.
 
+## Guard detection correction
+
+A native runtime reproduction failed with an exposed player five units in front of a guard. The guard root was at y=0.03 and the player root settled to y=-0.10; the root-to-root sight ray crossed Floor2_01 and incorrectly reported cover. The failure is preserved in `detection-before-fix.txt`, with scene/layer diagnostics in `detection-diagnosis.txt`.
+
+FieldOfView now supports a world-space sight height, set to 2.2 units for all eight Paper Trail guards. Detection checks from that height toward the same height above the player root. The visible ground cone samples obstacles at the same height, keeping its outline consistent with detection. Solid walls and props remain obstacles; trigger volumes do not block vision. The default offset remains zero for existing scene setups. Running sight coroutines now respect the component's disabled state, including cinematic suspension.
+
+The native runtime suite tests both natural opening completion and Skip: all sensors resume; a player behind the guard or across the reception/security wall remains unseen; an exposed player is detected by the actual periodic field-of-view scan, enters alert, then progresses to shooting/pursuit. `enemy-detection-skip.png` and `enemy-detection-natural.png` capture the response. Geometry and the baked NavMesh were not modified.
+
 ## Outstanding review and known limits
 
 The **6–8 minute first-playthrough target has not been measured**. A human should play both the office and service approaches, tune patrol waits/exposure against that target, inspect continuous animation and hand contact, and review the cutaway architecture at gameplay camera angles. Physical mobile touch, performance, memory and a signed build remain untested. Existing project warnings about duplicate Newtonsoft assemblies, deprecated APIs and stale Visual Scripting type caches remain outside this scene work.
@@ -92,6 +100,6 @@ No dedicated installed surveillance-camera prefab was resolved in the inventory;
 
 Stay on `codex/cold-state-campaign-redesign`, open `Assets/Scenes/PAPER TRAIL PROTOCOL 1.unity` and press Play. The mission opens at the rebuilt registry. Read the director's routing index, recover the Genesis file, then extract through the east loading bay. D-17 correspondence is in maintenance. Space or the visible Skip control skips either cinematic.
 
-The explicit Editor authoring tool consumes `Library/PaperTrailReconstruction.request` only on this branch. Stages are `inventory`, `blockout`, `validate-blockout`, `dress`, `refine`, `polish`, `cinematics`, `validate`, `playtest`, `repair-hud`. Construction stages have guards against replacing already authored work; these are development tools, not required to play the committed scene. `playtest.result` and the validation reports determine asynchronous test success; a request acknowledgement alone does not.
+The explicit Editor authoring tool consumes `Library/PaperTrailReconstruction.request` only on this branch. Stages are `inventory`, `blockout`, `validate-blockout`, `dress`, `refine`, `polish`, `cinematics`, `validate`, `playtest`, `repair-hud`, `inspect-detection`, `repair-detection`. Construction stages have guards against replacing already authored work; these are development tools, not required to play the committed scene. `playtest.result` and the validation reports determine asynchronous test success; a request acknowledgement alone does not.
 
 Only PAPER TRAIL PROTOCOL 1 was reconstructed. Other mission scenes, global navigation settings, backend/economy code, package versions, and Solana remain unchanged. Commit SHA is reported in the completion message after committing.

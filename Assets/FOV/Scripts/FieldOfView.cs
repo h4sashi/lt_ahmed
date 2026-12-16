@@ -11,6 +11,8 @@ public class FieldOfView : MonoBehaviour
     public float viewRadius = 5f;
     [Range(0, 360)]
     public float viewAngle = 90f;
+    [Tooltip("World-space height above both actor roots for sight rays. Zero preserves legacy scene setup.")]
+    [Min(0f)] public float sightHeight;
 
     [Header("Mesh Settings")]
     [Range(0.1f, 20f)]
@@ -187,9 +189,10 @@ public class FieldOfView : MonoBehaviour
         Vector3 dir = DirFromAngle(globalAngle, true);
         RaycastHit hit;
 
-        if (Physics.Raycast(transform.position, dir, out hit, viewRadius, obstacleMask))
+        if (Physics.Raycast(transform.position + Vector3.up * sightHeight, dir, out hit, viewRadius, obstacleMask, QueryTriggerInteraction.Ignore))
         {
-            return new ViewCastInfo(true, hit.point, hit.distance, globalAngle);
+            // Keep the visible cone on the ground while testing obstacles at perception height.
+            return new ViewCastInfo(true, transform.position + dir * hit.distance, hit.distance, globalAngle);
         }
 
         return new ViewCastInfo(false, transform.position + dir * viewRadius, viewRadius, globalAngle);
@@ -233,7 +236,7 @@ public class FieldOfView : MonoBehaviour
                 if (Vector3.Angle(transform.forward, dirToTarget) < viewAngle / 2f)
                 {
                     float dstToTarget = Vector3.Distance(transform.position, target.transform.position);
-                    if (!Physics.Raycast(transform.position, dirToTarget, dstToTarget, obstacleMask))
+                    if (!Physics.Raycast(transform.position + Vector3.up * sightHeight, dirToTarget, dstToTarget, obstacleMask, QueryTriggerInteraction.Ignore))
                     {
                         detectPlayer = true;
                         ChangeFovMeshColor(new Color(1f, 0.12f, 0.04f));
@@ -254,7 +257,8 @@ public class FieldOfView : MonoBehaviour
         while (true)
         {
             yield return new WaitForSeconds(delay);
-            FindPlayer();
+            // Disabling a MonoBehaviour does not stop its running coroutines.
+            if (isActiveAndEnabled) FindPlayer();
         }
     }
 

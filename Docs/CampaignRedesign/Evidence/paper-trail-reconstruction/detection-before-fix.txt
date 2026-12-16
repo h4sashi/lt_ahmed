@@ -1,0 +1,11 @@
+PASS: All guard controllers and sight sensors resume after Skip
+PASS: Detection fixture guard occupies security floor
+PASS: Player occupies new navigation at (40.00, 0.00, 4.00)
+PASS: Player behind guard is not detected after Skip
+PASS: Player occupies new navigation at (40.00, 0.00, 13.00)
+Detection diagnostics: origin=(39.92, 0.03, 10.64) target=(40.00, -0.10, 13.00) colliders=1 blockers=Floor2_01 at (39.94, 0.00, 11.25) state=Patrol
+FAIL: Real field-of-view scan detects exposed player after Skip
+FAIL: System.InvalidOperationException: Real field-of-view scan detects exposed player after Skip
+  at PaperTrailReconstruction.Check (System.Boolean condition, System.String message) [0x00047] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstructionValidation.cs:24 
+  at PaperTrailReconstruction+<DetectionScenarios>d__20.MoveNext () [0x00405] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstructionDetection.cs:52 
+  at PaperTrailReconstruction.PlayStep () [0x00016] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstructionValidation.cs:93 
