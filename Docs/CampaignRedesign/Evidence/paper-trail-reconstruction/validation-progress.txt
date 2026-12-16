@@ -6,9 +6,19 @@ PASS: Reload starts the new arrival Timeline
 PASS: Opening freezes guard navigation as well as perception
 PASS: All five new shots play and natural end returns control once
 PASS: AI resumes and opening Ahmed is removed at handoff
-Desktop Editor intro: 1507 frames, median 16.04ms, Unity allocated 980MiB. Intel(R) Core(TM) i5-8257U CPU @ 1.40GHz / Intel(R) Iris(TM) Plus Graphics 645. Includes screenshot/editor overhead; no mobile result.
+Desktop Editor intro: 284 frames, median 100.01ms, Unity allocated 682MiB. Intel(R) Core(TM) i5-8257U CPU @ 1.40GHz / Intel(R) Iris(TM) Plus Graphics 645. Includes screenshot/editor overhead; no mobile result.
 PASS: All eight real guards occupy rebuilt navigation during gameplay
 PASS: Real patrol AI moves through newly authored routes
+PASS: Visible joystick and enabled HUD raycaster after natural-intro-end
+PASS: Joystick has visible on-screen bounds after natural-intro-end
+PASS: Joystick artwork renders after natural-intro-end
+PASS: Visible actionable switchCameraButton after natural-intro-end
+PASS: Touch raycast reaches switchCameraButton after natural-intro-end
+PASS: Visible actionable StoneBtn after natural-intro-end
+PASS: Touch raycast reaches StoneBtn after natural-intro-end
+PASS: Touch raycast reaches joystick after natural-intro-end
+PASS: Joystick pointer input accepted after natural-intro-end
+PASS: Joystick actually moves player after natural-intro-end
 PASS: Objective flow initializes after cinematic handoff
 PASS: Early extraction cannot bypass intelligence retrieval
 PASS: File cannot be taken before director routing index
@@ -32,6 +42,16 @@ PASS: Narrative handoff retains existing linear progression
 PASS: Campaign save survives service reload
 PASS: Completed mission launches as replay
 PASS: Repeated opening Skip restores control exactly once
+PASS: Visible joystick and enabled HUD raycaster after skipped-intro
+PASS: Joystick has visible on-screen bounds after skipped-intro
+PASS: Joystick artwork renders after skipped-intro
+PASS: Visible actionable switchCameraButton after skipped-intro
+PASS: Touch raycast reaches switchCameraButton after skipped-intro
+PASS: Visible actionable StoneBtn after skipped-intro
+PASS: Touch raycast reaches StoneBtn after skipped-intro
+PASS: Touch raycast reaches joystick after skipped-intro
+PASS: Joystick pointer input accepted after skipped-intro
+PASS: Joystick actually moves player after skipped-intro
 PASS: Player occupies new navigation at (75.00, 0.00, 54.00)
 PASS: New east passage grants optional route mastery
 PASS: Clear physical access to d17-memo

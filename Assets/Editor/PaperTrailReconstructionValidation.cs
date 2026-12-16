@@ -40,6 +40,10 @@ public static partial class PaperTrailReconstruction
         var spots=All<BodyHidingSpot>();Check(spots.Length==7,"Seven newly positioned physical concealment containers");foreach(var spot in spots)Check(PathLength(flow.player.transform.position,spot.RemovalPosition)>0,"Concealment removal/approach on new navigation: "+spot.name);
         Check(Physics.Raycast(new Vector3(12,2,16),Vector3.right,out var wallHit,20,1,QueryTriggerInteraction.Ignore)&&wallHit.transform.IsChildOf(world),"Opaque reception/security partition blocks sightlines");
         Check(flow.extraction.GetComponents<Collider>().Length==1 && flow.extraction.GetComponent<Collider>().enabled && flow.extraction.GetComponent<Collider>().isTrigger,"Extraction owns one enabled, correctly scaled trigger");
+        var stick=All<PlayerJoystick>().Single();var hud=stick.GetComponentInParent<Canvas>(true);var health=flow.player.GetComponent<PlayerHealth>();
+        Check(hud.enabled&&hud.GetComponent<GraphicRaycaster>().enabled,"Mobile HUD Canvas and input raycaster authored enabled");
+        Check(health.abilityUI.activeInHierarchy&&flow.manager.topContainer.activeInHierarchy,"Top HUD and bottom mobile controls authored active");
+        foreach(var legacy in All<PauseScript>().Select(p=>p.pauseCanvas).Concat(new[]{flow.manager.missionCompleteCanvas,health.gameOverUI}).Where(g=>g!=null))Check(legacy.GetComponentInParent<Canvas>(true)!=hud,"Legacy menu cannot disable shared mobile HUD: "+legacy.name);
         foreach(var type in new[]{typeof(CampaignBodyHidingSetup),typeof(CampaignConcealerSetup)}){
             type.GetField("verify",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,true);
             var result=type.GetMethod("Inspect",BindingFlags.Static|BindingFlags.NonPublic).Invoke(null,new object[]{ScenePath});
@@ -65,12 +69,13 @@ public static partial class PaperTrailReconstruction
     static readonly Stack<IEnumerator> playStack=new Stack<IEnumerator>();
     static readonly List<string> runtimeErrors=new List<string>();
     static string profile;
-    static bool playFinished,oldOptionsEnabled;
+    static bool playFinished,oldOptionsEnabled,oldRunInBackground;
     static EnterPlayModeOptions oldOptions;
     static double testDeadline;
     static partial void BeginPlaytest()
     {
         Require(File.Exists(Evidence+"/edit-validation.txt"),"Run native edit validation before runtime tests.");
+        EditorApplication.isPaused=false;
         validation.Clear();count=0;runtimeErrors.Clear();playFinished=false;
         profile=Path.Combine(Path.GetTempPath(),"paper-trail-reconstruction-"+Guid.NewGuid().ToString("N"));CampaignProgressionManager.UseValidationProfile(profile,"PaperTrailReconstruction");
         Open();oldOptionsEnabled=EditorSettings.enterPlayModeOptionsEnabled;oldOptions=EditorSettings.enterPlayModeOptions;EditorSettings.enterPlayModeOptionsEnabled=true;EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.DisableDomainReload;
@@ -78,9 +83,9 @@ public static partial class PaperTrailReconstruction
     }
     static void PlayChanged(PlayModeStateChange state)
     {
-        if(state==PlayModeStateChange.EnteredPlayMode){var go=new GameObject("Reconstruction smoke fixture");Object.DontDestroyOnLoad(go);go.AddComponent<ControlLayoutValidationDriver>().run=PlayStep;}
+        if(state==PlayModeStateChange.EnteredPlayMode){oldRunInBackground=Application.runInBackground;Application.runInBackground=true;EditorApplication.isPaused=false;var go=new GameObject("Reconstruction smoke fixture");Object.DontDestroyOnLoad(go);go.AddComponent<ControlLayoutValidationDriver>().run=PlayStep;}
         else if(state==PlayModeStateChange.EnteredEditMode){
-            EditorApplication.playModeStateChanged-=PlayChanged;EditorApplication.update-=PlayTick;Application.logMessageReceived-=RuntimeLog;CampaignProgressionManager.ClearValidationProfile();EditorSettings.enterPlayModeOptionsEnabled=oldOptionsEnabled;EditorSettings.enterPlayModeOptions=oldOptions;
+            EditorApplication.playModeStateChanged-=PlayChanged;EditorApplication.update-=PlayTick;Application.logMessageReceived-=RuntimeLog;CampaignProgressionManager.ClearValidationProfile();EditorSettings.enterPlayModeOptionsEnabled=oldOptionsEnabled;EditorSettings.enterPlayModeOptions=oldOptions;Application.runInBackground=oldRunInBackground;
             EditorApplication.delayCall+=()=>{EditorSceneManager.OpenScene(ScenePath);};
         }
     }
@@ -113,6 +118,7 @@ public static partial class PaperTrailReconstruction
         frames.Sort();validation.AppendLine("Desktop Editor intro: "+frames.Count+" frames, median "+(frames[frames.Count/2]*1000).ToString("F2")+"ms, Unity allocated "+UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong()/1048576+"MiB. "+SystemInfo.processorType+" / "+SystemInfo.graphicsDeviceName+". Includes screenshot/editor overhead; no mobile result.");
         var starts=cine.guards.Select(g=>g.transform.position).ToArray();yield return Wait(7);
         Check(cine.guards.All(g=>g.GetComponent<NavMeshAgent>().enabled&&g.GetComponent<NavMeshAgent>().isOnNavMesh),"All eight real guards occupy rebuilt navigation during gameplay");Check(cine.guards.Where((g,i)=>Vector3.Distance(g.transform.position,starts[i])>.25f).Count()>=6,"Real patrol AI moves through newly authored routes");RuntimeCapture("gameplay-reception");Suspend(cine.guards);
+        yield return MobileHudCheck(player,"natural-intro-end");
         Check(flow.Initialized&&flow.CanAct,"Objective flow initializes after cinematic handoff");Check(!flow.TryExtract(flow.extraction,player),"Early extraction cannot bypass intelligence retrieval");Check(!flow.TryInteract("classified-file",player),"File cannot be taken before director routing index");
         flow.stages[0].presentation.TaskComplete();Check(!flow.RequirementsSatisfied,"Legacy presentation callbacks cannot bypass required stages");
         Interact(flow,"archive-index");Check(flow.State("classified-file")==ObjectiveState.Active,"Director index activates the classified file");RuntimeCapture("gameplay-director-index");
@@ -125,6 +131,7 @@ public static partial class PaperTrailReconstruction
         Check(CampaignProgressionManager.Current.Snapshot.receipts.Count==1&&CampaignProgressionManager.Current.CanLaunch("LTA_002"),"One existing attempt receipt unlocks Genesis");manager.MissionComplete();flow.TryExtract(flow.extraction,player);Check(CampaignProgressionManager.Current.Snapshot.receipts.Count==1,"Duplicate callbacks cannot duplicate rewards/receipts");Check(manager.NextMissionScene()=="GENESIS OF BREATH","Narrative handoff retains existing linear progression");RuntimeCapture("debrief-no-memo");
         CampaignProgressionManager.UseValidationProfile(profile,"PaperTrailReconstruction");Check(CampaignProgressionManager.Current.GetMissionState("LTA_001")==MissionState.Completed,"Campaign save survives service reload");
         yield return Reload();manager=Manager;flow=manager.authoredMission;cine=manager.missionCinematic;player=flow.player;Check(manager.Session.Mode==LaunchMode.Replay,"Completed mission launches as replay");cine.Skip();cine.Skip();yield return null;yield return null;Check(cine.RestoreCount==1&&player.CanAcceptGameplayInput,"Repeated opening Skip restores control exactly once");Suspend(cine.guards);
+        yield return MobileHudCheck(player,"skipped-intro");
         Warp(player,flow.stages.Single(s=>s.objectiveId=="service-route").destination.position);yield return Wait(.4f);Check(manager.missionMastery.ServiceRoute,"New east passage grants optional route mastery");Interact(flow,"d17-memo");Check(manager.missionMastery.OptionalIntel,"D-17 correspondence records optional mastery");yield return null;RuntimeCapture("memo-wide",1950,900);RuntimeCapture("memo-tablet",1200,900);
         Interact(flow,"archive-index");Interact(flow,"classified-file");Warp(player,flow.extraction.transform.position);flow.TryExtract(flow.extraction,player);yield return null;closing=flow.closing;Check(closing.IsPlaying,"Replay opens the closing sequence");closing.Skip();closing.Skip();yield return null;Check(closing.RestoreCount==1&&manager.MissionSucceeded&&manager.SuccessSaved,"Repeated closing Skip completes once");Check(CampaignProgressionManager.Current.Snapshot.receipts.Count==2&&CampaignProgressionManager.Current.Snapshot.xpReceipts.Count==0,"Replay keeps existing receipt authority; isolated validation profile grants no XP");Check(manager.Session.Result.objective.Contains("D-17 memo: YES"),"Debrief persists recovered optional evidence");RuntimeCapture("debrief-memo");
         yield return Reload();manager=Manager;flow=manager.authoredMission;cine=manager.missionCinematic;player=flow.player;cine.Skip();yield return null;yield return null;Suspend(cine.guards);

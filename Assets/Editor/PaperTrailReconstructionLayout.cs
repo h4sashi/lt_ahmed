@@ -40,6 +40,7 @@ public static partial class PaperTrailReconstruction
         else if(command=="polish") PolishEnvironment();
         else if(command=="validate") ValidateFinal();
         else if(command=="playtest") BeginPlaytest();
+        else if(command=="repair-hud") RepairMobileHud();
         else throw new ArgumentException("Unknown explicit request: "+command);
     }
     static void Require(bool pass,string message){if(!pass)throw new InvalidOperationException(message);}

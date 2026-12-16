@@ -33,7 +33,7 @@ Primary route is short but crosses security and central patrol sightlines. The o
 11. Scene-local predawn fill and warm/cool task lighting authored. No global render-pipeline change.
 12. New scene-owned NavMesh baked. Paths to all stages, extraction, guards, patrol stops and seven concealment approaches validated. Both existing concealment validators passed on this scene only.
 13. New 30-second opening and 10-second closing, with five and three shots respectively, authored around the reconstructed facility.
-14. 114 native Editor checks, 64 runtime checks and the existing progression logic suite passed. Human first-clear timing, uninterrupted artistic review and physical mobile QA remain outstanding.
+14. 119 native Editor checks, 84 runtime checks and the existing progression logic suite passed. Human first-clear timing, uninterrupted artistic review and physical mobile QA remain outstanding.
 
 ## Preservation
 
@@ -64,8 +64,8 @@ Mastery records ghost, no eliminations, D-17 correspondence, east service route 
 
 ## Executed validation and evidence
 
-- `edit-validation.txt`: **114 passed** native Unity checks, including final navigation, architectural occlusion, seven concealment containers, actual scene bindings and sampled boot grounding.
-- `runtime-validation.txt`: **64 passed** checks, including natural intro/closing playback, repeated Skip, failure during both sequences, actual Retry loadout handoff, required and optional interaction paths, pause, replay, persisted progression, receipt deduplication, real guard patrol movement, paired body pickup, physical hiding and removal. No game-script errors occurred in the exercised flows.
+- `edit-validation.txt`: **119 passed** native Unity checks, including final navigation, architectural occlusion, seven concealment containers, actual scene bindings and sampled boot grounding.
+- `runtime-validation.txt`: **84 passed** checks, including natural intro/closing playback, repeated Skip, failure during both sequences, actual Retry loadout handoff, required and optional interaction paths, pause, replay, persisted progression, receipt deduplication, real guard patrol movement, paired body pickup, physical hiding and removal. No game-script errors occurred in the exercised flows.
 - `progression-logic.txt`: existing campaign persistence/authority logic suite passed. The run used a temporary isolated validation profile; no live XP was granted and no real save was reset.
 - Runtime automation uses warps and suspended guard perception for objective/containment scenarios; the patrol movement observation runs with real AI. It is not an uninterrupted human stealth clear or a full artistic sign-off.
 - Desktop intro sample: 1,507 frames; median 16.04 ms; Unity allocation 980 MiB on Intel i5-8257U / Iris Plus 645. Includes Editor and screenshot overhead. This is not a mobile or sustained gameplay benchmark.
@@ -73,6 +73,14 @@ Mastery records ghost, no eliminations, D-17 correspondence, east service route 
 - `playback-opening-1.png` through `playback-opening-5.png` and `playback-closing-1.png` through `playback-closing-3.png` are actual runtime captures. `gameplay-reception.png`, `gameplay-director-index.png`, `gameplay-archive-file.png`, `memo-wide.png`, `memo-tablet.png`, and both debrief captures document the gameplay/UI states.
 
 All evidence paths above are under `Docs/CampaignRedesign/Evidence/paper-trail-reconstruction/`. The old `paper-trail-protocol-1.md` and its evidence describe the superseded implementation and do not certify the reconstructed scene.
+
+## Mobile HUD cinematic handoff correction
+
+The saved scene still used legacy tutorial gating: TopContainer, BottomContainer (joystick/actions) and the zoom button were inactive, while TutorialManager remained enabled. These containers are now authored active and the obsolete tutorial is disabled for this mission's Timeline briefing. The existing cinematic Canvas hide/restore and player movement preference remain authoritative. The scene change consists of four serialized toggles; geometry and the baked NavMesh are unchanged.
+
+Twenty added runtime checks verify rendered joystick artwork, on-screen bounds, actionable zoom/stone buttons, unobstructed touch raycasts and actual joystick-driven player movement after both natural opening completion and Skip. Native Editor checks also cover authored HUD state and independent legacy menu canvases. The automated runner now advances when Unity is in the background and restores that setting afterward.
+
+Screenshots: [natural opening end](Evidence/paper-trail-reconstruction/mobile-hud-natural-intro-end.png) and [skipped opening](Evidence/paper-trail-reconstruction/mobile-hud-skipped-intro.png). These are Editor touch-event simulations; physical-device validation remains outstanding.
 
 ## Outstanding review and known limits
 
@@ -84,6 +92,6 @@ No dedicated installed surveillance-camera prefab was resolved in the inventory;
 
 Stay on `codex/cold-state-campaign-redesign`, open `Assets/Scenes/PAPER TRAIL PROTOCOL 1.unity` and press Play. The mission opens at the rebuilt registry. Read the director's routing index, recover the Genesis file, then extract through the east loading bay. D-17 correspondence is in maintenance. Space or the visible Skip control skips either cinematic.
 
-The explicit Editor authoring tool consumes `Library/PaperTrailReconstruction.request` only on this branch. Stages are `inventory`, `blockout`, `validate-blockout`, `dress`, `refine`, `polish`, `cinematics`, `validate`, `playtest`. Construction stages have guards against replacing already authored work; these are development tools, not required to play the committed scene. `playtest.result` and the validation reports determine asynchronous test success; a request acknowledgement alone does not.
+The explicit Editor authoring tool consumes `Library/PaperTrailReconstruction.request` only on this branch. Stages are `inventory`, `blockout`, `validate-blockout`, `dress`, `refine`, `polish`, `cinematics`, `validate`, `playtest`, `repair-hud`. Construction stages have guards against replacing already authored work; these are development tools, not required to play the committed scene. `playtest.result` and the validation reports determine asynchronous test success; a request acknowledgement alone does not.
 
 Only PAPER TRAIL PROTOCOL 1 was reconstructed. Other mission scenes, global navigation settings, backend/economy code, package versions, and Solana remain unchanged. Commit SHA is reported in the completion message after committing.
