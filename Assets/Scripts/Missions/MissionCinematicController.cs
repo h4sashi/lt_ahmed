@@ -28,6 +28,7 @@ namespace LtAhmed.Missions
             public bool groundFeet;
             public float seatedHeadHeight;
             public AnimationCurve soleCorrection = AnimationCurve.Constant(0,28,0);
+            public AnimationCurve xPosition, zPosition, yaw;
         }
         [System.Serializable] public sealed class StagedShot
         {
@@ -42,21 +43,30 @@ namespace LtAhmed.Missions
         // This also makes Editor previews and runtime use the same stage coordinates.
         public void EvaluateStaging()
         {
-            if(opening==null)return;
-            foreach(var actor in actorStaging) {
+            EvaluateStaging(opening,actorStaging,shotStaging);
+        }
+        public static void EvaluateStaging(PlayableDirector director,StagedActor[] actors,StagedShot[] cameras)
+        {
+            if(director==null)return;
+            float time=(float)director.time;
+            foreach(var actor in actors) {
                 if(actor.animator==null)continue;
                 var t=actor.animator.transform;
-                t.SetPositionAndRotation(Vector3.Lerp(actor.start,actor.end,Mathf.InverseLerp(actor.moveStart,actor.moveEnd,(float)opening.time)),Quaternion.Euler(actor.euler));
+                var position=Vector3.Lerp(actor.start,actor.end,Mathf.InverseLerp(actor.moveStart,actor.moveEnd,time));
+                if(actor.xPosition!=null && actor.xPosition.length>0)position.x=actor.xPosition.Evaluate(time);
+                if(actor.zPosition!=null && actor.zPosition.length>0)position.z=actor.zPosition.Evaluate(time);
+                var rotation=actor.euler;if(actor.yaw!=null && actor.yaw.length>0)rotation.y=actor.yaw.Evaluate(time);
+                t.SetPositionAndRotation(position,Quaternion.Euler(rotation));
                 if(actor.groundFeet && actor.animator.isHuman) {
                     var left=actor.animator.GetBoneTransform(HumanBodyBones.LeftFoot);var right=actor.animator.GetBoneTransform(HumanBodyBones.RightFoot);
-                    if(left!=null && right!=null)t.position+=Vector3.up*(actor.start.y+.12f-Mathf.Min(left.position.y,right.position.y)+(actor.soleCorrection!=null?actor.soleCorrection.Evaluate((float)opening.time):0));
+                    if(left!=null && right!=null)t.position+=Vector3.up*(actor.start.y+.12f-Mathf.Min(left.position.y,right.position.y)+(actor.soleCorrection!=null?actor.soleCorrection.Evaluate(time):0));
                 }
                 if(actor.seatedHeadHeight>0 && actor.animator.isHuman) {
                     var head=actor.animator.GetBoneTransform(HumanBodyBones.Head);
                     if(head!=null)t.position+=Vector3.up*(actor.seatedHeadHeight-head.position.y);
                 }
             }
-            foreach(var shot in shotStaging)if(shot.camera!=null && shot.actor!=null && shot.actor.isHuman) {
+            foreach(var shot in cameras)if(shot.camera!=null && shot.actor!=null && shot.actor.isHuman) {
                 var bone=shot.actor.GetBoneTransform(shot.focusBone);if(bone==null)continue;
                 var target=bone.position;shot.camera.transform.SetPositionAndRotation(target+shot.offset,Quaternion.LookRotation(-shot.offset));
             }
@@ -68,6 +78,7 @@ namespace LtAhmed.Missions
         readonly Dictionary<Renderer,bool> playerVisuals = new Dictionary<Renderer,bool>();
         readonly Dictionary<Behaviour,bool> drivers = new Dictionary<Behaviour,bool>();
         readonly Dictionary<NPCController,bool> guardEnabled = new Dictionary<NPCController,bool>();
+        readonly Dictionary<NavMeshAgent,bool> guardStopped = new Dictionary<NavMeshAgent,bool>();
         CinemachineBrain brain;
         TakedownSilhouettes silhouettes;
         PlayerCameraOrbit orbit;
@@ -94,6 +105,7 @@ namespace LtAhmed.Missions
             if(agent!=null && agent.enabled && agent.isOnNavMesh){agentStopped=agent.isStopped;agent.isStopped=true;}
             foreach(var r in player.GetComponentsInChildren<Renderer>(true)){playerVisuals[r]=r.enabled;r.enabled=false;}
             foreach(var guard in guards)if(guard!=null){guardEnabled[guard]=guard.enabled;guard.SetInvestigationPaused(true);guard.enabled=false;
+                var navigation=guard.GetComponent<NavMeshAgent>();if(navigation!=null&&navigation.enabled&&navigation.isOnNavMesh){guardStopped[navigation]=navigation.isStopped;navigation.isStopped=true;}
                 foreach(var sensor in guard.GetComponentsInChildren<Behaviour>(true))if(sensor is FieldOfView || sensor is TriggerSound || sensor is Weapon){drivers[sensor]=sensor.enabled;sensor.enabled=false;}
                 var weapon=guard.GetComponent<Weapon>();if(weapon!=null)weapon.StopShooting();}
             GuardAlertCoordinator.SetScenePaused(gameObject.scene,true);
@@ -123,6 +135,7 @@ namespace LtAhmed.Missions
             foreach(var entry in hud)if(entry.Key!=null)entry.Key.enabled=entry.Value;
             foreach(var entry in drivers)if(entry.Key!=null)entry.Key.enabled=entry.Value;
             foreach(var entry in guardEnabled)if(entry.Key!=null){entry.Key.enabled=entry.Value;entry.Key.SetInvestigationPaused(false);}
+            foreach(var entry in guardStopped)if(entry.Key!=null&&entry.Key.enabled&&entry.Key.isOnNavMesh)entry.Key.isStopped=entry.Value;
             GuardAlertCoordinator.SetScenePaused(gameObject.scene,false);
             if(player!=null){player.enabled=playerEnabled;player.SetCombatPaused(false);}
             if(agent!=null && agent.enabled && agent.isOnNavMesh)agent.isStopped=agentStopped;

@@ -32,6 +32,7 @@ namespace LtAhmed.Missions
         public MissionStage[] stages = Array.Empty<MissionStage>();
         public MissionObjective extractionBriefing;
         public MissionExtractionGate extraction;
+        public MissionClosingSequence closing;
         public MissionComplication[] complications = Array.Empty<MissionComplication>();
         readonly Dictionary<string, ObjectiveState> state = new Dictionary<string, ObjectiveState>();
         readonly HashSet<NPCController> subscribed = new HashSet<NPCController>();
@@ -177,6 +178,7 @@ namespace LtAhmed.Missions
         public bool TryExtract(MissionExtractionGate gate, PlayerScript actor)
         {
             if (!CanAct || !RequirementsSatisfied || gate != extraction || actor != player || !gate.Contains(actor) || !gate.Available) return false;
+            if (closing != null && !closing.ReadyToComplete) return closing.Begin(actor);
             ExtractionReached = true;
             manager.CompleteAuthoredMission(this);
             return manager.MissionSucceeded;

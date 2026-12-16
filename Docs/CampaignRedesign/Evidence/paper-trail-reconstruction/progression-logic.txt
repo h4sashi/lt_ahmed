@@ -1,0 +1,58 @@
+PASS: P0-01 fresh profile first mission only
+PASS: P0-02 entry grants no completion/unlock
+PASS: P0-03 atomic win and next unlock
+PASS: P0-09 duplicate success and delayed failure write nothing
+PASS: Exposed results cannot mutate committed receipts
+PASS: One completion and receipt per attempt
+PASS: P0-04 failure blocks victory/unlock
+PASS: Retry creates a fresh attempt ID
+PASS: Retry can complete
+PASS: P0-06 replay does not move Continue
+PASS: P0-07 failed replay preserves progress
+PASS: P0-08 relaunch restores commits
+PASS: P0-11 list/build order does not reinterpret stable records
+PASS: Commit T3
+PASS: P0-13 campaign ends with replay available
+PASS: P0-14 appended mission unlocks after completed predecessor
+PASS: Insertion never revokes previously granted access
+PASS: P0-17 save failure retains last committed data and pending result
+PASS: Pending victory cannot become a failure
+PASS: Retry save commits the same result exactly once
+PASS: Abandoned callback is stale
+PASS: New entry invalidates old playing attempt
+PASS: Mismatched mission result rejected
+PASS: Account scopes and attempt ownership are isolated
+PASS: P1-01 unavailable metrics stay unknown
+PASS: Unknown editor mission cannot persist progression
+PASS: P0-15 unavailable/locked mission cannot launch
+PASS: Commit T1
+PASS: Disabled entries are skipped without granting access
+PASS: Commit T1
+PASS: Build availability is validated independently of ordering
+PASS: P0-12 ambiguous flags preserve access without verified completion
+PASS: Legacy resume seeds metadata only, not continuation
+PASS: Legacy import is idempotent
+PASS: Guest legacy flags never import into authenticated profile
+PASS: Unsupported schema blocks without resetting progress
+PASS: Presentation observer failure cannot undo or hide a committed transaction
+PASS: Production catalog contains all twelve stable identities
+PASS: Commit LTA_001
+PASS: Commit LTA_002
+PASS: Commit LTA_003
+PASS: Commit LTA_004
+PASS: Commit LTA_005
+PASS: P0-05 Memo Meltdown advances to Sinus Secrets
+PASS: Commit LTA_006
+PASS: Commit LTA_007
+PASS: Commit LTA_008
+PASS: Commit LTA_009
+PASS: Commit LTA_010
+PASS: Current release skips disabled Keyboard without reassigning Alveoli identity
+PASS: Commit LTA_012
+PASS: Production release ends at Alveoli with disabled scene still excluded
+PASS: Commit T1
+PASS: Disk save reload validates committed receipt and unlock
+PASS: Flushed pending transaction recovers after interrupted replacement
+PASS: Valid backup recovers when the main file is corrupt
+PASS: Future disk schema blocks instead of rolling back to an older backup
+PASS: All-corrupt saves block; original evidence retained

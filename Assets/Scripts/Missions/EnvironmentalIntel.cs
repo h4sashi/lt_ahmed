@@ -7,7 +7,7 @@ namespace LtAhmed.Missions
         public MissionFlowController flow;
         public TMP_Text label;
         public Canvas canvas;
-        bool memoShown, fileShown;
+        bool memoShown, fileShown, indexShown;
         float until;
         void OnEnable(){if(flow!=null)flow.Changed+=Refresh;}
         void OnDisable(){if(flow!=null)flow.Changed-=Refresh;}
@@ -15,6 +15,7 @@ namespace LtAhmed.Missions
         {
             if(flow.State("classified-file")==ObjectiveState.Satisfied && !fileShown){fileShown=true;Show("CLASSIFIED / GENESIS\nOperative missing. Last contact: Genesis station.\nAhmed: He was still reporting after the clearance order.");}
             else if(flow.State("d17-memo")==ObjectiveState.Satisfied && !memoShown){memoShown=true;Show("D-17 / INTERNAL MEMO\nTransfer the archive before the inspection.\nRetain the original clearance stamp. — Records Office");}
+            else if(flow.State("archive-index")==ObjectiveState.Satisfied && !indexShown){indexShown=true;Show("DIRECTOR / ROUTING INDEX\nGENESIS personnel file: west archive, active transfer.\nClearance logged at 0210. This routing slip was signed at 0240.");}
         }
         void Show(string text){label.text=text;canvas.gameObject.SetActive(true);until=Time.time+10;}
         void Update(){if(canvas!=null && canvas.gameObject.activeSelf && (Time.time>=until || flow.manager.MissionEnded))canvas.gameObject.SetActive(false);}

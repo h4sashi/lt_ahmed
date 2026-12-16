@@ -1,3 +1,5 @@
+> Historical record: this layout-preserving implementation is superseded by [the complete architectural reconstruction](paper-trail-reconstruction.md). Its screenshots and test totals describe the earlier scene.
+
 # PAPER TRAIL PROTOCOL 1 — Cold State redesign
 
 Execution date: 15 December 2026. Branch: `codex/cold-state-campaign-redesign`.

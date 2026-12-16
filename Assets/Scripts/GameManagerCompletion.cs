@@ -17,7 +17,8 @@ public partial class GameManager
     public MissionFlowController authoredMission;
     public MissionCinematicController missionCinematic;
     public MissionMasteryTracker missionMastery;
-    public bool CinematicBlocksGameplay => missionCinematic != null && missionCinematic.IsBlockingGameplay;
+    public bool CinematicBlocksGameplay => (missionCinematic != null && missionCinematic.IsBlockingGameplay) ||
+        (authoredMission != null && authoredMission.closing != null && authoredMission.closing.IsPlaying);
     public MissionCompleteController CompletionView { get; private set; }
     public bool SuccessSaved { get; private set; }
     public MissionSession Session => missionSession;

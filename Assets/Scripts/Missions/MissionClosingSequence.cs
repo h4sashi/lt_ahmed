@@ -1,0 +1,72 @@
+using System.Collections.Generic;
+using Cinemachine;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Playables;
+
+namespace LtAhmed.Missions
+{
+    // Opt-in extraction presentation. Existing MissionFlow/GameManager retain completion authority.
+    [DefaultExecutionOrder(50)]
+    public sealed class MissionClosingSequence : MonoBehaviour
+    {
+        public MissionFlowController flow;
+        public PlayableDirector director;
+        public Canvas overlay;
+        public GameObject actors;
+        public NPCController[] guards;
+        public CinemachineVirtualCamera[] cameras;
+        public MissionCinematicController.StagedActor[] actorStaging;
+        public MissionCinematicController.StagedShot[] shotStaging;
+        public bool IsPlaying { get; private set; }
+        public bool ReadyToComplete { get; private set; }
+        public int RestoreCount { get; private set; }
+        readonly Dictionary<Renderer,bool> visuals=new Dictionary<Renderer,bool>();
+        readonly Dictionary<Canvas,bool> hud=new Dictionary<Canvas,bool>();
+        readonly Dictionary<Behaviour,bool> drivers=new Dictionary<Behaviour,bool>();
+        readonly Dictionary<NavMeshAgent,bool> navigationStates=new Dictionary<NavMeshAgent,bool>();
+        PlayerCameraOrbit orbit;
+        CinemachineBrain brain;
+        bool brainEnabled,agentStopped;
+        NavMeshAgent agent;
+        TakedownSilhouettes silhouettes;
+        public bool Begin(PlayerScript actor)
+        {
+            if(IsPlaying||ReadyToComplete||flow==null||!flow.CanAct||actor!=flow.player||!flow.RequirementsSatisfied||!flow.extraction.Contains(actor)||director==null)return false;
+            IsPlaying=true;silhouettes=new TakedownSilhouettes();flow.player.SetCombatPaused(true);
+            agent=actor.GetComponent<NavMeshAgent>();if(agent!=null&&agent.enabled&&agent.isOnNavMesh){agentStopped=agent.isStopped;agent.isStopped=true;}
+            var camera=Camera.main;if(camera!=null){orbit=camera.GetComponent<PlayerCameraOrbit>();brain=camera.GetComponent<CinemachineBrain>();}
+            if(orbit!=null)orbit.SuspendForCinematic(this);if(brain!=null){brainEnabled=brain.enabled;brain.enabled=true;}
+            foreach(var r in actor.GetComponentsInChildren<Renderer>(true)){visuals[r]=r.enabled;r.enabled=false;}
+            foreach(var root in gameObject.scene.GetRootGameObjects()){
+                foreach(var canvas in root.GetComponentsInChildren<Canvas>(true))if(canvas!=overlay){hud[canvas]=canvas.enabled;canvas.enabled=false;}
+                foreach(var pause in root.GetComponentsInChildren<PauseScript>(true)){drivers[pause]=pause.enabled;pause.enabled=false;}
+            }
+            foreach(var guard in guards)if(guard!=null){drivers[guard]=guard.enabled;guard.SetInvestigationPaused(true);guard.enabled=false;var weapon=guard.GetComponent<Weapon>();if(weapon!=null)weapon.StopShooting();
+                var navigation=guard.GetComponent<NavMeshAgent>();if(navigation!=null&&navigation.enabled&&navigation.isOnNavMesh){navigationStates[navigation]=navigation.isStopped;navigation.isStopped=true;}
+                foreach(var sensor in guard.GetComponentsInChildren<Behaviour>(true))if(sensor is FieldOfView||sensor is TriggerSound||sensor is Weapon){drivers[sensor]=sensor.enabled;sensor.enabled=false;}}
+            GuardAlertCoordinator.SetScenePaused(gameObject.scene,true);
+            actors.SetActive(true);foreach(var c in cameras)c.gameObject.SetActive(true);overlay.gameObject.SetActive(true);overlay.enabled=true;
+            director.stopped+=Stopped;director.time=0;director.Play();return true;
+        }
+        void Update(){if(IsPlaying){if(flow.manager.MissionEnded)Restore(false);else if(Input.GetKeyDown(KeyCode.Space))Skip();}}
+        void LateUpdate(){if(IsPlaying)MissionCinematicController.EvaluateStaging(director,actorStaging,shotStaging);}
+        public void Skip(){if(IsPlaying)Restore(true);}
+        void Stopped(PlayableDirector source){if(IsPlaying)Restore(true);}
+        void Restore(bool complete)
+        {
+            if(!IsPlaying)return;IsPlaying=false;RestoreCount++;
+            director.stopped-=Stopped;director.Stop();actors.SetActive(false);foreach(var c in cameras)c.gameObject.SetActive(false);overlay.gameObject.SetActive(false);
+            foreach(var r in visuals)if(r.Key!=null)r.Key.enabled=r.Value;visuals.Clear();
+            silhouettes?.Dispose();silhouettes=null;
+            if(flow.manager.MissionEnded)return;
+            foreach(var c in hud)if(c.Key!=null)c.Key.enabled=c.Value;foreach(var d in drivers)if(d.Key!=null)d.Key.enabled=d.Value;
+            foreach(var n in navigationStates)if(n.Key!=null&&n.Key.enabled&&n.Key.isOnNavMesh)n.Key.isStopped=n.Value;
+            foreach(var guard in guards)if(guard!=null)guard.SetInvestigationPaused(false);GuardAlertCoordinator.SetScenePaused(gameObject.scene,false);
+            flow.player.SetCombatPaused(false);if(agent!=null&&agent.enabled&&agent.isOnNavMesh)agent.isStopped=agentStopped;
+            if(brain!=null)brain.enabled=brainEnabled;if(orbit!=null)orbit.ResumeFromCinematic(this,.4f);
+            if(complete){ReadyToComplete=true;flow.TryExtract(flow.extraction,flow.player);}
+        }
+        void OnDisable(){if(IsPlaying)Restore(false);}
+    }
+}
