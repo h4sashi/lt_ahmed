@@ -11,6 +11,14 @@ using Object=UnityEngine.Object;
 
 public static partial class PaperTrailReconstruction
 {
+    static void TuneFinalPolish()
+    {
+        Open();RenderSettings.ambientLight=new Color(.24f,.28f,.34f);RenderSettings.sun.intensity=.44f;
+        foreach(var light in All<Light>().Where(l=>l.name=="Occupied desk / tungsten pool"))light.intensity=3.2f;
+        var timeline=(TimelineAsset)All<MissionCinematicController>().Single().opening.playableAsset;
+        foreach(var track in timeline.GetOutputTracks().OfType<AnimationTrack>())foreach(var clip in track.GetClips()){clip.easeInDuration=.18;clip.easeOutDuration=.18;}
+        EditorUtility.SetDirty(timeline);Save();
+    }
     static void FinalPolish()
     {
         Open();Require(world.Find("Final visual polish")==null,"Final polish already applied; refusing duplicate dressing.");
@@ -18,12 +26,12 @@ public static partial class PaperTrailReconstruction
         var detail=new GameObject("Final visual polish").transform;detail.SetParent(world,false);
         charcoal=AssetDatabase.LoadAssetAtPath<Material>(Folder+"/FacilityCharcoal.mat");brass=AssetDatabase.LoadAssetAtPath<Material>(Folder+"/FacilityBrass.mat");
         var source=AssetDatabase.LoadAssetAtPath<Material>("Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat");
-        Material Finish(string name,Color tint){var path=Folder+"/"+name+".mat";var mat=new Material(source){name=name,enableInstancing=true};if(mat.HasProperty("_BaseColor"))mat.SetColor("_BaseColor",tint);if(mat.HasProperty("_Color"))mat.SetColor("_Color",tint);AssetDatabase.CreateAsset(mat,path);return mat;}
+        Material Finish(string name,Color tint){var path=Folder+"/"+name+".mat";var mat=AssetDatabase.LoadAssetAtPath<Material>(path);if(mat==null){mat=new Material(source){name=name,enableInstancing=true};AssetDatabase.CreateAsset(mat,path);}if(mat.HasProperty("_BaseColor"))mat.SetColor("_BaseColor",tint);if(mat.HasProperty("_Color"))mat.SetColor("_Color",tint);EditorUtility.SetDirty(mat);return mat;}
         var wall=Finish("RegistryPaint_Sage",new Color(.46f,.58f,.53f));var office=Finish("RegistryFloor_WarmStone",new Color(.58f,.55f,.48f));var service=Finish("RegistryFloor_Slate",new Color(.31f,.39f,.43f));
-        foreach(var r in world.Find("Architecture / independent partitions").GetComponentsInChildren<MeshRenderer>())r.sharedMaterials=r.sharedMaterials.Select(_=>wall).ToArray();
+        foreach(var r in world.Cast<Transform>().Single(t=>t.name=="Architecture / independent partitions").GetComponentsInChildren<MeshRenderer>())r.sharedMaterials=r.sharedMaterials.Select(_=>wall).ToArray();
         foreach(var room in Rooms)foreach(var r in world.Find(room.name).GetComponentsInChildren<MeshRenderer>())r.sharedMaterials=r.sharedMaterials.Select(_=>room.finish==1?office:service).ToArray();
         void DecorBox(string name,Vector3 p,Vector3 size,Material mat){var go=Box(name,p,size,mat,detail);Object.DestroyImmediate(go.GetComponent<Collider>());}
-        foreach(var r in world.Find("Architecture / independent partitions").GetComponentsInChildren<MeshRenderer>()){
+        foreach(var r in world.Cast<Transform>().Single(t=>t.name=="Architecture / independent partitions").GetComponentsInChildren<MeshRenderer>()){
             var b=r.bounds;bool ns=b.size.z>b.size.x;DecorBox("Dark skirting / wall protection",new Vector3(b.center.x,.34f,b.center.z),new Vector3(b.size.x+.035f,.68f,b.size.z+.035f),charcoal);
             DecorBox("Brass datum / registry wall",new Vector3(b.center.x,1.12f,b.center.z),new Vector3(b.size.x+.04f,.045f,b.size.z+.04f),brass);
         }
@@ -49,7 +57,7 @@ public static partial class PaperTrailReconstruction
         Small("Doc_07",new Vector3(8.5f,1.56f,68.8f),.08f,-18).name="Director / clearance order under active transfer";
         Small("MagazineFile_01",new Vector3(59.1f,1.54f,65),.55f).name="D-17 / unsent dispatch bundle";
         props=oldProps;
-        var rig=world.Find("Facility / predawn lighting");var moon=rig.GetComponentsInChildren<Light>().First(l=>l.type==LightType.Directional);moon.intensity=.32f;moon.color=new Color(.46f,.61f,.86f);moon.transform.rotation=Quaternion.Euler(34,-38,0);
+        var rig=world.Cast<Transform>().Single(t=>t.name=="Facility / predawn lighting");var moon=rig.GetComponentsInChildren<Light>().First(l=>l.type==LightType.Directional);moon.intensity=.32f;moon.color=new Color(.46f,.61f,.86f);moon.transform.rotation=Quaternion.Euler(34,-38,0);
         RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=new Color(.16f,.20f,.27f);
         foreach(var l in rig.GetComponentsInChildren<Light>().Where(l=>l.type==LightType.Point)){var p=l.transform.position;p.y=4.4f;l.transform.position=p;l.range=Mathf.Min(l.range,22);l.intensity=3.4f;l.color=l.name.Contains("archive")||l.name.Contains("Service")||l.name.Contains("Maintenance")?new Color(.42f,.72f,.83f):new Color(1,.69f,.38f);}
         void Pool(string name,Vector3 p,Color color,float strength,float range,bool flicker=false){var go=new GameObject(name);go.transform.SetParent(detail,false);go.transform.position=p;var l=go.AddComponent<Light>();l.type=LightType.Point;l.color=color;l.intensity=strength;l.range=range;l.shadows=LightShadows.None;if(flicker)go.AddComponent<LightFlickerEffect>();}

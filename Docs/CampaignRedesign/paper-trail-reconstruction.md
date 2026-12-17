@@ -103,3 +103,18 @@ Stay on `codex/cold-state-campaign-redesign`, open `Assets/Scenes/PAPER TRAIL PR
 The explicit Editor authoring tool consumes `Library/PaperTrailReconstruction.request` only on this branch. Stages are `inventory`, `blockout`, `validate-blockout`, `dress`, `refine`, `polish`, `cinematics`, `validate`, `playtest`, `repair-hud`, `inspect-detection`, `repair-detection`. Construction stages have guards against replacing already authored work; these are development tools, not required to play the committed scene. `playtest.result` and the validation reports determine asynchronous test success; a request acknowledgement alone does not.
 
 Only PAPER TRAIL PROTOCOL 1 was reconstructed. Other mission scenes, global navigation settings, backend/economy code, package versions, and Solana remain unchanged. Commit SHA is reported in the completion message after committing.
+
+
+## Final visual polish — 17 December 2026
+
+Completed on the existing registry layout. Applied scene-local variants of the installed office atlas for sage wall paint, warm stone and slate floor finishes; added dark protective skirting and brass wall trim. Replaced twelve oversized room floor labels with compact wall signs and eight door plaques. Existing office assets supply desk lamps, phones, coffee, paperwork, clocks and a printer; a pushed-back meeting chair, dropped transfer papers and an unsent D-17 bundle suggest interrupted work.
+
+Night lighting combines cooler directional shadow fill with warm desk pools and cooler archive/service illumination. Additional local lights cast no real-time shadows. Two utility lights use the existing LightFlickerEffect script with mild Perlin intensity variation. Physical mobile performance remains unmeasured.
+
+The first opening shot now establishes the facade from ground level. Character camera offsets are tighter. Existing phone, head-nod and listening clips replace the last extended idle, with short motion easing and shorter dialogue. The existing scene-local acting component adds restrained neck/head observation during Ahmed's reaction; no new acting system was introduced.
+
+The authored pass initially failed because Transform.Find interpreted slashes in an object name as hierarchy separators. The authoring lookup is corrected and repeat material creation reuses the three scene-local assets. The final scene was saved in Unity. All 844 serialized BoxCollider blocks, the player capsule, serialized NavMeshAgent blocks and native baked NavMesh bytes match the pre-polish scene. No floor plan, objective, patrol or collision change was made.
+
+Representative captures: `polish-exterior.png`, `polish-reception.png`, `polish-offices.png`, `polish-archive.png`, plus the regenerated runtime opening, gameplay and closing captures. Static Editor captures may show pre-Start guard FOV mesh artifacts; runtime captures show initialized sensors.
+
+Final polish validation: 127 native Editor checks passed. Natural and skipped opening playback, perception suspension/restoration, wall occlusion and actual exposed-player detection/combat passed. Full mission regression was stopped at the timebox; the earlier 110-check result predates this pass. Physical-device performance, full extraction replay and continuous artistic review remain unfinished.
