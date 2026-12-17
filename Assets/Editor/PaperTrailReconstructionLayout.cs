@@ -38,6 +38,7 @@ public static partial class PaperTrailReconstruction
         else if(command=="cinematics") Cinematics();
         else if(command=="refine") Refine();
         else if(command=="polish") PolishEnvironment();
+        else if(command=="final-polish") FinalPolish();
         else if(command=="validate") ValidateFinal();
         else if(command=="playtest") BeginPlaytest();
         else if(command=="repair-hud") RepairMobileHud();
