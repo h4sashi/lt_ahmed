@@ -1,0 +1,7 @@
+PASS: Recovery presentation relocated to the archive; completion remains at the east loading bay.
+PASS: Resting contact error 0.04314596; 240 held-pose samples, maximum palm/grip error 2.384186E-07.
+PASS: Existing arrow renderers restored under extraction-gate visibility control; existing green route prefab retained.
+PASS: Complete NavMesh route from archive to extraction exceeds 100 world units.
+Runtime walk, natural handoff, skip and completion authority require the focused playtest.
+Resolved runtime root cause: ArrowAnim scales its visual root to about 100, previously expanding the extraction collider to roughly 601 x 300.5 x 601. The fixed gate now has a separate 6 x 3 x 6 trigger and kinematic body. The existing arrow animation runs only below a visual sizing child.
+Focused PlayMode validation: PASS, 32 checks including natural reading handoff, visible green guidance, a continuous 133.3916-unit navigation walk, physical-gate completion, one progression receipt, repeated Skip and interrupted recovery.

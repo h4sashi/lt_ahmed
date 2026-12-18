@@ -1,0 +1,13 @@
+PASS: Extraction cannot bypass file objectives
+PASS: Clear physical access to archive-index
+PASS: Interaction succeeds: archive-index
+PASS: Clear physical access to classified-file
+PASS: File interaction starts archive recovery
+PASS: Recovery blocks extraction and does not end the mission
+PASS: Reading is staged at the archive, not the loading bay
+PASS: Live rendered document stays attached to the palm (45 frames, error 0)
+FAIL: Natural reading end restores gameplay once: ready=True, restores=1, flow=False, input=False, ended=True, cinematic=False, health=100, timeScale=1, succeeded=True, failed=False, player=(12.00, -0.10, 97.00), gate=Center: (89.00, 0.50, 10.00), Extents: (300.50, 150.25, 300.50), recovery=True
+FAIL: System.InvalidOperationException: Natural reading end restores gameplay once: ready=True, restores=1, flow=False, input=False, ended=True, cinematic=False, health=100, timeScale=1, succeeded=True, failed=False, player=(12.00, -0.10, 97.00), gate=Center: (89.00, 0.50, 10.00), Extents: (300.50, 150.25, 300.50), recovery=True
+  at PaperTrailReconstruction.Check (System.Boolean condition, System.String message) [0x00051] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstructionValidation.cs:24 
+  at PaperTrailReconstruction+<DocumentExtractionScenario>d__66.MoveNext () [0x0038f] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstructionExtractionRuntime.cs:39 
+  at PaperTrailReconstruction.PlayStep () [0x00016] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstructionValidation.cs:95 

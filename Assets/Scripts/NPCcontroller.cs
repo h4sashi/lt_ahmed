@@ -1322,8 +1322,12 @@ public class NPCController : MonoBehaviour, IHear
     public void SetInvestigationPaused(bool paused)
     {
         investigationPaused = paused;
-        var coordinator = GuardAlertCoordinator.For(this);
-        if (coordinator != null) coordinator.SetPaused(paused);
+        // Resume is also called during scene teardown. An absent coordinator has
+        // nothing to unpause; recreating it here can target a scene being unloaded.
+        if (paused)
+            GuardAlertCoordinator.For(this)?.SetPaused(true);
+        else if (GuardAlertCoordinator.TryForScene(gameObject.scene, out var coordinator))
+            coordinator.SetPaused(false);
     }
 
     void UpdateHeightenedPatrol()

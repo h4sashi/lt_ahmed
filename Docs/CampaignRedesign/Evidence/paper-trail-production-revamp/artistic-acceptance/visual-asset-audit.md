@@ -1,0 +1,64 @@
+# Native prefab visual inspection
+
+Each numbered PNG is rendered in the running Unity Editor from the exact prefab below; original material assignments and proportions retained.
+
+- 01-Reception_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/Reception_01.prefab` | bounds (2.400, 1.200, 1.600) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 02-Reception_02 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/Reception_02.prefab` | bounds (2.400, 1.200, 1.600) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 03-Desk3_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/Desk3_C1.prefab` | bounds (1.300, 0.800, 0.700) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 04-CornerDesk1_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/CornerDesk1_C1.prefab` | bounds (1.400, 0.800, 1.400) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 05-Shelf1_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/Shelf1_C1.prefab` | bounds (1.200, 0.900, 0.400) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 06-Shelf2_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/Shelf2_C1.prefab` | bounds (1.470, 1.470, 0.400) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 07-Shelf3_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/Shelf3_C1.prefab` | bounds (1.200, 1.400, 0.450) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 08-Shelf4_C2 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/Shelf4_C2.prefab` | bounds (0.430, 0.020, 0.100) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 09-Shelf1Box_C1_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/Shelf1Box_C1_01.prefab` | bounds (0.265, 0.275, 0.370) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 10-Storage2_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/Storage2_C1.prefab` | bounds (0.510, 1.200, 0.501) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 11-Storage3_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/Storage3_C1.prefab` | bounds (1.600, 0.819, 0.497) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 12-BookCase1_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/BookCase1_C1.prefab` | bounds (0.760, 2.020, 0.280) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 13-Armchair1_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/Armchair1_C1.prefab` | bounds (0.748, 0.882, 0.632) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 14-SideTable2_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/SideTable2_C1.prefab` | bounds (0.600, 0.610, 0.600) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 15-GlassPartition_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/GlassPartition_01.prefab` | bounds (2.500, 2.800, 0.200) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat, Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_WINDOWS.mat
+- 16-Partition1_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/Partition1_01.prefab` | bounds (1.500, 1.570, 0.070) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 17-ClothesRack1_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Furniture/ClothesRack1_C1.prefab` | bounds (1.800, 1.566, 0.472) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 18-DeskOrganizer_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/DeskOrganizer_01.prefab` | bounds (0.094, 0.210, 0.097) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 19-LetterTray_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/LetterTray_01.prefab` | bounds (0.380, 0.202, 0.289) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 20-LetterTray_02 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/LetterTray_02.prefab` | bounds (0.380, 0.202, 0.289) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 21-Doc_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Doc_01.prefab` | bounds (0.073, 0.296, 0.235) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 22-Doc_04 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Doc_04.prefab` | bounds (0.073, 0.296, 0.235) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 23-Doc_06 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Doc_06.prefab` | bounds (0.211, 0.305, 0.008) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 24-Doc_08 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Doc_08.prefab` | bounds (0.211, 0.305, 0.008) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 25-MagazineFile_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/MagazineFile_01.prefab` | bounds (0.100, 0.311, 0.260) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 26-Book_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Book_01.prefab` | bounds (0.058, 0.248, 0.192) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 27-Notebook1_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Notebook1_C1.prefab` | bounds (0.166, 0.025, 0.210) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 28-Pc1_C1 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Pc1_C1.prefab` | bounds (0.260, 0.545, 0.520) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat, Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_Light4.mat, Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_GLASS.mat
+- 29-Xerox_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Xerox_01.prefab` | bounds (0.657, 1.022, 0.600) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 30-WaterCooler_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/WaterCooler_01.prefab` | bounds (0.350, 1.322, 0.350) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 31-Clock_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Clock_01.prefab` | bounds (0.365, 0.365, 0.031) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 32-MemoBoard_02 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/MemoBoard_02.prefab` | bounds (0.900, 0.600, 0.051) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 33-Painting_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Painting_01.prefab` | bounds (0.633, 0.454, 0.031) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat, Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_Painting.mat
+- 34-Painting_03 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Painting_03.prefab` | bounds (0.500, 0.500, 0.031) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat, Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_Painting.mat
+- 35-Flags_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Flags_01.prefab` | bounds (7.980, 0.501, 0.015) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 36-FireExtinguisher_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/FireExtinguisher_01.prefab` | bounds (0.228, 0.638, 0.159) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 37-CleaningCart_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/CleaningCart_01.prefab` | bounds (1.500, 1.773, 0.601) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 38-VendingMachine_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/VendingMachine_01.prefab` | bounds (1.000, 1.930, 1.020) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat, Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_GLASS.mat
+- 39-Sign_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Sign_01.prefab` | bounds (0.326, 0.111, 0.018) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 40-Ceiling1_01 | `Assets/LowPolyOfficeInterior/Prefabs/Ext_Ceiling/Ceiling1_01.prefab` | bounds (2.500, 0.100, 2.500) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 41-Ceiling2_01 | `Assets/LowPolyOfficeInterior/Prefabs/Ext_Ceiling/Ceiling2_01.prefab` | bounds (2.500, 0.100, 2.500) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 42-Ceiling3_01 | `Assets/LowPolyOfficeInterior/Prefabs/Ext_Ceiling/Ceiling3_01.prefab` | bounds (2.500, 0.100, 2.500) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 43-Ceiling5_01 | `Assets/LowPolyOfficeInterior/Prefabs/Ext_Ceiling/Ceiling5_01.prefab` | bounds (2.500, 0.100, 2.500) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 44-Roof_01 | `Assets/LowPolyOfficeInterior/Prefabs/Ext_Roof/Roof_01.prefab` | bounds (2.800, 1.000, 2.800) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 45-Roof_02 | `Assets/LowPolyOfficeInterior/Prefabs/Ext_Roof/Roof_02.prefab` | bounds (2.500, 1.000, 2.800) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 46-Roof_03 | `Assets/LowPolyOfficeInterior/Prefabs/Ext_Roof/Roof_03.prefab` | bounds (2.500, 1.000, 2.500) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 47-Roofbuilding_01 | `Assets/LowPolyOfficeInterior/Prefabs/Ext_Roof/Roofbuilding_01.prefab` | bounds (2.669, 2.600, 3.720) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 48-Roofbuilding_02 | `Assets/LowPolyOfficeInterior/Prefabs/Ext_Roof/Roofbuilding_02.prefab` | bounds (2.669, 2.600, 3.720) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 49-Roofpart_01 | `Assets/LowPolyOfficeInterior/Prefabs/Ext_Roof/Roofpart_01.prefab` | bounds (2.600, 0.800, 2.600) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 50-Wall1_04 | `Assets/LowPolyOfficeInterior/Prefabs/Ext_Walls/Wall1_04.prefab` | bounds (2.500, 3.000, 0.150) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 51-Window1_02 | `Assets/LowPolyOfficeInterior/Prefabs/Ext_Windows/Window1_02.prefab` | bounds (1.500, 1.325, 0.270) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat, Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_WINDOWS.mat
+- 52-Lamp_02 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Lamp_02.prefab` | bounds (0.400, 1.179, 0.400) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat, Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_Light.mat
+- 53-Plant_02 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Plants/Plant_02.prefab` | bounds (0.151, 0.263, 0.158) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 54-Plant_03 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Plants/Plant_03.prefab` | bounds (0.161, 0.567, 0.138) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 55-PC_Keyboard_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/PC_Keyboard_01.prefab` | bounds (0.414, 0.015, 0.127) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 56-Phone_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Phone_01.prefab` | bounds (0.182, 0.132, 0.240) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 57-DeskLamp_02 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/DeskLamp_02.prefab` | bounds (0.374, 0.500, 0.200) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat, Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_Light.mat
+- 58-Box_02 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Box_02.prefab` | bounds (0.338, 0.285, 0.338) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 59-Bin_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Bin_01.prefab` | bounds (0.368, 0.401, 0.368) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat
+- 60-Globe_01 | `Assets/LowPolyOfficeInterior/Prefabs/Int_Props/Globe_01.prefab` | bounds (0.342, 0.401, 0.325) | materials Assets/LowPolyOfficeInterior/Materials/LowPolyOffice_MAIN.mat

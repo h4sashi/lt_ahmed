@@ -6,12 +6,14 @@ namespace LtAhmed.Missions
     {
         public MissionFlowController flow;
         public GameObject beacon;
+        public Renderer[] markerRenderers=System.Array.Empty<Renderer>();
         public bool Available { get; private set; }
         ArrowTrigger guidance;
         public void SetAvailable(bool value)
         {
             Available = value;
             if (beacon != null) beacon.SetActive(value);
+            foreach(var marker in markerRenderers)if(marker!=null)marker.enabled=value;
             if (!value && TryGetGuidance()) guidance.HideGuidance();
         }
         bool TryGetGuidance()
@@ -21,6 +23,8 @@ namespace LtAhmed.Missions
         }
         void LateUpdate()
         {
+            bool visible=Available&&flow!=null&&flow.CanAct&&!flow.ExtractionReached;
+            foreach(var marker in markerRenderers)if(marker!=null)marker.enabled=visible;
             if (!TryGetGuidance()) return;
             if (Available && flow != null && flow.CanAct && !flow.ExtractionReached)
                 guidance.RefreshGuidance();

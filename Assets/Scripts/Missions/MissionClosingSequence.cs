@@ -18,6 +18,9 @@ namespace LtAhmed.Missions
         public CinemachineVirtualCamera[] cameras;
         public MissionCinematicController.StagedActor[] actorStaging;
         public MissionCinematicController.StagedShot[] shotStaging;
+        // Optional recovery presentation; completion still requires a later walk to extraction.
+        public string playAfterObjectiveId;
+        public bool PlaysOnRecovery => !string.IsNullOrEmpty(playAfterObjectiveId);
         public bool IsPlaying { get; private set; }
         public bool ReadyToComplete { get; private set; }
         public int RestoreCount { get; private set; }
@@ -32,7 +35,8 @@ namespace LtAhmed.Missions
         TakedownSilhouettes silhouettes;
         public bool Begin(PlayerScript actor)
         {
-            if(IsPlaying||ReadyToComplete||flow==null||!flow.CanAct||actor!=flow.player||!flow.RequirementsSatisfied||!flow.extraction.Contains(actor)||director==null)return false;
+            if(IsPlaying||ReadyToComplete||flow==null||!flow.CanAct||actor!=flow.player||!flow.RequirementsSatisfied||director==null)return false;
+            if(PlaysOnRecovery ? flow.State(playAfterObjectiveId)!=ObjectiveState.Satisfied : !flow.extraction.Contains(actor))return false;
             IsPlaying=true;silhouettes=new TakedownSilhouettes();flow.player.SetCombatPaused(true);
             agent=actor.GetComponent<NavMeshAgent>();if(agent!=null&&agent.enabled&&agent.isOnNavMesh){agentStopped=agent.isStopped;agent.isStopped=true;}
             var camera=Camera.main;if(camera!=null){orbit=camera.GetComponent<PlayerCameraOrbit>();brain=camera.GetComponent<CinemachineBrain>();}
@@ -65,7 +69,7 @@ namespace LtAhmed.Missions
             foreach(var guard in guards)if(guard!=null)guard.SetInvestigationPaused(false);GuardAlertCoordinator.SetScenePaused(gameObject.scene,false);
             flow.player.SetCombatPaused(false);if(agent!=null&&agent.enabled&&agent.isOnNavMesh)agent.isStopped=agentStopped;
             if(brain!=null)brain.enabled=brainEnabled;if(orbit!=null)orbit.ResumeFromCinematic(this,.4f);
-            if(complete){ReadyToComplete=true;flow.TryExtract(flow.extraction,flow.player);}
+            if(complete){ReadyToComplete=true;if(PlaysOnRecovery)flow.RefreshExtractionAvailability();else flow.TryExtract(flow.extraction,flow.player);}
         }
         void OnDisable(){if(IsPlaying)Restore(false);}
     }

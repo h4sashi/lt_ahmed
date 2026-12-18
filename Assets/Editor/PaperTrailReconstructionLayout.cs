@@ -32,7 +32,49 @@ public static partial class PaperTrailReconstruction
     };
     static void Dispatch(string command)
     {
-        if(command=="blockout") Blockout();
+        openingSceneryOnly=command=="production-art-scenery-playtest";
+        audioOnly=command.StartsWith("production-audio-");
+        artisticEvidence=command.StartsWith("production-art-");if(artisticEvidence)Directory.CreateDirectory(ArtisticEvidence);
+        documentExtractionOnly=command=="production-art-document-playtest";productionLifecycleOnly=command=="production-lifecycle";productionCarryOnly=command=="production-carry";productionEvidence=command.StartsWith("production-");if(productionEvidence)System.IO.Directory.CreateDirectory(ProductionEvidence);
+        if(command=="production-art-scenery") BuildOpeningScenery();
+        else if(command=="production-art-scenery-playtest") BeginPlaytest();
+        else if(command=="production-audio-install") InstallPaperTrailAudio();
+        else if(command=="production-audio-compile") {}
+        else if(command=="production-audio-validate") ValidatePaperTrailAudio();
+        else if(command=="production-audio-playtest") BeginPlaytest();
+        else if(command=="production-art-height-entry") HeightAndEntryFix();
+        else if(command=="production-art-extraction-fix") FixDocumentExtraction();
+        else if(command=="production-art-document-playtest") BeginPlaytest();
+        else if(command=="production-art-extraction-inspect") InspectDocumentExtraction();
+        else if(command=="production-art-radio-calm") CalmCommanderGestures();
+        else if(command=="production-art-radio-inspect") InspectCommanderGestures();
+        else if(command=="production-art-entry-arm") SettleEntryArm();
+        else if(command=="production-art-entry-smooth") SmoothEntryMotion();
+        else if(command=="production-art-entry-probe") ProbeEntryGround();
+        else if(command=="production-art-entry-inspect") InspectEntryMotion();
+        else if(command=="production-art-entry-refresh") RefreshSneakEntry();
+        else if(command=="production-art-security-audit") SecurityMotionAudit("before");
+        else if(command=="production-art-security-fix") SecurityMotionFix();
+        else if(command=="production-art-security-check") SecurityMotionAudit("after");
+        else if(command=="production-art-motion-candidates") SecurityMotionCandidates();
+        else if(command=="production-art-detail-before") ArtisticCaptures("before-detail");
+        else if(command=="production-art-extras") ArtisticExtras();
+        else if(command=="production-art-batch") ArtisticBatch();
+        else if(command=="production-art-validate") ValidateFinal();
+        else if(command=="production-art-playtest") BeginPlaytest();
+        else if(command=="production-art-patch") ArtisticPatch();
+        else if(command=="production-art-reverse") ArtisticReverseAudit();
+        else if(command=="production-art-audit") ArtisticAudit();
+        else if(command=="production-art-capture") ArtisticCaptures("after");
+        else if(command=="production-audit") ProductionAudit();
+        else if(command=="production-build") ProductionBuild();
+        else if(command=="production-clear-concealment") ProductionClearConcealment();
+        else if(command=="production-final-touch") ProductionFinalTouch();
+        else if(command=="production-lighting") ProductionLightingTune();
+        else if(command=="production-refine") ProductionRefine();
+        else if(command=="production-validate") ValidateFinal();
+        else if(command=="production-playtest"||command=="production-lifecycle"||command=="production-carry") BeginPlaytest();
+        else if(command=="blockout") Blockout();
         else if(command=="validate-blockout") ValidateBlockout();
         else if(command=="dress") Dress();
         else if(command=="cinematics") Cinematics();
@@ -142,9 +184,9 @@ public static partial class PaperTrailReconstruction
         Require(NavMesh.SamplePosition(from,out var a,1,filter)&&NavMesh.SamplePosition(to,out var b,1,filter)&&NavMesh.CalculatePath(a.position,b.position,filter,path)&&path.status==NavMeshPathStatus.PathComplete,"No complete new-layout path: "+from+" → "+to);
         float distance=0;for(int i=1;i<path.corners.Length;i++)distance+=Vector3.Distance(path.corners[i-1],path.corners[i]);return distance;
     }
-    static void Capture(string name,Vector3 position,Quaternion rotation,bool ortho=false,float size=30)
+    static void Capture(string name,Vector3 position,Quaternion rotation,bool ortho=false,float size=30,float fov=55)
     {
-        var go=new GameObject("Reconstruction review camera");var c=go.AddComponent<Camera>();c.transform.SetPositionAndRotation(position,rotation);c.orthographic=ortho;c.orthographicSize=size;c.fieldOfView=55;c.farClipPlane=400;c.nearClipPlane=.1f;c.backgroundColor=new Color(.055f,.075f,.085f);c.clearFlags=CameraClearFlags.SolidColor;
+        var go=new GameObject("Reconstruction review camera");var c=go.AddComponent<Camera>();c.transform.SetPositionAndRotation(position,rotation);c.orthographic=ortho;c.orthographicSize=size;c.fieldOfView=fov;c.farClipPlane=400;c.nearClipPlane=.1f;if(Camera.main!=null)c.cullingMask=Camera.main.cullingMask;c.backgroundColor=new Color(.055f,.075f,.085f);c.clearFlags=CameraClearFlags.SolidColor;
         var rt=new RenderTexture(1600,1000,24);var old=RenderTexture.active;c.targetTexture=rt;c.Render();RenderTexture.active=rt;var tex=new Texture2D(1600,1000,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,1600,1000),0,0);tex.Apply();File.WriteAllBytes(Evidence+"/"+name+".png",tex.EncodeToPNG());RenderTexture.active=old;Object.DestroyImmediate(tex);c.targetTexture=null;Object.DestroyImmediate(rt);Object.DestroyImmediate(go);
     }
     // Separate stages are implemented in the dressing, cinematic and validation files.

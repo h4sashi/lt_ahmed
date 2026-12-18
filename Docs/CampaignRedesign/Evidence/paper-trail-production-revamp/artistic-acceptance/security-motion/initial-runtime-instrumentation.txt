@@ -1,0 +1,57 @@
+PASS: Opening suspends all guard sight scans
+PASS: All guard controllers and sight sensors resume after Skip
+PASS: Occlusion fixture guard occupies reception floor
+PASS: Player occupies new navigation at (26.00, 0.00, 16.00)
+PASS: Reception/security wall still conceals player
+PASS: Detection fixture guard occupies security floor
+PASS: Player occupies new navigation at (40.00, 0.00, 4.00)
+PASS: Player behind guard is not detected after Skip
+PASS: Player occupies new navigation at (40.00, 0.00, 13.00)
+Detection diagnostics: origin=(40.26, 0.03, 9.62) target=(40.00, -0.10, 13.00) colliders=1 blockers=Floor2_01 at (40.19, 0.00, 10.49) state=Alert
+PASS: Elevated sight ray clears floor toward exposed player
+PASS: Real field-of-view scan detects exposed player after Skip
+PASS: Detection enters guard alert/combat state
+PASS: Guard progresses from alert to shooting/pursuit
+PASS: Opening suspends all guard sight scans
+PASS: All guard controllers and sight sensors resume after natural opening
+PASS: Occlusion fixture guard occupies reception floor
+PASS: Player occupies new navigation at (26.00, 0.00, 16.00)
+PASS: Reception/security wall still conceals player
+PASS: Detection fixture guard occupies security floor
+PASS: Player occupies new navigation at (40.00, 0.00, 4.00)
+PASS: Player behind guard is not detected after natural opening
+PASS: Player occupies new navigation at (40.00, 0.00, 13.00)
+Detection diagnostics: origin=(40.25, 0.03, 9.60) target=(40.00, -0.10, 13.00) colliders=1 blockers=Floor2_01 at (40.19, 0.00, 10.47) state=Alert
+PASS: Elevated sight ray clears floor toward exposed player
+PASS: Real field-of-view scan detects exposed player after natural opening
+PASS: Detection enters guard alert/combat state
+PASS: Guard progresses from alert to shooting/pursuit
+PASS: Architecture correct during opening start
+PASS: Presentation never toggles structural collision during opening start
+PASS: Guard coordinator exists before teardown regression fixture
+PASS: Resuming after coordinator teardown does not recreate a scene object
+PASS: Live cinematic pause can still create and pause its coordinator
+PASS: Opening locks player input and interactions
+PASS: Opening rejects damage
+PASS: Failure during intro restores presentation ownership once
+PASS: Architecture correct during failure during opening
+PASS: Presentation never toggles structural collision during failure during opening
+PASS: Retry retains existing character/loadout handoff
+PASS: Reload starts the new arrival Timeline
+PASS: Opening freezes guard navigation as well as perception
+PASS: Architecture correct during opening shot 1
+PASS: Presentation never toggles structural collision during opening shot 1
+PASS: Architecture correct during opening shot 2
+PASS: Presentation never toggles structural collision during opening shot 2
+PASS: Architecture correct during opening shot 3
+PASS: Presentation never toggles structural collision during opening shot 3
+PASS: Architecture correct during opening shot 4
+PASS: Presentation never toggles structural collision during opening shot 4
+PASS: Architecture correct during opening shot 5
+PASS: Presentation never toggles structural collision during opening shot 5
+FAIL: Actual rendered opening sampled after staging: 0 frames
+FAIL: System.InvalidOperationException: Actual rendered opening sampled after staging: 0 frames
+  at PaperTrailReconstruction.Check (System.Boolean condition, System.String message) [0x00051] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstructionValidation.cs:24 
+  at PaperTrailReconstruction.EndSecurityObservation () [0x0003a] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstructionSecurity.cs:127 
+  at PaperTrailReconstruction+<RuntimeScenarios>d__152.MoveNext () [0x004b4] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstructionValidation.cs:123 
+  at PaperTrailReconstruction.PlayStep () [0x00016] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstructionValidation.cs:94 

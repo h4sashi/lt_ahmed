@@ -148,6 +148,7 @@ namespace LtAhmed.Missions
                 if (callback != null && callback.gameObject.scene == gameObject.scene && deliveredInteractions.Add(callback)) callback.enterTrigger?.Invoke();
             foreach (var complication in complications) if (complication != null) complication.TryApply(this, stage.objectiveId);
             Advance(); Changed?.Invoke();
+            if(closing!=null&&closing.PlaysOnRecovery&&closing.playAfterObjectiveId==stage.objectiveId)closing.Begin(player);
         }
         void Advance()
         {
@@ -158,7 +159,11 @@ namespace LtAhmed.Missions
             }
             var primary = stages.FirstOrDefault(s => s.required && State(s.objectiveId) == ObjectiveState.Active);
             if (primary != null) primary.presentation.ShowObjective();
-            if (RequirementsSatisfied && extraction != null) {
+            RefreshExtractionAvailability();
+        }
+        internal void RefreshExtractionAvailability()
+        {
+            if (RequirementsSatisfied && extraction != null && (closing==null||!closing.PlaysOnRecovery||closing.ReadyToComplete)) {
                 extraction.SetAvailable(true);
                 if (extractionBriefing != null) extractionBriefing.ActivateManagedStage();
             }
@@ -178,7 +183,7 @@ namespace LtAhmed.Missions
         public bool TryExtract(MissionExtractionGate gate, PlayerScript actor)
         {
             if (!CanAct || !RequirementsSatisfied || gate != extraction || actor != player || !gate.Contains(actor) || !gate.Available) return false;
-            if (closing != null && !closing.ReadyToComplete) return closing.Begin(actor);
+            if (closing != null && !closing.ReadyToComplete) return !closing.PlaysOnRecovery&&closing.Begin(actor);
             ExtractionReached = true;
             manager.CompleteAuthoredMission(this);
             return manager.MissionSucceeded;

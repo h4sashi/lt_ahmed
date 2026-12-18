@@ -1,0 +1,47 @@
+PASS: Opening locks gameplay before dialogue offset
+PASS: Opening mix starts on its authored Timeline offset
+PASS: Voice clock follows Timeline within 200ms: audio=1.1145, timeline=14.0439832396805
+PASS: Dialogue reduces music by 12dB without changing saved music gain
+PASS: Timescale pause suspends both voice and Timeline
+PASS: Timescale resume continues voice
+PASS: Director pause suspends voice
+PASS: Director resume continues at current cue
+PASS: Natural opening end stops voice and restores gameplay once
+PASS: Music recovers smoothly while user music setting stays unchanged
+PASS: Retry starts a fresh dialogue owner and supports a Timeline seek
+PASS: Repeated opening skip stops voice and restores gameplay once
+PASS: Extraction cannot bypass file objectives
+PASS: Clear physical access to archive-index
+PASS: Interaction succeeds: archive-index
+PASS: Clear physical access to classified-file
+PASS: File interaction starts archive recovery
+PASS: Recovery ending mix plays at the archive
+PASS: Recovery blocks extraction and does not end the mission
+PASS: Reading is staged at the archive, not the loading bay
+PASS: Live rendered document stays attached to the palm (93 frames, error 2.384186E-07)
+PASS: Natural reading end restores gameplay once: ready=True, restores=1, flow=True, input=True, ended=False, cinematic=False, health=100, timeScale=1, succeeded=False, failed=False, player=(12.00, -0.10, 97.00), gate=Center: (89.00, 0.50, 10.00), Extents: (3.00, 1.50, 3.00), recovery=True
+PASS: Reading returns to the same player position without teleporting
+PASS: Player remains in the archive until movement input
+PASS: Animated marker cannot scale the fixed extraction trigger
+PASS: Extraction perimeter and arrow become visible after reading
+PASS: Existing green LineRenderer guides the player from archive to extraction
+PASS: Extraction route uses the existing green material
+PASS: Gameplay camera renders the green route layer
+PASS: Calling extraction from the archive cannot finish the mission
+PASS: Normal movement accepts the marked extraction destination
+PASS: Player traverses the facility continuously (133.7376 units; largest frame step 0.8719373)
+PASS: Mission completes only after the player enters extraction
+PASS: Arrival at extraction does not replay or relocate the reading cinematic
+PASS: Completion saves exactly one existing progression receipt
+PASS: Clear physical access to archive-index
+PASS: Interaction succeeds: archive-index
+PASS: Clear physical access to classified-file
+PASS: Recovery skip immediately stops ending dialogue
+PASS: Repeated recovery Skip restores controls and guidance once without completing or moving the player
+PASS: Clear physical access to archive-index
+PASS: Interaction succeeds: archive-index
+PASS: Clear physical access to classified-file
+PASS: Interaction succeeds: classified-file
+PASS: Recovery failure scenario starts in archive
+PASS: Mission failure stops recovery voice
+PASS: Failure cancels recovery without opening extraction or granting success

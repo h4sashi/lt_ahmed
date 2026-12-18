@@ -1,0 +1,7 @@
+System.ArgumentException: Cannot open scene with path "Library/PaperTrailArtBaseline.unity".
+  at (wrapper managed-to-native) UnityEditor.SceneManagement.EditorSceneManager.OpenScene_Injected(UnityEngine.Bindings.ManagedSpanWrapper&,UnityEditor.SceneManagement.OpenSceneMode,UnityEngine.SceneManagement.Scene&)
+  at UnityEditor.SceneManagement.EditorSceneManager.OpenScene (System.String scenePath, UnityEditor.SceneManagement.OpenSceneMode mode) [0x0002a] in <03c51bc97b1d439e94b17468f3702f42>:0 
+  at UnityEditor.SceneManagement.EditorSceneManager.OpenScene (System.String scenePath) [0x00001] in /Users/bokken/build/output/unity/unity/Editor/Mono/EditorSceneManager.cs:62 
+  at PaperTrailReconstruction.ArtisticCaptures (System.String phase) [0x0005e] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstructionArt.cs:68 
+  at PaperTrailReconstruction.Dispatch (System.String command) [0x00071] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstructionLayout.cs:37 
+  at PaperTrailReconstruction.Poll () [0x00152] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/PaperTrailReconstruction.cs:37 
