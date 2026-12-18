@@ -31,9 +31,20 @@
 - **3D Modeling:** Blender, Mixamo (custom animations)
 - **Audio:** FMOD Studio
 - **UI/UX:** Unity UI Toolkit
-- **Version Control:** Git + Unity Collaborate
+- **Version Control:** Git + Git LFS + Unity Collaborate
 
 ---
+
+## Git LFS
+
+This repository uses Git LFS for textures, models, audio, compiled plugins, archives and baked Unity data. Install Git LFS before working with these assets, then run:
+
+```sh
+git lfs install --local
+git lfs pull
+```
+
+Tracking rules are versioned in `.gitattributes`. Unity scenes, prefabs, scripts, `.meta` files and editable YAML assets remain in ordinary Git. Commit the LFS pointers and `.gitattributes` together; the pre-push hook uploads their asset contents automatically.
 
 ## 📖 Documentation
 

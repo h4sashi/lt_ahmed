@@ -1,0 +1,61 @@
+# Textures and source artwork.
+*.[Pp][Nn][Gg] filter=lfs diff=lfs merge=lfs -text
+*.[Jj][Pp][Gg] filter=lfs diff=lfs merge=lfs -text
+*.[Jj][Pp][Ee][Gg] filter=lfs diff=lfs merge=lfs -text
+*.[Pp][Ss][Dd] filter=lfs diff=lfs merge=lfs -text
+*.[Pp][Ss][Bb] filter=lfs diff=lfs merge=lfs -text
+*.[Tt][Gg][Aa] filter=lfs diff=lfs merge=lfs -text
+*.[Tt][Ii][Ff] filter=lfs diff=lfs merge=lfs -text
+*.[Tt][Ii][Ff][Ff] filter=lfs diff=lfs merge=lfs -text
+*.[Ee][Xx][Rr] filter=lfs diff=lfs merge=lfs -text
+*.[Hh][Dd][Rr] filter=lfs diff=lfs merge=lfs -text
+*.[Bb][Mm][Pp] filter=lfs diff=lfs merge=lfs -text
+*.[Dd][Dd][Ss] filter=lfs diff=lfs merge=lfs -text
+*.[Kk][Tt][Xx] filter=lfs diff=lfs merge=lfs -text
+*.[Kk][Tt][Xx]2 filter=lfs diff=lfs merge=lfs -text
+*.[Gg][Ii][Ff] filter=lfs diff=lfs merge=lfs -text
+*.[Ww][Ee][Bb][Pp] filter=lfs diff=lfs merge=lfs -text
+*.[Ii][Cc][Oo] filter=lfs diff=lfs merge=lfs -text
+*.[Aa][Ii] filter=lfs diff=lfs merge=lfs -text
+
+# Model and animation source files. Unity .anim files remain ordinary text.
+*.[Ff][Bb][Xx] filter=lfs diff=lfs merge=lfs -text
+*.[Oo][Bb][Jj] filter=lfs diff=lfs merge=lfs -text
+*.[Bb][Ll][Ee][Nn][Dd] filter=lfs diff=lfs merge=lfs -text
+*.[Mm][Aa][Xx] filter=lfs diff=lfs merge=lfs -text
+*.[Mm][Bb] filter=lfs diff=lfs merge=lfs -text
+
+# Audio, video and fonts.
+*.[Ww][Aa][Vv] filter=lfs diff=lfs merge=lfs -text
+*.[Mm][Pp]3 filter=lfs diff=lfs merge=lfs -text
+*.[Oo][Gg][Gg] filter=lfs diff=lfs merge=lfs -text
+*.[Ff][Ll][Aa][Cc] filter=lfs diff=lfs merge=lfs -text
+*.[Aa][Ii][Ff] filter=lfs diff=lfs merge=lfs -text
+*.[Aa][Ii][Ff][Ff] filter=lfs diff=lfs merge=lfs -text
+*.[Mm][Pp]4 filter=lfs diff=lfs merge=lfs -text
+*.[Mm][Oo][Vv] filter=lfs diff=lfs merge=lfs -text
+*.[Ww][Ee][Bb][Mm] filter=lfs diff=lfs merge=lfs -text
+*.[Aa][Vv][Ii] filter=lfs diff=lfs merge=lfs -text
+*.[Tt][Tt][Ff] filter=lfs diff=lfs merge=lfs -text
+*.[Oo][Tt][Ff] filter=lfs diff=lfs merge=lfs -text
+
+# Packages, compiled plugins, documents and binary data.
+*.[Uu][Nn][Ii][Tt][Yy][Pp][Aa][Cc][Kk][Aa][Gg][Ee] filter=lfs diff=lfs merge=lfs -text
+*.[Zz][Ii][Pp] filter=lfs diff=lfs merge=lfs -text
+*.[Gg][Zz] filter=lfs diff=lfs merge=lfs -text
+*.[Jj][Aa][Rr] filter=lfs diff=lfs merge=lfs -text
+*.[Aa][Aa][Rr] filter=lfs diff=lfs merge=lfs -text
+*.[Dd][Ll][Ll] filter=lfs diff=lfs merge=lfs -text
+*.[Ss][Oo] filter=lfs diff=lfs merge=lfs -text
+*.[Dd][Yy][Ll][Ii][Bb] filter=lfs diff=lfs merge=lfs -text
+*.[Pp][Dd][Ff] filter=lfs diff=lfs merge=lfs -text
+*.[Bb][Yy][Tt][Ee][Ss] filter=lfs diff=lfs merge=lfs -text
+*.[Dd][Bb] filter=lfs diff=lfs merge=lfs -text
+*.[Bb][Ll][Oo][Bb] filter=lfs diff=lfs merge=lfs -text
+
+# Baked Unity data and generated mesh batches. Keep other .asset YAML,
+# scenes, prefabs, materials, scripts and .meta files in ordinary Git.
+Assets/**/[Nn]av[Mm]esh*.asset filter=lfs diff=lfs merge=lfs -text
+Assets/**/*Navigation*.asset filter=lfs diff=lfs merge=lfs -text
+Assets/**/LightingData.asset filter=lfs diff=lfs merge=lfs -text
+Assets/**/ArtBatches/*.asset filter=lfs diff=lfs merge=lfs -text

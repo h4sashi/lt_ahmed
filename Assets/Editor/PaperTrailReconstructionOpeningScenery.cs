@@ -162,7 +162,12 @@ public static partial class PaperTrailReconstruction
         while (cine.IsBlockingGameplay) yield return null;
         Check(!cine.openingScenery.activeSelf && cine.RestoreCount == 1 && cine.player.CanAcceptGameplayInput, "Natural end disables scenery and restores gameplay once");
         Check(cine.openingScenery.GetComponentsInChildren<Renderer>(true).All(r => !r.gameObject.activeInHierarchy), "All opening scenery renderers leave the active hierarchy");
+        yield return Wait(1);
         RuntimeCapture("opening-scenery/runtime-gameplay", 1280, 720);
+        var zoom = cine.player.GetComponent<CameraZoom>();
+        zoom.ExecuteZoom(); yield return Wait(.7f);
+        RuntimeCapture("opening-scenery/runtime-gameplay-2x", 1280, 720);
+        zoom.ExecuteZoom(); yield return Wait(.7f);
         yield return Reload(); cine = Manager.missionCinematic;
         Check(cine.openingScenery.activeInHierarchy, "Scene reload restores opening scenery");
         cine.Skip(); cine.Skip(); yield return null;

@@ -20,8 +20,6 @@ public static partial class ColdStatePaperTrailSetup
         Panel(canvas.transform,"Upper matte",new Vector2(0,.9f),Vector2.one,Color.black);
         var lower=Panel(canvas.transform,"Subtitles",Vector2.zero,new Vector2(1,.16f),new Color(.01f,.02f,.025f,.97f));
         controller.subtitle=Text(lower.transform,"Speaker-labelled subtitle","",30,TextAlignmentOptions.Center);
-        var title=Panel(canvas.transform,"Mission title",new Vector2(.04f,.80f),new Vector2(.56f,.89f),new Color(.02f,.04f,.05f,.85f));
-        Text(title.transform,"Title","COLD STATE  /  01\nPAPER TRAIL PROTOCOL",24,TextAlignmentOptions.Left);
         var skip=Panel(canvas.transform,"Skip intro",new Vector2(.78f,.81f),new Vector2(.95f,.88f),new Color(.08f,.14f,.16f,.96f));
         skip.GetComponent<Image>().raycastTarget=true;var button=skip.AddComponent<Button>();button.targetGraphic=skip.GetComponent<Image>();UnityEventTools.AddPersistentListener(button.onClick,controller.Skip);Text(skip.transform,"Skip label","SKIP  ›",24,TextAlignmentOptions.Center);
         var actors=new GameObject("Opening actors / disabled on handoff");actors.transform.SetParent(root,false);controller.stagedActors=actors;
