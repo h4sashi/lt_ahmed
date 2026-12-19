@@ -37,14 +37,31 @@ public static partial class GenesisReconstruction
         try{
             Require(File.ReadAllText(".git/HEAD").Trim()=="ref: refs/heads/codex/cold-state-campaign-redesign","Use the existing campaign redesign branch.");
             var scene=SceneManager.GetActiveScene();if(scene.IsValid()&&scene.isDirty){Directory.CreateDirectory("Library/GenesisRecovery");EditorSceneManager.SaveScene(scene,"Library/GenesisRecovery/unsaved-"+DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")+".unity",true);}
+            File.Delete(Evidence+"/"+command+".error");File.Delete(Evidence+"/"+command+".done");
             Dispatch(command);File.WriteAllText(Evidence+"/"+command+".done",DateTime.UtcNow.ToString("O"));
         }catch(Exception e){File.WriteAllText(Evidence+"/"+command+".error",e.ToString());Debug.LogException(e);}
     }
     static void Dispatch(string command)
     {
-        if(command=="audit")Audit();
+        if(command=="campaign-finalize"){CampaignEnvironment();CampaignInstall();CampaignCapture();}
+        else if(command=="campaign-cleanup"){
+            CampaignProgressionManager.ClearValidationProfile();
+            EditorSettings.enterPlayModeOptionsEnabled=true;EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.None;
+            Open();
+        }
+        else if(command=="campaign-review")CampaignReview();
+        else if(command=="campaign-environment")CampaignEnvironment();
+        else if(command=="campaign-install")CampaignInstall();
+        else if(command=="campaign-validate")CampaignValidate();
+        else if(command=="campaign-playtest")CampaignPlaytest();
+        else if(command=="campaign-capture")CampaignCapture();
+        else if(command=="polish-audit")PolishAudit();
+        else if(command=="polish")Polish();
+        else if(command=="polish-capture")PolishCapture();
+        else if(command=="audit")Audit();
         else if(command=="build")Build();
         else if(command=="validate")Validate();
+        else if(command=="capture")CaptureLayout();
         else if(command=="playtest")Playtest();
         else throw new ArgumentException(command);
     }
@@ -54,7 +71,7 @@ public static partial class GenesisReconstruction
     static string Hierarchy(Transform t)=>t.parent==null?t.name:Hierarchy(t.parent)+"/"+t.name;
     static void Open()=>EditorSceneManager.OpenScene(ScenePath);
     static void Save(){EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());foreach(var c in All<Component>())if(c!=null&&PrefabUtility.IsPartOfPrefabInstance(c))PrefabUtility.RecordPrefabInstancePropertyModifications(c);EditorSceneManager.SaveScene(SceneManager.GetActiveScene());AssetDatabase.SaveAssets();}
-    static readonly string[] PreviewNames={"Desk2_C1","WorkChair1_C1","Shelf4_C2","Notebook1_C1","DeskLamp_01","SM_Prop_Rubbish_Papers_01","SM_Prop_Crate_Large_01","SM_Prop_Radio_01","SM_Prop_Computer_01","SM_Prop_Desk_01","SM_Prop_Book_Open_01","BodyHideSupplyCrate"};
+    static readonly string[] PreviewNames={"Floor2_01","Wall2_01","Wall2_03","StreetDoorFrame_01","Window2_01","Ceiling2_01","Roof_02","SM_Prop_Cinderblock_Wall_01","SM_Env_Ground_Square_02","SM_Prop_Barricade_01","SM_Prop_Generator_Small_01","SM_Prop_Light_Portable_01","Cabinet1_C1","BookCase1_C1","Sofa1_C1","SM_Prop_Cable_01"};
     static string Resolve(string name)
     {
         var paths=AssetDatabase.FindAssets(name+" t:Prefab").Select(AssetDatabase.GUIDToAssetPath).Where(p=>Path.GetFileNameWithoutExtension(p)==name).OrderBy(p=>p).ToArray();
@@ -90,6 +107,6 @@ public static partial class GenesisReconstruction
     static void Capture(string name,Vector3 position,Vector3 target,bool ortho=false,float size=40)
     {
         var go=new GameObject("Genesis native evidence camera");var camera=go.AddComponent<Camera>();camera.transform.SetPositionAndRotation(position,Quaternion.LookRotation(target-position));camera.orthographic=ortho;camera.orthographicSize=size;camera.fieldOfView=55;camera.nearClipPlane=.05f;camera.farClipPlane=600;camera.cullingMask=~((1<<9)|(1<<16));var rt=new RenderTexture(1280,800,24);var old=RenderTexture.active;
-        try{camera.targetTexture=rt;camera.Render();RenderTexture.active=rt;var tex=new Texture2D(1280,800,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,1280,800),0,0);tex.Apply();File.WriteAllBytes(Evidence+"/"+name+".png",tex.EncodeToPNG());Object.DestroyImmediate(tex);}finally{RenderTexture.active=old;camera.targetTexture=null;Object.DestroyImmediate(rt);Object.DestroyImmediate(go);}
+        try{camera.targetTexture=rt;rt.Create();UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera,new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest{destination=rt});RenderTexture.active=rt;var tex=new Texture2D(1280,800,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,1280,800),0,0);tex.Apply();File.WriteAllBytes(Evidence+"/"+name+".png",tex.EncodeToPNG());Object.DestroyImmediate(tex);}finally{RenderTexture.active=old;camera.targetTexture=null;Object.DestroyImmediate(rt);Object.DestroyImmediate(go);}
     }
 }

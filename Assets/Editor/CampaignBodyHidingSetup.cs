@@ -20,7 +20,7 @@ public static class CampaignBodyHidingSetup
     static Queue<string> pending;
     static readonly List<ScenePlan> plans = new List<ScenePlan>();
     static readonly Vector3 Offset = new Vector3(50000, 0, 50000);
-    static bool verify;
+    static bool verify, verifyActiveSpotsOnly;
     static SphereCollider clearanceProbe;
     static int clearRejected, approachRejected, storageRejected;
     [Serializable] public sealed class Placement
@@ -116,6 +116,12 @@ public static class CampaignBodyHidingSetup
         }
         finally { EditorSceneManager.ClosePreviewScene(scene); }
     }
+    // Read-only verification of one explicitly selected mission; never queues other scenes.
+    public static ScenePlan VerifyAuthoredScene(string path, bool activeSpotsOnly=false)
+    {
+        Directory.CreateDirectory(Folder);bool previous=verify, previousActive=verifyActiveSpotsOnly;verify=true;verifyActiveSpotsOnly=activeSpotsOnly;
+        try{return Inspect(path);}finally{verify=previous;verifyActiveSpotsOnly=previousActive;}
+    }
     static ScenePlan Inspect(string path)
     {
         var scene = EditorSceneManager.OpenPreviewScene(path);
@@ -163,7 +169,7 @@ public static class CampaignBodyHidingSetup
             var colliders = components.OfType<Collider>().Where(c => c.enabled && !c.isTrigger && c.gameObject.activeInHierarchy &&
                 c.GetComponentInParent<PlayerScript>() == null && c.GetComponentInParent<NPCController>() == null && c.GetComponentInParent<TriggerEvent>() == null).ToArray();
             Physics.SyncTransforms();
-            var spots = components.OfType<BodyHidingSpot>().ToArray(); plan.existing = spots.Length;
+            var spots = components.OfType<BodyHidingSpot>().Where(s=>!verifyActiveSpotsOnly||s.isActiveAndEnabled).ToArray(); plan.existing = spots.Length;
             float rootHeight = guards.Select(g => g.GetComponent<NavMeshAgent>()).Where(a => a != null).Select(a => a.baseOffset * Mathf.Abs(a.transform.lossyScale.y)).DefaultIfEmpty(.288f).Average();
             File.WriteAllText(Folder + "/navigation-diagnostic.txt", path + "\nActors on NavMesh: " + actors.Count(a => Sample(a, 3, filter, out _)) + "/" + actors.Length + "\n" +
                 string.Join("\n", spots.Select(s => s.name + " removal=" + s.RemovalPosition + " floor=" + (Sample(s.RemovalPosition - Vector3.up * rootHeight, 10, filter, out var floor) ? floor.ToString() : "NONE"))));

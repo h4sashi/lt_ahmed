@@ -15,6 +15,21 @@ namespace LtAhmed.Missions
         [TextArea] public string narrativeHandoff="GENESIS: a missing operative's last location is recorded in the file.";
         [TextArea] public string completionObjective="File recovered.\nMissing operative: GENESIS.";
         public string optionalIntelLabel="D-17 memo", routeLabel="Service route", timeTargetLabel="Under 8 min";
+        [Tooltip("Optional scene-authored evidence set. Empty preserves existing mission debriefs.")]
+        public string[] allEvidenceIds=System.Array.Empty<string>();
+        public string[] clueOrderIds=System.Array.Empty<string>();
+        public string[] clueOrderLabels=System.Array.Empty<string>();
+        readonly System.Collections.Generic.List<string> clueOrder=new System.Collections.Generic.List<string>();
+        public bool AllEvidence => allEvidenceIds.Length>0 && allEvidenceIds.All(id=>flow.State(id)==ObjectiveState.Satisfied);
+        public string ClueOrder => string.Join(" → ",clueOrder);
+        public string ClueOrderDisplay => string.Join(" → ",clueOrder.Select(id=>{
+            int index=System.Array.IndexOf(clueOrderIds,id);
+            return index>=0&&index<clueOrderLabels.Length&&!string.IsNullOrEmpty(clueOrderLabels[index])?clueOrderLabels[index]:id;
+        }));
+        void OnEnable(){if(flow!=null)flow.Changed+=RecordClueOrder;}
+        void OnDisable(){if(flow!=null)flow.Changed-=RecordClueOrder;}
+        void RecordClueOrder(){foreach(var id in clueOrderIds)if(flow.State(id)==ObjectiveState.Satisfied&&!clueOrder.Contains(id))clueOrder.Add(id);}
+        string EvidenceDebrief => allEvidenceIds.Length==0 ? "" : "\nAll evidence: "+Mark(AllEvidence)+" · Clue order: "+ClueOrderDisplay;
         public float ElapsedSeconds { get; private set; }
         public int Detections => guards.Where(g=>g!=null).Sum(g=>g.PlayerDetectionCount);
         public int Eliminations => guards.Count(g=>g!=null && g.HasConfirmedDeath);
@@ -25,14 +40,14 @@ namespace LtAhmed.Missions
         public bool TimeTarget => ElapsedSeconds<=timeTargetSeconds;
         void Update(){if(Time.timeScale>0 && flow!=null && flow.manager!=null && flow.manager.Session!=null && !flow.manager.MissionEnded && !flow.manager.CinematicBlocksGameplay)ElapsedSeconds+=Time.deltaTime;}
         public string Debrief => narrativeHandoff+"\n"+
-            "Mastery — Ghost: "+Mark(Ghost)+" · No eliminations: "+Mark(Nonlethal)+" · "+optionalIntelLabel+": "+Mark(OptionalIntel)+" · "+routeLabel+": "+Mark(ServiceRoute)+" · "+timeTargetLabel+": "+Mark(TimeTarget);
+            "Mastery — Ghost: "+Mark(Ghost)+" · No eliminations: "+Mark(Nonlethal)+" · "+optionalIntelLabel+": "+Mark(OptionalIntel)+" · "+routeLabel+": "+Mark(ServiceRoute)+" · "+timeTargetLabel+": "+Mark(TimeTarget)+EvidenceDebrief;
         public void PresentDebrief(MissionCompleteController view)
         {
             view.objective.text=completionObjective;
             var label=view.status;
-            label.rectTransform.sizeDelta=new Vector2(label.rectTransform.sizeDelta.x,100);
+            label.rectTransform.sizeDelta=new Vector2(label.rectTransform.sizeDelta.x,allEvidenceIds.Length==0?100:135);
             label.fontSize=label.fontSizeMax=23;label.fontSizeMin=18;
-            view.SetStatus("MASTERY  Ghost: "+Mark(Ghost)+" · No eliminations: "+Mark(Nonlethal)+"\n"+optionalIntelLabel+": "+Mark(OptionalIntel)+" · "+routeLabel+": "+Mark(ServiceRoute)+" · "+timeTargetLabel+": "+Mark(TimeTarget));
+            view.SetStatus("MASTERY  Ghost: "+Mark(Ghost)+" · No eliminations: "+Mark(Nonlethal)+"\n"+optionalIntelLabel+": "+Mark(OptionalIntel)+" · "+routeLabel+": "+Mark(ServiceRoute)+" · "+timeTargetLabel+": "+Mark(TimeTarget)+EvidenceDebrief);
         }
         static string Mark(bool value)=>value?"YES":"—";
     }

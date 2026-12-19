@@ -1,0 +1,12 @@
+GENESIS OF BREATH — final native Unity validation
+Unity 6000.2.6f2; campaign redesign branch; 19 December 2026
+PASS: 67 scene/navigation checks.
+PASS: 66 runtime checks including 261.7 m continuous native navigation, both clue orders, optional evidence omitted/recovered, all-evidence/nonlethal completion, ground extraction, natural opening, repeat skip, pause, tactical map, death, retry, replay and temporary-profile save reload.
+PASS: 58 existing isolated progression logic checks.
+PASS: Native screenshots reviewed at 16:9, 19.5:9 and 4:3; offscreen result-layout capture corrected.
+PASS: Final runtime log reports no game-script errors in exercised paths.
+PASS: Protected scope hashes show only Genesis scene changes; Build Settings and catalog unchanged.
+LIMIT: Deterministic objective/traversal checks suspend guard combat; an active-AI smoke verifies all six guards on the rebuilt NavMesh. This is not a human stealth playthrough.
+LIMIT: Genesis and Windpipe remain disabled in the existing Build Settings. Progression integration uses an Editor-only availability predicate with an isolated temporary profile; production launchability is not certified.
+LIMIT: 7–9 minute human first-clear timing, human artistic approval, physical mobile device QA and signed builds remain unperformed.
+LIMIT: Editor samples include background throttling and screenshot overhead, and are not mobile performance measurements.

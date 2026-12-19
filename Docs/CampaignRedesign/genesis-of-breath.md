@@ -1,0 +1,69 @@
+# GENESIS OF BREATH — missing operative investigation
+
+Execution date: 19 December 2026. Unity 6000.2.6f2. Branch: `codex/cold-state-campaign-redesign`. Base SHA: `d272c76a3c9e6a6b205a52eaf023b0d2b1c129ba`. Scene: `Assets/Scenes/GENESIS OF BREATH.unity`. Scene GUID: `99c9720ab356a0642a771bea13969a05`. Stable mission: `LTA_002`, campaign order 2.
+
+This invocation supersedes the earlier level-only draft. The existing dirty Genesis layout is retained as the building-footprint baseline; its disabled original-world backup remains in the scene for continuity with the pre-existing draft. Its pre-invocation scene and scope hashes are recorded under `Evidence/genesis-of-breath/reimplementation/`; unrelated font and editor-layout changes are excluded from the mission commit. The existing redesign branch and active Unity checkout are reused to preserve the in-progress scene instead of recreating the branch or discarding its work. No other mission scene, release enablement, catalog entry, economy/backend service, package version or player input implementation is intentionally changed.
+
+## Mission and layout
+
+The existing Security, Listening, Service records, Workshop, Signal relay and Operations building footprints remain. Interiors have radio duty desks, disturbed chairs, scattered reports, electrical repair equipment, service files, severed communications, report storage and exchange scheduling. The central court offers a short exposed approach; offset perimeter alleys provide cover and the eastern route mastery checkpoint. The original six guard identities and native AI remain, with existing authored patrols and seven native body-hiding containers.
+
+The helicopter and its extraction variants are disabled. A communications checkpoint uses existing camouflage shelters, a radio desk, abandoned generator, roadside barrier, sentry hut, observation tower and radio mast. Extraction is a physical ground trigger in the checkpoint lane. A contiguous faceted terrain skin extends under and far beyond the site. Asymmetric rocky shoulders, distant ridges, broken masonry, hillside ruins, woodland, brush and grass surround the retained footprint. Loose papers, cardboard, rubble, bottles and grass are decorative and noncolliding. Pavement has scene-owned fracture geometry. Cool directional moonlight contrasts with warm interior work lights and localized cold roadside pools.
+
+Assets are resolved by exact prefab name with `AssetDatabase.FindAssets`, then instantiated with `PrefabUtility.InstantiatePrefab`. Full paths are in `Evidence/genesis-of-breath/reimplementation/environment-assets.txt`, together with prior architecture provenance in `layout-assets.txt`. Sources include `Assets/PolygonMilitary`, `Assets/PolygonBattleRoyale`, `Assets/LowPolyOfficeInterior` and existing project concealment/character assets. No downloads or purchased assets were introduced. Terrain and fracture meshes are simple original scene-owned geometry; shared source materials are not edited.
+
+## Objective graph and handoff
+
+`workstation` and `severed-lead` start together and may be inspected in either order. Both are prerequisites of `operative-log`. Recovering the log enables `Ground exit / checkpoint lane`; entering it authorizes success through the existing `MissionFlowController` and `GameManager`. `personal-note` and `covered-route` are optional and never gate extraction.
+
+- Listening clue: chair dragged back, interrupted duty report, scattered papers.
+- Workshop clue: communications lead deliberately cut; check-out channel never opened.
+- Operations log: “Scheduled exchange: FIRST LIGHT — WINDPIPE SURREAL.” It records the D-17 meeting before the operative lost contact.
+- Optional personal note: a message to the missing operative’s sister, enriching the disappearance without changing unlocks.
+
+The existing `MissionInteractionPrompt` provides the contextual touch action; `EnvironmentalIntel` presents the recovered text. Managed objectives reject legacy completion callbacks, range/occlusion bypasses, duplicate interactions and actions during cinematics, pause or terminal states. Reload starts a new attempt with reset local state.
+
+`MissionMasteryTracker` retains ghost, nonlethal, optional intel, covered-route and time-target reporting through the existing attempt result. Its backward-compatible opt-in evidence IDs and clue-order IDs add all-evidence and order reporting only when a scene authors those arrays. No new reward authority, XP schema or duplicate reward path is added. The gameplay design target remains 7–9 minutes and the upper time mastery threshold is 540 gameplay seconds. An automated warp/traversal fixture does not measure a human stealth clear or certify this pacing target.
+
+## Opening direction
+
+`Assets/CampaignRedesign/GenesisOfBreath/GenesisOpening.playable` is a saved 32-second Timeline with five bound Cinemachine shots, humanoid animation, an establishing camera dolly and speaker-labelled subtitle clips. `GenesisReveal.anim` drives the camera movement. No voice performance is claimed; subtitle tracks retain slots for later recordings and existing scene audio remains in use.
+
+| Time | Shot and staging |
+| --- | --- |
+| 0–8 s | Slow wide reveal of the abandoned post and mountainous setting. |
+| 8–14 s | Ahmed reaches the checkpoint and listens for a reply. |
+| 14–20 s | Insert of the discarded log in Operations, under scattered papers. |
+| 20–26 s | Ahmed turns and reacts; “Ahmed: He didn’t leave voluntarily.” then “Commander: Recover his report.” |
+| 26–32 s | Elevated handoff at the actual insertion position; clue locations and ground exit are introduced. |
+
+Existing verified humanoid walk, listening, turn, head-shake and idle clips are reused. Staging uses the existing cinematic controller’s grounding and trajectory support. The saved cutaway presentation remains open during the montage so the log insert is not roof-occluded. The existing cinematic controller owns damage protection, input/HUD/AI locks, skip and idempotent restoration. Gameplay time starts after the cinematic releases control.
+
+## Navigation and performance
+
+The target scene’s `NavMeshSurface` is rebuilt into `GenesisLayoutNavigation.asset` with the existing agent type and collider geometry. Decorative terrain/dressing is excluded from collection; retained architecture, cover and checkpoint fixtures provide physical navigation geometry. The existing single-scene body-hiding verifier checks active spot approaches and storage/removal anchors without running a campaign-mutating setup.
+
+Scene-owned meshes consolidate the floor, terrain and pavement fractures. Decorative geometry uses static batching flags, shared source materials, disabled decorative shadows and woodland culling LODs. Local lights avoid realtime shadow maps; the moon retains directional shadows. Desktop Editor observations are distinct from mobile device profiling.
+
+## Validation and known limits
+
+Native Unity results and screenshots are under `Evidence/genesis-of-breath/`. `reimplementation/edit-validation.txt` records scene/navigation checks; `reimplementation/runtime-validation.txt` records the actual exercised runtime paths. The final review gallery, `Evidence/genesis-of-breath/genesis-review.html`, links overhead, gameplay, opening and result screenshots. Earlier level-only evidence is historical and does not certify this implementation.
+
+The production catalog has 12 entries, with 11 marked available in release; the master proposes 21 missions. Current Build Settings disable Genesis and Windpipe, so production campaign launch and Continue cannot be certified without a separate release-enablement change. Those settings are preserved. Runtime progression/save tests use a temporary validation profile and an Editor-only availability predicate inside the fixture; this is not a claim that disabled scenes can launch in a release build. No real user save, purchase or backend state is modified.
+
+The native scene/navigation suite passed 67 checks. The mission runtime suite passed 66 checks, including a 261.7 m continuous traversal through eight destinations, both clue orders, ignored/completed personal note, all-evidence and nonlethal completion, native prompt interaction, pause, natural cinematic end, repeated skip, death, retry and replay. The existing isolated progression suite passed 58 logic checks, including duplicate receipts, save failures, replay and corrupted/future save handling. Tests used temporary stores and no real account rewards. The final run logs, comparison findings and scope verification are linked from the review gallery. The commit SHA is reported in the delivery message, avoiding a self-referential commit in this record. Human artistic approval, a timed 7–9 minute first-clear playthrough, physical mobile touch/device performance and signed build QA remain unperformed unless explicitly recorded in the final results.
+
+
+## Reference comparison and corrections
+
+Native overhead and checkpoint captures were compared with the supplied approved image. The retained site now has the corresponding rear operations bar, offset side buildings, central paved court, foreground camouflage communications shelters, sentry hut, observation tower, water tank, scattered supplies and ruined masonry. Deciduous vegetation and natural faceted slopes extend beyond the entire compound. The final overhead uses a frontal elevated composition to make the preserved footprints comparable with the reference.
+
+The comparison pass corrected sparse/undersized foliage, oversized distant mountains, front rocks crowding the entrance, sealed tall perimeter visuals, an empty flat floor, floating legacy exfil lettering, the helicopter thumbnail and a cropped Ahmed reaction shot. Irregular paving, fractures, worn ground patches, leaf litter and additional ruins break the sterile surface; moonlight and local warm work lights provide the requested nighttime contrast. The existing prefab architecture, exact material shapes and retained footprint proportions still differ from the illustration, and human artistic sign-off is not claimed.
+
+An initial runtime failure exposed the legacy briefing's hidden HUD hierarchy; scene installation now restores the existing controls and objective canvas before Timeline assumes ownership. A fixture traversal stall was caused by the user's saved joystick mode clearing scripted destinations; the fixture now temporarily selects click-to-move through the existing player API and restores the mode without writing preferences. The actual gameplay input system is unchanged. An offscreen capture issue that reused stale result-panel layout between aspect ratios was corrected in the Editor capture helper. The mission-specific thumbnail now uses the native checkpoint capture.
+
+## Reproduction and remaining QA
+
+With this scene open in Unity, the scene-authored Timeline, interactions, patrols, body hiding and ground exit run normally. The editor polling utility accepts `campaign-validate`, `campaign-playtest`, `campaign-capture` and `campaign-review` in `Library/GenesisReconstruction.request`. `campaign-playtest` uses the isolated progression fixture described above; its result is `Evidence/genesis-of-breath/playtest.result`, distinct from the immediate dispatch marker.
+
+The 21-mission proposal does not match the 12-entry local catalog, and Genesis/Windpipe are disabled in the current build list. Release availability is an existing blocker, preserved by scope. A real 7–9 minute stealth playthrough, artistic approval, physical-device touch/readability, mobile GPU/battery profiling and a signed mobile build remain separate QA. Desktop Editor frame timing includes background throttling, screenshot capture and Editor allocations; it is not a mobile performance result. Cinematic audio uses existing scene ambience and timed subtitles, with no newly recorded voice acting.

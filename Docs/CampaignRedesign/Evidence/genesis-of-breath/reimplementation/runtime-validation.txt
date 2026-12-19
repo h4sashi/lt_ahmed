@@ -1,0 +1,69 @@
+FIXTURE: Genesis/Windpipe remain disabled in Build Settings. Save/progression testing uses an isolated temporary profile and test-only availability predicate; release launchability is not certified.
+PASS: Opening blocks input and objective interactions
+PASS: Opening rejects damage
+PASS: Gameplay timer excludes opening
+PASS: Natural opening plays all five shots and restores once
+PASS: Handoff restores player, AI and actor visibility
+PASS: Handoff releases cinematic cameras and overlay
+PASS: Skip after natural completion is harmless
+PASS: Objective flow starts after control returns
+Desktop Editor opening sample: 296 frames, median delta 100.04 ms, allocated Unity memory 1109 MiB. Includes screenshot/editor overhead; not a mobile benchmark.
+PASS: Existing tactical map is available after opening
+PASS: Expanded map includes retained functional areas and investigation destinations
+PASS: Early log and ground extraction are blocked
+PASS: Legacy objective callback cannot bypass managed state
+PASS: Distant interaction rejected
+PASS: Actual interaction API succeeds: workstation
+PASS: Repeated interaction is idempotent: workstation
+PASS: One clue does not unlock the report
+PASS: Actual interaction API succeeds: severed-lead
+PASS: Repeated interaction is idempotent: severed-lead
+PASS: Both clues unlock log, workstation-first order
+PASS: Workstation-first clue order is recorded
+PASS: Pause blocks interactions and gameplay timing
+PASS: Existing touch interaction prompt is visible at the log
+PASS: Report unlocks ground extraction while personal note is ignored
+PASS: Recovered log displays scheduled exchange
+PASS: Investigation plus ground exit commits success through GameManager
+PASS: Saved result records optional-evidence omission and narrative handoff
+PASS: No-elimination clear is accepted
+PASS: One Genesis receipt unlocks Windpipe in isolated profile
+PASS: Duplicate success/extraction cannot duplicate receipts
+PASS: Continue points to existing Windpipe scene
+PASS: Completed Genesis launches as replay
+PASS: Repeated cinematic skip restores input and guards exactly once
+PASS: Replay resets evidence and order state
+PASS: Continuous agent traversal reaches (-30.00, 0.00, -24.00)
+PASS: Continuous agent traversal reaches (-21.00, 0.00, -43.00)
+PASS: Continuous agent traversal reaches (-21.00, 0.00, -66.00)
+PASS: Continuous agent traversal reaches (0.00, 0.00, -81.00)
+PASS: Continuous agent traversal reaches (18.00, 0.00, -66.00)
+PASS: Continuous agent traversal reaches (29.00, 0.00, -44.00)
+PASS: Continuous agent traversal reaches (25.00, 0.00, -24.00)
+PASS: Continuous agent traversal reaches (0.00, 0.00, 12.00)
+PASS: Native agent traverses alternate routes and interiors (261.7 m)
+PASS: Covered route mastery records physical route checkpoint
+PASS: Actual interaction API succeeds: severed-lead
+PASS: Repeated interaction is idempotent: severed-lead
+PASS: Severed-lead-first still requires desk clue
+PASS: Actual interaction API succeeds: workstation
+PASS: Repeated interaction is idempotent: workstation
+PASS: Reverse clue order is recorded
+PASS: Actual interaction API succeeds: personal-note
+PASS: Repeated interaction is idempotent: personal-note
+PASS: Optional personal note is recoverable before log
+PASS: Actual interaction API succeeds: operative-log
+PASS: Repeated interaction is idempotent: operative-log
+PASS: All-evidence mastery requires all four evidence items
+PASS: Replay saves all-evidence mastery and alternate clue order
+PASS: Replay uses one attempt receipt and grants no validation XP
+PASS: Persisted campaign result and Windpipe unlock survive store reload in isolated fixture
+PASS: Failure during opening commits through existing terminal authority
+PASS: Failure during opening restores ownership while retaining terminal lock
+PASS: Retry uses existing loadout flow
+PASS: Retry creates fresh attempt with reset objectives
+PASS: Retry restores active AI sensors
+PASS: Active-AI smoke: all six guards occupy rebuilt NavMesh
+PASS: Gameplay death and terminal state block extraction
+PASS: No game-script errors in exercised Genesis paths
+PASS: 66 campaign runtime checks; automated fixture, not a human timing or mobile benchmark.
