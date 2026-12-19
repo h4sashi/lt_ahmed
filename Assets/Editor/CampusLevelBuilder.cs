@@ -128,14 +128,14 @@ public static class CampusLevelBuilder
         var radial=Find<TakedownRadialWheel>().Single(); SetReference(radial,"player",player); radial.enabled=true;
         foreach(var group in Find<Transform>().Where(t=> t.name=="TopContainer" || t.name=="BottomContainer")) group.gameObject.SetActive(true);
         var orbit=main.GetComponent<PlayerCameraOrbit>() ?? main.gameObject.AddComponent<PlayerCameraOrbit>();
-        SetReference(orbit,"player",player); SetFloat(orbit,"distance",18.5f); SetFloat(orbit,"initialPitch",55f);
-        SetFloat(orbit,"initialFieldOfView",58f); SetFloat(orbit,"focusHeight",1.2f);
+        SetReference(orbit,"player",player); SetFloat(orbit,"distance",15f); SetFloat(orbit,"initialPitch",50f);
+        SetFloat(orbit,"initialFieldOfView",74.18f); SetFloat(orbit,"focusHeight",1.5f);
         var orbitSettings=new SerializedObject(orbit);
         var drivers=orbitSettings.FindProperty("cameraDriversToSuspend"); drivers.arraySize=1;
         drivers.GetArrayElementAtIndex(0).objectReferenceValue=main.GetComponent<CinemachineBrain>();
         orbitSettings.ApplyModifiedPropertiesWithoutUndo(); orbit.enabled=true;
-        main.transform.position=Spawn+Vector3.up*1.2f+Quaternion.Euler(55,0,0)*Vector3.back*18.5f;
-        main.transform.rotation=Quaternion.Euler(55,0,0); main.fieldOfView=58;
+        main.transform.position=Spawn+Vector3.up*1.5f+Quaternion.Euler(50,0,0)*Vector3.back*15f;
+        main.transform.rotation=Quaternion.Euler(50,0,0); main.fieldOfView=74.18f;
         main.clearFlags=CameraClearFlags.SolidColor; main.backgroundColor=new Color(.025f,.04f,.055f);
         main.cullingMask |= 1<<15;
         var gameplayRig=new GameObject("Office gameplay camera",typeof(CinemachineVirtualCamera));

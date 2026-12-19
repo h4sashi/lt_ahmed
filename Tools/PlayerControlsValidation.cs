@@ -418,6 +418,8 @@ public static class PlayerControlsValidation
 
         var output = viewObject.GetComponent<Camera>(); output.fieldOfView = 62;
         var orbit = viewObject.AddComponent<PlayerCameraOrbit>(); Set(orbit, "player", player);
+        // Keep the motion fixture's framing explicit when gameplay defaults are tuned.
+        Set(orbit, "distance", 25.2f); Set(orbit, "focusHeight", 2.2f); Set(orbit, "initialFieldOfView", 0f);
         yield return Wait(.6f);
         Check(viewObject.GetComponent<CinemachineBrain>() == null && orbit.IsControlling,
             "Direct orbit works with a plain Camera and no Cinemachine brain or virtual cameras");

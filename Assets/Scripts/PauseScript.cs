@@ -98,7 +98,7 @@ public class PauseScript : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetKeyDown(KeyCode.Escape) && !TacticalMapView.BlocksPauseInput(gameObject.scene))
         {
             if (isPaused && pauseView != null && pauseView.IsSubmenuOpen) pauseView.CloseSubmenu();
             else if (isPaused) Resume();

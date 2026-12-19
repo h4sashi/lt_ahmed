@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 public static partial class PaperTrailReconstruction
 {
     public const string ScenePath = ColdStatePaperTrailSetup.ScenePath;
-    public static string Evidence => audioOnly ? AudioEvidence : artisticEvidence ? ArtisticEvidence : productionEvidence ? ProductionEvidence : "Docs/CampaignRedesign/Evidence/paper-trail-reconstruction";
+    public static string Evidence => tacticalMapOnly ? MapEvidence : containmentOnly ? ContainmentEvidence : exfilSceneryOnly ? ExfilEvidence : audioOnly ? AudioEvidence : artisticEvidence ? ArtisticEvidence : productionEvidence ? ProductionEvidence : "Docs/CampaignRedesign/Evidence/paper-trail-reconstruction";
     public const string Folder = "Assets/CampaignRedesign/PaperTrailProtocol1";
     const string Request = "Library/PaperTrailReconstruction.request";
     static PaperTrailReconstruction() { EditorApplication.update += Poll; }
@@ -22,7 +22,7 @@ public static partial class PaperTrailReconstruction
         var compiled=File.GetLastWriteTimeUtc(typeof(PaperTrailReconstruction).Assembly.Location);
         var runtimeCompiled=File.GetLastWriteTimeUtc(typeof(LtAhmed.Missions.MissionCinematicWorldAction).Assembly.Location);
         if(Directory.GetFiles("Assets/Editor","PaperTrailReconstruction*.cs").Any(p=>File.GetLastWriteTimeUtc(p)>compiled)||
-            Directory.GetFiles("Assets/Scripts/Missions","*.cs").Any(p=>File.GetLastWriteTimeUtc(p)>runtimeCompiled)) { AssetDatabase.Refresh(); return; }
+            Directory.GetFiles("Assets/Scripts/Missions","*.cs").Concat(Directory.GetFiles("Assets/Scripts/Map","*.cs")).Any(p=>File.GetLastWriteTimeUtc(p)>runtimeCompiled)) { AssetDatabase.Refresh(); return; }
         if (EditorApplication.isPlayingOrWillChangePlaymode) { EditorApplication.isPlaying = false; return; }
         var command = File.ReadAllText(Request).Trim(); File.Delete(Request);
         Directory.CreateDirectory(Evidence);

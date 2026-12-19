@@ -16,9 +16,6 @@ namespace SixPathStudios.ControlsUI
             public Vector3 scale;
             public Vector2 anchorMin, anchorMax, position, size, pivot;
             public PlayerJoystick stick;
-            public UltimateJoystick legacyStick;
-            public float legacySize;
-            public Vector2 legacySpacing;
             public Vector2 parentSize;
             public Vector3 parentScale;
             public bool active;
@@ -39,13 +36,6 @@ namespace SixPathStudios.ControlsUI
             var roots = scene.GetRootGameObjects();
             foreach (var stick in roots.SelectMany(root => root.GetComponentsInChildren<PlayerJoystick>(true)))
                 Bind(HudControl.Joystick, (RectTransform)stick.transform, stick);
-            foreach (var stick in roots.SelectMany(root => root.GetComponentsInChildren<UltimateJoystick>(true)))
-            {
-                Bind(HudControl.Joystick, (RectTransform)stick.transform);
-                var binding = bindings.Find(item => item.rect == stick.transform);
-                binding.legacyStick = stick; binding.legacySize = stick.joystickSize;
-                binding.legacySpacing = new Vector2(stick.customSpacing_X, stick.customSpacing_Y);
-            }
             foreach (var button in roots.SelectMany(root => root.GetComponentsInChildren<Button>(true)))
                 for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
                 {
@@ -100,7 +90,6 @@ namespace SixPathStudios.ControlsUI
         {
             if (binding.rect == null) return;
             var value = HudControlSettings.Get(binding.control);
-            if (binding.legacyStick != null) { ApplyLegacyStick(binding, value); return; }
             var rect = binding.rect;
             rect.anchorMin = binding.anchorMin; rect.anchorMax = binding.anchorMax;
             rect.pivot = binding.pivot; rect.sizeDelta = binding.size; rect.anchoredPosition = binding.position;
@@ -109,28 +98,6 @@ namespace SixPathStudios.ControlsUI
             rect.localScale = Vector3.Scale(binding.scale, new Vector3(value.scale, value.scale, 1));
             if (value.positioned) Place(rect, value.position);
             else { MoveCenter(rect, authoredCenter); ClampToSafeArea(rect); }
-        }
-        void ApplyLegacyStick(Binding binding, HudControlSettings.Placement value)
-        {
-            var stick = binding.legacyStick;
-            stick.dynamicPositioning = false;
-            stick.extendRadius = false;
-            stick.disableVisuals = false;
-            stick.joystickSize = binding.legacySize * value.scale;
-            stick.customSpacing_X = binding.legacySpacing.x; stick.customSpacing_Y = binding.legacySpacing.y;
-            if (value.positioned)
-            {
-                float diameter = (stick.scalingAxis == UltimateJoystick.ScalingAxis.Height ? Screen.height : Screen.width) * stick.joystickSize / 10f;
-                Rect safe = Screen.safeArea;
-                Vector2 center = safe.min + Vector2.Scale(safe.size, value.position);
-                float half = diameter * .5f;
-                center.x = Mathf.Clamp(center.x, safe.xMin + half, safe.xMax - half);
-                center.y = Mathf.Clamp(center.y, safe.yMin + half, safe.yMax - half);
-                float x = (center.x - half) / Mathf.Max(1, Screen.width - diameter);
-                stick.customSpacing_X = (stick.anchor == UltimateJoystick.Anchor.Left ? x : 1 - x) * 100;
-                stick.customSpacing_Y = (center.y - half) / Mathf.Max(1, Screen.height - diameter) * 100;
-            }
-            stick.UpdatePositioning();
         }
         public static Camera EventCamera(RectTransform rect)
         {
@@ -177,8 +144,7 @@ namespace SixPathStudios.ControlsUI
                     if (binding.control == control && binding.rect != null)
                     {
                         Rect safe = Screen.safeArea;
-                        var target = binding.legacyStick != null ? binding.legacyStick.joystickBase : binding.rect;
-                        var bounds = ScreenBounds(target);
+                        var bounds = ScreenBounds(binding.rect);
                         if (bounds.width < 1 || bounds.height < 1) return HudControlSettings.DefaultPosition(control);
                         Vector2 position = (bounds.center - safe.min) / safe.size;
                         return new Vector2(Mathf.Clamp01(position.x), Mathf.Clamp01(position.y));

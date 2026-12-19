@@ -19,8 +19,9 @@ The unpacked player in `GHOSTS & GEARS`, alternate player prefab instance in
 `GENESIS OF BREATH`, and different objective-text ID in `MEMO MELTDOWN` are handled.
 
 Joystick movement is enabled and the direct camera driver uses the reference's
-15-unit distance and look limits. Zoom uses the scene's original camera FOV for 1x
-and 73 for 2x. Paired takedowns are enabled for the skill wheel; existing individual
+15-unit distance and look limits. The shared camera setup uses an explicit 74.18°
+FOV for 1x and 42° for 2x. Reapply it independently with
+`python3 Tools/tune_gameplay_camera.py --apply`. Paired takedowns are enabled for the skill wheel; existing individual
 skill toggles remain authored per scene. The older stealth/adrenaline controls are
 replaced with the reference control bar. Tutorial copy in the two `PAPER TRAIL
 PROTOCOL` scenes now describes joystick movement, camera look, and manual takedowns.

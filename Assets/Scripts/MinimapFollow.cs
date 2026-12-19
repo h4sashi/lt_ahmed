@@ -5,6 +5,8 @@ public class MinimapFollow : MonoBehaviour
     public Transform player; // Reference to the player's transform
     public float yOffset = 10f; // The height of the minimap camera above the player
 
+    void Start() { TacticalMapRendering.Configure(GetComponent<Camera>()); TacticalMapView.Install(this); }
+
     private void Update()
     {
         if (player != null)

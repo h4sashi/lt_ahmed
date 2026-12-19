@@ -4,6 +4,9 @@ namespace LtAhmed.Missions
 {
     public sealed class EnvironmentalIntel : MonoBehaviour
     {
+        [System.Serializable] public sealed class Cue { public string objectiveId;[TextArea] public string text; }
+        public Cue[] cues=System.Array.Empty<Cue>();
+        readonly System.Collections.Generic.HashSet<string> shown=new System.Collections.Generic.HashSet<string>();
         public MissionFlowController flow;
         public TMP_Text label;
         public Canvas canvas;
@@ -13,6 +16,7 @@ namespace LtAhmed.Missions
         void OnDisable(){if(flow!=null)flow.Changed-=Refresh;}
         void Refresh()
         {
+            if(cues.Length>0){foreach(var cue in cues)if(flow.State(cue.objectiveId)==ObjectiveState.Satisfied&&shown.Add(cue.objectiveId))Show(cue.text);return;}
             if(flow.State("classified-file")==ObjectiveState.Satisfied && !fileShown){fileShown=true;Show("CLASSIFIED / GENESIS\nOperative missing. Last contact: Genesis station.\nAhmed: He was still reporting after the clearance order.");}
             else if(flow.State("d17-memo")==ObjectiveState.Satisfied && !memoShown){memoShown=true;Show("D-17 / INTERNAL MEMO\nTransfer the archive before the inspection.\nRetain the original clearance stamp. — Records Office");}
             else if(flow.State("archive-index")==ObjectiveState.Satisfied && !indexShown){indexShown=true;Show("DIRECTOR / ROUTING INDEX\nGENESIS personnel file: west archive, active transfer.\nClearance logged at 0210. This routing slip was signed at 0240.");}

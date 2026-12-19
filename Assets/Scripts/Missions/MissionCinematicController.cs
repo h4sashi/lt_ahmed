@@ -17,8 +17,11 @@ namespace LtAhmed.Missions
         public NPCController[] guards;
         public PlayableDirector opening;
         public GameObject stagedActors;
-        [Tooltip("Optional scenery used only by the opening. Disabled on completion, skip, failure or interruption.")]
+        [Tooltip("The staged player role to replace with the active gameplay character. Defaults to the first staged actor in older scenes.")]
+        public Animator playerActor;
+        [Tooltip("Optional arrival scenery. Can remain visible throughout gameplay when Keep Opening Scenery Enabled is selected.")]
         public GameObject openingScenery;
+        public bool keepOpeningSceneryEnabled;
         [Tooltip("Enable the scene's existing fog during the opening, then disable it when gameplay resumes. Fog values are unchanged.")]
         public bool fogDuringOpening;
         public Canvas overlay;
@@ -35,6 +38,7 @@ namespace LtAhmed.Missions
             // Optional authored trajectory avoids frame-by-frame support-foot switching.
             public AnimationCurve groundedRootHeight;
             public AnimationCurve xPosition, zPosition, yaw;
+            [System.NonSerialized] public MissionCinematicGrounding runtimeGrounding;
         }
         [System.Serializable] public sealed class StagedShot
         {
@@ -63,7 +67,8 @@ namespace LtAhmed.Missions
                 if(actor.zPosition!=null && actor.zPosition.length>0)position.z=actor.zPosition.Evaluate(time);
                 var rotation=actor.euler;if(actor.yaw!=null && actor.yaw.length>0)rotation.y=actor.yaw.Evaluate(time);
                 t.SetPositionAndRotation(position,Quaternion.Euler(rotation));
-                if(actor.groundedRootHeight!=null && actor.groundedRootHeight.length>0) {
+                if(actor.runtimeGrounding!=null && actor.groundFeet)actor.runtimeGrounding.Ground(actor.start.y);
+                else if(actor.groundedRootHeight!=null && actor.groundedRootHeight.length>0) {
                     var grounded=t.position;grounded.y=actor.groundedRootHeight.Evaluate(time);t.position=grounded;
                 }
                 else if(actor.groundFeet && actor.animator.isHuman) {
@@ -119,9 +124,21 @@ namespace LtAhmed.Missions
                 var weapon=guard.GetComponent<Weapon>();if(weapon!=null)weapon.StopShooting();}
             GuardAlertCoordinator.SetScenePaused(gameObject.scene,true);
             if(stagedActors!=null)stagedActors.SetActive(true);
+            PrepareCharacter();
             if(openingScenery!=null)openingScenery.SetActive(true);
             overlay.gameObject.SetActive(true);overlay.enabled=true;
             opening.stopped+=Stopped;opening.Play();
+        }
+        bool characterPrepared;
+        public void PrepareCharacter()
+        {
+            if(characterPrepared || player==null)return;
+            var entry=player.GetComponent<CharacterActivator>()?.ActiveCharacter;
+            if(entry==null)return;
+            if(playerActor==null && actorStaging.Length>0)playerActor=actorStaging[0].animator;
+            playerActor=MissionCinematicCharacter.Bind(opening,playerActor,entry,actorStaging,shotStaging,
+                GetComponentsInChildren<MissionCinematicWorldAction>(true));
+            characterPrepared=true;
         }
         void Update()
         {
@@ -136,7 +153,7 @@ namespace LtAhmed.Missions
             if(fogDuringOpening)RenderSettings.fog=false;
             if(opening!=null){opening.stopped-=Stopped;opening.Stop();}
             if(stagedActors!=null)stagedActors.SetActive(false);
-            if(openingScenery!=null)openingScenery.SetActive(false);
+            if(openingScenery!=null&&!keepOpeningSceneryEnabled)openingScenery.SetActive(false);
             foreach(var shot in shots)if(shot!=null)shot.gameObject.SetActive(false);
             if(overlay!=null)overlay.gameObject.SetActive(false);
             if(subtitle!=null)subtitle.text="";
@@ -160,7 +177,7 @@ namespace LtAhmed.Missions
             if(started)Restore();
             else {
                 IsBlockingGameplay=false;
-                if(openingScenery!=null)openingScenery.SetActive(false);
+                if(openingScenery!=null&&!keepOpeningSceneryEnabled)openingScenery.SetActive(false);
                 if(fogDuringOpening)RenderSettings.fog=false;
             }
         }

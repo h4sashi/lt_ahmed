@@ -111,20 +111,26 @@ namespace SixPathStudios.PauseUI.Editor
 
         private static void ValidateZDomainAdapter()
         {
+            // The optional ZDomain package may have been removed from the project.
+            var adapterType = Type.GetType("ZPauseManager, Assembly-CSharp");
+            if (adapterType == null) return;
             var existingViews = Object.FindObjectsByType<PauseMenuView>(FindObjectsSortMode.None);
             var fixture = new GameObject("ZDomain Pause Validation");
             try
             {
-                var controller = fixture.AddComponent<ZPauseManager>();
-                controller.pauseMenuPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PauseMenuBuilder.PrefabPath).GetComponent<PauseMenuView>();
-                controller.pauseButton = new GameObject("Pause HUD");
-                controller.pauseButton.transform.SetParent(fixture.transform);
-                controller.gameplayHUD = new GameObject("Initially Hidden HUD");
-                controller.gameplayHUD.transform.SetParent(fixture.transform);
-                controller.gameplayHUD.SetActive(false);
-                controller.Pause();
+                var controller = fixture.AddComponent(adapterType);
+                adapterType.GetField("pauseMenuPrefab").SetValue(controller, AssetDatabase.LoadAssetAtPath<GameObject>(PauseMenuBuilder.PrefabPath).GetComponent<PauseMenuView>());
+                var pauseButton = new GameObject("Pause HUD");
+                pauseButton.transform.SetParent(fixture.transform);
+                var gameplayHUD = new GameObject("Initially Hidden HUD");
+                gameplayHUD.transform.SetParent(fixture.transform);
+                gameplayHUD.SetActive(false);
+                adapterType.GetField("pauseButton").SetValue(controller, pauseButton);
+                adapterType.GetField("gameplayHUD").SetValue(controller, gameplayHUD);
+                var pause = adapterType.GetMethod("Pause");
+                pause.Invoke(controller, null);
                 var view = Object.FindObjectsByType<PauseMenuView>(FindObjectsSortMode.None).Except(existingViews).Single();
-                Check(view.IsVisible && Time.timeScale == 0 && !controller.pauseButton.activeSelf,
+                Check(view.IsVisible && Time.timeScale == 0 && !pauseButton.activeSelf,
                     "ZDomain opens the shared menu and suspends its HUD");
                 Check(view.backgroundBlur.IsCaptured, "ZDomain captures the gameplay blur");
                 view.RequestSettings(); view.settingsView.tabs[1].button.onClick.Invoke();
@@ -133,9 +139,9 @@ namespace SixPathStudios.PauseUI.Editor
                 view.CloseSubmenu();
                 view.resumeButton.onClick.Invoke();
                 Check(!view.IsVisible && !view.backgroundBlur.IsCaptured && Time.timeScale == 1 &&
-                    controller.pauseButton.activeSelf && !controller.gameplayHUD.activeSelf,
+                    pauseButton.activeSelf && !gameplayHUD.activeSelf,
                     "ZDomain Resume clears blur and restores each HUD's previous state");
-                controller.Pause();
+                pause.Invoke(controller, null);
                 view.resumeButton.onClick.Invoke();
                 Check(Time.timeScale == 1 && !view.IsVisible, "ZDomain supports repeated pause/resume");
             }

@@ -1,0 +1,38 @@
+PASS: Neighborhood stays disabled during infiltration
+PASS: Extraction cannot bypass file objectives
+PASS: Clear physical access to archive-index
+PASS: Interaction succeeds: archive-index
+PASS: Clear physical access to classified-file
+PASS: File interaction starts archive recovery
+PASS: Exterior remains hidden during archive recovery
+PASS: Recovery blocks extraction and does not end the mission
+PASS: Reading is staged at the archive, not the loading bay
+PASS: Live rendered document stays attached to the palm (412 frames, error 2.384186E-07)
+PASS: Natural outro restores side buildings, streets, vehicles and foliage for extraction
+PASS: Natural reading end restores gameplay once: ready=True, restores=1, flow=True, input=True, ended=False, cinematic=False, health=100, timeScale=1, succeeded=False, failed=False, player=(12.00, -0.10, 97.00), gate=Center: (89.00, 0.50, 10.00), Extents: (3.00, 1.50, 3.00), recovery=True
+PASS: Reading returns to the same player position without teleporting
+PASS: Player remains in the archive until movement input
+PASS: Animated marker cannot scale the fixed extraction trigger
+PASS: Extraction perimeter and arrow become visible after reading
+PASS: Existing green LineRenderer guides the player from archive to extraction
+PASS: Extraction route uses the existing green material
+PASS: Gameplay camera renders the green route layer
+PASS: Calling extraction from the archive cannot finish the mission
+PASS: Normal movement accepts the marked extraction destination
+PASS: Player traverses the facility continuously (131.4973 units; largest frame step 0.9856892)
+PASS: Mission completes only after the player enters extraction
+PASS: Arrival at extraction does not replay or relocate the reading cinematic
+PASS: Completion saves exactly one existing progression receipt
+PASS: Clear physical access to archive-index
+PASS: Interaction succeeds: archive-index
+PASS: Clear physical access to classified-file
+PASS: Skipping the outro also restores extraction surroundings
+PASS: Repeated recovery Skip restores controls and guidance once without completing or moving the player
+PASS: Clear physical access to archive-index
+PASS: Interaction succeeds: archive-index
+PASS: Clear physical access to classified-file
+PASS: Interaction succeeds: classified-file
+PASS: Recovery failure scenario starts in archive
+PASS: Failed recovery does not activate extraction surroundings
+PASS: Failure cancels recovery without opening extraction or granting success
+PASS: 37 runtime checks. Automated fixture, not a timed human clear.

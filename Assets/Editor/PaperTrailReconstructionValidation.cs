@@ -81,7 +81,7 @@ public static partial class PaperTrailReconstruction
         validation.Clear();count=0;runtimeErrors.Clear();playFinished=false;
         profile=Path.Combine(Path.GetTempPath(),"paper-trail-reconstruction-"+Guid.NewGuid().ToString("N"));CampaignProgressionManager.UseValidationProfile(profile,"PaperTrailReconstruction");
         Open();oldOptionsEnabled=EditorSettings.enterPlayModeOptionsEnabled;oldOptions=EditorSettings.enterPlayModeOptions;EditorSettings.enterPlayModeOptionsEnabled=true;EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.DisableDomainReload;
-        testDeadline=EditorApplication.timeSinceStartup+500;playRoutine=openingSceneryOnly?OpeningSceneryScenario():audioOnly?AudioScenario():documentExtractionOnly?DocumentExtractionScenario():productionCarryOnly?ProductionCarryScenario():(productionLifecycleOnly?ProductionLifecycleScenario():RuntimeScenarios());playStack.Clear();playStack.Push(playRoutine);if(!openingSceneryOnly&&!audioOnly&&!documentExtractionOnly&&!productionLifecycleOnly&&!productionCarryOnly)playStack.Push(DetectionScenarios());EditorApplication.playModeStateChanged+=PlayChanged;EditorApplication.update+=PlayTick;Application.logMessageReceived+=RuntimeLog;EditorApplication.isPlaying=true;
+        testDeadline=EditorApplication.timeSinceStartup+500;playRoutine=tacticalMapOnly?TacticalMapScenario():containmentOnly?FacilityContainmentScenario():exfilSceneryOnly?DocumentExtractionScenario():openingSceneryOnly?OpeningSceneryScenario():audioOnly?AudioScenario():documentExtractionOnly?DocumentExtractionScenario():productionCarryOnly?ProductionCarryScenario():(productionLifecycleOnly?ProductionLifecycleScenario():RuntimeScenarios());playStack.Clear();playStack.Push(playRoutine);if(!tacticalMapOnly&&!containmentOnly&&!exfilSceneryOnly&&!openingSceneryOnly&&!audioOnly&&!documentExtractionOnly&&!productionLifecycleOnly&&!productionCarryOnly)playStack.Push(DetectionScenarios());EditorApplication.playModeStateChanged+=PlayChanged;EditorApplication.update+=PlayTick;Application.logMessageReceived+=RuntimeLog;EditorApplication.isPlaying=true;
     }
     static void PlayChanged(PlayModeStateChange state)
     {
@@ -97,7 +97,7 @@ public static partial class PaperTrailReconstruction
     static void FinishPlay(Exception error)
     {
         if(playFinished)return;playFinished=true;
-        if(audioOnly)Time.timeScale=1;
+        if(audioOnly||tacticalMapOnly)Time.timeScale=1;
         Camera.onPreCull-=ObserveSecurityFrame;
         UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering-=ObserveSecurityPipelineFrame;
         if(runtimeErrors.Count>0)error=new Exception(string.Join("\n",runtimeErrors)+"\n"+error);

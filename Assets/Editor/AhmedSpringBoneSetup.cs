@@ -48,7 +48,7 @@ public static class AhmedSpringBoneSetup
             var rig = root.GetComponent<SpringBoneRig>();
             if (rig == null) rig = root.AddComponent<SpringBoneRig>();
             rig.animator = animator; rig.motionRoot = root.transform;
-            SpringBoneAuthoring.DiscoverHair(rig, SpringBoneAuthoring.Profile("Locs"));
+            SpringBoneAuthoring.DiscoverHair(rig, SpringBoneAuthoring.Profile("AhmedLocs"));
             SpringBoneAuthoring.FitVolumes(rig);
             if (rig.chains.Length == 0 || rig.chains.Any(c => c.profile == null))
                 throw new InvalidOperationException("Ahmed's hair bones or Locs physics profile are missing.");

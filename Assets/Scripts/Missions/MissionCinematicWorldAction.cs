@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace LtAhmed.Missions
 {
-    // Local physical continuity: the door stays open after arrival; the recovered folder follows Ahmed's hand.
+    // Local physical continuity: the door stays open after arrival; the folder follows the active actor's hand.
     [DefaultExecutionOrder(75)]
     public sealed class MissionCinematicWorldAction : MonoBehaviour
     {
@@ -40,6 +40,52 @@ namespace LtAhmed.Missions
         Vector3 folderPosition;
         Quaternion folderRotation;
         void Awake(){if(recoveredFolder!=null){folderPosition=recoveredFolder.position;folderRotation=recoveredFolder.rotation;}}
+        public void RebindActor(Animator previous,Animator current)
+        {
+            if(previous==null || current==null || (openingActor!=previous && closingActor!=previous))return;
+            previous.Rebind();EnemyModelReplacement.SetNeutralPose(previous);
+            if(openingActor==previous)
+            {
+                entryRightUpperRest=RetargetRotation(previous,current,HumanBodyBones.RightUpperArm,entryRightUpperRest,false);
+                entryRightForearmRest=RetargetRotation(previous,current,HumanBodyBones.RightLowerArm,entryRightForearmRest,false);
+                entryRightWristRest=RetargetRotation(previous,current,HumanBodyBones.RightHand,entryRightWristRest,true);
+                if(commanderArmPose!=null && commanderArmPose.Length==CommanderArmBones.Length)
+                {
+                    var pose=new Quaternion[CommanderArmBones.Length];
+                    for(int i=0;i<pose.Length;i++)pose[i]=RetargetRotation(previous,current,CommanderArmBones[i],commanderArmPose[i],true);
+                    commanderArmPose=pose;
+                }
+                openingActor=current;
+            }
+            if(closingActor==previous)
+            {
+                var oldHand=previous.GetBoneTransform(HumanBodyBones.RightHand);
+                var hand=current.GetBoneTransform(HumanBodyBones.RightHand);
+                if(oldHand!=null && hand!=null)
+                {
+                    var oldRotation=Quaternion.Inverse(previous.transform.rotation)*oldHand.rotation;
+                    var newRotation=Quaternion.Inverse(current.transform.rotation)*hand.rotation;
+                    documentRotationInHand=Quaternion.Inverse(newRotation)*oldRotation*documentRotationInHand;
+                    if(documentPalm!=null && documentPalm.IsChildOf(previous.transform))
+                    {
+                        var palm=new GameObject(documentPalm.name).transform;
+                        palm.SetParent(hand,false);
+                        var middle=current.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
+                        palm.position=middle!=null?Vector3.Lerp(hand.position,middle.position,.55f):hand.position;
+                        documentPalm=palm;
+                    }
+                }
+                closingActor=current;
+            }
+        }
+        static Quaternion RetargetRotation(Animator previous,Animator current,HumanBodyBones bone,Quaternion rotation,bool local)
+        {
+            var from=previous.GetBoneTransform(bone);var to=current.GetBoneTransform(bone);
+            if(from==null || to==null)return rotation;
+            var before=local?from.localRotation:Quaternion.Inverse(previous.transform.rotation)*from.rotation;
+            var after=local?to.localRotation:Quaternion.Inverse(current.transform.rotation)*to.rotation;
+            return after*Quaternion.Inverse(before)*rotation;
+        }
         public void Evaluate()
         {
             if(doorHinge!=null&&opening!=null){float time=opening.IsBlockingGameplay?(float)opening.opening.time:30;float angle=Mathf.SmoothStep(0,-100,Mathf.InverseLerp(authoredDoorEntry?6.95f:briskEntry?6.85f:9,authoredDoorEntry?7.85f:briskEntry?7.5f:12,time));doorHinge.localRotation=Quaternion.Euler(0,angle,0);}

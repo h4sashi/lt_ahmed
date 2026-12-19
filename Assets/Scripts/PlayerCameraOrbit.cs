@@ -10,9 +10,9 @@ public class PlayerCameraOrbit : MonoBehaviour
     [SerializeField] PlayerScript player;
     [Tooltip("Other components that write to this Camera. Disabled only while direct orbit owns the view.")]
     [SerializeField] Behaviour[] cameraDriversToSuspend = System.Array.Empty<Behaviour>();
-    [SerializeField, Min(1f)] float distance = 25.2f;
+    [SerializeField, Min(1f)] float distance = 15f;
     [Tooltip("Starting gameplay FOV and 1x zoom. Set to 0 to capture the Camera's FOV at startup. This setting is independent of Cinemachine intro/takedown lenses.")]
-    [SerializeField, Range(0f, 179f)] float initialFieldOfView;
+    [SerializeField, Range(0f, 179f)] float initialFieldOfView = 74.18f;
     [SerializeField] float initialPitch = 50f;
     [SerializeField, Range(0f, 1f)] float lookAreaStart = 0.5f;
     [SerializeField] Vector2 sensitivity = new Vector2(240f, 120f);
@@ -20,7 +20,7 @@ public class PlayerCameraOrbit : MonoBehaviour
     [SerializeField, Range(0f, 80f)] float yawLimit = 45f;
     [SerializeField] Vector2 pitchLimits = new Vector2(20f, 70f);
     [SerializeField, Min(1f)] float smoothing = 14f;
-    [SerializeField] float focusHeight = 2.2f;
+    [SerializeField] float focusHeight = 1.5f;
     [SerializeField, Min(0f)] float returnDuration = 0.4f;
 
     readonly Dictionary<Behaviour, bool> suspendedDrivers = new Dictionary<Behaviour, bool>();

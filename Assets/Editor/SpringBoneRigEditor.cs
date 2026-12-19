@@ -18,7 +18,7 @@ public sealed class SpringBoneRigEditor : Editor
             if (GUILayout.Button("Discover Hair Chains Under Head"))
             {
                 Undo.RecordObject(rig, "Discover spring chains");
-                SpringBoneAuthoring.DiscoverHair(rig, SpringBoneAuthoring.Profile("Locs"));
+                SpringBoneAuthoring.DiscoverHair(rig, SpringBoneAuthoring.Profile("RestrainedLocs"));
                 EditorUtility.SetDirty(rig);
             }
             if (GUILayout.Button("Fit Optional Head / Shoulder Volumes"))

@@ -27,6 +27,7 @@ public class ArrowTrigger : MonoBehaviour
     public GameObject lineRendererPrefab; // Reference to the line renderer prefab
 
     private LineRenderer lineRenderer;
+    public LineRenderer GuidanceRenderer => lineRenderer;
     private GameObject guidanceObject;
     private NavMeshAgent playerNavMeshAgent;
     private NavMeshPath guidancePath;
@@ -73,6 +74,7 @@ public class ArrowTrigger : MonoBehaviour
         if (guidanceObject == null)
         {
             guidanceObject = Instantiate(lineRendererPrefab, transform.position, Quaternion.identity);
+            TacticalMapRendering.Assign(guidanceObject);
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(guidanceObject, gameObject.scene);
             lineRenderer = guidanceObject.GetComponent<LineRenderer>();
         }

@@ -288,7 +288,7 @@ def synchronize(source, target):
     })
     configure(zoom, {
         'directOrbit': ('', orbit), 'zoomValue': ('', mapping['627919829']),
-        'secondZoom': ('73', '0'), 'zoom1xActivator': ('', mapping['456489348']),
+        'secondZoom': ('42', '0'), 'zoom1xActivator': ('', mapping['456489348']),
         'zoom2xActivator': ('', mapping['811129672']),
     })
     presenter = mapping['9234681501']

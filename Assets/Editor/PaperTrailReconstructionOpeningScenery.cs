@@ -32,6 +32,7 @@ public static partial class PaperTrailReconstruction
 
         var root = ProductionGroup(world, OpeningSceneryName);
         cine.openingScenery = root.gameObject;
+        cine.keepOpeningSceneryEnabled = true;
         var streets = ProductionGroup(root, "Street and sidewalks");
         var buildings = ProductionGroup(root, "Neighboring buildings");
         var vehicles = ProductionGroup(root, "Parked civilian cars");
@@ -160,8 +161,8 @@ public static partial class PaperTrailReconstruction
         Check(cine.openingScenery != null && cine.openingScenery.activeInHierarchy, "Opening neighborhood is visible at startup");
         RuntimeCapture("opening-scenery/runtime-establishing", 1280, 720);
         while (cine.IsBlockingGameplay) yield return null;
-        Check(!cine.openingScenery.activeSelf && cine.RestoreCount == 1 && cine.player.CanAcceptGameplayInput, "Natural end disables scenery and restores gameplay once");
-        Check(cine.openingScenery.GetComponentsInChildren<Renderer>(true).All(r => !r.gameObject.activeInHierarchy), "All opening scenery renderers leave the active hierarchy");
+        Check(cine.openingScenery.activeInHierarchy && cine.RestoreCount == 1 && cine.player.CanAcceptGameplayInput, "Natural end keeps scenery enabled and restores gameplay once");
+        Check(cine.openingScenery.GetComponentsInChildren<Renderer>(true).Any(r => r.gameObject.activeInHierarchy), "Neighborhood renderers remain in the active hierarchy during gameplay");
         yield return Wait(1);
         RuntimeCapture("opening-scenery/runtime-gameplay", 1280, 720);
         var zoom = cine.player.GetComponent<CameraZoom>();
@@ -171,13 +172,94 @@ public static partial class PaperTrailReconstruction
         yield return Reload(); cine = Manager.missionCinematic;
         Check(cine.openingScenery.activeInHierarchy, "Scene reload restores opening scenery");
         cine.Skip(); cine.Skip(); yield return null;
-        Check(!cine.openingScenery.activeSelf && cine.RestoreCount == 1 && cine.player.CanAcceptGameplayInput, "Repeated Skip disables scenery and restores gameplay once");
+        Check(cine.openingScenery.activeInHierarchy && cine.RestoreCount == 1 && cine.player.CanAcceptGameplayInput, "Repeated Skip preserves scenery and restores gameplay once");
         yield return Reload(); cine = Manager.missionCinematic;
         cine.enabled = false; yield return null;
-        Check(!cine.openingScenery.activeSelf && !cine.IsBlockingGameplay && cine.RestoreCount == 1, "Interrupted controller disables scenery");
+        Check(cine.openingScenery.activeInHierarchy && !cine.IsBlockingGameplay && cine.RestoreCount == 1, "Interrupted controller preserves scenery");
         yield return Reload(); cine = Manager.missionCinematic;
         Manager.FailMission("Validation / opening scenery interrupted"); yield return null;
-        Check(!cine.openingScenery.activeSelf && !cine.IsBlockingGameplay && cine.RestoreCount == 1, "Failure during opening disables scenery");
+        Check(cine.openingScenery.activeInHierarchy && !cine.IsBlockingGameplay && cine.RestoreCount == 1, "Failure during opening preserves scenery");
         Check(runtimeErrors.Count == 0, "No game-script errors in opening scenery lifecycle checks");
+    }
+}
+
+public static partial class PaperTrailReconstruction
+{
+    static bool exfilSceneryOnly;
+    const string ExfilEvidence="Docs/CampaignRedesign/Evidence/paper-trail-exfil-hair";
+    static void FixExtractionSceneryAndHair()
+    {
+        Open();Directory.CreateDirectory(ExfilEvidence);Directory.CreateDirectory(ExfilEvidence+"/document-extraction");
+        var cine=All<MissionCinematicController>().Single();var close=All<MissionClosingSequence>().Single();
+        Require(cine.openingScenery!=null,"The existing neighborhood scenery must be authored before this fix.");
+        close.extractionScenery=cine.openingScenery;EditorUtility.SetDirty(close);
+        foreach(var collider in close.extractionScenery.GetComponentsInChildren<Collider>(true))collider.enabled=false;
+        var hair=AssetDatabase.LoadAssetAtPath<LtAhmed.SecondaryMotion.SpringBoneProfile>("Assets/SecondaryMotion/Profiles/AhmedLocs.asset");
+        var source=AssetDatabase.LoadAssetAtPath<GameObject>(AhmedSpringBoneSetup.PrefabPath);
+        var avatar=source.GetComponentInChildren<Animator>(true).avatar;
+        foreach(var rig in All<LtAhmed.SecondaryMotion.SpringBoneRig>().Where(r=>r.animator!=null&&r.animator.avatar==avatar)){
+            foreach(var chain in rig.chains)if(chain.profile!=null&&chain.profile.name=="Locs")chain.profile=hair;
+            EditorUtility.SetDirty(rig);
+        }
+        Save();Open();validation.Clear();count=0;
+        cine=All<MissionCinematicController>().Single();close=All<MissionClosingSequence>().Single();
+        Check(close.extractionScenery==cine.openingScenery,"Recovery restores the existing neighborhood scenery, without duplicate props");
+        Check(close.extractionScenery.GetComponentsInChildren<Collider>(true).All(c=>!c.enabled),"Restored exterior props keep decorative collision disabled");
+        Check(PathLength(close.actorStaging[0].start,close.flow.extraction.transform.position)>100,"Archive-to-extraction navigation remains complete");
+        Check(source.GetComponent<LtAhmed.SecondaryMotion.SpringBoneRig>().chains.All(c=>c.profile==hair),"Ahmed prefab uses the restrained profile for gameplay and dynamically bound cinematics");
+        var baseline=AssetDatabase.LoadAssetAtPath<LtAhmed.SecondaryMotion.SpringBoneProfile>("Assets/SecondaryMotion/Profiles/Locs.asset");
+        Check(baseline.stiffness==160&&baseline.damping==12&&baseline.inertia==.7f,"Shared hair preset for other characters is unchanged");
+        var before=MeasureHairResponse(source,baseline);var after=MeasureHairResponse(source,hair);
+        Check(after.x<before.x*.75f,"Subtle movement hair excursion reduced: "+before.x+" -> "+after.x+" degrees");
+        Check(after.y<before.y*.75f,"Hair motion settles with less oscillation: "+before.y+" -> "+after.y+" degrees of accumulated tail motion");
+        File.WriteAllText(ExfilEvidence+"/edit-validation.txt",validation+"PASS: "+count+" native EditMode checks.\n");
+    }
+    // Native solver/actual Ahmed bones: 1s settle, 3s subtle 1.5cm/5deg head-root motion, 1s settle.
+    static Vector2 MeasureHairResponse(GameObject prefab,LtAhmed.SecondaryMotion.SpringBoneProfile profile)
+    {
+        var go=Object.Instantiate(prefab);go.name="Temporary hair response validation";
+        try{
+            var rig=go.GetComponent<LtAhmed.SecondaryMotion.SpringBoneRig>();rig.enabled=false;rig.animator.enabled=false;
+            rig.lodObserver=go.transform;rig.reducedDistance=0;rig.sleepDistance=0;
+            foreach(var chain in rig.chains)chain.profile=profile;rig.Rebuild();
+            var bones=rig.chains.SelectMany(c=>c.bones).Distinct().ToArray();
+            for(int frame=0;frame<120;frame++)rig.Simulate(1f/120);
+            var rest=bones.Select(b=>b.localRotation).ToArray();var last=rest.ToArray();float excursion=0,tailTravel=0;
+            for(int frame=0;frame<480;frame++){
+                float t=frame/120f;float wave=t<3?Mathf.Sin(t*Mathf.PI*4):0;
+                go.transform.SetPositionAndRotation(new Vector3(wave*.015f,0,0),Quaternion.Euler(0,wave*5,0));rig.Simulate(1f/120);
+                for(int i=0;i<bones.Length;i++){
+                    if(t<3)excursion=Mathf.Max(excursion,Quaternion.Angle(rest[i],bones[i].localRotation));
+                    if(t>=3)tailTravel+=Quaternion.Angle(last[i],bones[i].localRotation);last[i]=bones[i].localRotation;
+                }
+            }
+            return new Vector2(excursion,tailTravel);
+        }finally{Object.DestroyImmediate(go);}
+    }
+}
+
+public static partial class PaperTrailReconstruction
+{
+    static void ValidatePlayableHairProfiles()
+    {
+        const string reportFolder="Docs/CampaignRedesign/Evidence/playable-hair-restraint";
+        Directory.CreateDirectory(reportFolder);var report=new StringBuilder();bool passed=true;
+        var baseline=AssetDatabase.LoadAssetAtPath<LtAhmed.SecondaryMotion.SpringBoneProfile>("Assets/SecondaryMotion/Profiles/Locs.asset");
+        var controlled=AssetDatabase.LoadAssetAtPath<LtAhmed.SecondaryMotion.SpringBoneProfile>("Assets/SecondaryMotion/Profiles/RestrainedLocs.asset");
+        Require(baseline!=null&&controlled!=null,"Both baseline and restrained hair profiles must load.");
+        report.AppendLine("Character,Chains,Bones,BeforeExcursionDegrees,AfterExcursionDegrees,BeforeSettleTravelDegrees,AfterSettleTravelDegrees,Result");
+        foreach(var path in Directory.GetFiles("Assets/Prefabs/PlayableCharacters","*.prefab").OrderBy(p=>p)){
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(path);var rig=prefab.GetComponent<LtAhmed.SecondaryMotion.SpringBoneRig>();
+            if(rig==null){report.AppendLine(prefab.name+",0,0,,,,,NO HAIR RIG");continue;}
+            var expected=prefab.name=="Ahmed"?AssetDatabase.LoadAssetAtPath<LtAhmed.SecondaryMotion.SpringBoneProfile>("Assets/SecondaryMotion/Profiles/AhmedLocs.asset"):controlled;
+            bool binding=rig.chains.Length>0&&rig.chains.All(c=>c.profile==expected&&c.bones.Length>0&&c.bones.All(b=>b!=null));
+            Require(binding,"Restrained profile/chain binding missing on "+prefab.name);
+            var before=MeasureHairResponse(prefab,baseline);var after=MeasureHairResponse(prefab,expected);
+            bool reduced=after.x<before.x&&after.y<before.y;passed&=reduced;
+            report.AppendLine(string.Join(",",prefab.name,rig.chains.Length,rig.chains.Sum(c=>c.bones.Length),before.x,after.x,before.y,after.y,reduced?"PASS":"FAIL"));
+        }
+        File.WriteAllText(reportFolder+"/native-solver-results.csv",report.ToString());
+        File.WriteAllText(reportFolder+"/result.txt",passed?"PASS: All playable hair rigs have verified profile bindings and reduced excursion/settling motion under the same native solver input.":"FAIL: Review per-character solver results.");
+        Require(passed,"One or more characters need further hair tuning; see native-solver-results.csv.");
     }
 }

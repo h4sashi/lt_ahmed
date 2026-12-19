@@ -11,6 +11,7 @@ public class CharacterActivator : MonoBehaviour
     [Tooltip("Gameplay roster. The saved character is instantiated from this catalog; the legacy scene array is only a fallback when no catalog is available.")]
     public PlayableCharacterCatalog catalog;
     public GameObject ActiveModel { get; private set; }
+    public PlayableCharacterCatalog.Entry ActiveCharacter { get; private set; }
     bool catalogApplied;
 
     void Awake()
@@ -111,6 +112,7 @@ public class CharacterActivator : MonoBehaviour
             else DestroyImmediate(ActiveModel);
         }
         ActiveModel = visual;
+        ActiveCharacter = entry;
         animator.gameObject.AddComponent<PlayerFootPlacement>().Initialize(animator, GetComponent<NavMeshAgent>(), player);
     }
 

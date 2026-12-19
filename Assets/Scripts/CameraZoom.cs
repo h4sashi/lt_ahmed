@@ -7,7 +7,7 @@ public class CameraZoom : MonoBehaviour
 {
     public CinemachineVirtualCamera cam;
     public float initialZoom;
-    public float secondZoom = 82f;
+    public float secondZoom = 42f;
     public TextMeshProUGUI zoomValue;
     [SerializeField] PlayerCameraOrbit directOrbit;
 

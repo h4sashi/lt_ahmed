@@ -47,7 +47,7 @@ public static class DialSpringBoneSetup
             if (rig == null) rig = root.AddComponent<SpringBoneRig>();
             rig.animator = animator;
             rig.motionRoot = root.transform;
-            SpringBoneAuthoring.DiscoverHair(rig, SpringBoneAuthoring.Profile("Locs"));
+            SpringBoneAuthoring.DiscoverHair(rig, SpringBoneAuthoring.Profile("RestrainedLocs"));
             if (rig.chains.Length == 0 || rig.chains.Any(chain => chain.profile == null))
                 throw new InvalidOperationException("Dial's hair chains or Locs profile are missing.");
 

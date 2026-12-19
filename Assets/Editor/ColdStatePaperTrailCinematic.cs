@@ -25,6 +25,7 @@ public static partial class ColdStatePaperTrailSetup
         var actors=new GameObject("Opening actors / disabled on handoff");actors.transform.SetParent(root,false);controller.stagedActors=actors;
         var motion=new GameObject("Ahmed arrival path",typeof(Animator));motion.transform.SetParent(actors.transform,false);motion.transform.position=new Vector3(-24,.21f,-94);
         var ahmed=Actor("Ahmed",motion.transform,Vector3.zero,90);
+        controller.playerActor=ahmed;
         var clerk=Actor("Archive officer",actors.transform,new Vector3(-16,.21f,-88),180);
         var chair=Props("WorkChair1_C1",new Vector3(-16,.21f,-88),180,2.4f);chair.transform.SetParent(actors.transform,true);
         var timeline=ScriptableObject.CreateInstance<TimelineAsset>();timeline.name="Paper Trail / First contradiction";timeline.durationMode=TimelineAsset.DurationMode.FixedLength;timeline.fixedDuration=28;AssetDatabase.CreateAsset(timeline,Folder+"/PaperTrailOpening.playable");

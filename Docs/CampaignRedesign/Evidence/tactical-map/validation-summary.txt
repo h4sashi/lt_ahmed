@@ -1,0 +1,10 @@
+Shared tactical map validation — 2026-12-19
+
+34 native scene/asset checks passed, covering the shared hook in all 30 mission scenes.
+6 render profile mask checks passed across the three quality profiles.
+25 targeted map runtime checks passed in Paper Trail and Boardroom Breach.
+Native Unity screenshots inspected: expanded rooms/enemies, expanded extraction route, gameplay with route hidden, and Boardroom's map after its existing briefing.
+
+Overall runtime fixture result: FAIL because Boardroom's existing briefing handoff enables StealthAbility and RampageAbility with null UI button references. The errors occur in StealthAbility.Start line 30 and RampageAbility.Start line 35. The map checks themselves completed successfully. Neither ability implementation was modified for this task. See runtime-validation.txt for the unfiltered result.
+
+Only Paper Trail and Boardroom Breach were exercised in Play Mode. The other 28 scenes have installation inventory coverage. No device performance result is claimed. All changes remain local and uncommitted.

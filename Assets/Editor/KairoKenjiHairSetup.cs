@@ -48,7 +48,7 @@ public static class KairoKenjiHairSetup
             var rig = root.GetComponent<SpringBoneRig>();
             if (rig == null) rig = root.AddComponent<SpringBoneRig>();
             rig.animator = animator; rig.motionRoot = root.transform;
-            var profile = SpringBoneAuthoring.Profile("Locs");
+            var profile = SpringBoneAuthoring.Profile("RestrainedLocs");
             if (profile == null) throw new InvalidOperationException("Missing Locs physics profile.");
             var chains = new List<SpringBoneRig.Chain>();
             foreach (var strand in StrandRoots(character, animator)) AddBranch(strand, profile, chains);

@@ -32,11 +32,23 @@ public static partial class PaperTrailReconstruction
     };
     static void Dispatch(string command)
     {
+        tacticalMapOnly=command.StartsWith("production-map-");
+        containmentOnly=command.StartsWith("production-containment-");
+        exfilSceneryOnly=command.StartsWith("production-exfil-");
         openingSceneryOnly=command=="production-art-scenery-playtest";
         audioOnly=command.StartsWith("production-audio-");
         artisticEvidence=command.StartsWith("production-art-");if(artisticEvidence)Directory.CreateDirectory(ArtisticEvidence);
         documentExtractionOnly=command=="production-art-document-playtest";productionLifecycleOnly=command=="production-lifecycle";productionCarryOnly=command=="production-carry";productionEvidence=command.StartsWith("production-");if(productionEvidence)System.IO.Directory.CreateDirectory(ProductionEvidence);
-        if(command=="production-art-scenery") BuildOpeningScenery();
+        if(command=="production-map-build") BuildTacticalMapLabels();
+        else if(command=="production-map-validate") ValidateTacticalMapScenes();
+        else if(command=="production-map-playtest") BeginPlaytest();
+        else if(command=="production-containment-build") BuildFacilityContainment();
+        else if(command=="production-containment-validate") ValidateFacilityContainment();
+        else if(command=="production-containment-playtest") BeginPlaytest();
+        else if(command=="production-exfil-hair-roster") ValidatePlayableHairProfiles();
+        else if(command=="production-exfil-fix") FixExtractionSceneryAndHair();
+        else if(command=="production-exfil-playtest") BeginPlaytest();
+        else if(command=="production-art-scenery") BuildOpeningScenery();
         else if(command=="production-art-scenery-playtest") BeginPlaytest();
         else if(command=="production-audio-install") InstallPaperTrailAudio();
         else if(command=="production-audio-compile") {}
@@ -121,7 +133,7 @@ public static partial class PaperTrailReconstruction
         Wall(walls,false,70,0,76,10,34,62);Wall(walls,true,48,48,70,60);
         Wall(walls,false,18,20,56,38);Wall(walls,true,38,0,18,10);Wall(walls,false,54,76,104,90);
         player.transform.SetPositionAndRotation(new Vector3(12,0,-6),Quaternion.identity);
-        var orbit=All<PlayerCameraOrbit>().Single();var so=new SerializedObject(orbit);so.FindProperty("initialPitch").floatValue=60;so.FindProperty("distance").floatValue=25.2f;so.ApplyModifiedPropertiesWithoutUndo();
+        var orbit=All<PlayerCameraOrbit>().Single();var so=new SerializedObject(orbit);so.FindProperty("initialPitch").floatValue=50;so.FindProperty("distance").floatValue=15;so.FindProperty("initialFieldOfView").floatValue=74.18f;so.FindProperty("focusHeight").floatValue=1.5f;so.ApplyModifiedPropertiesWithoutUndo();
         var camera=Camera.main;camera.transform.SetPositionAndRotation(new Vector3(12,24,-20),Quaternion.Euler(60,0,0));
         var mainCamera=All<Cinemachine.CinemachineVirtualCamera>().FirstOrDefault(c=>c.Follow!=null);if(mainCamera!=null)mainCamera.transform.position=new Vector3(12,22,-20);
         foreach(var guard in All<NPCController>())guard.gameObject.SetActive(false);
@@ -155,7 +167,7 @@ public static partial class PaperTrailReconstruction
         else {var generated=surface.navMeshData;surface.RemoveData();EditorUtility.CopySerialized(generated,old);surface.navMeshData=old;surface.AddData();Object.DestroyImmediate(generated);EditorUtility.SetDirty(old);}
         EditorUtility.SetDirty(surface);
     }
-    static readonly Vector3[] PublicRoute={new Vector3(12,0,-6),new Vector3(12,0,10),new Vector3(30,0,10),new Vector3(42,0,10),new Vector3(42,0,26),new Vector3(42,0,52),new Vector3(42,0,70),new Vector3(42,0,82),new Vector3(24,0,90),new Vector3(12,0,96)};
+    static readonly Vector3[] PublicRoute={new Vector3(12,0,3),new Vector3(12,0,10),new Vector3(30,0,10),new Vector3(42,0,10),new Vector3(42,0,26),new Vector3(42,0,52),new Vector3(42,0,70),new Vector3(42,0,82),new Vector3(24,0,90),new Vector3(12,0,96)};
     static readonly Vector3[] OfficeRoute={new Vector3(12,0,10),new Vector3(10,0,26),new Vector3(10,0,44),new Vector3(10,0,62),new Vector3(16,0,70),new Vector3(16,0,82),new Vector3(12,0,96)};
     static readonly Vector3[] ServiceRoute={new Vector3(42,0,10),new Vector3(60,0,10),new Vector3(75,0,10),new Vector3(75,0,34),new Vector3(75,0,62),new Vector3(60,0,62),new Vector3(62,0,82),new Vector3(62,0,90),new Vector3(42,0,90),new Vector3(24,0,90),new Vector3(12,0,96)};
     static void ValidateBlockout()

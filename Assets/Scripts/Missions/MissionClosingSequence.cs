@@ -14,6 +14,10 @@ namespace LtAhmed.Missions
         public PlayableDirector director;
         public Canvas overlay;
         public GameObject actors;
+        [Tooltip("Optional exterior scenery restored after a successful recovery presentation or Skip.")]
+        public GameObject extractionScenery;
+        [Tooltip("The staged player role to replace with the active gameplay character. Defaults to the first staged actor in older scenes.")]
+        public Animator playerActor;
         public NPCController[] guards;
         public CinemachineVirtualCamera[] cameras;
         public MissionCinematicController.StagedActor[] actorStaging;
@@ -50,8 +54,19 @@ namespace LtAhmed.Missions
                 var navigation=guard.GetComponent<NavMeshAgent>();if(navigation!=null&&navigation.enabled&&navigation.isOnNavMesh){navigationStates[navigation]=navigation.isStopped;navigation.isStopped=true;}
                 foreach(var sensor in guard.GetComponentsInChildren<Behaviour>(true))if(sensor is FieldOfView||sensor is TriggerSound||sensor is Weapon){drivers[sensor]=sensor.enabled;sensor.enabled=false;}}
             GuardAlertCoordinator.SetScenePaused(gameObject.scene,true);
-            actors.SetActive(true);foreach(var c in cameras)c.gameObject.SetActive(true);overlay.gameObject.SetActive(true);overlay.enabled=true;
+            actors.SetActive(true);PrepareCharacter();foreach(var c in cameras)c.gameObject.SetActive(true);overlay.gameObject.SetActive(true);overlay.enabled=true;
             director.stopped+=Stopped;director.time=0;director.Play();return true;
+        }
+        bool characterPrepared;
+        public void PrepareCharacter()
+        {
+            if(characterPrepared || flow==null || flow.player==null)return;
+            var entry=flow.player.GetComponent<CharacterActivator>()?.ActiveCharacter;
+            if(entry==null)return;
+            if(playerActor==null && actorStaging!=null && actorStaging.Length>0)playerActor=actorStaging[0].animator;
+            playerActor=MissionCinematicCharacter.Bind(director,playerActor,entry,actorStaging,shotStaging,
+                GetComponentsInChildren<MissionCinematicWorldAction>(true));
+            characterPrepared=true;
         }
         void Update(){if(IsPlaying){if(flow.manager.MissionEnded)Restore(false);else if(Input.GetKeyDown(KeyCode.Space))Skip();}}
         void LateUpdate(){if(IsPlaying)MissionCinematicController.EvaluateStaging(director,actorStaging,shotStaging);}
@@ -69,7 +84,7 @@ namespace LtAhmed.Missions
             foreach(var guard in guards)if(guard!=null)guard.SetInvestigationPaused(false);GuardAlertCoordinator.SetScenePaused(gameObject.scene,false);
             flow.player.SetCombatPaused(false);if(agent!=null&&agent.enabled&&agent.isOnNavMesh)agent.isStopped=agentStopped;
             if(brain!=null)brain.enabled=brainEnabled;if(orbit!=null)orbit.ResumeFromCinematic(this,.4f);
-            if(complete){ReadyToComplete=true;if(PlaysOnRecovery)flow.RefreshExtractionAvailability();else flow.TryExtract(flow.extraction,flow.player);}
+            if(complete){ReadyToComplete=true;if(extractionScenery!=null)extractionScenery.SetActive(true);if(PlaysOnRecovery)flow.RefreshExtractionAvailability();else flow.TryExtract(flow.extraction,flow.player);}
         }
         void OnDisable(){if(IsPlaying)Restore(false);}
     }

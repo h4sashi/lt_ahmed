@@ -30,7 +30,7 @@ public static class RookSpringBoneSetup
             if (rig == null) rig = root.AddComponent<SpringBoneRig>();
             rig.animator = animator;
             rig.motionRoot = root.transform;
-            SpringBoneAuthoring.DiscoverHair(rig, SpringBoneAuthoring.Profile("Locs"));
+            SpringBoneAuthoring.DiscoverHair(rig, SpringBoneAuthoring.Profile("RestrainedLocs"));
             if (rig.chains.Length == 0 || rig.chains.Any(chain => chain.profile == null))
                 throw new InvalidOperationException("Rook's hair chains or Locs profile are missing.");
 

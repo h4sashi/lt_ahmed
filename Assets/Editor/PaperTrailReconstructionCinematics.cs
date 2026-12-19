@@ -25,6 +25,7 @@ public static partial class PaperTrailReconstruction
         var root=new GameObject("Cold State | Mission Direction");var cine=root.AddComponent<MissionCinematicController>();cine.manager=manager;cine.player=flow.player;cine.guards=All<NPCController>();manager.missionCinematic=cine;
         var actors=new GameObject("Arrival / Ahmed");actors.transform.SetParent(root.transform,false);cine.stagedActors=actors;
         var hero=CreateActor("Ahmed / opens the registry",actors.transform,false,Vector3.zero);
+        cine.playerActor=hero;
         var clerk=CreateActor("Registry clerk / seated",root.transform,true,new Vector3(32,0,8));
         var clerkMotion=Clip("Assets/Animation/Cinematics/Typing.fbx");var controller=AnimatorController.CreateAnimatorControllerAtPath(Folder+"/RegistryClerk.controller");controller.AddMotion(clerkMotion);clerk.runtimeAnimatorController=controller;
         var timeline=Timeline("Registry arrival / a cleared building still at work",30,"RebuiltOpening.playable");
@@ -57,6 +58,7 @@ public static partial class PaperTrailReconstruction
         var closing=root.AddComponent<MissionClosingSequence>();closing.flow=flow;closing.guards=cine.guards;flow.closing=closing;
         var ending=Timeline("Extraction / the Genesis operative was still reporting",10,"RebuiltClosing.playable");var endObject=new GameObject("Extraction Timeline");endObject.transform.SetParent(root.transform,false);var closeDirector=endObject.AddComponent<PlayableDirector>();closeDirector.playOnAwake=false;closeDirector.playableAsset=ending;closing.director=closeDirector;
         var endingActors=new GameObject("Extraction / Ahmed with recovered file");endingActors.transform.SetParent(root.transform,false);closing.actors=endingActors;var endHero=CreateActor("Ahmed / checks the recovered file",endingActors.transform,false,new Vector3(89,0,14.2f));
+        closing.playerActor=endHero;
         closing.overlay=Overlay("Extraction / subtitles and skip",root.transform,out var closingWords,closing.Skip);
         closing.cameras=CameraTrack(ending,closeDirector,root.transform,new[]{"06-Extraction-evidence","07-Genesis-reaction","08-Loading-bay-departure"},new[]{0d,3.5d,7d},new[]{3.5d,3.5d,3d},new[]{new Vector3(92,4,13),new Vector3(94,3.6f,16),new Vector3(94,16,0)},new[]{new Vector3(89,1.8f,14.7f),new Vector3(89,2.6f,14.2f),new Vector3(89,1.5f,12)});
         var motion=ending.CreateTrack<AnimationTrack>(null,"Ahmed / inspect recovered document, react");motion.trackOffset=TrackOffset.ApplyTransformOffsets;closeDirector.SetGenericBinding(motion,endHero);AddMotion(motion,MotionRoot+"Standing_Idle.FBX",0,7);AddMotion(motion,"Assets/Animation/Cinematics/Head Nod.fbx",7,3,false);
