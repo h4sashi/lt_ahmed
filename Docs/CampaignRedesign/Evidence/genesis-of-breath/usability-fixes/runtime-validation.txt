@@ -1,0 +1,43 @@
+FIXTURE: Genesis/Windpipe remain disabled in Build Settings. Save/progression testing uses an isolated temporary profile and test-only availability predicate; release launchability is not certified.
+PASS: Restored health HUD is suppressed during opening
+PASS: Exit marker stays hidden before evidence recovery
+PASS: Nod track animates head/neck without body or root
+PASS: Reaction contains no turn clip and nods do not loop
+REACTION: selected=ahmed; head range=46.02°; hips range=0.44°; root yaw error=0.000°.
+PASS: Natural reaction visibly nods while the crouched body remains steady
+PASS: Natural handoff restores the existing health bar and controls
+PASS: Health bar responds to damage (75%)
+PASS: Health bar responds to healing (100%)
+PASS: Continuous movement reaches checkpoint approach at (0.00, 0.80, 16.00)
+PASS: Entering the physical exit early cannot finish the mission
+PASS: Actual interaction API succeeds: workstation
+PASS: Repeated interaction is idempotent: workstation
+PASS: Actual interaction API succeeds: severed-lead
+PASS: Repeated interaction is idempotent: severed-lead
+PASS: Actual interaction API succeeds: operative-log
+PASS: Repeated interaction is idempotent: operative-log
+PASS: Report recovery enables a visible world extraction marker
+PASS: Extraction beacon visibly pulses over its 1.4-second cycle
+PASS: Extraction decoration cannot block the player's approach
+PASS: Continuous movement reaches checkpoint approach at (0.00, 0.00, 8.00)
+PASS: Ground ring and EXTRACT label are inside the gameplay camera view on approach
+PASS: Walking into the checkpoint automatically completes extraction
+PASS: Physical walk-in extraction saves a nonlethal clear
+PASS: Armored ROOK also nods with a fixed body heading
+PASS: Repeated skip restores health HUD once
+PASS: Replay resets extraction marker and evidence
+PASS: Actual interaction API succeeds: severed-lead
+PASS: Repeated interaction is idempotent: severed-lead
+PASS: Actual interaction API succeeds: workstation
+PASS: Repeated interaction is idempotent: workstation
+PASS: Actual interaction API succeeds: personal-note
+PASS: Repeated interaction is idempotent: personal-note
+PASS: Actual interaction API succeeds: operative-log
+PASS: Repeated interaction is idempotent: operative-log
+PASS: Reverse clue order and all-evidence mastery remain valid
+PASS: Continuous movement reaches checkpoint approach at (0.00, 0.00, 8.00)
+PASS: Walking into the checkpoint automatically completes extraction
+PASS: All-evidence walk-in clear preserves campaign handoff
+PASS: Fresh retry restores full health and keeps extraction locked
+PASS: No game-script errors in the exercised fixes
+PASS: 40 usability regression checks in native Play Mode.

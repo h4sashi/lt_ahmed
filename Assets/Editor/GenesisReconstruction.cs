@@ -50,6 +50,9 @@ public static partial class GenesisReconstruction
             Open();
         }
         else if(command=="campaign-review")CampaignReview();
+        else if(command=="usability-audit")UsabilityAudit();
+        else if(command=="usability-fix")UsabilityFix();
+        else if(command=="usability-playtest")UsabilityPlaytest();
         else if(command=="campaign-environment")CampaignEnvironment();
         else if(command=="campaign-install")CampaignInstall();
         else if(command=="campaign-validate")CampaignValidate();

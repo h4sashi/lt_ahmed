@@ -42,6 +42,7 @@ public static partial class GenesisReconstruction
             if(ui==null)continue;
             for(var t=ui.transform;t!=null;t=t.parent){t.gameObject.SetActive(true);var c=t.GetComponent<Canvas>();if(c!=null)c.enabled=true;}
         }
+        RestoreGenesisHealthHud(player.GetComponent<PlayerHealth>());
         File.WriteAllText(CampaignEvidence+"/hud-bindings.txt","ZOOM "+Hierarchy(zoomSource.transform)+"\nOBJECTIVE "+Hierarchy(original.objectiveText.transform)+"\n"+string.Join("\n",All<Canvas>().Select(c=>Hierarchy(c.transform)+" enabled="+c.enabled+" active="+c.gameObject.activeInHierarchy)));
         foreach(var g in guards){g.enabled=true;g.gameObject.SetActive(true);}
         var aClue=EvidencePoint(root,"Disturbed workstation",new Vector3(-23.1f,0,-29.1f),"SM_Prop_Rubbish_Papers_01",.5f);
@@ -62,6 +63,7 @@ public static partial class GenesisReconstruction
         var extraction=gate.gameObject.AddComponent<MissionExtractionGate>();extraction.flow=flow;flow.extraction=extraction;
         var guidance=gate.gameObject.AddComponent<ArrowTrigger>();guidance.player=player.gameObject;guidance.lineRendererPrefab=line;guidance.onTrigger=new UnityEvent();guidance.enabled=false;
         var beacon=Prop("SM_Prop_Light_Portable_01",root,new Vector3(2.5f,0,17),180,.7f,false);extraction.beacon=beacon;
+        BuildGenesisExtractionBeacon(extraction);
         manager.requiredObjectives=flow.stages.Where(s=>s.required).Select(s=>s.presentation).ToArray();manager.missionDisplayName="GENESIS OF BREATH";
         var cine=root.gameObject.AddComponent<MissionCinematicController>();cine.manager=manager;cine.player=player;cine.guards=guards;manager.missionCinematic=cine;
         BuildGenesisOpening(root,cine,log);
@@ -100,19 +102,18 @@ public static partial class GenesisReconstruction
         foreach(var t in actor.GetComponentsInChildren<Transform>(true))t.gameObject.layer=0;
         foreach(var skin in actor.GetComponentsInChildren<SkinnedMeshRenderer>()){skin.updateWhenOffscreen=true;skin.localBounds=new Bounds(Vector3.up,new Vector3(5,6,5));}
         cine.playerActor=hero;
-        var anim=timeline.CreateTrack<AnimationTrack>(null,"Ahmed / approach, listen, turn and react");anim.trackOffset=TrackOffset.ApplyTransformOffsets;director.SetGenericBinding(anim,hero);
+        var anim=timeline.CreateTrack<AnimationTrack>(null,"Ahmed / approach, listen and acknowledge");anim.trackOffset=TrackOffset.ApplyTransformOffsets;director.SetGenericBinding(anim,hero);
         const string motion="Assets/StealthFinishers_Knife_and_Hand/Animations/H2H_Stealth/";
         GenesisMotion(anim,motion+"H2H_Stealth_WalkForward_rm.fbx",0,4);
         GenesisMotion(anim,"Assets/Animation/Cinematics/Listening Idle.fbx",4,16);
-        GenesisMotion(anim,motion+"H2H_Stealth_TurnRight90.FBX",20,5);
-        GenesisMotion(anim,"Assets/Animation/Cinematics/Shaking Head No.fbx",25,3);
-        GenesisMotion(anim,motion+"H2H_Stealth_Idle.FBX",28,4);
-        cine.actorStaging=new[]{new MissionCinematicController.StagedActor{animator=hero,start=new Vector3(-2.18f,0,18.07f),end=new Vector3(-2.18f,0,14.07f),moveStart=0,moveEnd=4,euler=new Vector3(0,180,0),groundFeet=true,yaw=GenesisCurve(0,180,20,180,25,270,28,180,32,180)}};
+        GenesisMotion(anim,motion+"H2H_Stealth_Idle.FBX",19.3,12.7);
+        BuildGenesisHeadGestures(timeline,anim);
+        cine.actorStaging=new[]{new MissionCinematicController.StagedActor{animator=hero,start=new Vector3(-2.18f,0,18.07f),end=new Vector3(-2.18f,0,14.07f),moveStart=0,moveEnd=4,euler=new Vector3(0,180,0),groundFeet=true,yaw=AnimationCurve.Constant(0,32,180)}};
         var main=Camera.main;Require(main!=null,"Gameplay camera required.");var brain=main.GetComponent<CinemachineBrain>()??main.gameObject.AddComponent<CinemachineBrain>();
         var cameras=timeline.CreateTrack<CinemachineTrack>(null,"Post reveal → arrival → discarded log → Ahmed reaction → control");director.SetGenericBinding(cameras,brain);
         Vector3[] positions={new Vector3(42,48,52),new Vector3(2,3.2f,20),log.position+new Vector3(1.5f,2.7f,2.3f),new Vector3(-5.4f,3.1f,11.7f),new Vector3(-2.18f,14.47f,26.47f)};
         Vector3[] targets={new Vector3(0,0,-32),new Vector3(-2.18f,1.7f,14.07f),log.position+Vector3.up*.15f,new Vector3(-2.18f,2,14.07f),new Vector3(-2.18f,0,14.07f)};
-        string[] names={"01 / Abandoned post reveal","02 / Ahmed reaches checkpoint","03 / Discarded log insert","04 / Ahmed reacts and turns","05 / Gameplay handoff"};
+        string[] names={"01 / Abandoned post reveal","02 / Ahmed reaches checkpoint","03 / Discarded log insert","04 / Ahmed acknowledges with a nod","05 / Gameplay handoff"};
         double[] starts={0,8,14,20,26},durations={8,6,6,6,6};cine.shots=new CinemachineVirtualCamera[5];
         for(int i=0;i<5;i++){
             var t=Group(names[i],root);t.SetPositionAndRotation(positions[i],Quaternion.LookRotation(targets[i]-positions[i]));var cam=t.gameObject.AddComponent<CinemachineVirtualCamera>();cam.Priority=-100;cam.m_Lens.FieldOfView=i==3?42:52;cam.m_Lens.NearClipPlane=.08f;cam.m_Lens.FarClipPlane=600;cine.shots[i]=cam;

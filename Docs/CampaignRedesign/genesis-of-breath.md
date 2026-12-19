@@ -34,10 +34,10 @@ The existing `MissionInteractionPrompt` provides the contextual touch action; `E
 | 0–8 s | Slow wide reveal of the abandoned post and mountainous setting. |
 | 8–14 s | Ahmed reaches the checkpoint and listens for a reply. |
 | 14–20 s | Insert of the discarded log in Operations, under scattered papers. |
-| 20–26 s | Ahmed turns and reacts; “Ahmed: He didn’t leave voluntarily.” then “Commander: Recover his report.” |
+| 20–26 s | Ahmed holds a crouched body pose and acknowledges with head gestures; “Ahmed: He didn’t leave voluntarily.” then “Commander: Recover his report.” |
 | 26–32 s | Elevated handoff at the actual insertion position; clue locations and ground exit are introduced. |
 
-Existing verified humanoid walk, listening, turn, head-shake and idle clips are reused. Staging uses the existing cinematic controller’s grounding and trajectory support. The saved cutaway presentation remains open during the montage so the log insert is not roof-occluded. The existing cinematic controller owns damage protection, input/HUD/AI locks, skip and idempotent restoration. Gameplay time starts after the cinematic releases control.
+Existing verified humanoid walk, listening, crouched idle and Head Nod clips are reused. The reaction uses a head-only AvatarMask, two non-looping nods, and a constant body heading. Staging uses the existing cinematic controller’s grounding and trajectory support. The saved cutaway presentation remains open during the montage so the log insert is not roof-occluded. The existing cinematic controller owns damage protection, input/HUD/AI locks, skip and idempotent restoration. Gameplay time starts after the cinematic releases control.
 
 ## Navigation and performance
 
@@ -67,3 +67,18 @@ An initial runtime failure exposed the legacy briefing's hidden HUD hierarchy; s
 With this scene open in Unity, the scene-authored Timeline, interactions, patrols, body hiding and ground exit run normally. The editor polling utility accepts `campaign-validate`, `campaign-playtest`, `campaign-capture` and `campaign-review` in `Library/GenesisReconstruction.request`. `campaign-playtest` uses the isolated progression fixture described above; its result is `Evidence/genesis-of-breath/playtest.result`, distinct from the immediate dispatch marker.
 
 The 21-mission proposal does not match the 12-entry local catalog, and Genesis/Windpipe are disabled in the current build list. Release availability is an existing blocker, preserved by scope. A real 7–9 minute stealth playthrough, artistic approval, physical-device touch/readability, mobile GPU/battery profiling and a signed mobile build remain separate QA. Desktop Editor frame timing includes background throttling, screenshot capture and Editor allocations; it is not a mobile performance result. Cinematic audio uses existing scene ambience and timed subtitles, with no newly recorded voice acting.
+
+## Follow-up: reaction, extraction and health HUD — 20 December 2026
+
+User-reported issues: the crouched reaction spun, the ground exit was unclear or did not extract, and health was absent. This follow-up is based on `311102b7`; other mission scenes, catalog availability, player equipment/purchases and production saves remain unchanged.
+
+- Removed the looped 90-degree turn and animated 180→270→180 yaw. The existing `Head Nod.fbx` is layered over crouched idle through `GenesisHeadOnly.mask`; only head/neck channels participate, with short blends and looping disabled. Both dialogue lines and the 32-second opening remain intact.
+- Moved the ground gate to `(0, .8, 16)` in the open checkpoint lane and expanded its trigger to `6 × 3 × 5 m`. Added a kinematic, gravity-free Rigidbody to deliver native trigger callbacks for the NavMeshAgent actor. The earlier direct extraction tests had not verified this physics path; the new regression walks into it. Existing mission requirements and GameManager still authorize completion.
+- Added a noncolliding green ground ring, camera-facing EXTRACT label and shadow-free light. The marker appears after the required log, pulses every 1.4 seconds with a visible minimum brightness, and hides during cinematic/pause/terminal states. It uses one small shared mesh, an unlit material and property blocks; dressing is excluded from navigation collection.
+- Reactivated the existing `Canvas/TopContainer/HealthContainer` artwork and bound its fill to PlayerHealth through the scene-opt-in `MissionHealthDisplay`. Existing cinematic canvas restoration still controls visibility. No replacement HUD or health rules were introduced.
+
+Implementation and captures are in `Assets/Editor/GenesisReconstructionUsability.cs` and `Evidence/genesis-of-breath/usability-fixes/`. Run `usability-fix` to apply only these scene changes, then `usability-playtest` for the isolated native Play Mode regression. The latter's asynchronous result is `usability-fixes/playtest.result`, not the dispatch marker. Combat is suspended for deterministic traversal/objective checks. Results and screenshot review are recorded alongside the captures; device QA remains outstanding.
+
+Final follow-up validation: Unity compiled the runtime and Editor assemblies; all 67 scene/navigation checks and 40 targeted Play Mode checks passed. The natural reaction measured 46.02° of head movement, 0.44° of hip movement and 0.000° of root-heading error. A separately rebound armored ROOK also nodded without root turning. Damage/healing produced 75%/100% health fills. Early exit stayed locked; native trigger entry saved both clue-order clears, with and without the optional note, preserving nonlethal/all-evidence results and the isolated Windpipe unlock. Repeated skip and a fresh attempt restored health and extraction state.
+
+Reviewed native captures: `reaction-ahmed.png`, `reaction-commander.png`, `reaction-armored-rook.png`, `health-75-percent.png`, `health-tablet.png`, `extraction-approach.png`, `extraction-all-evidence.png` and `extraction-complete.png`. The health bar is visible at the top left in both 16:9 and 4:3 captures; the green ring and EXTRACT label are visible ahead of the return approach. The physics regression first failed before the gate's Rigidbody was added, then passed through physical entry in both clears. Evidence records desktop Editor verification, not device profiling or a measured human clear.
