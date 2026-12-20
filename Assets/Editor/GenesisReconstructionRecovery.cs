@@ -1,0 +1,172 @@
+using System.Collections;
+using System.IO;
+using System.Linq;
+using Cinemachine;
+using LtAhmed.Missions;
+using LtAhmed.Progression;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Playables;
+using UnityEngine.Timeline;
+using Object=UnityEngine.Object;
+
+public static partial class GenesisReconstruction
+{
+    const string RecoveryEvidence=Evidence+"/report-recovery";
+    static bool recoveryTesting;
+    static void BuildGenesisRecovery(MissionFlowController flow)
+    {
+        Directory.CreateDirectory(RecoveryEvidence);font=flow.stages[0].presentation.objectiveText.font;
+        var previous=flow.closing;if(previous!=null)Object.DestroyImmediate(previous.gameObject);
+        var root=Group("Report recovery / Commander exchange",flow.transform);
+        var close=root.gameObject.AddComponent<MissionClosingSequence>();close.flow=flow;close.guards=flow.manager.missionCinematic.guards;close.playAfterObjectiveId="operative-log";flow.closing=close;
+        var timeline=AssetDatabase.LoadAssetAtPath<TimelineAsset>(Folder+"/GenesisRecovery.playable");
+        if(timeline==null){timeline=ScriptableObject.CreateInstance<TimelineAsset>();AssetDatabase.CreateAsset(timeline,Folder+"/GenesisRecovery.playable");}
+        else foreach(var track in timeline.GetOutputTracks().ToArray())timeline.DeleteTrack(track);
+        timeline.name="Genesis / recovered report and Commander exchange";timeline.durationMode=TimelineAsset.DurationMode.FixedLength;timeline.fixedDuration=14;
+        var director=root.gameObject.AddComponent<PlayableDirector>();director.playableAsset=timeline;director.playOnAwake=false;director.extrapolationMode=DirectorWrapMode.None;close.director=director;
+        close.overlay=GenesisOverlay("Recovery / subtitles and skip",root,out var subtitle,close.Skip);
+        var actors=Group("Recovery / staged selected character",root);close.actors=actors.gameObject;
+        var model=Resources.Load<PlayableCharacterCatalog>(PlayableCharacterCatalog.ResourcePath).characters.Single(c=>c.id=="ahmed").model;
+        var visual=(GameObject)PrefabUtility.InstantiatePrefab(model,actors);var hero=visual.GetComponentInChildren<Animator>();
+        Require(hero!=null&&hero.isHuman&&hero.avatar.isValid,"Recovery needs the verified humanoid player role.");
+        hero.runtimeAnimatorController=null;hero.applyRootMotion=false;hero.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+        CharacterVisualScale.FitStanding(visual.transform,hero,visual.GetComponentsInChildren<Renderer>(),CharacterVisualScale.GameplayHeight,0);
+        foreach(var t in visual.GetComponentsInChildren<Transform>(true))t.gameObject.layer=0;
+        foreach(var skin in visual.GetComponentsInChildren<SkinnedMeshRenderer>()){skin.updateWhenOffscreen=true;skin.localBounds=new Bounds(Vector3.up,new Vector3(5,6,5));}
+        close.playerActor=hero;
+        var log=flow.stages.Single(s=>s.objectiveId=="operative-log").destination;
+        var report=log.GetChild(0);var restPosition=report.position;var restRotation=report.rotation;
+        foreach(var t in report.GetComponentsInChildren<Transform>(true))GameObjectUtility.SetStaticEditorFlags(t.gameObject,0);
+        var position=Floor(log.position+new Vector3(0,0,.32f));
+        close.actorStaging=new[]{new MissionCinematicController.StagedActor{animator=hero,start=position,end=position,euler=new Vector3(0,180,0),groundFeet=true,yaw=AnimationCurve.Constant(0,14,180)}};
+        var body=timeline.CreateTrack<AnimationTrack>(null,"Recover and read / steady crouched body");body.trackOffset=TrackOffset.ApplyTransformOffsets;director.SetGenericBinding(body,hero);
+        GenesisMotion(body,"Assets/Ultimate_Ninja_Anims/Animations/Ninja_Idle_Kneel.fbx",0,14);
+        var mask=AssetDatabase.LoadAssetAtPath<AvatarMask>(Folder+"/GenesisHeadOnly.mask");Require(mask!=null,"Opening head mask must exist.");
+        var head=timeline.CreateTrack<AnimationTrack>(body,"Acknowledge Commander / head only");head.avatarMask=mask;head.applyAvatarMask=true;
+        var nod=AssetDatabase.LoadAllAssetsAtPath("Assets/Animation/Cinematics/Head Nod.fbx").OfType<AnimationClip>().First(c=>!c.name.StartsWith("__preview__"));
+        var gesture=head.CreateClip(nod);gesture.start=10.1;gesture.duration=nod.length;gesture.easeInDuration=.3;gesture.easeOutDuration=.4;((AnimationPlayableAsset)gesture.asset).loop=AnimationPlayableAsset.LoopMode.Off;((AnimationPlayableAsset)gesture.asset).applyFootIK=false;
+        var shots=timeline.CreateTrack<CinemachineTrack>(null,"Report pickup → radio exchange → gameplay return");director.SetGenericBinding(shots,Camera.main.GetComponent<CinemachineBrain>());
+        Vector3[] positions={log.position+new Vector3(2.2f,1.6f,-1.6f),position+new Vector3(3.6f,2.6f,-2.6f),position+new Vector3(0,8,7)};
+        Vector3[] targets={log.position+Vector3.up*.65f,position+Vector3.up*1.9f,position+Vector3.up};
+        string[] names={"01 / Lift the discarded report","02 / Report findings to Commander","03 / Return to extraction gameplay"};double[] starts={0,3,11.5},lengths={3,8.5,2.5};close.cameras=new CinemachineVirtualCamera[3];
+        for(int i=0;i<3;i++){
+            var t=Group(names[i],root);t.SetPositionAndRotation(positions[i],Quaternion.LookRotation(targets[i]-positions[i]));
+            var camera=t.gameObject.AddComponent<CinemachineVirtualCamera>();camera.Priority=-100;camera.m_Lens.FieldOfView=i==1?48:55;camera.m_Lens.NearClipPlane=.05f;camera.m_Lens.FarClipPlane=500;close.cameras[i]=camera;
+            var clip=shots.CreateClip<CinemachineShot>();clip.start=starts[i];clip.duration=lengths[i];clip.displayName=names[i];var asset=(CinemachineShot)clip.asset;asset.DisplayName=names[i];asset.VirtualCamera.exposedName=new PropertyName("genesis-recovery-"+i);director.SetReferenceValue(asset.VirtualCamera.exposedName,camera);
+        }
+        close.shotStaging=new[]{new MissionCinematicController.StagedShot{camera=close.cameras[1],actor=hero,focusBone=HumanBodyBones.Head,offset=new Vector3(3.6f,.5f,-2.6f)}};
+        var words=timeline.CreateTrack<MissionSubtitleTrack>(null,"Report and Commander / speaker-labelled dialogue");director.SetGenericBinding(words,subtitle);
+        GenesisCue(words,1,3,"AHMED: I have his report.");
+        GenesisCue(words,4,4.4,"AHMED: Scheduled exchange. First light, WINDPIPE SURREAL.");
+        GenesisCue(words,8.4,3.1,"COMMANDER: We have the location. Return by the checkpoint.");
+        GenesisCue(words,11.5,2.5,"AHMED: Copy. Moving to extraction.");
+        // The real evidence prop remains visible before recovery, follows the retargeted
+        // palm during the shot, and is removed on natural completion or Skip.
+        var visibility=timeline.CreateTrack<ActivationTrack>(null,"Recovered log / remove from world after pickup");visibility.postPlaybackState=ActivationTrack.PostPlaybackState.Inactive;director.SetGenericBinding(visibility,report.gameObject);visibility.CreateDefaultClip().duration=14;
+        var action=root.gameObject.AddComponent<MissionCinematicWorldAction>();action.closing=close;action.closingActor=hero;action.recoveredFolder=report;action.alignDocumentAtContact=true;action.documentHoldEnd=14;action.documentReleaseEnd=15;action.documentPickupLean=40;action.documentReadingOffset=new Vector3(-.2f,-.6f,.45f);
+        var rest=Group("Log / original resting pose",actors);rest.SetPositionAndRotation(restPosition,restRotation);action.documentRest=rest;
+        foreach(var t in report.Cast<Transform>().Where(t=>t.name=="Log / edge grip").ToArray())Object.DestroyImmediate(t.gameObject);
+        var grip=Group("Log / edge grip",report);var bounds=GenesisBookBounds(report);
+        grip.localPosition=new Vector3(bounds.min.x+.012f/Mathf.Abs(report.lossyScale.x),bounds.min.y-.004f/Mathf.Abs(report.lossyScale.y),bounds.center.z);action.documentGrip=grip;
+        director.time=0;director.Evaluate();MissionCinematicController.EvaluateStaging(director,close.actorStaging,close.shotStaging);
+        var hand=hero.GetBoneTransform(HumanBodyBones.RightHand);var palm=Group("Log / palm contact",hand);var finger=hero.GetBoneTransform(HumanBodyBones.RightMiddleProximal);palm.position=finger!=null?Vector3.Lerp(hand.position,finger.position,.55f):hand.position;action.documentPalm=palm;
+        var index=hero.GetBoneTransform(HumanBodyBones.RightIndexProximal);var little=hero.GetBoneTransform(HumanBodyBones.RightLittleProximal);
+        var fingerAxis=hand.InverseTransformDirection((finger.position-hand.position).normalized);
+        var palmAxis=hand.InverseTransformDirection(Vector3.Cross(little.position-hand.position,index.position-hand.position).normalized);
+        var wristFrame=Quaternion.LookRotation(fingerAxis,palmAxis);
+        var contactRotation=Quaternion.LookRotation(-report.forward,report.up)*Quaternion.Inverse(wristFrame);
+        action.documentRotationInHand=Quaternion.Inverse(contactRotation)*restRotation;
+        float contactError=0;
+        for(int pass=0;pass<8;pass++) {
+            director.time=1.599;director.Evaluate();MissionCinematicController.EvaluateStaging(director,close.actorStaging,close.shotStaging);action.EvaluateDocumentPickup(1.599f);
+            var error=action.documentPalm.position-grip.position;contactError=error.magnitude;
+            if(contactError<.025f)break;
+            var shoulder=hero.GetBoneTransform(HumanBodyBones.RightUpperArm).position;
+            var adjustment=new Vector3(error.x,0,error.z);
+            if(pass==0&&contactError>.04f)adjustment+=new Vector3(shoulder.x-grip.position.x,0,shoulder.z-grip.position.z)*.7f;
+            close.actorStaging[0].start-=adjustment;close.actorStaging[0].end-=adjustment;
+        }
+        File.WriteAllText(RecoveryEvidence+"/contact-authoring.txt","Rest contact error="+contactError+"\nPalm="+palm.position+"\nGrip world="+grip.position+"\nBook local bounds="+bounds+"\nGrip="+grip.localPosition+"\nActor="+close.actorStaging[0].start+"\nLean="+action.documentPickupLean+" Shoulder="+hero.GetBoneTransform(HumanBodyBones.RightUpperArm).position+" Head="+hero.GetBoneTransform(HumanBodyBones.Head).position+" Arm length="+(Vector3.Distance(hero.GetBoneTransform(HumanBodyBones.RightUpperArm).position,hero.GetBoneTransform(HumanBodyBones.RightLowerArm).position)+Vector3.Distance(hero.GetBoneTransform(HumanBodyBones.RightLowerArm).position,hand.position))+"\n");
+        Capture("report-recovery/contact-authoring",close.cameras[0].transform.position,grip.position+Vector3.up*.4f);
+        Require(contactError<.04f,"Palm must reach the book edge before it lifts: "+contactError);
+        director.time=5;director.Evaluate();MissionCinematicController.EvaluateStaging(director,close.actorStaging,close.shotStaging);action.EvaluateDocumentPickup(5);
+        Capture("report-recovery/reading-authoring",close.cameras[1].transform.position,hero.GetBoneTransform(HumanBodyBones.Head).position+Vector3.down*.25f);
+        director.Stop();report.SetPositionAndRotation(restPosition,restRotation);report.gameObject.SetActive(true);actors.gameObject.SetActive(false);close.overlay.gameObject.SetActive(false);foreach(var camera in close.cameras)camera.gameObject.SetActive(false);
+        EditorUtility.SetDirty(timeline);
+        File.WriteAllText(RecoveryEvidence+"/authored.txt","14-second native Timeline; three Cinemachine shots; existing selected-character retargeting, document/palm action, head mask and recovery controller.\nReport: "+restPosition+"\nActor: "+close.actorStaging[0].start+"\nCompletion still requires the ground checkpoint.\n");
+    }
+    static Bounds GenesisBookBounds(Transform book)
+    {
+        bool found=false;var result=new Bounds();
+        foreach(var mesh in book.GetComponentsInChildren<MeshFilter>(true)) {
+            var b=mesh.sharedMesh.bounds;
+            for(int i=0;i<8;i++) {
+                var corner=b.center+Vector3.Scale(b.extents,new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1));
+                var local=book.InverseTransformPoint(mesh.transform.TransformPoint(corner));
+                if(!found){result=new Bounds(local,Vector3.zero);found=true;}else result.Encapsulate(local);
+            }
+        }
+        Require(found,"Book mesh bounds must resolve.");return result;
+    }
+    static void RecoveryPlaytest()
+    {
+        CampaignValidate();Directory.CreateDirectory(RecoveryEvidence);File.Delete(RecoveryEvidence+"/playtest.result");campaignTesting=false;usabilityTesting=false;recoveryTesting=true;Playtest();
+    }
+    static IEnumerator RecoveryScenario()
+    {
+        yield return Wait(.5f);SeedGenesisValidation();yield return ReloadGenesis();
+        var manager=All<GameManager>().Single();var flow=manager.authoredMission;var player=flow.player;manager.missionCinematic.Skip();yield return Wait(.4f);
+        Check(flow.closing!=null&&flow.closing.PlaysOnRecovery&&flow.closing.director.duration==14,"Log recovery has a native 14-second Timeline");
+        var authored=(TimelineAsset)flow.closing.director.playableAsset;
+        var dialogue=authored.GetOutputTracks().OfType<MissionSubtitleTrack>().Single().GetClips().Select(c=>((MissionSubtitleClip)c.asset).subtitle).ToArray();
+        Check(flow.closing.cameras.Length==3&&dialogue.Any(s=>s.Contains("First light, WINDPIPE SURREAL"))&&dialogue.Contains("COMMANDER: We have the location. Return by the checkpoint."),"Three bound shots preserve the scheduled exchange and Commander reply");
+        Check(!flow.TryInteract("operative-log",player)&&!flow.extraction.Available,"Recovery cinematic and exit cannot bypass the two clues");
+        SuspendGenesisGuards();InteractGenesis(flow,"workstation");InteractGenesis(flow,"severed-lead");ApproachGenesis(flow,"operative-log");yield return Wait(.15f);
+        var pickupPosition=player.transform.position;var health=player.GetComponent<PlayerHealth>();float hp=health.health;
+        Check(flow.TryInteract("operative-log",player),"Report interaction starts recovery cinematic");var close=flow.closing;var action=close.GetComponent<MissionCinematicWorldAction>();
+        Check(close.IsPlaying&&manager.CinematicBlocksGameplay&&!flow.CanAct&&!flow.extraction.Available&&!manager.MissionEnded,"Cinematic owns control and delays extraction without completing the mission");
+        Check(!flow.TryInteract("operative-log",player)&&!close.Begin(player),"Repeated pickup cannot replay the recovery");
+        health.TakeDamage(999);Check(health.health==hp,"Recovery protects player from damage");
+        var world=player.GetComponentInChildren<Minimalist.Bar.UI.BarCanvasBhv>(true).GetComponent<Canvas>();Check(!world.enabled,"Player world health bar is hidden during recovery");
+        float clock=manager.missionMastery.ElapsedSeconds;int sample=0;float gripError=0;double[] samples={1.5,5,9.3,12.3};
+        while(close.IsPlaying){
+            if(close.director.time>2.7&&close.director.time<8)gripError=Mathf.Max(gripError,Vector3.Distance(action.documentPalm.position,action.documentGrip.position));
+            if(sample<samples.Length&&close.director.time>=samples[sample]){RuntimeCapture("report-recovery/shot-"+(sample+1));if(sample==2)RuntimeCapture("report-recovery/commander-tablet",1200,900);sample++;}
+            yield return null;
+        }
+        Check(sample==4&&close.RestoreCount==1&&close.ReadyToComplete,"All three recovery shots play and naturally restore once");
+        Check(gripError<.02f,"Recovered log stays attached to the selected character's palm ("+gripError.ToString("F4")+" m)");
+        Check(manager.missionMastery.ElapsedSeconds-clock<.12f,"Recovery is excluded from gameplay timing");
+        yield return Wait(.2f);
+        File.WriteAllText(RecoveryEvidence+"/handoff.txt","CanAct="+flow.CanAct+" HUD="+world.enabled+" input="+player.CanAcceptGameplayInput+" displacement="+Vector3.Distance(player.transform.position,pickupPosition)+" paused="+player.IsCombatPaused+" ended="+manager.MissionEnded+" cinematic="+manager.CinematicBlocksGameplay+"\n");
+        Check(flow.CanAct&&world.enabled&&player.CanAcceptGameplayInput&&Vector3.Distance(player.transform.position,pickupPosition)<.15f,"Recovery restores world health HUD and control at the actual pickup location");
+        Check(!action.recoveredFolder.gameObject.activeSelf&&flow.extraction.Available&&!manager.MissionEnded,"Collected log disappears and the blinking ground exit unlocks");
+        Check(!flow.TryExtract(flow.extraction,player),"Recovery alone cannot complete the mission from Operations");
+        player.SetClickToMove(true);yield return WalkGenesis(player,new Vector3(0,0,8));RuntimeCapture("report-recovery/return-to-extraction");yield return WalkGenesis(player,flow.extraction.transform.position,true);yield return Wait(.4f);
+        Check(manager.SuccessSaved&&manager.missionMastery.Nonlethal,"Natural recovery plus physical extraction saves nonlethal completion");
+        yield return ReloadGenesis();manager=All<GameManager>().Single();flow=manager.authoredMission;player=flow.player;manager.missionCinematic.Skip();yield return Wait(.4f);SuspendGenesisGuards();
+        InteractGenesis(flow,"severed-lead");InteractGenesis(flow,"workstation");InteractGenesis(flow,"personal-note");ApproachGenesis(flow,"operative-log");yield return Wait(.15f);pickupPosition=player.transform.position;
+        var armored=Resources.Load<PlayableCharacterCatalog>(PlayableCharacterCatalog.ResourcePath).characters.Single(c=>c.id=="rook");
+        // Select the cinematic role before its normal one-time preparation. This only
+        // changes the temporary scene instance; equipment preferences/purchases are untouched.
+        typeof(CharacterActivator).GetProperty(nameof(CharacterActivator.ActiveCharacter)).SetValue(player.GetComponent<CharacterActivator>(),armored);
+        flow.TryInteract("operative-log",player);close=flow.closing;yield return Wait(.3f);
+        close.director.time=1.599;close.director.Evaluate();MissionCinematicController.EvaluateStaging(close.director,close.actorStaging,close.shotStaging);action=close.GetComponent<MissionCinematicWorldAction>();action.EvaluateDocumentPickup(1.599f);
+        float armoredContact=Vector3.Distance(action.documentPalm.position,action.documentGrip.position);
+        Check(armoredContact<.04f,"Armored ROOK reaches the resting book before lift ("+armoredContact.ToString("F4")+" m)");
+        yield return Wait(4);action=close.GetComponent<MissionCinematicWorldAction>();
+        Check(action.closingActor==close.playerActor&&Vector3.Distance(action.documentPalm.position,action.documentGrip.position)<.02f,"Armored ROOK also holds the report using the retargeted palm");
+        RuntimeCapture("report-recovery/armored-rook-reading");close.Skip();close.Skip();yield return Wait(.4f);
+        Check(close.RestoreCount==1&&close.ReadyToComplete&&flow.CanAct&&flow.extraction.Available&&!manager.MissionEnded,"Repeated recovery Skip restores once and still requires extraction");
+        Check(Vector3.Distance(player.transform.position,pickupPosition)<.15f&&player.GetComponentInChildren<Canvas>(true).enabled,"Recovery Skip preserves player location and restores the world HUD");
+        Check(manager.missionMastery.AllEvidence&&manager.missionMastery.ClueOrder=="severed-lead → workstation","Reverse clue order and optional personal note remain valid");
+        WarpGenesis(player,flow.extraction.transform.position);flow.TryExtract(flow.extraction,player);yield return Wait(.4f);Check(manager.SuccessSaved&&CampaignProgressionManager.Current.CanLaunch("LTA_003"),"Skipped recovery preserves all-evidence save and Windpipe continuity");
+        yield return ReloadGenesis();manager=All<GameManager>().Single();flow=manager.authoredMission;player=flow.player;manager.missionCinematic.Skip();yield return Wait(.4f);SuspendGenesisGuards();InteractGenesis(flow,"workstation");InteractGenesis(flow,"severed-lead");ApproachGenesis(flow,"operative-log");flow.TryInteract("operative-log",player);close=flow.closing;
+        Check(close.IsPlaying&&close.RestoreCount==0,"Fresh attempt resets the recovery presentation");manager.TryFailMission("Validation: recovery interruption");yield return Wait(.2f);
+        Check(manager.MissionFailed&&!close.IsPlaying&&!close.ReadyToComplete&&!flow.extraction.Available&&close.RestoreCount==1,"Failure cancels recovery without unlocking extraction or success");
+        Check(errors.Count==0,"No game-script errors in exercised recovery paths");
+    }
+}

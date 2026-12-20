@@ -163,7 +163,7 @@ public static partial class GenesisReconstruction
         health.UpdateHealth(25);yield return Wait(.8f);Check(Mathf.Abs(display.GetComponentInChildren<Minimalist.Bar.UI.MainFillBhv>().FillAmount-1)<.001f,"Health bar responds to healing (100%)");
         bool originalMovement=player.enableClickToMove;player.SetClickToMove(true);WarpGenesis(player,new Vector3(0,0,8));yield return WalkGenesis(player,gate.transform.position);
         Check(!manager.MissionEnded&&!gate.beacon.activeSelf,"Entering the physical exit early cannot finish the mission");
-        InteractGenesis(flow,"workstation");InteractGenesis(flow,"severed-lead");InteractGenesis(flow,"operative-log");yield return Wait(.3f);
+        InteractGenesis(flow,"workstation");InteractGenesis(flow,"severed-lead");InteractGenesis(flow,"operative-log");flow.closing?.Skip();yield return Wait(.3f);
         Check(gate.Available&&gate.beacon.activeInHierarchy&&gate.markerRenderers.All(r=>r.enabled),"Report recovery enables a visible world extraction marker");
         float min=100,max=0,end=Time.time+1.6f;while(Time.time<end){min=Mathf.Min(min,gate.beaconLight.intensity);max=Mathf.Max(max,gate.beaconLight.intensity);yield return null;}
         Check(max-min>1.4f,"Extraction beacon visibly pulses over its 1.4-second cycle");
@@ -190,7 +190,7 @@ public static partial class GenesisReconstruction
         cine.Skip();cine.Skip();yield return Wait(.5f);SuspendGenesisGuards();
         Check(cine.RestoreCount==1&&display.IsActive&&display.GetComponentInParent<Canvas>().enabled,"Repeated skip restores health HUD once");
         Check(!gate.Available&&!gate.beacon.activeSelf&&flow.State("operative-log")==ObjectiveState.Inactive,"Replay resets extraction marker and evidence");
-        InteractGenesis(flow,"severed-lead");InteractGenesis(flow,"workstation");InteractGenesis(flow,"personal-note");InteractGenesis(flow,"operative-log");yield return Wait(.3f);
+        InteractGenesis(flow,"severed-lead");InteractGenesis(flow,"workstation");InteractGenesis(flow,"personal-note");InteractGenesis(flow,"operative-log");flow.closing?.Skip();yield return Wait(.3f);
         Check(manager.missionMastery.AllEvidence&&manager.missionMastery.ClueOrder=="severed-lead → workstation","Reverse clue order and all-evidence mastery remain valid");
         player.SetClickToMove(true);yield return WalkGenesis(player,new Vector3(0,0,8));yield return Wait(.3f);UsabilityCapture("extraction-all-evidence");yield return WalkGenesis(player,gate.transform.position,true);yield return Wait(.3f);
         Check(manager.SuccessSaved&&CampaignProgressionManager.Current.CanLaunch("LTA_003"),"All-evidence walk-in clear preserves campaign handoff");

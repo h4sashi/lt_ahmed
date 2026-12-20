@@ -124,7 +124,7 @@ public static partial class GenesisReconstruction
         var prompt=All<MissionInteractionPrompt>().Single();yield return Wait(.4f);
         if(prompt.PromptButton==null||!prompt.PromptButton.gameObject.activeInHierarchy)File.WriteAllText(CampaignEvidence+"/prompt-diagnostic.txt","CanAct="+flow.CanAct+" interact="+flow.CanInteract(flow.stages.Single(s=>s.objectiveId=="operative-log"))+"\n"+(prompt.PromptButton==null?"NO BUTTON":string.Join("\n",prompt.PromptButton.GetComponentsInParent<Transform>(true).Select(t=>Hierarchy(t)+" active="+t.gameObject.activeSelf)))+"\nPlayer="+player.transform.position);
         Check(prompt.PromptButton!=null&&prompt.PromptButton.gameObject.activeInHierarchy,"Existing touch interaction prompt is visible at the log");
-        RuntimeCapture("genesis-gameplay-log");prompt.PromptButton.onClick.Invoke();yield return null;
+        RuntimeCapture("genesis-gameplay-log");prompt.PromptButton.onClick.Invoke();flow.closing?.Skip();yield return null;
         Check(flow.RequirementsSatisfied&&flow.extraction.Available&&!mastery.OptionalIntel&&!mastery.AllEvidence,"Report unlocks ground extraction while personal note is ignored");
         Check(All<EnvironmentalIntel>().Single().label.text.Contains("FIRST LIGHT"),"Recovered log displays scheduled exchange");
         WarpGenesis(player,flow.extraction.transform.position);flow.TryExtract(flow.extraction,player);yield return Wait(.3f);
@@ -151,7 +151,7 @@ public static partial class GenesisReconstruction
         WarpGenesis(player,flow.stages.Single(s=>s.objectiveId=="covered-route").destination.position);yield return Wait(.4f);Check(mastery.ServiceRoute,"Covered route mastery records physical route checkpoint");
         InteractGenesis(flow,"severed-lead");Check(flow.State("operative-log")==ObjectiveState.Inactive,"Severed-lead-first still requires desk clue");InteractGenesis(flow,"workstation");
         Check(mastery.ClueOrder=="severed-lead → workstation","Reverse clue order is recorded");InteractGenesis(flow,"personal-note");Check(mastery.OptionalIntel&&!mastery.AllEvidence,"Optional personal note is recoverable before log");yield return Wait(1);RuntimeCapture("genesis-personal-note");RuntimeCapture("genesis-personal-note-wide",1950,900);RuntimeCapture("genesis-personal-note-tablet",1200,900);
-        InteractGenesis(flow,"operative-log");Check(mastery.AllEvidence,"All-evidence mastery requires all four evidence items");
+        InteractGenesis(flow,"operative-log");flow.closing?.Skip();Check(mastery.AllEvidence,"All-evidence mastery requires all four evidence items");
         WarpGenesis(player,flow.extraction.transform.position);flow.TryExtract(flow.extraction,player);yield return Wait(.3f);
         Check(manager.MissionSucceeded&&manager.Session.Result.objective.Contains("All evidence: YES")&&manager.Session.Result.objective.Contains("Lead → Desk"),"Replay saves all-evidence mastery and alternate clue order");
         Check(CampaignProgressionManager.Current.Snapshot.receipts.Count==3&&CampaignProgressionManager.Current.Snapshot.xpReceipts.Count==0,"Replay uses one attempt receipt and grants no validation XP");yield return Wait(.7f);RuntimeCapture("genesis-debrief-all-evidence");RuntimeCapture("genesis-debrief-tablet",1200,900);

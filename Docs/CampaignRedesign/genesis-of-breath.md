@@ -92,3 +92,25 @@ Run `world-health-fix` through the native Editor request utility to apply only t
 All 43 updated usability Play Mode checks passed. Native captures confirm the segmented bar and 75/100 label above Player in both 16:9 and 4:3; healing restores 100%, and natural cinematic completion, repeated skip and a fresh attempt restore the world bar. The redundant screen-only `MissionHealthDisplay` script was removed after its last scene binding was deleted. No other mission or shared bar-system implementation changed.
 
 Report-recovery dialogue remains unchanged: the log evidence readout includes “COMMANDER: We have the location. Return by the checkpoint.” This is a timed text cue alongside the log, rather than a separate back-and-forth conversation or voice performance.
+
+## Report recovery cinematic and book grip — 20 December 2026
+
+The log interaction now starts `GenesisRecovery.playable`, a 14-second Timeline with three Cinemachine shots at the report's location in Operations. The player kneels, reaches the resting book, lifts it to read, reports the scheduled exchange, then acknowledges Commander. The existing `MissionClosingSequence` is configured with `playAfterObjectiveId = operative-log`, so natural completion or Skip restores gameplay and enables the blinking checkpoint exit. Physical extraction still commits mission success through GameManager.
+
+| Time | Shot / dialogue |
+| --- | --- |
+| 0–3 s | Book-edge contact and lift. “AHMED: I have his report.” |
+| 3–11.5 s | Reading and radio exchange. “AHMED: Scheduled exchange. First light, WINDPIPE SURREAL.” then “COMMANDER: We have the location. Return by the checkpoint.” |
+| 11.5–14 s | Wider return to gameplay. “AHMED: Copy. Moving to extraction.” |
+
+The existing actor replacement, grounding, subtitle, skip, HUD/AI restoration and document action are reused. Dialogue is timed text with the existing scene ambience. The selected gameplay character is used by the recovery controller. The real evidence book is removed after recovery through a native ActivationTrack.
+
+The book grip uses actual mesh bounds to locate the cover edge. A scene opt-in in `MissionCinematicWorldAction` aligns the wrist before contact, solves the arm to the wrist joint with the rotated palm offset removed, and maintains the grip while reading. Its defaults preserve the earlier document action in other missions. Source pose authoring verifies palm-to-book contact before lift; the pickup camera exposes that contact. `Ninja_Idle_Kneel.fbx` provides the existing humanoid kneeling pose, with the existing head-only nod layered over the final acknowledgement.
+
+`recovery-install` authors these target-scene changes using native Unity APIs. `recovery-playtest` runs the isolated report-recovery fixture; its asynchronous result and captures are under `Evidence/genesis-of-breath/report-recovery/`. Existing general Genesis fixtures explicitly skip the new recovery when checking their original objective/extraction paths; the focused fixture exercises natural recovery, Skip, interruption and hand contact. No release enablement, other mission scene or player save is changed.
+
+Final validation passed 67 existing scene/navigation checks and 40 focused report-recovery Play Mode checks. The authored resting palm contact is within 0.000006 m of the book edge; the armored ROOK fixture also reaches the resting book before lift, and both reading grips remain attached. The reading hold preserves the book's facing and clears the desk. Adaptive upper-body reach accommodates selected-rig proportions while keeping the actor's feet and root fixed. The wrist solve, reading offset and gaze adjustments are enabled only for this recovery action.
+
+Natural completion and repeated Skip restore the world health canvas, input, cameras and the actual pickup location; measured player displacement at handoff was zero. Cinematic time is excluded from mastery time. The fixture walks from Operations into the checkpoint, saves a nonlethal clear, exercises reverse clue order and all evidence, verifies Windpipe progression in the isolated profile, and cancels an interrupted recovery without unlocking extraction. The fixture waits for its NavMesh warp height to settle before recording the pickup position. Testing used the desktop Unity Editor; device and human timing QA retain the earlier limitations.
+
+Evidence includes `contact-authoring.txt`, `contact-authoring.png`, `shot-1.png` (pickup), `shot-2.png` (reading), `shot-3.png` (Commander), `commander-tablet.png`, `shot-4.png` (handoff), `armored-rook-reading.png`, `return-to-extraction.png` and `runtime-validation.txt`. Commit only this scene, the recovery Timeline, necessary opt-in action support, mission authoring/fixtures and this execution record, based on `c2e9071d`.

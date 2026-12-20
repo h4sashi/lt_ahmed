@@ -31,6 +31,9 @@ public static partial class GenesisReconstruction
         if(!File.Exists(Request)||EditorApplication.isCompiling||EditorApplication.isUpdating)return;
         var compiled=File.GetLastWriteTimeUtc(typeof(GenesisReconstruction).Assembly.Location);
         var runtime=File.GetLastWriteTimeUtc(typeof(MissionFlowController).Assembly.Location);
+        // Unity can copy a new assembly before its queued domain reload has run.
+        // Leave the request pending so the old loaded authoring code cannot consume it.
+        if((DateTime.UtcNow-compiled).TotalSeconds<5||(DateTime.UtcNow-runtime).TotalSeconds<5)return;
         if(Directory.GetFiles("Assets/Editor","GenesisReconstruction*.cs").Any(p=>File.GetLastWriteTimeUtc(p)>compiled)||Directory.GetFiles("Assets/Scripts/Missions","*.cs").Any(p=>File.GetLastWriteTimeUtc(p)>runtime)){AssetDatabase.Refresh();return;}
         if(EditorApplication.isPlayingOrWillChangePlaymode){EditorApplication.isPlaying=false;return;}
         string command=File.ReadAllText(Request).Trim();File.Delete(Request);Directory.CreateDirectory(Evidence);
@@ -54,6 +57,8 @@ public static partial class GenesisReconstruction
         else if(command=="usability-fix")UsabilityFix();
         else if(command=="usability-playtest")UsabilityPlaytest();
         else if(command=="world-health-fix"){Open();RestoreGenesisHealthHud(All<PlayerHealth>().Single());Save();}
+        else if(command=="recovery-install"){Open();BuildGenesisRecovery(All<MissionFlowController>().Single());Save();CampaignValidate();}
+        else if(command=="recovery-playtest")RecoveryPlaytest();
         else if(command=="campaign-environment")CampaignEnvironment();
         else if(command=="campaign-install")CampaignInstall();
         else if(command=="campaign-validate")CampaignValidate();

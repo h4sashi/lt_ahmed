@@ -79,7 +79,7 @@ public static partial class GenesisReconstruction
             new EnvironmentalIntel.Cue{objectiveId="operative-log",text="OPERATIVE’S LOG / D-17\nScheduled exchange: FIRST LIGHT — WINDPIPE SURREAL.\nI copied the meeting schedule. Someone is outside.\nCOMMANDER: We have the location. Return by the checkpoint."},
             new EnvironmentalIntel.Cue{objectiveId="personal-note",text="PERSONAL NOTE\nIf I miss check-in, tell my sister I kept the promise.\nI left a copy with the report. — The missing operative\nAHMED: I’ll make sure someone reads it."}
         };intel.canvas.gameObject.SetActive(false);root.gameObject.AddComponent<MissionInteractionPrompt>().flow=flow;
-        flow.ValidatePlan();Save();CampaignValidate();
+        BuildGenesisRecovery(flow);flow.ValidatePlan();Save();CampaignValidate();
     }
     static Transform EvidencePoint(Transform parent,string name,Vector3 position,string prefab,float height)
     {
