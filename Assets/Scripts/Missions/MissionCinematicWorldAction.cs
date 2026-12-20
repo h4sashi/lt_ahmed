@@ -151,7 +151,20 @@ namespace LtAhmed.Missions
                 // The free hand stays at the belt instead of reaching for the book.
                 SolveDocumentLimb(upper,lower,wrist,hips.position-closingActor.transform.right*.32f+closingActor.transform.forward*.2f,lean);
             }
+            if(standingDocumentPickup) {
+                // Imported faces also use neck/chest skin weights. Move the complete
+                // facial rig together instead of twisting just the mapped head bone.
+                var chest=closingActor.GetBoneTransform(HumanBodyBones.Chest);
+                if(chest!=null)chest.rotation=Quaternion.AngleAxis(7*lift,closingActor.transform.right)*chest.rotation;
+            }
             var reading=head.position+Vector3.up*documentReadingOffset.y+closingActor.transform.forward*documentReadingOffset.z+closingActor.transform.right*documentReadingOffset.x;
+            if(standingDocumentPickup) {
+                var upper=closingActor.GetBoneTransform(HumanBodyBones.RightUpperArm);var lower=closingActor.GetBoneTransform(HumanBodyBones.RightLowerArm);
+                float arm=Vector3.Distance(upper.position,lower.position)+Vector3.Distance(lower.position,hand.position);
+                // Hold out from the shoulder on the same side as the pickup hand.
+                // A head-centred target made shorter rigs fold the hand across the chest.
+                reading=upper.position+closingActor.transform.forward*(arm*.9f)+Vector3.down*(arm*.1f);
+            }
             var normal=(-closingActor.transform.forward+Vector3.up*.35f).normalized;
             var pageDirection=alignDocumentAtContact?-closingActor.transform.forward:closingActor.transform.forward;
             var readingRotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(pageDirection,normal).normalized,normal);
@@ -175,10 +188,10 @@ namespace LtAhmed.Missions
                 // The actual edge grip, rather than the folder's centre, follows the palm.
                 recoveredFolder.position+=(documentPalm!=null?documentPalm.position:hand.position)-documentGrip.position;
             }
-            if(weight>0) {
+            if(weight>0&&!standingDocumentPickup) {
                 var direction=(recoveredFolder.position-head.position).normalized;
                 var look=alignDocumentAtContact?Quaternion.FromToRotation(closingActor.transform.forward,direction)*head.rotation:Quaternion.LookRotation(direction,Vector3.up);
-                head.rotation=Quaternion.Slerp(head.rotation,look,lift*weight*(alignDocumentAtContact ? (standingDocumentPickup ? .65f : .3f) : .45f));
+                head.rotation=Quaternion.Slerp(head.rotation,look,lift*weight*(alignDocumentAtContact ? .3f : .45f));
             }
         }
         void PositionDocumentHips(Vector3 translation,float pitch)

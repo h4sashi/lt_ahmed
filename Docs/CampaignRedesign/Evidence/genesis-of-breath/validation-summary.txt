@@ -1,0 +1,16 @@
+Genesis of Breath — physical level redesign validation
+
+PASS: 59 native scene/navigation checks.
+PASS: 17 Play Mode layout checks; continuous traversal of 308.9 metres through nine destinations.
+PASS: Six retained guard identities, 24 patrol segments, seven active concealment approaches.
+PASS: Existing briefing hands off to gameplay; mobile HUD and shared expanded map present.
+PASS: Only Genesis changed among the baseline scenes, build settings and campaign catalog.
+PASS: No new game-script errors during the final layout smoke test.
+
+The Play Mode traversal temporarily suspends guard combat and drives the player's existing NavMeshAgent. It validates connected geometry, not stealth difficulty, input feel, combat completion or a timed human clear. The legacy elimination/exfiltration objectives remain; investigation objectives, dialogue and new cinematic staging are deferred by the user's layout-only scope.
+
+Native edit renders and runtime camera renders are included in review.html. Runtime captures temporarily render overlay UI through the game camera, so postprocessing/pixelation may affect UI appearance in those captures. These are evidence for visual review, not an assertion of artistic approval or device performance certification.
+
+The initial smoke test exposed two legacy briefing callbacks enabling abilities whose UI buttons were absent. Only those invalid Genesis scene callbacks were disabled; shared ability implementations and valid briefing callbacks are unchanged. Initial diagnostic retained under diagnostics/first-layout-playback-errors.txt.
+
+All work remains local and uncommitted on codex/cold-state-campaign-redesign.

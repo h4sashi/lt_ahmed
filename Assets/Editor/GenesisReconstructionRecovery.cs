@@ -53,12 +53,8 @@ public static partial class GenesisReconstruction
         close.actorStaging=new[]{new MissionCinematicController.StagedActor{animator=hero,start=position,end=position,euler=new Vector3(0,180,0),groundFeet=true,yaw=AnimationCurve.Constant(0,(float)duration,180)}};
         var body=timeline.CreateTrack<AnimationTrack>(null,"One-handed bend / standing report review");body.trackOffset=TrackOffset.ApplyTransformOffsets;director.SetGenericBinding(body,hero);
         GenesisMotion(body,"Assets/StealthFinishers_Knife_and_Hand/Animations/H2H_Stealth/Standing_Idle.FBX",0,duration);
-        var mask=AssetDatabase.LoadAssetAtPath<AvatarMask>(Folder+"/GenesisHeadOnly.mask");Require(mask!=null,"Opening head mask must exist.");
-        var head=timeline.CreateTrack<AnimationTrack>(body,"Acknowledge Commander / head only");head.avatarMask=mask;head.applyAvatarMask=true;
-        var nod=AssetDatabase.LoadAllAssetsAtPath("Assets/Animation/Cinematics/Head Nod.fbx").OfType<AnimationClip>().First(c=>!c.name.StartsWith("__preview__"));
-        var gesture=head.CreateClip(nod);gesture.start=finalReply+.2;gesture.duration=nod.length;gesture.easeInDuration=.3;gesture.easeOutDuration=.4;((AnimationPlayableAsset)gesture.asset).loop=AnimationPlayableAsset.LoopMode.Off;((AnimationPlayableAsset)gesture.asset).applyFootIK=false;
         var shots=timeline.CreateTrack<CinemachineTrack>(null,"Report pickup → radio exchange → gameplay return");director.SetGenericBinding(shots,Camera.main.GetComponent<CinemachineBrain>());
-        Vector3[] positions={log.position+new Vector3(2.2f,1.6f,-1.6f),position+new Vector3(3.6f,2.6f,-2.6f),position+new Vector3(4.2f,4.3f,-3.2f)};
+        Vector3[] positions={log.position+new Vector3(-1.8f,1.8f,-2.6f),position+new Vector3(-3.8f,3.1f,-2.6f),position+new Vector3(4.2f,4.3f,-3.2f)};
         Vector3[] targets={log.position+Vector3.up*.65f,position+Vector3.up*1.9f,position+Vector3.up*1.3f};
         string[] names={"01 / Lift the discarded report","02 / Report findings to Commander","03 / Return to extraction gameplay"};double[] starts={0,3,wideStart},lengths={3,wideStart-3,3};close.cameras=new CinemachineVirtualCamera[3];
         for(int i=0;i<3;i++){
@@ -66,7 +62,7 @@ public static partial class GenesisReconstruction
             var camera=t.gameObject.AddComponent<CinemachineVirtualCamera>();camera.Priority=-100;camera.m_Lens.FieldOfView=i==1?48:55;camera.m_Lens.NearClipPlane=.05f;camera.m_Lens.FarClipPlane=500;close.cameras[i]=camera;
             var clip=shots.CreateClip<CinemachineShot>();clip.start=starts[i];clip.duration=lengths[i];clip.displayName=names[i];var asset=(CinemachineShot)clip.asset;asset.DisplayName=names[i];asset.VirtualCamera.exposedName=new PropertyName("genesis-recovery-"+i);director.SetReferenceValue(asset.VirtualCamera.exposedName,camera);
         }
-        close.shotStaging=new[]{new MissionCinematicController.StagedShot{camera=close.cameras[1],actor=hero,focusBone=HumanBodyBones.Head,offset=new Vector3(3.6f,.5f,-2.6f)}};
+        close.shotStaging=new[]{new MissionCinematicController.StagedShot{camera=close.cameras[1],actor=hero,focusBone=HumanBodyBones.Chest,offset=new Vector3(-3.8f,1,-2.6f)}};
         var words=timeline.CreateTrack<MissionSubtitleTrack>(null,"Report and Commander / recorded dialogue");director.SetGenericBinding(words,subtitle);
         var voice=GenesisVoiceTrack(director,timeline);
         GenesisVoiceLine(voice,words,"Ending-Ahmed-1",firstVoice,"AHMED: I’ve recovered the report.",0,1.55);
@@ -216,6 +212,7 @@ public static partial class GenesisReconstruction
         Check(close.GetComponentsInChildren<AudioSource>(true).Any(s=>s.isPlaying),"Interruption fixture reaches an actively voiced recovery");manager.TryFailMission("Validation: recovery interruption");yield return Wait(.2f);
         Check(manager.MissionFailed&&!close.IsPlaying&&!close.ReadyToComplete&&!flow.extraction.Available&&close.RestoreCount==1,"Failure cancels recovery without unlocking extraction or success");
         Check(!close.GetComponentsInChildren<AudioSource>(true).Any(s=>s.isPlaying),"Failure stops the recovery voice output");
+        yield return RecoveryCharacterMatrix();
         Check(errors.Count==0,"No game-script errors in exercised recovery paths");
     }
 }

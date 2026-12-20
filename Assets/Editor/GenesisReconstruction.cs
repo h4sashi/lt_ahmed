@@ -59,6 +59,7 @@ public static partial class GenesisReconstruction
         else if(command=="world-health-fix"){Open();RestoreGenesisHealthHud(All<PlayerHealth>().Single());Save();}
         else if(command=="recovery-install"){Open();BuildGenesisRecovery(All<MissionFlowController>().Single());Save();CampaignValidate();}
         else if(command=="recovery-playtest")RecoveryPlaytest();
+        else if(command=="recovery-rig-audit")RecoveryRigAudit();
         else if(command=="campaign-environment")CampaignEnvironment();
         else if(command=="campaign-install")CampaignInstall();
         else if(command=="campaign-validate")CampaignValidate();

@@ -1,0 +1,27 @@
+PASS: Existing briefing hands off to normal player controls in the new level
+PASS: New concealment containers are active in Play Mode
+PASS: Existing shared minimap is usable after the briefing
+PASS: Expanded map shows the reconstructed floor plan and functional area names
+PASS: Continuous navigation reaches the redesigned area at (-18.00, 0.00, -20.00)
+PASS: Continuous navigation reaches the redesigned area at (-22.00, 0.00, -43.00)
+PASS: Continuous navigation reaches the redesigned area at (-21.00, 0.00, -66.00)
+PASS: Continuous navigation reaches the redesigned area at (0.00, 0.00, -80.00)
+PASS: Continuous navigation reaches the redesigned area at (18.00, 0.00, -66.00)
+PASS: Continuous navigation reaches the redesigned area at (25.00, 0.00, -24.00)
+PASS: Continuous navigation reaches the redesigned area at (29.00, 0.00, -44.00)
+PASS: Continuous navigation reaches the redesigned area at (2.00, 0.00, -40.00)
+PASS: Continuous navigation reaches the redesigned area at (-3.00, 0.00, 12.00)
+PASS: Traversal exercises the new connected level routes (310.8m)
+PASS: Geometry traversal preserves the player and active scene
+PASS: Gameplay cutaway preserves visibility through authored roofs
+FAIL: No new game-script errors in the layout smoke test
+FAIL: System.Exception: NullReferenceException: Object reference not set to an instance of an object
+StealthAbility.Start () (at Assets/Scripts/StealthAbility.cs:30)
+
+NullReferenceException: Object reference not set to an instance of an object
+RampageAbility.Start () (at Assets/Scripts/RampageAbility.cs:35)
+
+System.InvalidOperationException: No new game-script errors in the layout smoke test
+  at GenesisReconstruction.Check (System.Boolean pass, System.String message) [0x00047] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/GenesisReconstructionValidation.cs:19 
+  at GenesisReconstruction+<LayoutScenario>d__71.MoveNext () [0x006f3] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/GenesisReconstructionValidation.cs:87 
+  at GenesisReconstruction.Step () [0x00016] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/GenesisReconstructionValidation.cs:63 

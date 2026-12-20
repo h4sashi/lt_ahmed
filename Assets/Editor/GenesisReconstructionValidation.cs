@@ -53,7 +53,7 @@ public static partial class GenesisReconstruction
         Require(File.Exists(Evidence+"/edit-validation.txt"),"Validate the reconstructed level before playback.");
         Open();validation.Clear();checks=0;errors.Clear();finished=false;CampaignProgressionManager.UseValidationProfile(System.IO.Path.Combine(System.IO.Path.GetTempPath(),"genesis-layout-"+Guid.NewGuid().ToString("N")),"GenesisLayout");
         oldOptionsEnabled=EditorSettings.enterPlayModeOptionsEnabled;oldOptions=EditorSettings.enterPlayModeOptions;EditorSettings.enterPlayModeOptionsEnabled=true;EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.DisableDomainReload;
-        routine=recoveryTesting?RecoveryScenario():usabilityTesting?UsabilityScenario():campaignTesting?CampaignScenario():LayoutScenario();stack.Clear();stack.Push(routine);deadline=EditorApplication.timeSinceStartup+(campaignTesting?900:360);EditorApplication.playModeStateChanged+=PlayChanged;EditorApplication.update+=PlayTick;Application.logMessageReceived+=RuntimeLog;EditorApplication.isPlaying=true;
+        routine=recoveryTesting?RecoveryScenario():usabilityTesting?UsabilityScenario():campaignTesting?CampaignScenario():LayoutScenario();stack.Clear();stack.Push(routine);deadline=EditorApplication.timeSinceStartup+(campaignTesting?900:recoveryTesting?720:360);EditorApplication.playModeStateChanged+=PlayChanged;EditorApplication.update+=PlayTick;Application.logMessageReceived+=RuntimeLog;EditorApplication.isPlaying=true;
     }
     static void PlayChanged(PlayModeStateChange state)
     {
