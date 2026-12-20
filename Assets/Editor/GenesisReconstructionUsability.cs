@@ -69,11 +69,22 @@ public static partial class GenesisReconstruction
     static void RestoreGenesisHealthHud(PlayerHealth health)
     {
         var container=All<RectTransform>().Single(t=>t.name=="HealthContainer"&&t.parent.name=="TopContainer");
-        for(var t=container.transform;t!=null;t=t.parent){t.gameObject.SetActive(true);if(t.TryGetComponent<Canvas>(out var canvas))canvas.enabled=true;}
-        var fill=container.GetComponentsInChildren<Image>(true).Single(i=>i.name=="HealthBar");fill.raycastTarget=false;
-        var display=container.GetComponent<MissionHealthDisplay>()??container.gameObject.AddComponent<MissionHealthDisplay>();display.playerHealth=health;display.fill=fill;
-        fill.type=Image.Type.Filled;fill.fillMethod=Image.FillMethod.Horizontal;fill.fillOrigin=0;fill.fillAmount=Mathf.Clamp01(health.health/health.maxHealth);
-        foreach(var graphic in container.GetComponentsInChildren<Graphic>(true))graphic.raycastTarget=false;
+        foreach(var obsolete in container.GetComponents<MonoBehaviour>().Where(c=>c!=null&&c.GetType().Name=="MissionHealthDisplay"))Object.DestroyImmediate(obsolete);
+        container.gameObject.SetActive(false);
+        var world=health.GetComponentsInChildren<Minimalist.Bar.UI.BarCanvasBhv>(true).Single();
+        var canvas=world.GetComponent<Canvas>();canvas.renderMode=RenderMode.WorldSpace;canvas.worldCamera=Camera.main;canvas.enabled=true;
+        world.transform.position=health.transform.position+Vector3.up*(CharacterVisualScale.GameplayHeight+.45f);
+        world.transform.rotation=Camera.main.transform.rotation;
+        world.gameObject.SetActive(true);
+        var bar=world.GetComponentInChildren<Minimalist.Bar.UI.BarBhv>(true);bar.gameObject.SetActive(true);
+        ((RectTransform)bar.transform).anchoredPosition3D=Vector3.zero;
+        foreach(var subscriber in world.GetComponentsInChildren<Minimalist.Bar.UI.QuantitySubscriberBhv>(true)) {
+            var serialized=new SerializedObject(subscriber);serialized.FindProperty("_quantity").objectReferenceValue=health.healthBhv;serialized.ApplyModifiedPropertiesWithoutUndo();
+            subscriber.SendMessage("OnValidate",SendMessageOptions.DontRequireReceiver);
+        }
+        health.healthBhv.MinimumAmount=0;health.healthBhv.MaximumAmount=health.maxHealth;health.healthBhv.Amount=health.health;
+        foreach(var fill in world.GetComponentsInChildren<Minimalist.Bar.UI.FillableBhv>(true))fill.UpdateFill(health.healthBhv.FillAmount);
+        foreach(var graphic in world.GetComponentsInChildren<Graphic>(true))graphic.raycastTarget=false;
     }
     static void BuildGenesisExtractionBeacon(MissionExtractionGate gate)
     {
@@ -123,8 +134,10 @@ public static partial class GenesisReconstruction
     static IEnumerator UsabilityScenario()
     {
         yield return Wait(.5f);SeedGenesisValidation();yield return ReloadGenesis();
-        var manager=All<GameManager>().Single();var flow=manager.authoredMission;var cine=manager.missionCinematic;var player=flow.player;var health=player.GetComponent<PlayerHealth>();var display=All<MissionHealthDisplay>().Single();var gate=flow.extraction;
-        Check(display.gameObject.activeInHierarchy&&!display.GetComponentInParent<Canvas>().enabled,"Restored health HUD is suppressed during opening");
+        var manager=All<GameManager>().Single();var flow=manager.authoredMission;var cine=manager.missionCinematic;var player=flow.player;var health=player.GetComponent<PlayerHealth>();var display=All<PlayerHealth>().Single().GetComponentInChildren<Minimalist.Bar.UI.BarBhv>(true);var gate=flow.extraction;
+        Check(display.gameObject.activeInHierarchy&&!display.GetComponentInParent<Canvas>().enabled,"Player world health canvas is suppressed during opening");
+        Check(display.Quantity==health.healthBhv&&display.transform.IsChildOf(player.transform)&&display.GetComponentInParent<Canvas>().renderMode==RenderMode.WorldSpace,"Existing Player world bar subscribes to PlayerHealth quantity");
+        Check(!All<RectTransform>().Single(t=>t.name=="HealthContainer"&&t.parent.name=="TopContainer").gameObject.activeSelf,"Screen health container stays disabled");
         Check(!gate.Available&&!gate.beacon.activeSelf,"Exit marker stays hidden before evidence recovery");
         var timeline=(TimelineAsset)cine.opening.playableAsset;var body=timeline.GetOutputTracks().OfType<AnimationTrack>().Single(t=>cine.opening.GetGenericBinding(t)==cine.playerActor);
         var head=body.GetChildTracks().OfType<AnimationTrack>().Single();
@@ -145,9 +158,9 @@ public static partial class GenesisReconstruction
         validation.AppendLine("REACTION: selected="+player.GetComponent<CharacterActivator>().ActiveCharacter.id+"; head range="+headMotion.ToString("F2")+"°; hips range="+hipMotion.ToString("F2")+"°; root yaw error="+rootMotion.ToString("F3")+"°.");
         Check(sampled&&headMotion>3&&hipMotion<20&&rootMotion<.2f,"Natural reaction visibly nods while the crouched body remains steady");
         yield return Wait(.5f);SuspendGenesisGuards();
-        Check(cine.RestoreCount==1&&player.CanAcceptGameplayInput&&display.GetComponentInParent<Canvas>().enabled&&display.fill.IsActive(),"Natural handoff restores the existing health bar and controls");
-        health.TakeDamage(25);yield return Wait(.5f);Check(Mathf.Abs(display.fill.fillAmount-.75f)<.001f,"Health bar responds to damage (75%)");UsabilityCapture("health-75-percent");UsabilityCapture("health-tablet",1200,900);
-        health.UpdateHealth(25);yield return null;yield return null;Check(Mathf.Abs(display.fill.fillAmount-1)<.001f,"Health bar responds to healing (100%)");
+        Check(cine.RestoreCount==1&&player.CanAcceptGameplayInput&&display.GetComponentInParent<Canvas>().enabled&&display.IsActive,"Natural handoff restores the Player world health bar and controls");
+        health.TakeDamage(25);yield return Wait(.5f);Check(Mathf.Abs(display.GetComponentInChildren<Minimalist.Bar.UI.MainFillBhv>().FillAmount-.75f)<.001f,"Health bar responds to damage (75%)");Check(display.GetComponentInChildren<Image>().canvasRenderer.GetAlpha()>0,"World health artwork has visible opacity");UsabilityCapture("world-health-75-percent");UsabilityCapture("world-health-tablet",1200,900);
+        health.UpdateHealth(25);yield return Wait(.8f);Check(Mathf.Abs(display.GetComponentInChildren<Minimalist.Bar.UI.MainFillBhv>().FillAmount-1)<.001f,"Health bar responds to healing (100%)");
         bool originalMovement=player.enableClickToMove;player.SetClickToMove(true);WarpGenesis(player,new Vector3(0,0,8));yield return WalkGenesis(player,gate.transform.position);
         Check(!manager.MissionEnded&&!gate.beacon.activeSelf,"Entering the physical exit early cannot finish the mission");
         InteractGenesis(flow,"workstation");InteractGenesis(flow,"severed-lead");InteractGenesis(flow,"operative-log");yield return Wait(.3f);
@@ -160,7 +173,7 @@ public static partial class GenesisReconstruction
         yield return WalkGenesis(player,gate.transform.position,true);yield return Wait(.7f);
         Check(manager.SuccessSaved&&manager.missionMastery.Nonlethal&&manager.Session.Result.eliminations==0,"Physical walk-in extraction saves a nonlethal clear");
         UsabilityCapture("extraction-complete");
-        yield return ReloadGenesis();manager=All<GameManager>().Single();flow=manager.authoredMission;cine=manager.missionCinematic;player=flow.player;display=All<MissionHealthDisplay>().Single();gate=flow.extraction;
+        yield return ReloadGenesis();manager=All<GameManager>().Single();flow=manager.authoredMission;cine=manager.missionCinematic;player=flow.player;display=All<PlayerHealth>().Single().GetComponentInChildren<Minimalist.Bar.UI.BarBhv>(true);gate=flow.extraction;
         // Explicitly exercise an armored catalog rig without changing saved equipment or purchases.
         var armored=Resources.Load<PlayableCharacterCatalog>(PlayableCharacterCatalog.ResourcePath).characters.Single(c=>c.id=="rook");
         cine.playerActor=MissionCinematicCharacter.Bind(cine.opening,cine.playerActor,armored,cine.actorStaging,cine.shotStaging,cine.GetComponentsInChildren<MissionCinematicWorldAction>(true));
@@ -175,14 +188,14 @@ public static partial class GenesisReconstruction
         }
         Check(headMotion>3&&rootMotion<.2f,"Armored ROOK also nods with a fixed body heading");
         cine.Skip();cine.Skip();yield return Wait(.5f);SuspendGenesisGuards();
-        Check(cine.RestoreCount==1&&display.fill.IsActive()&&display.GetComponentInParent<Canvas>().enabled,"Repeated skip restores health HUD once");
+        Check(cine.RestoreCount==1&&display.IsActive&&display.GetComponentInParent<Canvas>().enabled,"Repeated skip restores health HUD once");
         Check(!gate.Available&&!gate.beacon.activeSelf&&flow.State("operative-log")==ObjectiveState.Inactive,"Replay resets extraction marker and evidence");
         InteractGenesis(flow,"severed-lead");InteractGenesis(flow,"workstation");InteractGenesis(flow,"personal-note");InteractGenesis(flow,"operative-log");yield return Wait(.3f);
         Check(manager.missionMastery.AllEvidence&&manager.missionMastery.ClueOrder=="severed-lead → workstation","Reverse clue order and all-evidence mastery remain valid");
         player.SetClickToMove(true);yield return WalkGenesis(player,new Vector3(0,0,8));yield return Wait(.3f);UsabilityCapture("extraction-all-evidence");yield return WalkGenesis(player,gate.transform.position,true);yield return Wait(.3f);
         Check(manager.SuccessSaved&&CampaignProgressionManager.Current.CanLaunch("LTA_003"),"All-evidence walk-in clear preserves campaign handoff");
         yield return ReloadGenesis();manager=All<GameManager>().Single();cine=manager.missionCinematic;cine.Skip();yield return Wait(.4f);SuspendGenesisGuards();
-        display=All<MissionHealthDisplay>().Single();Check(display.fill.IsActive()&&Mathf.Abs(display.fill.fillAmount-1)<.001f&&!manager.authoredMission.extraction.Available,"Fresh retry restores full health and keeps extraction locked");
+        display=All<PlayerHealth>().Single().GetComponentInChildren<Minimalist.Bar.UI.BarBhv>(true);Check(display.IsActive&&Mathf.Abs(display.GetComponentInChildren<Minimalist.Bar.UI.MainFillBhv>().FillAmount-1)<.001f&&!manager.authoredMission.extraction.Available,"Fresh retry restores full health and keeps extraction locked");
         manager.authoredMission.player.SetClickToMove(originalMovement);
         Check(errors.Count==0,"No game-script errors in the exercised fixes");
     }

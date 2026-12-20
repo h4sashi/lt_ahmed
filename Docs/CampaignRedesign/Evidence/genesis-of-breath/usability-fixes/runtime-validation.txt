@@ -1,12 +1,15 @@
 FIXTURE: Genesis/Windpipe remain disabled in Build Settings. Save/progression testing uses an isolated temporary profile and test-only availability predicate; release launchability is not certified.
-PASS: Restored health HUD is suppressed during opening
+PASS: Player world health canvas is suppressed during opening
+PASS: Existing Player world bar subscribes to PlayerHealth quantity
+PASS: Screen health container stays disabled
 PASS: Exit marker stays hidden before evidence recovery
 PASS: Nod track animates head/neck without body or root
 PASS: Reaction contains no turn clip and nods do not loop
-REACTION: selected=ahmed; head range=46.02°; hips range=0.44°; root yaw error=0.000°.
+REACTION: selected=ahmed; head range=48.01°; hips range=0.44°; root yaw error=0.000°.
 PASS: Natural reaction visibly nods while the crouched body remains steady
-PASS: Natural handoff restores the existing health bar and controls
+PASS: Natural handoff restores the Player world health bar and controls
 PASS: Health bar responds to damage (75%)
+PASS: World health artwork has visible opacity
 PASS: Health bar responds to healing (100%)
 PASS: Continuous movement reaches checkpoint approach at (0.00, 0.80, 16.00)
 PASS: Entering the physical exit early cannot finish the mission
@@ -40,4 +43,4 @@ PASS: Walking into the checkpoint automatically completes extraction
 PASS: All-evidence walk-in clear preserves campaign handoff
 PASS: Fresh retry restores full health and keeps extraction locked
 PASS: No game-script errors in the exercised fixes
-PASS: 40 usability regression checks in native Play Mode.
+PASS: 43 usability regression checks in native Play Mode.
