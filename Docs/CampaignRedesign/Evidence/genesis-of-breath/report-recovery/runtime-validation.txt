@@ -1,6 +1,15 @@
 FIXTURE: Genesis/Windpipe remain disabled in Build Settings. Save/progression testing uses an isolated temporary profile and test-only availability predicate; release launchability is not certified.
-PASS: Log recovery has a native 14-second Timeline
-PASS: Three bound shots preserve the scheduled exchange and Commander reply
+PASS: Recorded voice track has 2 bound, two-dimensional clips
+PASS: Recordings retain their full natural length and stop within Timeline
+PASS: Subtitle phrases share the voice clock and remain inside their recording
+PASS: Opening Ahmed subtitle follows his voice
+PASS: Opening Commander subtitle follows his voice
+PASS: Opening voice plays and stops on natural handoff
+PASS: Log recovery Timeline accommodates all four recorded replies
+PASS: Recorded voice track has 4 bound, two-dimensional clips
+PASS: Recordings retain their full natural length and stop within Timeline
+PASS: Subtitle phrases share the voice clock and remain inside their recording
+PASS: Three bound shots preserve the exchange location and supplied Commander replies
 PASS: Recovery cinematic and exit cannot bypass the two clues
 PASS: Actual interaction API succeeds: workstation
 PASS: Repeated interaction is idempotent: workstation
@@ -11,8 +20,20 @@ PASS: Cinematic owns control and delays extraction without completing the missio
 PASS: Repeated pickup cannot replay the recovery
 PASS: Recovery protects player from damage
 PASS: Player world health bar is hidden during recovery
+PASS: Recovery subtitle matches recorded phrase 1
+PASS: Recovery subtitle matches recorded phrase 2
+PASS: Recovery subtitle matches recorded phrase 3
+PASS: Recovery subtitle matches recorded phrase 4
+PASS: Recovery subtitle matches recorded phrase 5
+PASS: Recovery subtitle matches recorded phrase 6
+PASS: Recovery subtitle matches recorded phrase 7
+PASS: Final recovery shot has a clear view of the standing player's head
 PASS: All three recovery shots play and naturally restore once
+PASS: All recorded recovery phrases play and audio stops on handoff
 PASS: Recovered log stays attached to the selected character's palm (0.0000 m)
+PASS: Player stands at full height while reviewing the report (head 2.66 m)
+PASS: Free hand stays away from the resting book during the one-handed pickup
+PASS: Both knees stay off the floor during the standing bend
 PASS: Recovery is excluded from gameplay timing
 PASS: Recovery restores world health HUD and control at the actual pickup location
 PASS: Collected log disappears and the blinking ground exit unlocks
@@ -20,14 +41,17 @@ PASS: Recovery alone cannot complete the mission from Operations
 PASS: Continuous movement reaches checkpoint approach at (0.00, 0.00, 8.00)
 PASS: Walking into the checkpoint automatically completes extraction
 PASS: Natural recovery plus physical extraction saves nonlethal completion
+PASS: Opening Skip stops the active voice recording
 PASS: Actual interaction API succeeds: severed-lead
 PASS: Repeated interaction is idempotent: severed-lead
 PASS: Actual interaction API succeeds: workstation
 PASS: Repeated interaction is idempotent: workstation
 PASS: Actual interaction API succeeds: personal-note
 PASS: Repeated interaction is idempotent: personal-note
-PASS: Armored ROOK reaches the resting book before lift (0.0000 m)
+PASS: Armored ROOK reaches the resting book before lift (0.0089 m)
 PASS: Armored ROOK also holds the report using the retargeted palm
+PASS: Armored ROOK also stands while reviewing the report
+PASS: Recovery Skip stops its voice immediately
 PASS: Repeated recovery Skip restores once and still requires extraction
 PASS: Recovery Skip preserves player location and restores the world HUD
 PASS: Reverse clue order and optional personal note remain valid
@@ -37,6 +61,8 @@ PASS: Repeated interaction is idempotent: workstation
 PASS: Actual interaction API succeeds: severed-lead
 PASS: Repeated interaction is idempotent: severed-lead
 PASS: Fresh attempt resets the recovery presentation
+PASS: Interruption fixture reaches an actively voiced recovery
 PASS: Failure cancels recovery without unlocking extraction or success
+PASS: Failure stops the recovery voice output
 PASS: No game-script errors in exercised recovery paths
-PASS: 40 report recovery checks in native Play Mode.
+PASS: 66 report recovery checks in native Play Mode.

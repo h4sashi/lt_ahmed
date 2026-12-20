@@ -22,6 +22,8 @@ namespace LtAhmed.Missions
         public Quaternion documentRotationInHand=Quaternion.identity;
         [Tooltip("Align the wrist before contact and solve the palm against the document edge. Scene opt-in.")]
         public bool alignDocumentAtContact;
+        [Tooltip("Bend from standing for a one-handed pickup, preserving both planted feet. Scene opt-in.")]
+        public bool standingDocumentPickup;
         public float documentHoldEnd=8,documentReleaseEnd=9.3f;
         public float documentPickupLean=42;
         public Vector3 documentReadingOffset=new Vector3(.5f,-.55f,.35f);
@@ -123,6 +125,7 @@ namespace LtAhmed.Missions
             float weight=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.4f,1.6f,time))*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(documentHoldEnd,documentReleaseEnd,time)));
             var spine=closingActor.GetBoneTransform(HumanBodyBones.Spine);
             float lean=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.3f,1.3f,time))*(1-lift);
+            if(standingDocumentPickup&&lean>0)PositionDocumentHips(-(Vector3.up*.46f+closingActor.transform.forward*.16f)*lean,75*lean);
             if(spine!=null)spine.rotation=Quaternion.AngleAxis(documentPickupLean*lean,closingActor.transform.right)*spine.rotation;
             if(alignDocumentAtContact&&spine!=null&&lean>0&&documentPalm!=null) {
                 var upper=closingActor.GetBoneTransform(HumanBodyBones.RightUpperArm);var lower=closingActor.GetBoneTransform(HumanBodyBones.RightLowerArm);
@@ -133,6 +136,20 @@ namespace LtAhmed.Missions
                 // Add only enough bend to reach the resting book, keeping feet/root fixed.
                 for(int pass=0;pass<18&&Vector3.Distance(upper.position,contact-contactOffset)>arm-.012f;pass++)
                     spine.rotation=Quaternion.AngleAxis(1.25f*lean,closingActor.transform.right)*Quaternion.AngleAxis(-1.5f*lean,closingActor.transform.forward)*spine.rotation;
+                if(standingDocumentPickup) {
+                    // Accommodate a taller selected rig with a small knee flex instead
+                    // of stretching the arm or leaving the palm above the book.
+                    var delta=upper.position-(contact-contactOffset);var horizontal=Vector3.ProjectOnPlane(delta,Vector3.up);
+                    float vertical=Mathf.Sqrt(Mathf.Max(0,(arm-.018f)*(arm-.018f)-horizontal.sqrMagnitude));
+                    float drop=Mathf.Clamp(delta.y-vertical,0,.15f)*lean;
+                    if(drop>0)PositionDocumentHips(Vector3.down*drop,0);
+                }
+            }
+            if(standingDocumentPickup&&lean>0) {
+                var hips=closingActor.GetBoneTransform(HumanBodyBones.Hips);
+                var upper=closingActor.GetBoneTransform(HumanBodyBones.LeftUpperArm);var lower=closingActor.GetBoneTransform(HumanBodyBones.LeftLowerArm);var wrist=closingActor.GetBoneTransform(HumanBodyBones.LeftHand);
+                // The free hand stays at the belt instead of reaching for the book.
+                SolveDocumentLimb(upper,lower,wrist,hips.position-closingActor.transform.right*.32f+closingActor.transform.forward*.2f,lean);
             }
             var reading=head.position+Vector3.up*documentReadingOffset.y+closingActor.transform.forward*documentReadingOffset.z+closingActor.transform.right*documentReadingOffset.x;
             var normal=(-closingActor.transform.forward+Vector3.up*.35f).normalized;
@@ -161,17 +178,34 @@ namespace LtAhmed.Missions
             if(weight>0) {
                 var direction=(recoveredFolder.position-head.position).normalized;
                 var look=alignDocumentAtContact?Quaternion.FromToRotation(closingActor.transform.forward,direction)*head.rotation:Quaternion.LookRotation(direction,Vector3.up);
-                head.rotation=Quaternion.Slerp(head.rotation,look,lift*weight*(alignDocumentAtContact ? .3f : .45f));
+                head.rotation=Quaternion.Slerp(head.rotation,look,lift*weight*(alignDocumentAtContact ? (standingDocumentPickup ? .65f : .3f) : .45f));
             }
+        }
+        void PositionDocumentHips(Vector3 translation,float pitch)
+        {
+            var hips=closingActor.GetBoneTransform(HumanBodyBones.Hips);
+            var left=closingActor.GetBoneTransform(HumanBodyBones.LeftFoot);var right=closingActor.GetBoneTransform(HumanBodyBones.RightFoot);
+            if(hips==null||left==null||right==null)return;
+            var leftPosition=left.position;var rightPosition=right.position;var leftRotation=left.rotation;var rightRotation=right.rotation;
+            var leftKnee=closingActor.GetBoneTransform(HumanBodyBones.LeftLowerLeg);var rightKnee=closingActor.GetBoneTransform(HumanBodyBones.RightLowerLeg);
+            var leftHint=leftKnee.position+closingActor.transform.forward*.5f;var rightHint=rightKnee.position+closingActor.transform.forward*.5f;
+            hips.position+=translation;
+            hips.rotation=Quaternion.AngleAxis(pitch,closingActor.transform.right)*hips.rotation;
+            SolveDocumentLimb(closingActor.GetBoneTransform(HumanBodyBones.LeftUpperLeg),leftKnee,left,leftPosition,1,leftHint);
+            SolveDocumentLimb(closingActor.GetBoneTransform(HumanBodyBones.RightUpperLeg),rightKnee,right,rightPosition,1,rightHint);
+            left.rotation=leftRotation;right.rotation=rightRotation;
         }
         static void ReachDocumentWrist(Animator actor,Vector3 target,float weight)
         {
-            if(weight<=0)return;
             var upper=actor.GetBoneTransform(HumanBodyBones.RightUpperArm);var lower=actor.GetBoneTransform(HumanBodyBones.RightLowerArm);var hand=actor.GetBoneTransform(HumanBodyBones.RightHand);
-            if(upper==null||lower==null||hand==null)return;
+            SolveDocumentLimb(upper,lower,hand,target,weight);
+        }
+        static void SolveDocumentLimb(Transform upper,Transform lower,Transform hand,Vector3 target,float weight,Vector3? hint=null)
+        {
+            if(weight<=0||upper==null||lower==null||hand==null)return;
             var a=upper.position;float first=Vector3.Distance(a,lower.position),second=Vector3.Distance(lower.position,hand.position);
             var direction=target-a;float distance=Mathf.Clamp(direction.magnitude,Mathf.Abs(first-second)+.001f,first+second-.001f);direction=direction.normalized;target=a+direction*distance;
-            var bend=Vector3.ProjectOnPlane(lower.position-a,direction);if(bend.sqrMagnitude<.000001f)bend=Vector3.Cross(direction,actor.transform.forward);
+            var bend=Vector3.ProjectOnPlane((hint??lower.position)-a,direction);if(bend.sqrMagnitude<.000001f)bend=Vector3.Cross(direction,upper.forward);
             float along=(first*first-second*second+distance*distance)/(2*distance);float height=Mathf.Sqrt(Mathf.Max(0,first*first-along*along));
             var elbow=a+direction*along+bend.normalized*height;var originalUpper=upper.rotation;var originalLower=lower.rotation;
             upper.rotation=Quaternion.FromToRotation(lower.position-a,elbow-a)*upper.rotation;
