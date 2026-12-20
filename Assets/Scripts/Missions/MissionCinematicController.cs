@@ -24,6 +24,8 @@ namespace LtAhmed.Missions
         public bool keepOpeningSceneryEnabled;
         [Tooltip("Enable the scene's existing fog during the opening, then disable it when gameplay resumes. Fog values are unchanged.")]
         public bool fogDuringOpening;
+        [Tooltip("Let guards continue their existing patrol routes during this opening. Perception and weapons remain paused.")]
+        public bool allowOpeningPatrols;
         public Canvas overlay;
         public TMP_Text subtitle;
         public CinemachineVirtualCamera[] shots;
@@ -118,8 +120,8 @@ namespace LtAhmed.Missions
             agent=player.GetComponent<NavMeshAgent>();
             if(agent!=null && agent.enabled && agent.isOnNavMesh){agentStopped=agent.isStopped;agent.isStopped=true;}
             foreach(var r in player.GetComponentsInChildren<Renderer>(true)){playerVisuals[r]=r.enabled;r.enabled=false;}
-            foreach(var guard in guards)if(guard!=null){guardEnabled[guard]=guard.enabled;guard.SetInvestigationPaused(true);guard.enabled=false;
-                var navigation=guard.GetComponent<NavMeshAgent>();if(navigation!=null&&navigation.enabled&&navigation.isOnNavMesh){guardStopped[navigation]=navigation.isStopped;navigation.isStopped=true;}
+            foreach(var guard in guards)if(guard!=null){guardEnabled[guard]=guard.enabled;guard.SetInvestigationPaused(true);guard.enabled=allowOpeningPatrols&&guardEnabled[guard];
+                var navigation=guard.GetComponent<NavMeshAgent>();if(navigation!=null&&navigation.enabled&&navigation.isOnNavMesh){guardStopped[navigation]=navigation.isStopped;if(!allowOpeningPatrols)navigation.isStopped=true;}
                 foreach(var sensor in guard.GetComponentsInChildren<Behaviour>(true))if(sensor is FieldOfView || sensor is TriggerSound || sensor is Weapon){drivers[sensor]=sensor.enabled;sensor.enabled=false;}
                 var weapon=guard.GetComponent<Weapon>();if(weapon!=null)weapon.StopShooting();}
             GuardAlertCoordinator.SetScenePaused(gameObject.scene,true);
@@ -160,11 +162,15 @@ namespace LtAhmed.Missions
             foreach(var r in playerVisuals)if(r.Key!=null)r.Key.enabled=r.Value;
             IsBlockingGameplay=false;
             silhouettes?.Dispose();silhouettes=null;
-            if(manager!=null && manager.MissionEnded)return;
+            if(manager!=null && manager.MissionEnded){
+                if(allowOpeningPatrols){foreach(var guard in guardEnabled.Keys)if(guard!=null)guard.enabled=false;foreach(var navigation in guardStopped.Keys)if(navigation!=null&&navigation.enabled&&navigation.isOnNavMesh)navigation.isStopped=true;}
+                return;
+            }
             foreach(var entry in hud)if(entry.Key!=null)entry.Key.enabled=entry.Value;
             foreach(var entry in drivers)if(entry.Key!=null)entry.Key.enabled=entry.Value;
             foreach(var entry in guardEnabled)if(entry.Key!=null){entry.Key.enabled=entry.Value;entry.Key.SetInvestigationPaused(false);}
-            foreach(var entry in guardStopped)if(entry.Key!=null&&entry.Key.enabled&&entry.Key.isOnNavMesh)entry.Key.isStopped=entry.Value;
+            // Live patrols still own their agent's moving/idle state at handoff.
+            if(!allowOpeningPatrols)foreach(var entry in guardStopped)if(entry.Key!=null&&entry.Key.enabled&&entry.Key.isOnNavMesh)entry.Key.isStopped=entry.Value;
             GuardAlertCoordinator.SetScenePaused(gameObject.scene,false);
             if(player!=null){player.enabled=playerEnabled;player.SetCombatPaused(false);}
             if(agent!=null && agent.enabled && agent.isOnNavMesh)agent.isStopped=agentStopped;

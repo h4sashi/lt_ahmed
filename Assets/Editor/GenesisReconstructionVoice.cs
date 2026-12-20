@@ -18,14 +18,16 @@ public static partial class GenesisReconstruction
     }
     static AudioClip GenesisVoice(string name)
     {
-        var clip=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sound/Genesis/Genesis-"+name+".mp3");
+        var clip=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sound/Genesis/Genesis-"+name+(name.Contains("Commander")?"-Radio.wav":".mp3"));
         Require(clip!=null&&clip.length>0,"Missing Genesis voice recording: "+name);return clip;
     }
+    // Matched to the originals: the new radio recordings add 230 ms before speech.
+    static double GenesisSpeechDelay(string name)=>name.Contains("Commander")?.23:0;
     static double GenesisVoiceLine(AudioTrack voice,MissionSubtitleTrack words,string name,double start,string text,double spokenStart,double spokenEnd)
     {
         var source=GenesisVoice(name);var clip=voice.CreateClip(source);clip.start=start;clip.duration=source.length;clip.displayName=name;
         ((AudioPlayableAsset)clip.asset).loop=false;
-        GenesisCue(words,start+spokenStart,spokenEnd-spokenStart,text);
+        GenesisCue(words,start+GenesisSpeechDelay(name)+spokenStart,spokenEnd-spokenStart,text);
         return start+source.length;
     }
     static void BuildGenesisOpeningVoice(MissionCinematicController opening)
@@ -46,7 +48,8 @@ public static partial class GenesisReconstruction
         Check(clips.Length==count&&source!=null&&!source.playOnAwake&&source.spatialBlend==0,"Recorded voice track has "+count+" bound, two-dimensional clips");
         Check(clips.All(c=>{var a=(AudioPlayableAsset)c.asset;return a.clip!=null&&!a.loop&&c.clipIn==0&&c.timeScale==1&&System.Math.Abs(c.duration-a.clip.length)<.001&&c.end<=director.duration;}),"Recordings retain their full natural length and stop within Timeline");
         var words=timeline.GetOutputTracks().OfType<MissionSubtitleTrack>().Single().GetClips().ToArray();
-        Check(clips.All(c=>words.Any(w=>System.Math.Abs(w.start-c.start)<.001)&&words.Where(w=>w.start>=c.start&&w.start<c.end).All(w=>w.end<=c.end)),"Subtitle phrases share the voice clock and remain inside their recording");
+        Check(clips.All(c=>words.Any(w=>System.Math.Abs(w.start-c.start-GenesisSpeechDelay(((AudioPlayableAsset)c.asset).clip.name))<.001)&&words.Where(w=>w.start>=c.start&&w.start<c.end).All(w=>w.end<=c.end)),"Subtitle phrases share the voice clock, including radio lead-in, and remain inside their recording");
+        Check(clips.Where(c=>((AudioPlayableAsset)c.asset).clip.name.Contains("Commander")).All(c=>AssetDatabase.GetAssetPath(((AudioPlayableAsset)c.asset).clip).EndsWith("-Radio.wav")),"Commander uses the replacement radio WAV recordings");
     }
     static void WriteGenesisVoiceSchedule(params PlayableDirector[] directors)
     {

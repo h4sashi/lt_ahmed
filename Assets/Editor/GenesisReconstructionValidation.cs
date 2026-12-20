@@ -11,6 +11,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
 using Object=UnityEngine.Object;
 
 public static partial class GenesisReconstruction
@@ -90,7 +91,10 @@ public static partial class GenesisReconstruction
     static void RuntimeCapture(string name,int width=1600,int height=900)
     {
         var main=Camera.main;var canvases=Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c=>c.isActiveAndEnabled&&c.renderMode==RenderMode.ScreenSpaceOverlay).ToArray();var cameras=canvases.Select(c=>c.worldCamera).ToArray();var distances=canvases.Select(c=>c.planeDistance).ToArray();var original=main.targetTexture;float aspect=main.aspect;var old=RenderTexture.active;var rt=new RenderTexture(width,height,24);
-        try{main.targetTexture=rt;main.aspect=(float)width/height;for(int i=0;i<canvases.Length;i++){canvases[i].renderMode=RenderMode.ScreenSpaceCamera;canvases[i].worldCamera=main;canvases[i].planeDistance=main.nearClipPlane+1;}RefreshCaptureLayout();main.Render();RenderTexture.active=rt;var image=new Texture2D(width,height,TextureFormat.RGB24,false);image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();File.WriteAllBytes(Evidence+"/"+name+".png",image.EncodeToPNG());Object.Destroy(image);}finally{for(int i=0;i<canvases.Length;i++){canvases[i].renderMode=RenderMode.ScreenSpaceOverlay;canvases[i].worldCamera=cameras[i];canvases[i].planeDistance=distances[i];}main.targetTexture=original;main.aspect=aspect;RefreshCaptureLayout();RenderTexture.active=old;Object.Destroy(rt);}
+        try{main.targetTexture=rt;main.aspect=(float)width/height;for(int i=0;i<canvases.Length;i++){canvases[i].renderMode=RenderMode.ScreenSpaceCamera;canvases[i].worldCamera=main;canvases[i].planeDistance=main.nearClipPlane+1;}RefreshCaptureLayout();
+            if(GraphicsSettings.currentRenderPipeline!=null)RenderPipeline.SubmitRenderRequest(main,new RenderPipeline.StandardRequest{destination=rt});else main.Render();
+            RenderTexture.active=rt;var image=new Texture2D(width,height,TextureFormat.RGB24,false);try{image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();var pixels=image.GetPixels32();var first=pixels[0];Require(pixels.Any(p=>p.r!=first.r||p.g!=first.g||p.b!=first.b),"Runtime capture must contain a rendered frame: "+name);File.WriteAllBytes(Evidence+"/"+name+".png",image.EncodeToPNG());}finally{Object.Destroy(image);}
+        }finally{for(int i=0;i<canvases.Length;i++){canvases[i].renderMode=RenderMode.ScreenSpaceOverlay;canvases[i].worldCamera=cameras[i];canvases[i].planeDistance=distances[i];}main.targetTexture=original;main.aspect=aspect;RefreshCaptureLayout();RenderTexture.active=old;Object.Destroy(rt);}
     }
     static void RefreshCaptureLayout()
     {

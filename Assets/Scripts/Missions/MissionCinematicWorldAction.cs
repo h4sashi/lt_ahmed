@@ -137,12 +137,11 @@ namespace LtAhmed.Missions
                 for(int pass=0;pass<18&&Vector3.Distance(upper.position,contact-contactOffset)>arm-.012f;pass++)
                     spine.rotation=Quaternion.AngleAxis(1.25f*lean,closingActor.transform.right)*Quaternion.AngleAxis(-1.5f*lean,closingActor.transform.forward)*spine.rotation;
                 if(standingDocumentPickup) {
-                    // Accommodate a taller selected rig with a small knee flex instead
-                    // of stretching the arm or leaving the palm above the book.
-                    var delta=upper.position-(contact-contactOffset);var horizontal=Vector3.ProjectOnPlane(delta,Vector3.up);
-                    float vertical=Mathf.Sqrt(Mathf.Max(0,(arm-.018f)*(arm-.018f)-horizontal.sqrMagnitude));
-                    float drop=Mathf.Clamp(delta.y-vertical,0,.15f)*lean;
-                    if(drop>0)PositionDocumentHips(Vector3.down*drop,0);
+                    // Flex the planted legs towards the book for shorter arms. A
+                    // vertical-only correction cannot close a horizontal reach gap.
+                    var delta=contact-contactOffset-upper.position;
+                    float gap=Mathf.Max(0,delta.magnitude-(arm-.018f));
+                    if(gap>0)PositionDocumentHips(delta.normalized*Mathf.Min(gap,.6f)*lean,0);
                 }
             }
             if(standingDocumentPickup&&lean>0) {

@@ -1,14 +1,21 @@
 FIXTURE: Genesis/Windpipe remain disabled in Build Settings. Save/progression testing uses an isolated temporary profile and test-only availability predicate; release launchability is not certified.
 PASS: Recorded voice track has 2 bound, two-dimensional clips
 PASS: Recordings retain their full natural length and stop within Timeline
-PASS: Subtitle phrases share the voice clock and remain inside their recording
+PASS: Subtitle phrases share the voice clock, including radio lead-in, and remain inside their recording
+PASS: Commander uses the replacement radio WAV recordings
+PASS: Opening keeps the existing patrol controllers active
 PASS: Opening Ahmed subtitle follows his voice
 PASS: Opening Commander subtitle follows his voice
+PASS: Every opening guard traverses its patrol route (51.3, 55.3, 54.5, 72.1, 51.4, 34.3 m)
+PASS: Opening patrols do not detect or shoot at the controlled player
 PASS: Opening voice plays and stops on natural handoff
+PASS: Natural handoff restores patrol perception without resetting their routes
+PASS: Patrol locomotion continues after the opening handoff
 PASS: Log recovery Timeline accommodates all four recorded replies
 PASS: Recorded voice track has 4 bound, two-dimensional clips
 PASS: Recordings retain their full natural length and stop within Timeline
-PASS: Subtitle phrases share the voice clock and remain inside their recording
+PASS: Subtitle phrases share the voice clock, including radio lead-in, and remain inside their recording
+PASS: Commander uses the replacement radio WAV recordings
 PASS: Three bound shots preserve the exchange location and supplied Commander replies
 PASS: Recovery cinematic and exit cannot bypass the two clues
 PASS: Actual interaction API succeeds: workstation
@@ -42,13 +49,14 @@ PASS: Continuous movement reaches checkpoint approach at (0.00, 0.00, 8.00)
 PASS: Walking into the checkpoint automatically completes extraction
 PASS: Natural recovery plus physical extraction saves nonlethal completion
 PASS: Opening Skip stops the active voice recording
+PASS: Opening Skip restores normal patrol perception
 PASS: Actual interaction API succeeds: severed-lead
 PASS: Repeated interaction is idempotent: severed-lead
 PASS: Actual interaction API succeeds: workstation
 PASS: Repeated interaction is idempotent: workstation
 PASS: Actual interaction API succeeds: personal-note
 PASS: Repeated interaction is idempotent: personal-note
-PASS: Armored ROOK reaches the resting book before lift (0.0089 m)
+PASS: Armored ROOK reaches the resting book before lift (0.0000 m)
 PASS: Armored ROOK also holds the report using the retargeted palm
 PASS: Armored ROOK also stands while reviewing the report
 PASS: Recovery Skip stops its voice immediately
@@ -66,8 +74,71 @@ PASS: Failure cancels recovery without unlocking extraction or success
 PASS: Failure stops the recovery voice output
 PASS: ahmed: selected character starts recovery
 PASS: ahmed: right palm reaches the resting book (0.0000 m)
-FAIL: ahmed: reaching hand is visible (viewport=(0.50, 0.39, 3.13) bodyOcclusion=0.000 m scenery=True)
-FAIL: System.InvalidOperationException: ahmed: reaching hand is visible (viewport=(0.50, 0.39, 3.13) bodyOcclusion=0.000 m scenery=True)
-  at GenesisReconstruction.Check (System.Boolean pass, System.String message) [0x00047] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/GenesisReconstructionValidation.cs:19 
-  at GenesisReconstruction+<RecoveryCharacterMatrix>d__100.MoveNext () [0x002fa] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/GenesisReconstructionRecoveryRigs.cs:71 
-  at GenesisReconstruction.Step () [0x00016] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/GenesisReconstructionValidation.cs:64 
+PASS: ahmed: reaching hand is visible (viewport=(0.51, 0.37, 3.93) bodyOcclusion=0.133 m scenery=clear)
+PASS: ahmed: facial geometry remains rigid (537 vertices, max 0.00002 m)
+PASS: ahmed: reading arm extends forward (0.85 arm lengths, elbow 124.3°)
+PASS: ahmed: book remains attached to the extended hand
+PASS: dial: selected character starts recovery
+PASS: dial: right palm reaches the resting book (0.0000 m)
+PASS: dial: reaching hand is visible (viewport=(0.51, 0.38, 3.94) bodyOcclusion=0.081 m scenery=clear)
+PASS: dial: facial geometry remains rigid (405 vertices, max 0.00002 m)
+PASS: dial: reading arm extends forward (0.87 arm lengths, elbow 128.4°)
+PASS: dial: book remains attached to the extended hand
+PASS: lowtide: selected character starts recovery
+PASS: lowtide: right palm reaches the resting book (0.0000 m)
+PASS: lowtide: reaching hand is visible (viewport=(0.51, 0.38, 3.93) bodyOcclusion=0.131 m scenery=clear)
+PASS: lowtide: facial geometry remains rigid (186 vertices, max 0.00002 m)
+PASS: lowtide: reading arm extends forward (0.87 arm lengths, elbow 127.3°)
+PASS: lowtide: book remains attached to the extended hand
+PASS: rook: selected character starts recovery
+PASS: rook: right palm reaches the resting book (0.0000 m)
+PASS: rook: reaching hand is visible (viewport=(0.52, 0.37, 3.91) bodyOcclusion=0.116 m scenery=clear)
+PASS: rook: facial geometry remains rigid (2335 vertices, max 0.00002 m)
+PASS: rook: reading arm extends forward (0.87 arm lengths, elbow 126.0°)
+PASS: rook: book remains attached to the extended hand
+PASS: switch: selected character starts recovery
+PASS: switch: right palm reaches the resting book (0.0000 m)
+PASS: switch: reaching hand is visible (viewport=(0.51, 0.41, 3.91) bodyOcclusion=0.108 m scenery=clear)
+PASS: switch: facial geometry remains rigid (1564 vertices, max 0.00002 m)
+PASS: switch: reading arm extends forward (0.85 arm lengths, elbow 124.8°)
+PASS: switch: book remains attached to the extended hand
+PASS: yaaz: selected character starts recovery
+PASS: yaaz: right palm reaches the resting book (0.0000 m)
+PASS: yaaz: reaching hand is visible (viewport=(0.51, 0.38, 3.91) bodyOcclusion=0.125 m scenery=clear)
+PASS: yaaz: facial geometry remains rigid (642 vertices, max 0.00002 m)
+PASS: yaaz: reading arm extends forward (0.87 arm lengths, elbow 127.6°)
+PASS: yaaz: book remains attached to the extended hand
+PASS: kenji: selected character starts recovery
+PASS: kenji: right palm reaches the resting book (0.0000 m)
+PASS: kenji: reaching hand is visible (viewport=(0.51, 0.41, 3.90) bodyOcclusion=0.111 m scenery=clear)
+PASS: kenji: facial geometry remains rigid (1275 vertices, max 0.00002 m)
+PASS: kenji: reading arm extends forward (0.86 arm lengths, elbow 126.9°)
+PASS: kenji: book remains attached to the extended hand
+PASS: papyrus: selected character starts recovery
+PASS: papyrus: right palm reaches the resting book (0.0000 m)
+PASS: papyrus: reaching hand is visible (viewport=(0.51, 0.43, 3.87) bodyOcclusion=0.104 m scenery=clear)
+PASS: papyrus: facial geometry remains rigid (2136 vertices, max 0.00002 m)
+PASS: papyrus: reading arm extends forward (0.87 arm lengths, elbow 130.1°)
+PASS: papyrus: book remains attached to the extended hand
+PASS: octane: selected character starts recovery
+PASS: octane: right palm reaches the resting book (0.0000 m)
+PASS: octane: reaching hand is visible (viewport=(0.51, 0.43, 3.88) bodyOcclusion=0.088 m scenery=clear)
+PASS: octane: facial geometry remains rigid (279 vertices, max 0.00002 m)
+PASS: octane: reading arm extends forward (0.87 arm lengths, elbow 130.0°)
+PASS: octane: book remains attached to the extended hand
+PASS: taji: selected character starts recovery
+PASS: taji: right palm reaches the resting book (0.0000 m)
+PASS: taji: reaching hand is visible (viewport=(0.51, 0.40, 3.90) bodyOcclusion=0.064 m scenery=clear)
+PASS: taji: facial geometry remains rigid (227 vertices, max 0.00001 m)
+PASS: taji: reading arm extends forward (0.88 arm lengths, elbow 132.9°)
+PASS: taji: book remains attached to the extended hand
+PASS: kairo: selected character starts recovery
+PASS: kairo: right palm reaches the resting book (0.0000 m)
+PASS: kairo: reaching hand is visible (viewport=(0.51, 0.37, 3.96) bodyOcclusion=0.093 m scenery=clear)
+PASS: kairo: facial geometry remains rigid (1395 vertices, max 0.00002 m)
+PASS: kairo: reading arm extends forward (0.87 arm lengths, elbow 130.4°)
+PASS: kairo: book remains attached to the extended hand
+PASS: Opening interruption fixture reaches moving patrols
+PASS: Opening failure stops patrol movement and restores the cinematic once
+PASS: No game-script errors in exercised recovery paths
+PASS: 142 report recovery checks in native Play Mode.

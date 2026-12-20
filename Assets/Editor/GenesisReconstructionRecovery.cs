@@ -19,6 +19,7 @@ public static partial class GenesisReconstruction
     static void BuildGenesisRecovery(MissionFlowController flow)
     {
         Directory.CreateDirectory(RecoveryEvidence);font=flow.stages[0].presentation.objectiveText.font;
+        flow.manager.missionCinematic.allowOpeningPatrols=true;
         var previous=flow.closing;if(previous!=null)Object.DestroyImmediate(previous.gameObject);
         var root=Group("Report recovery / Commander exchange",flow.transform);
         // Preserve the supplied voice performances at their natural playback speed.
@@ -54,7 +55,7 @@ public static partial class GenesisReconstruction
         var body=timeline.CreateTrack<AnimationTrack>(null,"One-handed bend / standing report review");body.trackOffset=TrackOffset.ApplyTransformOffsets;director.SetGenericBinding(body,hero);
         GenesisMotion(body,"Assets/StealthFinishers_Knife_and_Hand/Animations/H2H_Stealth/Standing_Idle.FBX",0,duration);
         var shots=timeline.CreateTrack<CinemachineTrack>(null,"Report pickup → radio exchange → gameplay return");director.SetGenericBinding(shots,Camera.main.GetComponent<CinemachineBrain>());
-        Vector3[] positions={log.position+new Vector3(-1.8f,1.8f,-2.6f),position+new Vector3(-3.8f,3.1f,-2.6f),position+new Vector3(4.2f,4.3f,-3.2f)};
+        Vector3[] positions={log.position+new Vector3(-3,2.5f,-2),position+new Vector3(-3.8f,3.1f,-2.6f),position+new Vector3(4.2f,4.3f,-3.2f)};
         Vector3[] targets={log.position+Vector3.up*.65f,position+Vector3.up*1.9f,position+Vector3.up*1.3f};
         string[] names={"01 / Lift the discarded report","02 / Report findings to Commander","03 / Return to extraction gameplay"};double[] starts={0,3,wideStart},lengths={3,wideStart-3,3};close.cameras=new CinemachineVirtualCamera[3];
         for(int i=0;i<3;i++){
@@ -69,7 +70,7 @@ public static partial class GenesisReconstruction
         GenesisCue(words,firstVoice+1.78,1.52,"AHMED: There’s a scheduled exchange.");
         GenesisCue(words,firstVoice+3.44,1.96,"AHMED: Location and time are both listed.");
         GenesisVoiceLine(voice,words,"Ending-Commander-1",commanderReply,"COMMANDER: Then we know where to look.",0,2);
-        GenesisCue(words,commanderReply+2.26,1.44,"COMMANDER: Proceed to the location, Lieutenant.");
+        GenesisCue(words,commanderReply+GenesisSpeechDelay("Ending-Commander-1")+2.26,1.44,"COMMANDER: Proceed to the location, Lieutenant.");
         GenesisVoiceLine(voice,words,"Ending-Ahmed-2",operativeQuestion,"AHMED: And the missing operative, sir?",0,1.7);
         GenesisVoiceLine(voice,words,"Ending-Commander-2",finalReply,"COMMANDER: Stay focused on the assignment.",0,2.1);
         GenesisCue(words,wideStart+.15,2.85,"REPORT D-17 / SCHEDULED EXCHANGE\nFirst light — WINDPIPE SURREAL\nReturn to the communications checkpoint.");
@@ -132,14 +133,25 @@ public static partial class GenesisReconstruction
         yield return Wait(.5f);SeedGenesisValidation();yield return ReloadGenesis();
         var manager=All<GameManager>().Single();var flow=manager.authoredMission;var player=flow.player;
         var opening=manager.missionCinematic;CheckGenesisVoice(opening.opening,2);int openingSample=0;bool openingAudio=false;
+        var patrols=opening.guards.Where(g=>g!=null).ToArray();var patrolPrevious=patrols.Select(g=>g.transform.position).ToArray();var patrolDistance=new float[patrols.Length];var detections=patrols.Select(g=>g.PlayerDetectionCount).ToArray();bool patrolProtection=true;int patrolCapture=0;
+        Check(opening.allowOpeningPatrols&&patrols.All(g=>g.enabled),"Opening keeps the existing patrol controllers active");
         var openingSource=opening.opening.GetGenericBinding(((TimelineAsset)opening.opening.playableAsset).GetOutputTracks().OfType<AudioTrack>().Single()) as AudioSource;
         while(opening.IsBlockingGameplay){
+            for(int i=0;i<patrols.Length;i++){patrolDistance[i]+=Vector3.Distance(patrolPrevious[i],patrols[i].transform.position);patrolPrevious[i]=patrols[i].transform.position;patrolProtection&=patrols[i].PlayerDetectionCount==detections[i]&&patrols[i].GetComponentsInChildren<Behaviour>(true).Where(b=>b is FieldOfView||b is Weapon).All(b=>!b.enabled);}
+            if(patrolCapture==0&&opening.opening.time>=2){RuntimeCapture("report-recovery/opening-patrols-start");patrolCapture++;}
+            if(patrolCapture==1&&opening.opening.time>=7){RuntimeCapture("report-recovery/opening-patrols-moving");patrolCapture++;}
             openingAudio|=openingSource.isPlaying;
             if(openingSample==0&&opening.opening.time>=20.5){Check(opening.subtitle.text.Contains("He didn’t leave voluntarily."),"Opening Ahmed subtitle follows his voice");RuntimeCapture("report-recovery/opening-ahmed-voice");openingSample++;}
             if(openingSample==1&&opening.opening.time>=23.5){Check(opening.subtitle.text.Contains("Recover his report."),"Opening Commander subtitle follows his voice");RuntimeCapture("report-recovery/opening-commander-voice");openingSample++;}
             yield return null;
         }
+        Check(patrolDistance.All(d=>d>1),"Every opening guard traverses its patrol route ("+string.Join(", ",patrolDistance.Select(d=>d.ToString("F1")))+" m)");
+        Check(patrolProtection,"Opening patrols do not detect or shoot at the controlled player");
+        File.WriteAllText(RecoveryEvidence+"/opening-patrols.txt",string.Join("\n",patrols.Select((g,i)=>g.name+" travelled="+patrolDistance[i].ToString("F3")+" m detections="+(g.PlayerDetectionCount-detections[i])))+"\nPerception and weapons disabled throughout opening.\n");
         Check(openingSample==2&&openingAudio&&!openingSource.isPlaying,"Opening voice plays and stops on natural handoff");yield return Wait(.4f);
+        Check(patrols.All(g=>g.enabled&&g.GetComponent<FieldOfView>().enabled),"Natural handoff restores patrol perception without resetting their routes");
+        var handoffPositions=patrols.Select(g=>g.transform.position).ToArray();yield return Wait(1.5f);
+        Check(patrols.Where((g,i)=>Vector3.Distance(g.transform.position,handoffPositions[i])>.5f).Any(),"Patrol locomotion continues after the opening handoff");
         Check(flow.closing!=null&&flow.closing.PlaysOnRecovery&&flow.closing.director.duration>=18&&flow.closing.director.duration<=25,"Log recovery Timeline accommodates all four recorded replies");
         CheckGenesisVoice(flow.closing.director,4);
         var authored=(TimelineAsset)flow.closing.director.playableAsset;
@@ -188,7 +200,8 @@ public static partial class GenesisReconstruction
         Check(manager.SuccessSaved&&manager.missionMastery.Nonlethal,"Natural recovery plus physical extraction saves nonlethal completion");
         yield return ReloadGenesis();manager=All<GameManager>().Single();flow=manager.authoredMission;player=flow.player;
         manager.missionCinematic.opening.time=20.4;manager.missionCinematic.opening.Evaluate();yield return Wait(.2f);manager.missionCinematic.Skip();yield return Wait(.4f);
-        Check(!manager.missionCinematic.opening.GetComponentsInChildren<AudioSource>(true).Any(s=>s.isPlaying),"Opening Skip stops the active voice recording");SuspendGenesisGuards();
+        Check(!manager.missionCinematic.opening.GetComponentsInChildren<AudioSource>(true).Any(s=>s.isPlaying),"Opening Skip stops the active voice recording");
+        Check(manager.missionCinematic.guards.All(g=>g.enabled&&g.GetComponent<FieldOfView>().enabled),"Opening Skip restores normal patrol perception");SuspendGenesisGuards();
         InteractGenesis(flow,"severed-lead");InteractGenesis(flow,"workstation");InteractGenesis(flow,"personal-note");ApproachGenesis(flow,"operative-log");yield return Wait(.15f);pickupPosition=player.transform.position;
         var armored=Resources.Load<PlayableCharacterCatalog>(PlayableCharacterCatalog.ResourcePath).characters.Single(c=>c.id=="rook");
         // Select the cinematic role before its normal one-time preparation. This only
@@ -213,6 +226,10 @@ public static partial class GenesisReconstruction
         Check(manager.MissionFailed&&!close.IsPlaying&&!close.ReadyToComplete&&!flow.extraction.Available&&close.RestoreCount==1,"Failure cancels recovery without unlocking extraction or success");
         Check(!close.GetComponentsInChildren<AudioSource>(true).Any(s=>s.isPlaying),"Failure stops the recovery voice output");
         yield return RecoveryCharacterMatrix();
+        yield return ReloadGenesis();manager=All<GameManager>().Single();yield return Wait(1);
+        Check(manager.missionCinematic.IsBlockingGameplay&&manager.missionCinematic.guards.Any(g=>g.GetComponent<NavMeshAgent>().velocity.sqrMagnitude>.01f),"Opening interruption fixture reaches moving patrols");
+        manager.TryFailMission("Validation: opening patrol interruption");yield return Wait(.25f);
+        Check(manager.MissionFailed&&!manager.missionCinematic.IsBlockingGameplay&&manager.missionCinematic.guards.All(g=>!g.enabled&&(!g.GetComponent<NavMeshAgent>().enabled||!g.GetComponent<NavMeshAgent>().isOnNavMesh||g.GetComponent<NavMeshAgent>().isStopped)),"Opening failure stops patrol movement and restores the cinematic once");
         Check(errors.Count==0,"No game-script errors in exercised recovery paths");
     }
 }

@@ -1,8 +1,72 @@
-Native scene comparison against 8824fa76
+Native scene comparison against db83e70d
 Added objects: 67
-Removed objects: 61
-Retained objects changed: 4
+Removed objects: 67
+Retained objects changed: 5
 
-Retained changes are the opening director voice binding, mission flow closing reference, campaign root child references and the report edge-grip prefab child reference. The closing presentation and its staged character were regenerated through Unity APIs. Other retained scene objects are unchanged.
+Retained changes: Genesis opening patrol opt-in, opening voice binding, mission flow closing reference, campaign root child references and report edge-grip prefab child reference. Recovery presentation/staged actors and voice playback objects were regenerated through Unity APIs. All other retained scene objects, including the user's floor-plan changes, are unchanged.
 
-Other mission scenes, ProjectSettings, catalog availability and production saves are excluded. Existing unrelated font atlases, UserSettings and recovery backups are excluded from staging.
+Other mission scenes, ProjectSettings, catalog availability and production saves are excluded. Existing unrelated font atlases, UserSettings, dispatch timestamps, transient validation progress, diagnostic authoring previews and recovery backups are excluded from staging.
+
+--- HEAD 22963138
++++ working 22963138
+@@ -31,8 +31,12 @@
+     value: {fileID: 0}
+   - key: {fileID: 0}
+     value: {fileID: 0}
+-  - key: {fileID: -6192961848568439288, guid: 33503c5da70004d1291c6f76a0e62357, type: 2}
+-    value: {fileID: 612898235}
++  - key: {fileID: 0}
++    value: {fileID: 0}
++  - key: {fileID: 0}
++    value: {fileID: 0}
++  - key: {fileID: 6900079434644451382, guid: 33503c5da70004d1291c6f76a0e62357, type: 2}
++    value: {fileID: 469823199}
+   m_ExposedReferences:
+     m_References:
+     - genesis-shot-0: {fileID: 96398138}
+
+--- HEAD 22963139
++++ working 22963139
+@@ -25,6 +25,7 @@
+   openingScenery: {fileID: 0}
+   keepOpeningSceneryEnabled: 0
+   fogDuringOpening: 0
++  allowOpeningPatrols: 1
+   overlay: {fileID: 854638239}
+   subtitle: {fileID: 679744181}
+   shots:
+
+--- HEAD 22963140
++++ working 22963140
+@@ -72,5 +72,5 @@
+     interactionCallbacks: []
+   extractionBriefing: {fileID: 345605886}
+   extraction: {fileID: 721330263}
+-  closing: {fileID: 228484621}
++  closing: {fileID: 415639200}
+   complications: []
+
+--- HEAD 22963141
++++ working 22963141
+@@ -31,7 +31,7 @@
+   - {fileID: 1109581509}
+   - {fileID: 1407540399}
+   - {fileID: 2024238728}
+-  - {fileID: 228484622}
+-  - {fileID: 612898236}
++  - {fileID: 415639201}
++  - {fileID: 469823200}
+   m_Father: {fileID: 0}
+   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+
+--- HEAD 510459276
++++ working 510459276
+@@ -73,6 +73,6 @@
+     - targetCorrespondingSourceObject: {fileID: 4625085209677300, guid: a11abfef5d5ff654fa730f5c63b93ece,
+         type: 3}
+       insertIndex: -1
+-      addedObject: {fileID: 1187718100}
++      addedObject: {fileID: 76307769}
+     m_AddedComponents: []
+   m_SourcePrefab: {fileID: 100100000, guid: a11abfef5d5ff654fa730f5c63b93ece, type: 3}
+
