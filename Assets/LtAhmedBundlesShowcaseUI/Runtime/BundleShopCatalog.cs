@@ -43,7 +43,7 @@ namespace SixPathStudios.BundlesUI
         static readonly HashSet<string> pending = new HashSet<string>();
         bool Valid(int index) => bundles != null && index >= 0 && index < bundles.Length && bundles[index] != null && !string.IsNullOrEmpty(bundles[index].id);
         static string Key(BundleShopEntry entry, string scope) => "BundlePurchased_" + scope + "_" + entry.id;
-        public bool IsOwned(int index) => Valid(index) && (EconomyClient.Enabled ? EconomyClient.Ensure().Owns("bundle:" + bundles[index].id) : PlayerPrefs.GetInt(Key(bundles[index], TakedownShopCatalog.AccountScope), 0) == 1);
+        public bool IsOwned(int index) => Valid(index) && (GameShop.IsEditorTestItem("bundle:" + bundles[index].id) || (EconomyClient.Enabled ? EconomyClient.Ensure().Owns("bundle:" + bundles[index].id) : PlayerPrefs.GetInt(Key(bundles[index], TakedownShopCatalog.AccountScope), 0) == 1));
         public bool IsPending(int index) => Valid(index) && pending.Contains(Key(bundles[index], TakedownShopCatalog.AccountScope));
         public bool CanPurchase(int index) => Valid(index) && bundles[index].contentsConfigured && GameShop.CanPurchase("bundle:" + bundles[index].id);
 

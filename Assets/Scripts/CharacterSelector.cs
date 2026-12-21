@@ -63,6 +63,8 @@ public class CharacterSelector : MonoBehaviour
 
     public bool IsPurchased(int index)
     {
+        if (characters != null && index >= 0 && index < characters.Length &&
+            GameShop.IsEditorTestItem("character:" + characters[index].id)) return true;
         if (EconomyClient.Enabled)
             return characters != null && index >= 0 && index < characters.Length && EconomyClient.Ensure().Owns("character:" + characters[index].id);
         return characters != null && index >= 0 && index < characters.Length &&
@@ -296,10 +298,12 @@ public class CharacterSelector : MonoBehaviour
     public void PurchaseCurrent(System.Action<bool, string> completed)
     {
         EnsureInitialized();
-        if (purchasePending || characters == null || characters.Length == 0 || CurrencyManager.Instance == null)
+        if (purchasePending || characters == null || characters.Length == 0)
         { completed?.Invoke(false, "Your wallet is unavailable or a purchase is pending."); return; }
         int index = currentIndex;
         if (IsPurchased(index)) { completed?.Invoke(true, ""); return; }
+        if (CurrencyManager.Instance == null)
+        { completed?.Invoke(false, "Your wallet is unavailable."); return; }
         purchasePending = true;
         GameShop.Purchase("character:" + characters[index].id, (success, message) => {
             purchasePending = false;

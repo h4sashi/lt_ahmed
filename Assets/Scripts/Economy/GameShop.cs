@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace SleepySailor.Economy
 {
-    /// <summary>Display catalogue and purchase routing. Paid ownership always comes from the authenticated economy.</summary>
+    /// <summary>Display catalogue and purchase routing, with temporary free access in the Editor.</summary>
     public static class GameShop
     {
         [Serializable] public sealed class Offer
@@ -39,8 +39,27 @@ namespace SleepySailor.Economy
             catch (Exception) { offers.Clear(); Debug.LogError("The game shop catalogue could not be loaded."); }
         }
         public static Offer Product(string sku) { Load(); return sku != null && offers.TryGetValue(sku, out var offer) ? offer : null; }
+        // Editor access is evaluated, never saved as a purchase or sent to the economy.
+        // Player builds, including Development Builds, retain normal ownership rules.
+        public static bool EditorOfflineTesting
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return true;
+#else
+                return false;
+#endif
+            }
+        }
+        public static bool IsEditorTestItem(string sku)
+        {
+            if (!EditorOfflineTesting) return false;
+            string category = Product(sku)?.category;
+            return category == "Characters" || category == "Takedowns" || category == "Bundles";
+        }
         public static bool Included(string sku) => Product(sku)?.Included == true;
-        public static bool Owns(string sku) => Included(sku) || (EconomyClient.Enabled && EconomyClient.Ensure().Owns(sku));
+        public static bool Owns(string sku) => IsEditorTestItem(sku) || Included(sku) || (EconomyClient.Enabled && EconomyClient.Ensure().Owns(sku));
         public static bool CatalogueReady
         {
             get { Load(); return EconomyClient.Enabled && EconomyClient.Ensure().IsReady && EconomyClient.Ensure().State.CatalogueVersion == Version; }
@@ -49,6 +68,7 @@ namespace SleepySailor.Economy
         {
             var p = Product(sku);
             if (p == null) return "PRICE PENDING";
+            if (IsEditorTestItem(sku)) return "FREE";
             if (p.Included) return "FREE";
             if (p.priceKobo.HasValue)
             {
@@ -72,6 +92,7 @@ namespace SleepySailor.Economy
         }
         public static bool CanPurchase(string sku)
         {
+            if (IsEditorTestItem(sku)) return false;
             var p = Product(sku);
             if (p == null || p.Included || p.includedInBuild || !CatalogueReady || Owns(sku)) return false;
             bool coins = p.coinPrice > 0 && CurrencyManager.Instance != null && CurrencyManager.Instance.CurrentCurrency >= p.coinPrice;
@@ -89,6 +110,7 @@ namespace SleepySailor.Economy
         }
         public static string Status(string sku)
         {
+            if (IsEditorTestItem(sku)) return "Free for offline Editor testing.";
             if (Product(sku)?.includedInBuild == true) return "These animations are already playable in this build. No purchase is needed.";
             if (Owns(sku))
             {

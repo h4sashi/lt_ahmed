@@ -29,7 +29,7 @@ public class CharacterActivator : MonoBehaviour
     {
         if (catalog == null || catalog.characters.Length == 0) return;
         index = Mathf.Clamp(index, 0, catalog.characters.Length - 1);
-        if (EconomyClient.Enabled && !EconomyClient.Ensure().Owns("character:" + catalog.characters[index].id)) index = 0;
+        if (EconomyClient.Enabled && !GameShop.Owns("character:" + catalog.characters[index].id)) index = 0;
         var entry = catalog.characters[index];
         if (entry.model == null) return;
         var player = GetComponent<PlayerScript>();

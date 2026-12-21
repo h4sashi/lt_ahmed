@@ -30,7 +30,7 @@ public static class EconomyPricingValidation
         foreach (string id in new[] { "silent_approach", "close_quarters", "blade_work" })
         {
             string label = GameShop.Price("takedown:" + id);
-            if (!label.Contains("NGN") || label.Contains("UNAVAILABLE")) throw new Exception("Missing takedown price: " + id);
+            if (GameShop.EditorOfflineTesting ? label != "FREE" : !label.Contains("NGN") || label.Contains("UNAVAILABLE")) throw new Exception("Missing takedown price: " + id);
             if ((GameShop.Product("takedown:" + id).priceKobo < 150000 || GameShop.Product("takedown:" + id).priceKobo > 250000)) throw new Exception("Takedown price exceeds the approved pack cap.");
         }
         foreach (string id in new[] { "scout_kit", "covert_pack", "operator_pack" })
