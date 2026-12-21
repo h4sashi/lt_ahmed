@@ -16,7 +16,11 @@ PASS: Player world health canvas is restored during click to move
 PASS: Existing tactical map becomes available after cinematic handoff
 PASS: Existing tactical map pauses play and displays authored Windpipe areas
 PASS: Closing the tactical map restores gameplay control
-PASS: Continuous movement reaches (-20.00, 0.00, 32.00)
+PASS: Continuous movement reaches (-12.00, 0.00, 40.00)
+PASS: Continuous movement reaches (-24.00, 0.00, 38.00)
+PASS: Continuous movement reaches (-23.00, 0.00, 32.00)
+PASS: Continuous movement reaches (-29.00, 0.00, 26.00)
+PASS: Continuous movement reaches (-28.00, 0.00, 21.00)
 PASS: Continuous movement reaches (-23.00, 0.00, 20.00)
 PASS: Actual interaction succeeds: observe-exchange
 PASS: Repeated interaction is idempotent: observe-exchange
@@ -44,6 +48,12 @@ PASS: Physical extraction commits ghost and nonlethal completion
 PASS: Saved manifest clear unlocks Larynx in isolated fixture
 PASS: Repeated completion does not duplicate receipt
 PASS: Repeated Skip restores once
+PASS: Continuous movement reaches (18.00, 0.00, 40.00)
+PASS: Continuous movement reaches (24.00, 0.00, 34.00)
+PASS: Continuous movement reaches (26.00, 0.00, 27.00)
+PASS: Continuous movement reaches (26.00, 0.00, 21.00)
+PASS: Continuous movement reaches (25.00, 0.00, 14.00)
+PASS: Continuous movement reaches (25.00, 0.00, 8.00)
 PASS: Actual interaction succeeds: observe-exchange
 PASS: Repeated interaction is idempotent: observe-exchange
 PASS: Eastern observation works first and selects the opposing optional point
@@ -56,6 +66,14 @@ PASS: Repeated interaction is idempotent: manifest
 PASS: Both observation routes satisfy all-evidence mastery
 PASS: Continuous movement reaches (0.00, 0.00, 48.00)
 PASS: Replay with optional evidence saves through existing authority
+PASS: Existing guard perception cannot see through Western approach
+PASS: Existing guard perception detects an exposed player at Western approach
+PASS: Existing guard perception cannot see through Western service passage
+PASS: Existing guard perception detects an exposed player at Western service passage
+PASS: Existing guard perception cannot see through Eastern loading passage
+PASS: Existing guard perception detects an exposed player at Eastern loading passage
+PASS: Existing guard perception cannot see through Eastern observation pocket
+PASS: Existing guard perception detects an exposed player at Eastern observation pocket
 PASS: Disabled-scene retry uses the existing Editor validation route in a fresh temporary profile
 PASS: Failure uses existing terminal authority
 PASS: Failure during opening preserves terminal lock
@@ -63,4 +81,4 @@ PASS: Retry starts a fresh attempt and resets objectives
 PASS: Retry restores active guard perception
 PASS: Gameplay death cannot unlock extraction
 PASS: No game-script errors in exercised Windpipe paths
-PASS: 65 native Play Mode checks; isolated profile, no production saves.
+PASS: 83 native Play Mode checks; isolated profile, no production saves.
