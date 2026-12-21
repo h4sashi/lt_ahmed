@@ -16,6 +16,8 @@ namespace LtAhmed.Missions
         public MissionObjective presentation;
         public string[] prerequisites = Array.Empty<string>();
         public Transform destination;
+        [Tooltip("Optional equivalent interaction positions. Empty preserves the single authored destination.")]
+        public Transform[] alternativeDestinations = Array.Empty<Transform>();
         [Min(.1f)] public float radius = 2.5f;
         public NPCController[] actors = Array.Empty<NPCController>();
         public GameObject marker;
@@ -76,6 +78,8 @@ namespace LtAhmed.Missions
                     throw new InvalidOperationException("Missing or foreign interaction callback.");
                 if ((s.condition == MissionCondition.Reach || s.condition == MissionCondition.Interact) &&
                     (s.destination == null || s.destination.gameObject.scene != gameObject.scene || s.radius <= 0)) throw new InvalidOperationException("Missing local destination/radius: " + s.objectiveId);
+                if (s.alternativeDestinations != null && s.alternativeDestinations.Any(t => t == null || t.gameObject.scene != gameObject.scene))
+                    throw new InvalidOperationException("Missing or foreign alternative destination: " + s.objectiveId);
                 if ((s.condition == MissionCondition.TargetEliminated || s.condition == MissionCondition.GroupEliminated) &&
                     (s.actors.Length == 0 || (s.condition == MissionCondition.TargetEliminated && s.actors.Length != 1) ||
                      s.actors.Any(a => a == null || a.gameObject.scene != gameObject.scene) || s.actors.Distinct().Count() != s.actors.Length))
@@ -113,10 +117,25 @@ namespace LtAhmed.Missions
                 else if ((s.condition == MissionCondition.TargetEliminated || s.condition == MissionCondition.GroupEliminated) && s.actors.All(a => a != null && a.HasConfirmedDeath)) Complete(s);
             }
         }
+        Transform InteractionDestination(MissionStage stage, PlayerScript actor)
+        {
+            if (stage.destination == null || actor == null) return null;
+            if (stage.alternativeDestinations == null || stage.alternativeDestinations.Length == 0) return stage.destination;
+            var nearest = stage.destination.gameObject.activeInHierarchy ? stage.destination : null;
+            float bestDistance = nearest == null ? float.PositiveInfinity : (actor.transform.position - nearest.position).sqrMagnitude;
+            foreach (var target in stage.alternativeDestinations) {
+                if (target == null || !target.gameObject.activeInHierarchy) continue;
+                float distance = (actor.transform.position - target.position).sqrMagnitude;
+                if (distance >= bestDistance) continue;
+                nearest = target;
+                bestDistance = distance;
+            }
+            return nearest;
+        }
         public bool InRange(MissionStage stage, PlayerScript actor) => actor != null && actor == player &&
-            actor.gameObject.scene == gameObject.scene && stage.destination != null && Vector3.Distance(actor.transform.position, stage.destination.position) <= stage.radius;
+            actor.gameObject.scene == gameObject.scene && InteractionDestination(stage, actor) is Transform target && Vector3.Distance(actor.transform.position, target.position) <= stage.radius;
         public bool CanInteract(MissionStage stage) => stage != null && CanAct && !player.IsCarryingBody && State(stage.objectiveId) == ObjectiveState.Active && stage.condition == MissionCondition.Interact &&
-            stage.destination != null && stage.destination.gameObject.activeInHierarchy && InRange(stage, player) && ClearAccess(stage.destination);
+            stage.destination != null && InRange(stage, player) && InteractionDestination(stage, player) is Transform target && target.gameObject.activeInHierarchy && ClearAccess(target);
         readonly RaycastHit[] accessHits = new RaycastHit[24];
         bool ClearAccess(Transform destination)
         {
