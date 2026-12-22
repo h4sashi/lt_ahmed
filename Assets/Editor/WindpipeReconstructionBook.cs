@@ -13,7 +13,19 @@ public static partial class WindpipeReconstruction
         foreach(var sequence in local.flow.interludes.Concat(new[]{local.reportSequence}))
             sequence.actors.transform.localScale=Vector3.one*1.95f;
         ConfigureCourierBook(local);
+        ConfigurePlayerBook(local);
         Save();Validate();
+    }
+    static void ConfigurePlayerBook(WindpipeExchange local)
+    {
+        // Shrink around the edge grip so the calibrated pickup contact stays where it was.
+        const float scale=1.04f;
+        var action=local.reportSequence.GetComponent<MissionCinematicWorldAction>();
+        var book=action.recoveredFolder;var contact=action.documentGrip.position;
+        book.localScale=Vector3.one*scale;
+        book.position+=contact-action.documentGrip.position;
+        action.documentRest.position=book.position;
+        Require(Vector3.Distance(contact,action.documentGrip.position)<.001f,"Player report keeps its pickup contact");
     }
     static void ConfigureCourierBook(WindpipeExchange local)
     {
@@ -35,13 +47,15 @@ public static partial class WindpipeReconstruction
             }
         }
         Require(!first,"Courier book has native mesh bounds");
-        // Open book spans about three and a half palm lengths; preserve its proportions.
+        // Open book spans about 2.8 palm lengths; preserve its proportions.
         float width=Mathf.Max(bounds.size.x*Mathf.Abs(book.lossyScale.x),bounds.size.z*Mathf.Abs(book.lossyScale.z));
-        float targetWidth=Vector3.Distance(hand.position,middle.position)*3.5f;
+        float targetWidth=Vector3.Distance(hand.position,middle.position)*2.8f;
         book.localScale*=targetWidth/width;
         local.bookRestScale=Vector3.Scale(local.droppedManifest.transform.lossyScale,
             new Vector3(1/book.parent.lossyScale.x,1/book.parent.lossyScale.y,1/book.parent.lossyScale.z));
         local.bookGrip=bounds.center+new Vector3(0,-bounds.extents.y,-bounds.extents.z*.55f);
+        // Rest the thinner cover on the curled fingers so they do not pass through the pages.
+        local.bookGrip.y-=Vector3.Distance(hand.position,middle.position)*.15f/Mathf.Abs(book.lossyScale.y);
         var rotation=Quaternion.LookRotation(actor.transform.forward,Vector3.up);
         local.bookRotationInHand=Quaternion.Inverse(hand.rotation)*rotation;
         book.rotation=rotation;

@@ -123,3 +123,30 @@ The user's unsaved recovery scene contained exactly three additional changes: th
 
 
 Final validation: **193 native scene/navigation checks**, **177 full-mission Play Mode checks**, and **97 focused checks** passed with the restored scale and aligned book. Full coverage includes natural playback, separate observation/identification routes, optional evidence/all-evidence mastery, held-book contact, smooth departures, later absence, Skip, failure/retry, physical extraction, nonlethal/ghost completion and next-mission progression. The Android player-reference compile passed for 505 sources without `UNITY_EDITOR` (zero errors, 22 existing warnings). These are Editor checks and a reference compile; no packaged/device test or human timed stealth clear was performed. Only the Windpipe mission scene changed.
+
+
+## Recorded Windpipe dialogue — 22 December 2026
+
+The 17 supplied recordings in `Assets/Sound/Windpipe` now play through native Timeline audio tracks in the opening, witnessed exchange, courier identification and manifest review. The six Commander lines use the supplied processed radio WAVs. Each spoken subtitle has its recording assigned to `voiceSlot`, and its start/end follow that recording. The three opening context cards remain text only. Four scene-local 2D AudioSources route to the existing Dialogue mixer group under Sound Effects.
+
+Recordings play at their original speed and full imported length, with no voice overlap. The opening remains 36 seconds. Observation and identification each finish at 25.195 seconds, and manifest review at 23.795 seconds, allowing the final radio lines to finish. Final camera/animation holds extend with those timelines; the report keeps its document held through its final line. The existing departure begins at second 14 and retains its one-time cleanup. The current scene edits, including the disabled Sandstorm object, are retained.
+
+The targeted `voice-install`, `voice-validate` and `voice-playtest` editor commands are implemented in `WindpipeReconstructionVoice.cs`. The exact clip mapping and timing are recorded in [voice-schedule.txt](Evidence/windpipe-surreal/voice-schedule.txt).
+
+Validation passed **193 native scene/navigation checks** and **52 focused Play Mode checks**. All 17 lines played with their matching displayed subtitle; opening, observation and identification stopped their voices on natural completion; manifest Skip stopped its voice; extraction handoff, director pause/resume, mission failure and fresh retry passed. The fixture used an isolated temporary profile and reported no game-script errors. Full results: [voice-runtime-validation.txt](Evidence/windpipe-surreal/voice-runtime-validation.txt). Packaged/device audio testing and manual listening were not performed.
+
+## Report size and takedown recordings — 22 December 2026
+
+The courier's open report is now 2.8 palm lengths wide (0.742 m, previously 0.927 m). The player's review copy is scaled from 1.3 to 1.04 around its edge grip, so its calibrated pickup contact is unchanged. Both are 20% smaller; the dropped floor copy keeps its size. `courier-book` in `WindpipeReconstructionBook.cs` authors both.
+
+`Assets/Resources/TakedownSounds.asset` maps each takedown's `animatorId` to its recording in `Assets/Sound/Stab FX`, for every mission scene. `PlayerScript` starts the recording on the attacker's animation clock, routes it to Sound Effects, holds it while combat is paused and stops it if the takedown is cancelled. Default Stab starts at 14% of its animation, when the knife lands; the others start with theirs. Neck Break was supplied as separate parts and is assembled in `Cold_State_Neck_Break_SFX.wav`. Karate Chop KO has no recording yet.
+
+The old knife stab and enemy grunt no longer play in any mission. `TriggerSound` still alerts guards within earshot of a kill, but is silent. The old clips and their unused AudioSources remain in the project.
+
+## Patrol lanes and navigation — 22 December 2026
+
+Guards walked through fences, pipes, desks, pallets, boxes, rubble and tree trunks because dressing has no enabled colliders and was excluded from the NavMesh. `Bake()` now shapes navigation with temporary proxies of those meshes (trunks only for trees; bushes and grass stay passable). The dressing's own colliders remain off, so sight lines, bullets and clicks are unchanged.
+
+`patrol-routes` rebakes navigation and gives each of the 15 guards its own straight-sided loop, walked in order (`NPCController.patrolInOrder`), at least 2.6 m from every other loop and clear of visible objects. Always use it instead of the surface's Bake button, which would omit the dressing. The courier's cutscene exit was turned slightly to clear a tent post. A pallet stack, a cardboard box and a tree beside hiding crates were nudged to keep those crates reachable.
+
+`NPCController` now resolves blocked guards in every mission: when two patrolling guards approach head-on where they cannot pass, one turns back to an earlier stop before they meet. As a fallback, a guard blocked by another for 1.25 s does the same; no test has triggered that fallback. `validate` fails if a patrol leg bends, touches a visible object or comes near another lane; `patrol-playtest` checks the same live, including the opening cutscene, a head-on lane and a single-width corridor.

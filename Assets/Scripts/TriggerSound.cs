@@ -5,8 +5,6 @@ using UnityEngine;
 public class TriggerSound : MonoBehaviour
 {
 
-    [SerializeField] private AudioSource source = null;
-
     public float soundRange = 25f;
     [HideInInspector]public float soundRangeValue;
 
@@ -33,12 +31,10 @@ public class TriggerSound : MonoBehaviour
 
         var victim = GetComponentInParent<NPCController>();
         bool death = victim != null && victim.isDead;
-        if (death ? deathSoundEmitted : source != null && source.isPlaying) return;
-        // An AudioSource is optional presentation. It must not swallow the death event.
-        // Deduplicate the death independently of audio playback or multiple callers.
+        // Only tells guards within earshot. The audible part is the takedown's own
+        // recording, played by PlayerScript. Each death is reported once.
+        if (death && deathSoundEmitted) return;
         if (death) deathSoundEmitted = true;
-        if (source != null && source.isActiveAndEnabled && source.clip != null && !source.isPlaying)
-            source.Play();
         LastEmittedPosition = transform.position;
         EmittedSoundCount++;
         var sound = new Sound(LastEmittedPosition, soundRange, soundType, death ? victim.GetInstanceID() : 0);

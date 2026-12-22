@@ -130,7 +130,8 @@ namespace LtAhmed.Missions
             }
             var courierStage=identificationSequence.actorStaging[0];
             float bearing=270+Mathf.DeltaAngle(270,Quaternion.LookRotation(flow.player.transform.position-courierStage.start).eulerAngles.y);
-            courierStage.yaw=new AnimationCurve(new Keyframe(0,270),new Keyframe(3.5f,bearing),new Keyframe(10.5f,bearing),new Keyframe(14,bearing+Mathf.DeltaAngle(bearing,100.3f)));
+            float exit=Quaternion.LookRotation(courierStage.end-courierStage.start).eulerAngles.y;
+            courierStage.yaw=new AnimationCurve(new Keyframe(0,270),new Keyframe(3.5f,bearing),new Keyframe(10.5f,bearing),new Keyframe(14,bearing+Mathf.DeltaAngle(bearing,exit)));
         }
         void FrameCourierFace()
         {

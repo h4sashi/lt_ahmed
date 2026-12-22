@@ -188,16 +188,20 @@ public static partial class WindpipeReconstruction
         var flow=All<MissionFlowController>().Single();var summaries=new[]{"Observe the exchange from cover.\nChoose the western ruin or eastern cargo lane.","Identify Octane beside the truck.\nMatch his face and the red D-17 case.","Recover the dropped manifest.\nSearch behind the exchange shelter.","Optional: check the opposite viewpoint.\nCorroborate Octane's transfer."};for(int i=0;i<flow.stages.Length;i++)flow.stages[i].presentation.Objectives=summaries[i];
         var intel=flow.GetComponent<EnvironmentalIntel>();var panel=(RectTransform)intel.label.transform.parent;panel.anchorMin=new Vector2(.20f,.015f);panel.anchorMax=new Vector2(.65f,.29f);intel.label.fontSize=22;intel.label.rectTransform.offsetMin=new Vector2(136,8);var portrait=(RectTransform)flow.GetComponent<WindpipeExchange>().archivedPortrait.transform;portrait.anchorMin=new Vector2(.205f,.07f);portrait.anchorMax=new Vector2(.275f,.22f);foreach(var graphic in intel.canvas.GetComponentsInChildren<UnityEngine.UI.Graphic>(true))graphic.raycastTarget=false;
         var main=Camera.main;main.clearFlags=CameraClearFlags.SolidColor;main.backgroundColor=new Color(.085f,.13f,.23f);main.farClipPlane=1400;main.transform.SetPositionAndRotation(gameplay.State.FinalPosition,gameplay.State.FinalOrientation);main.fieldOfView=56;
+        RebuildMinimapFloor();
+        main.cullingMask&=~(1<<TacticalMapRendering.Layer);
+        // The shared tactical map enumerates extraction guide components, including
+        // inactive ones. Remove the obsolete helicopter guides from this scene so
+        // its only extraction label points at the authored southern ground exit.
+        var currentExit=flow.extraction.GetComponent<ArrowTrigger>();foreach(var guide in All<ArrowTrigger>().Where(g=>g!=currentExit))Object.DestroyImmediate(guide);
+    }
+    static void RebuildMinimapFloor()
+    {
         // The original environment carried the compact map's floor geometry. Its
         // replacement uses the existing dedicated map layer, with native NavMesh
         // holes showing the same cover and passages as the full tactical map.
         var root=All<Transform>().Single(t=>t.name=="Reference refinement / render-only");var previous=root.Cast<Transform>().SingleOrDefault(t=>t.name=="Minimap / walkable floor");if(previous!=null)Object.DestroyImmediate(previous.gameObject);
         var navigation=UnityEngine.AI.NavMesh.CalculateTriangulation();var vertices=navigation.vertices.Select(p=>new Vector3(p.x,-8,p.z)).ToList();var floor=MeshObject("Minimap / walkable floor",root,Mesh("WindpipeMinimapFloor",vertices,navigation.indices.ToList()),Material("Minimap walkable floor",new Color(.23f,.29f,.31f),true));TacticalMapRendering.Assign(floor);
         foreach(var map in All<MinimapFollow>())map.GetComponent<Camera>().cullingMask|=1<<TacticalMapRendering.Layer;
-        main.cullingMask&=~(1<<TacticalMapRendering.Layer);
-        // The shared tactical map enumerates extraction guide components, including
-        // inactive ones. Remove the obsolete helicopter guides from this scene so
-        // its only extraction label points at the authored southern ground exit.
-        var currentExit=flow.extraction.GetComponent<ArrowTrigger>();foreach(var guide in All<ArrowTrigger>().Where(g=>g!=currentExit))Object.DestroyImmediate(guide);
     }
 }

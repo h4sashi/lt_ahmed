@@ -15,7 +15,6 @@ public class PlayerScript : MonoBehaviour
     const string STAB = "Stab";
     const string RUN = "Run";
     const string STAB_STATE = "Base Layer.Stabbing";
-    static readonly int defaultStabState = Animator.StringToHash(PairedTakedown.DefaultStab.AttackerStatePath);
     static readonly float[] rearApproachAngles = { 0f, 0.4f, -0.4f, 0.75f, -0.75f, 0.95f, -0.95f };
 
     NavMeshAgent agent;
@@ -80,7 +79,9 @@ public class PlayerScript : MonoBehaviour
     NPCController activeEnemy;
     Animator victimAnimator;
     bool playingTakedown;
-    bool defaultStabSoundPlayed;
+    bool takedownSoundPlayed;
+    AudioClip takedownSound;
+    float takedownSoundStart;
     int activeAttackerState, activeVictimState;
     bool playerRootMotion, victimRootMotion;
     float victimAnimationSpeed;
@@ -202,7 +203,6 @@ public class PlayerScript : MonoBehaviour
     [SerializeField] TakedownCamera takedownCamera;
 
     [SerializeField] private TriggerSound _npc;
-    [SerializeField] AudioSource stabSfx;
 
     void Awake()
     {
@@ -240,6 +240,7 @@ public class PlayerScript : MonoBehaviour
         Time.timeScale = 1;
         TakedownLoadout.Apply(takedowns);
         SelectedTakedownId = TakedownLoadout.Primary;
+        TakedownSoundLibrary.Load();
     }
 
     void Update()
@@ -774,7 +775,9 @@ public class PlayerScript : MonoBehaviour
         takedownSilhouettes = new TakedownSilhouettes();
         takedownUI = new TakedownUI(this);
         playingTakedown = useTakedown;
-        defaultStabSoundPlayed = false;
+        takedownSoundPlayed = false;
+        takedownSound = null;
+        takedownSoundStart = 0f;
         agent.ResetPath();
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
@@ -841,13 +844,11 @@ public class PlayerScript : MonoBehaviour
             SynchronizeTakedownSpeed();
             if (enableTakedownCamera && takedownCamera != null)
                 takedownCamera.Begin(animator, victimAnimator, selected.ResolvedCameraAngle);
-            if (takedownSfx != null)
-            {
-                if (selected.sound != null)
-                    takedownSfx.PlayOneShot(selected.sound);
-                else
-                    takedownSfx.Play();
-            }
+            // A sound set on the takedown itself wins over the shared library.
+            // LateUpdate starts it on the attacker's clock.
+            takedownSound = selected.sound;
+            if (takedownSound == null)
+                TakedownSoundLibrary.TryGet(selected.animatorId, out takedownSound, out takedownSoundStart);
         }
         else
         {
@@ -870,12 +871,11 @@ public class PlayerScript : MonoBehaviour
         {
             SynchronizeTakedownSpeed();
             var current = animator.GetCurrentAnimatorStateInfo(0);
-            if (!combatPaused && !defaultStabSoundPlayed &&
-                activeAttackerState == defaultStabState &&
-                current.fullPathHash == activeAttackerState && current.normalizedTime >= .4f)
+            if (!combatPaused && !takedownSoundPlayed &&
+                current.fullPathHash == activeAttackerState && current.normalizedTime >= takedownSoundStart)
             {
-                defaultStabSoundPlayed = true;
-                Stab();
+                takedownSoundPlayed = true;
+                PlayTakedownSound();
             }
             // Separate Animator components can evaluate in different phases (or
             // be externally slowed). Keep contact frames on the attacker's clock.
@@ -892,6 +892,25 @@ public class PlayerScript : MonoBehaviour
                 }
             }
         }
+    }
+
+    void PlayTakedownSound()
+    {
+        if (takedownSound == null)
+        {
+            if (takedownSfx != null)
+                takedownSfx.Play();
+            return;
+        }
+        if (takedownSfx == null)
+        {
+            // Mission scenes predate this source, so create it on first use.
+            takedownSfx = gameObject.AddComponent<AudioSource>();
+            takedownSfx.playOnAwake = false;
+            takedownSfx.spatialBlend = 0f;
+        }
+        SixPathStudios.SettingsUI.SettingsPreferences.RouteNewEffect(takedownSfx);
+        takedownSfx.PlayOneShot(takedownSound);
     }
 
     static float LowestFootHeight(Animator actor)
@@ -947,6 +966,8 @@ public class PlayerScript : MonoBehaviour
         int completedVictimState = activeVictimState;
         RestoreAttackSettings();
         bool killed = animationCompleted && enemy != null && enemy.gameObject.activeInHierarchy && enemy.CompleteExecution(useTakedown, completedVictimState);
+        if (!killed && takedownSfx != null)
+            takedownSfx.Stop();
         if (!killed && enemy != null)
             enemy.CancelExecution();
         activeEnemy = null;
@@ -1045,6 +1066,8 @@ public class PlayerScript : MonoBehaviour
         attackRoutine = null;
         if (!IsAttacking)
             return;
+        if (takedownSfx != null)
+            takedownSfx.Stop();
         RestoreAttackSettings();
         if (activeEnemy != null)
             activeEnemy.CancelExecution();
@@ -1068,6 +1091,11 @@ public class PlayerScript : MonoBehaviour
         if (paused && Stones != null) Stones.Cancel();
         combatPaused = paused;
         if (paused) ResetJoystickInput();
+        if (takedownSfx != null)
+        {
+            if (paused) takedownSfx.Pause();
+            else takedownSfx.UnPause();
+        }
         if (IsCarryingBody)
             Carry.SetCameraPaused(paused);
         else if (takedownCamera != null)
@@ -1149,9 +1177,7 @@ public class PlayerScript : MonoBehaviour
     //== Animation Event==//
     public void Stab()
     {
-        if (stabSfx != null && IsAttacking && (!playingTakedown ||
-            activeAttackerState == defaultStabState))
-            stabSfx.Play();
-
+        // The stabbing clip still sends this event, so it needs a receiver.
+        // Its sound comes from the takedown recording.
     }
 }

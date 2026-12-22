@@ -64,6 +64,13 @@ public class NPCController : MonoBehaviour, IHear
     public Waypoint[] waypoints;
     [SerializeField] private Waypoint currentWaypoint;
     private int currentWaypointIndex = 0;
+    [Tooltip("Walk the waypoints as a loop, in array order. Off picks the next stop at random.")]
+    public bool patrolInOrder;
+    // Guards share one avoidance priority so they and the player keep dodging each
+    // other. When dodging fails, this decides which guard gives way.
+    const float BlockedDelay = 1.25f, BlockedLimit = 3f;
+    private float blockedTimer;
+    public int YieldCount { get; private set; }
 
     [Tooltip("Alert and Detection Features")]
     private Transform target;
@@ -443,7 +450,11 @@ public class NPCController : MonoBehaviour, IHear
             return;
         }
         if (!HasArrived())
+        {
+            YieldWhenBlocked();
             return;
+        }
+        blockedTimer = 0f;
         navMeshAgent.isStopped = true;
         animator.SetFloat(BLENDSTATE, 0f);
         if (!isIdling)
@@ -459,6 +470,121 @@ public class NPCController : MonoBehaviour, IHear
         SetNextWaypointIndex();
         PatrolToDestination();
     }
+
+    // Two guards can still meet where there is no room to pass. One of them turns
+    // back to an earlier stop, so neither walks on the spot against the other.
+    void YieldWhenBlocked()
+    {
+        // Avoidance lets guards squeeze through each other where they cannot pass,
+        // so decide before they meet rather than after they have stopped.
+        NPCController oncoming = FindOncomingInNarrows();
+        if (oncoming != null && oncoming.GetInstanceID() < GetInstanceID() && TurnBackFrom(oncoming, false))
+            return;
+        if (navMeshAgent.isStopped || !navMeshAgent.hasPath ||
+            navMeshAgent.velocity.magnitude > navMeshAgent.speed * .25f)
+        {
+            blockedTimer = 0f;
+            return;
+        }
+        blockedTimer += Time.deltaTime;
+        if (blockedTimer < BlockedDelay)
+            return;
+        NPCController blocker = FindBlockingGuard();
+        if (blocker == null)
+            return;
+        bool blockerKeepsWay = blocker.navMeshAgent.isStopped ||
+            blocker.GetInstanceID() < GetInstanceID();
+        if (!blockerKeepsWay && blockedTimer < BlockedLimit)
+            return;
+        TurnBackFrom(blocker, true);
+    }
+
+    bool TurnBackFrom(NPCController blocker, bool allowPassing)
+    {
+        blockedTimer = 0f;
+        Vector3 towardBlocker = blocker.transform.position - transform.position;
+        for (int pass = 0; pass < (allowPassing ? 2 : 1); pass++)
+        {
+            for (int step = 1; step < waypoints.Length; step++)
+            {
+                int index = (currentWaypointIndex - step + waypoints.Length) % waypoints.Length;
+                Waypoint point = waypoints[index];
+                if (point == null || point == currentWaypoint ||
+                    (point.IsOccupied() && point.GetVisitingNPC() != gameObject) ||
+                    // Prefer a stop that leads away from the blocker.
+                    (pass == 0 && Vector3.Dot(point.transform.position - transform.position, towardBlocker) > 0f) ||
+                    !TrySetDestination(point.transform.position))
+                    continue;
+                ReleaseCurrentWaypoint();
+                currentWaypointIndex = index;
+                currentWaypoint = point;
+                point.Occupy(gameObject);
+                isIdling = false;
+                idleTimer = 0f;
+                YieldCount++;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    NPCController FindOncomingInNarrows()
+    {
+        const float LookAhead = 6f, PassingWidth = 1.4f;
+        if (navMeshAgent.isStopped || !navMeshAgent.hasPath)
+            return null;
+        Vector3 heading = Vector3.ProjectOnPlane(navMeshAgent.velocity, Vector3.up);
+        if (heading.sqrMagnitude < .25f)
+            return null;
+        heading.Normalize();
+        Vector3 side = Vector3.Cross(Vector3.up, heading);
+        foreach (NPCController other in allNPCs)
+        {
+            if (other == null || other == this || other.isDead || other.navMeshAgent == null || !other.navMeshAgent.enabled)
+                continue;
+            Vector3 offset = other.transform.position - transform.position;
+            if (Mathf.Abs(offset.y) > 2f || offset.sqrMagnitude > LookAhead * LookAhead ||
+                Vector3.Dot(offset, heading) <= 0f || Mathf.Abs(Vector3.Dot(offset, side)) > PassingWidth ||
+                Vector3.Dot(other.navMeshAgent.velocity.normalized, heading) > -.5f)
+                continue;
+            // Measure the walkable width where they would meet, and just before it.
+            for (int sample = 1; sample <= 2; sample++)
+            {
+                if (!NavMesh.SamplePosition(transform.position + offset * (sample * .25f), out NavMeshHit centre, 1.5f, navMeshAgent.areaMask))
+                    continue;
+                NavMesh.Raycast(centre.position, centre.position + side * PassingWidth, out NavMeshHit right, navMeshAgent.areaMask);
+                NavMesh.Raycast(centre.position, centre.position - side * PassingWidth, out NavMeshHit left, navMeshAgent.areaMask);
+                if (Vector3.Distance(left.position, right.position) < PassingWidth)
+                    return other;
+            }
+        }
+        return null;
+    }
+
+    NPCController FindBlockingGuard()
+    {
+        Vector3 heading = Vector3.ProjectOnPlane(navMeshAgent.steeringTarget - transform.position, Vector3.up);
+        NPCController nearest = null;
+        float nearestDistance = float.PositiveInfinity;
+        foreach (NPCController other in allNPCs)
+        {
+            if (other == null || other == this || other.isDead || other.navMeshAgent == null || !other.navMeshAgent.enabled)
+                continue;
+            Vector3 offset = other.transform.position - transform.position;
+            if (Mathf.Abs(offset.y) > 2f)
+                continue;
+            offset.y = 0f;
+            float distance = offset.magnitude;
+            if (distance > WorldRadius + other.WorldRadius + .75f || distance >= nearestDistance ||
+                Vector3.Dot(offset, heading) < 0f)
+                continue;
+            nearest = other;
+            nearestDistance = distance;
+        }
+        return nearest;
+    }
+
+    float WorldRadius => navMeshAgent.radius * Mathf.Max(Mathf.Abs(transform.lossyScale.x), Mathf.Abs(transform.lossyScale.z));
 
     void ReleaseCurrentWaypoint()
     {
@@ -608,6 +734,11 @@ public class NPCController : MonoBehaviour, IHear
 
     void SetNextWaypointIndex()
     {
+        if (patrolInOrder)
+        {
+            currentWaypointIndex = (currentWaypointIndex + 1) % waypoints.Length;
+            return;
+        }
         // Re-selecting the point we just reached restarts its idle timer and can
         // leave a guard standing still through several consecutive patrol stops.
         if (currentWaypoint != null && waypoints.Length > 1)
@@ -1034,6 +1165,8 @@ public class NPCController : MonoBehaviour, IHear
             enemyState = returning ? (returningToAnchor ? EnemyState.Idle : EnemyState.Patrol) : EnemyState.Inspecting;
             return;
         }
+        if (returning && !returningToAnchor)
+            YieldWhenBlocked();
         if (!navMeshAgent.hasPath)
         {
             // PauseScript disables the agent and drops its path; reconstruct it on resume.

@@ -18,10 +18,8 @@ public static class GuardHearingDiagnostics
         var emitters = Object.FindObjectsByType<TriggerSound>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (var emitter in emitters)
         {
-            var source = new SerializedObject(emitter).FindProperty("source").objectReferenceValue as AudioSource;
             report.AppendLine($"EMITTER {emitter.name} [{emitter.GetInstanceID()}]: events={emitter.EmittedSoundCount}, " +
-                $"range={emitter.soundRange:F2}m, last={emitter.LastEmittedPosition}, " +
-                $"audio={(source == null ? "unassigned" : source.isPlaying ? "playing" : "stopped")}");
+                $"range={emitter.soundRange:F2}m, last={emitter.LastEmittedPosition}");
         }
         foreach (var guard in Object.FindObjectsByType<NPCController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {

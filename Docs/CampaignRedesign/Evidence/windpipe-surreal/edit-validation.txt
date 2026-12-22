@@ -16,7 +16,7 @@ PASS: Opposing observation remains optional
 PASS: Octane is the identifiable existing-model courier
 PASS: Mentor bond and courier order preserved in Timeline
 PASS: 36-second opening with five Cinemachine shots
-PASS: No unrecorded dialogue represented as voice acting
+PASS: All supplied Windpipe dialogue recordings are bound and synchronized
 PASS: Manifest includes the existing Rook archived portrait
 PASS: Required manifest includes Rook transfer and logistics handoff
 PASS: One native scene-owned NavMesh baked
@@ -169,7 +169,7 @@ PASS: Rolling terrain is real connected collision geometry
 PASS: Player can traverse raised ground at (-23.00, 0.00, 34.00) / height 1.79
 PASS: Player can traverse raised ground at (-23.00, 0.00, 8.00) / height 1.42
 PASS: Player can traverse raised ground at (23.00, 0.00, 28.00) / height 2.08
-PASS: Player can traverse raised ground at (28.00, 0.00, 18.00) / height 1.64
+PASS: Player can traverse raised ground at (28.00, 0.00, 18.00) / height 1.59
 PASS: At least 2.5m of physical passage clearance at (-23.00, 0.00, 32.00)
 PASS: At least 2.5m of physical passage clearance at (-28.00, 0.00, 21.00)
 PASS: At least 2.5m of physical passage clearance at (-20.50, 0.00, 8.00)
@@ -191,4 +191,10 @@ PASS: Opaque observation screen blocks passing patrol from Eastern observation n
 PASS: Leaving the observation screen restores exposure at Eastern observation north screen
 PASS: Opaque observation screen blocks passing patrol from Eastern observation south screen
 PASS: Leaving the observation screen restores exposure at Eastern observation south screen
-PASS: 193 native scene/navigation checks.
+PASS: Guards walk their loops in order, without random crossings
+PASS: Cutscene exit is clear for Octane
+PASS: Cutscene exit is clear for tripo_convert_bba1dd5e-82a6-49a7-8ed2-2dfa456f52b3
+PASS: Every patrol leg is one straight unobstructed line 
+PASS: No patrol leg passes through a visible object 
+PASS: No two guards share or cross a patrol lane 
+PASS: 199 native scene/navigation checks.

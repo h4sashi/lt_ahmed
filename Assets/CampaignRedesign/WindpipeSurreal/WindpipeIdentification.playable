@@ -1,5 +1,22 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8914213023576183824
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
+  m_Name: AudioPlayableAsset
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
+  m_Clip: {fileID: 8300000, guid: 3d38f4d182ac14686b6265fa1a9d926d, type: 3}
+  m_Loop: 0
+  m_bufferingTime: 0.1
+  m_ClipProperties:
+    volume: 1
 --- !u!114 &-7734871318170812135
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -16,7 +33,7 @@ MonoBehaviour:
   m_AnimClip: {fileID: 0}
   m_Locked: 0
   m_Muted: 0
-  m_CustomPlayableFullTypename: 
+  m_CustomPlayableFullTypename:
   m_Curves: {fileID: 0}
   m_Parent: {fileID: 11400000}
   m_Children: []
@@ -301,7 +318,7 @@ MonoBehaviour:
     m_Start: 20
     m_ClipIn: 0
     m_Asset: {fileID: 9130735273541168337}
-    m_Duration: 5
+    m_Duration: 5.194999885560083
     m_TimeScale: 1
     m_ParentTrack: {fileID: -7734871318170812135}
     m_EaseInDuration: 0
@@ -381,7 +398,7 @@ MonoBehaviour:
   m_Name: MissionSubtitleClip
   m_EditorClassIdentifier: Assembly-CSharp::LtAhmed.Missions.MissionSubtitleClip
   subtitle: 'COMMANDER: Wait until they''re clear. Then recover the page. No confrontation.'
-  voiceSlot: {fileID: 0}
+  voiceSlot: {fileID: 8300000, guid: 98d5b6f99b41d4be6b0837e865b6b0e2, type: 3}
 --- !u!114 &-6190048464209122996
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -420,6 +437,57 @@ MonoBehaviour:
   m_Loop: 1
   m_Version: 1
   m_Rotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!114 &-3037011959658172061
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
+  m_Name: AudioPlayableAsset
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
+  m_Clip: {fileID: 8300000, guid: 98d5b6f99b41d4be6b0837e865b6b0e2, type: 3}
+  m_Loop: 0
+  m_bufferingTime: 0.1
+  m_ClipProperties:
+    volume: 1
+--- !u!114 &-2586933761184981614
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
+  m_Name: AudioPlayableAsset
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
+  m_Clip: {fileID: 8300000, guid: 222ac7af8e670431883d174d7d4301fa, type: 3}
+  m_Loop: 0
+  m_bufferingTime: 0.1
+  m_ClipProperties:
+    volume: 1
+--- !u!114 &-1758196728694940520
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
+  m_Name: AudioPlayableAsset
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
+  m_Clip: {fileID: 8300000, guid: 132d224da3dea4e4b80f559aaed8cb8e, type: 3}
+  m_Loop: 0
+  m_bufferingTime: 0.1
+  m_ClipProperties:
+    volume: 1
 --- !u!114 &-1553838333435692888
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -504,7 +572,8 @@ MonoBehaviour:
   - {fileID: 7234022394565416199}
   - {fileID: 2034318551309744145}
   - {fileID: -7734871318170812135}
-  m_FixedDuration: 25
+  - {fileID: 691977633607366354}
+  m_FixedDuration: 25.195
   m_EditorSettings:
     m_Framerate: 60
     m_ScenePreview: 1
@@ -526,6 +595,378 @@ MonoBehaviour:
   VirtualCamera:
     exposedName: WindpipeIdentification03 / The discarded routing copy
     defaultValue: {fileID: 0}
+--- !u!114 &691977633607366354
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b22792c3b570444eb18cb78c2af3a74, type: 3}
+  m_Name: Windpipe / recorded dialogue
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename:
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 11400000}
+  m_Children: []
+  m_Clips:
+  - m_Version: 1
+    m_Start: 0.5
+    m_ClipIn: 0
+    m_Asset: {fileID: -8914213023576183824}
+    m_Duration: 4.153469562530518
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 691977633607366354}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: "CONTACT_03 \u2014 Addressing Octane"
+  - m_Version: 1
+    m_Start: 4.8
+    m_ClipIn: 0
+    m_Asset: {fileID: -1758196728694940520}
+    m_Duration: 5.746938705444336
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 691977633607366354}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: "OCTANE_02 \u2014 Confirming instructions"
+  - m_Version: 1
+    m_Start: 10.7
+    m_ClipIn: 0
+    m_Asset: {fileID: 8680935169684080619}
+    m_Duration: 5.09387731552124
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 691977633607366354}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: "AHMED_03 \u2014 Identifying Octane"
+  - m_Version: 1
+    m_Start: 15.9
+    m_ClipIn: 0
+    m_Asset: {fileID: -2586933761184981614}
+    m_Duration: 3.1085715293884277
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 691977633607366354}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: "CONTACT_04 \u2014 Ending the exchange"
+  - m_Version: 1
+    m_Start: 19.2
+    m_ClipIn: 0
+    m_Asset: {fileID: -3037011959658172061}
+    m_Duration: 5.744999885559082
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 691977633607366354}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 0
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: COMMANDER_04_Radio
+  m_Markers:
+    m_Objects: []
+  m_TrackProperties:
+    volume: 1
+    stereoPan: 0
+    spatialBlend: 0
 --- !u!114 &2034318551309744145
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -542,7 +983,7 @@ MonoBehaviour:
   m_AnimClip: {fileID: 0}
   m_Locked: 0
   m_Muted: 0
-  m_CustomPlayableFullTypename: 
+  m_CustomPlayableFullTypename:
   m_Curves: {fileID: 0}
   m_Parent: {fileID: 11400000}
   m_Children: []
@@ -719,7 +1160,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LtAhmed.Missions.MissionSubtitleClip
   subtitle: 'OPERATIVE: Face and callsign confirmed. That''s Octane. He''s hiding
     a transfer.'
-  voiceSlot: {fileID: 0}
+  voiceSlot: {fileID: 8300000, guid: 77e0685a2a33447e68854d762e17b390, type: 3}
 --- !u!114 &2705080752793324256
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -733,7 +1174,7 @@ MonoBehaviour:
   m_Name: MissionSubtitleClip
   m_EditorClassIdentifier: Assembly-CSharp::LtAhmed.Missions.MissionSubtitleClip
   subtitle: 'CONTACT: Octane. Take the case to Larynx. Leave the duplicate here.'
-  voiceSlot: {fileID: 0}
+  voiceSlot: {fileID: 8300000, guid: 3d38f4d182ac14686b6265fa1a9d926d, type: 3}
 --- !u!114 &4594637926562468263
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -763,7 +1204,7 @@ MonoBehaviour:
   m_Name: MissionSubtitleClip
   m_EditorClassIdentifier: Assembly-CSharp::LtAhmed.Missions.MissionSubtitleClip
   subtitle: 'CONTACT: Use the service exit. I''ll take the yard exit.'
-  voiceSlot: {fileID: 0}
+  voiceSlot: {fileID: 8300000, guid: 222ac7af8e670431883d174d7d4301fa, type: 3}
 --- !u!114 &6505519759954450478
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -793,7 +1234,7 @@ MonoBehaviour:
   m_Name: MissionSubtitleClip
   m_EditorClassIdentifier: Assembly-CSharp::LtAhmed.Missions.MissionSubtitleClip
   subtitle: 'OCTANE: Seal D-17 intact. Leave the personnel page out of the shipment.'
-  voiceSlot: {fileID: 0}
+  voiceSlot: {fileID: 8300000, guid: 132d224da3dea4e4b80f559aaed8cb8e, type: 3}
 --- !u!114 &7234022394565416199
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -810,7 +1251,7 @@ MonoBehaviour:
   m_AnimClip: {fileID: 0}
   m_Locked: 0
   m_Muted: 0
-  m_CustomPlayableFullTypename: 
+  m_CustomPlayableFullTypename:
   m_Curves: {fileID: 0}
   m_Parent: {fileID: 11400000}
   m_Children: []
@@ -973,6 +1414,23 @@ MonoBehaviour:
   m_OpenClipOffsetRotation: {x: 0, y: 0, z: 0, w: 1}
   m_Rotation: {x: 0, y: 0, z: 0, w: 1}
   m_ApplyOffsets: 0
+--- !u!114 &8680935169684080619
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10dd60657c6004587f237a7e90f8e4, type: 3}
+  m_Name: AudioPlayableAsset
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.AudioPlayableAsset
+  m_Clip: {fileID: 8300000, guid: 77e0685a2a33447e68854d762e17b390, type: 3}
+  m_Loop: 0
+  m_bufferingTime: 0.1
+  m_ClipProperties:
+    volume: 1
 --- !u!114 &8760696264903126177
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -983,13 +1441,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c8ea1a9390a1f4cf188a6588321c2d9c, type: 3}
-  m_Name: Speaker labelled exchange / subtitle-only until recorded
+  m_Name: Speaker labelled subtitles / recorded dialogue
   m_EditorClassIdentifier: Assembly-CSharp::LtAhmed.Missions.MissionSubtitleTrack
   m_Version: 3
   m_AnimClip: {fileID: 0}
   m_Locked: 0
   m_Muted: 0
-  m_CustomPlayableFullTypename: 
+  m_CustomPlayableFullTypename:
   m_Curves: {fileID: 0}
   m_Parent: {fileID: 11400000}
   m_Children: []
@@ -998,7 +1456,7 @@ MonoBehaviour:
     m_Start: 0.5
     m_ClipIn: 0
     m_Asset: {fileID: 2705080752793324256}
-    m_Duration: 4
+    m_Duration: 4.153469562530518
     m_TimeScale: 1
     m_ParentTrack: {fileID: 8760696264903126177}
     m_EaseInDuration: 0
@@ -1065,10 +1523,10 @@ MonoBehaviour:
     m_DisplayName: 'CONTACT: Octane. Take the case to Larynx. Leave the duplicate
       here.'
   - m_Version: 1
-    m_Start: 4.5
+    m_Start: 4.8
     m_ClipIn: 0
     m_Asset: {fileID: 6862364123269717302}
-    m_Duration: 5
+    m_Duration: 5.746938705444336
     m_TimeScale: 1
     m_ParentTrack: {fileID: 8760696264903126177}
     m_EaseInDuration: 0
@@ -1135,10 +1593,10 @@ MonoBehaviour:
     m_DisplayName: 'OCTANE: Seal D-17 intact. Leave the personnel page out of the
       shipment.'
   - m_Version: 1
-    m_Start: 9.5
+    m_Start: 10.7
     m_ClipIn: 0
     m_Asset: {fileID: 2586725275743113419}
-    m_Duration: 4.5
+    m_Duration: 5.09387731552124
     m_TimeScale: 1
     m_ParentTrack: {fileID: 8760696264903126177}
     m_EaseInDuration: 0
@@ -1205,10 +1663,10 @@ MonoBehaviour:
     m_DisplayName: 'OPERATIVE: Face and callsign confirmed. That''s Octane. He''s
       hiding a transfer.'
   - m_Version: 1
-    m_Start: 14
+    m_Start: 15.9
     m_ClipIn: 0
     m_Asset: {fileID: 6127185163006741577}
-    m_Duration: 5
+    m_Duration: 3.1085715293884277
     m_TimeScale: 1
     m_ParentTrack: {fileID: 8760696264903126177}
     m_EaseInDuration: 0
@@ -1274,10 +1732,10 @@ MonoBehaviour:
     m_PreExtrapolationTime: 0
     m_DisplayName: 'CONTACT: Use the service exit. I''ll take the yard exit.'
   - m_Version: 1
-    m_Start: 19
+    m_Start: 19.2
     m_ClipIn: 0
     m_Asset: {fileID: -6973580955006137017}
-    m_Duration: 6
+    m_Duration: 5.744999885559082
     m_TimeScale: 1
     m_ParentTrack: {fileID: 8760696264903126177}
     m_EaseInDuration: 0
