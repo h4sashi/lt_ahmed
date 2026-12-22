@@ -1,13 +1,13 @@
 # COLD STATE — Campaign Redesign Master
-Sleepy Sailor Interactive | Codex execution specification | 15 December 2026
+Sleepy Sailor Interactive | Codex execution specification | 15 December 2026 | Dramatic campaign revision (20 December 2026) | LARYNX LABYRINTH story revision (22 December 2026)
 
 ## 1. Invocation contract
 
 Place this file at `Docs/Cold_State_Campaign_Redesign_Master.md` in the redesign worktree. Each invocation authorizes exactly one named mission. Example:
 
-> Redesign PAPER TRAIL PROTOCOL 1 according to Docs/Cold_State_Campaign_Redesign_Master.md. Execute the implementation in Unity, validate it, commit only this mission and necessary shared infrastructure, then stop.
+> Redesign LARYNX LABYRINTH according to Docs/Cold_State_Campaign_Redesign_Master.md. Execute the implementation in Unity, validate it, commit only this mission and necessary shared infrastructure, then stop.
 
-Use the exact scene name, case-insensitive only if uniquely resolved. Never infer the next mission or batch multiple scenes. If a name is ambiguous, stop and report candidates. The first invocation may create reusable infrastructure; later invocations must reuse it. Do not merely return a plan: implement, test and report. A blocked run must report its blocker rather than claim completion.
+Use the exact scene name, case-insensitive only if uniquely resolved. Never infer the next mission or batch multiple scenes. If a name is ambiguous, stop and report candidates. The first invocation may create reusable infrastructure; later invocations must reuse it. PAPER TRAIL PROTOCOL 1, GENESIS OF BREATH and WINDPIPE SURREAL are locked for this revision: all three are already implemented, and WINDPIPE's recorded dialogue is final. Do not reopen, rename or change those scenes, their cinematics, clues, or saved progression to introduce characters. Begin the remaining rollout with LARYNX LABYRINTH unless separately instructed. Do not merely return a plan: implement, test and report. A blocked run must report its blocker rather than claim completion.
 
 ## 2. Branch and scope protection
 
@@ -28,7 +28,51 @@ Verified scene object families from body-hiding placement data: CornerDesk1_C1, 
 
 Ahmed investigates an intelligence leak that leads to a clandestine Directorate manipulating records, logistics and military operations. Commander initially appears credible; evidence gradually contradicts his orders. Kairo is an ambiguous source who eventually helps Ahmed establish the truth. Do not portray Kairo as a confirmed villain early. The finale exposes the network rather than requiring a global catastrophe. Check existing lore before implementation; retain established character facts and flag material contradictions. Five districts: administrative offices, industrial logistics, security corridor, outer territories and Directorate compound. Reuse fictional insignia, shipment code D-17, recurring file references and consistent signage to connect locations. No new real-world political affiliations.
 
-Act I (01–04): assignment and first discrepancies. Act II (05–08): logistics network. Act III (09–12): missing operatives and contradictory records. Act IV (13–17): betrayal and independent investigation. Act V (18–21): evidence chain and exposure. Optional intel enriches the story but mandatory beats remain understandable without it. Preserve linear campaign progression; optional choices affect local dialogue/debrief, not future mission unlocks unless explicitly specified.
+Act I (01–04): assignment and first discrepancies, ending when Ahmed learns that D-17 moves people, not supplies. Act II (05–08): logistics network. Act III (09–12): missing operatives and contradictory records. Act IV (13–17): betrayal and independent investigation. Act V (18–21): evidence chain and exposure. Optional intel enriches the story but mandatory beats remain understandable without it. Preserve linear campaign progression; optional choices affect local dialogue/debrief, not future mission unlocks unless explicitly specified.
+
+### 4.1 Dramatic spine, character hierarchy and full roster
+
+**The setup:** The Commander was Ahmed's mentor and once defended his decision to protect his team rather than follow protocol. That legitimate bond makes his manipulation personal. D-17 grew from an unauthorized security operation the Commander justified as necessary to prevent a wider crisis. Rook's team discovered the concealed consequences and were erased from official records. The Directorate used Ahmed's credentials to falsify subsequent authorizations. The Commander knowingly assigned Ahmed the leak investigation because a loyal, decorated officer could recover scattered evidence without raising suspicion; the intended outcome was for him to surrender the evidence and become the sole scapegoat. The Commander believes sacrificing one career and suppressing the truth will preserve institutional stability; he is culpable, not a cartoon villain. This is proposed canon, subject to established project lore.
+
+**Early bond without reopening completed missions:** In mission 03, add a brief radio exchange recalling the Commander's personal support during an earlier assignment (not a new playable flashback): Commander: “I backed you when the board wanted your badge. I still do.” Ahmed: “I know, sir.” Use the existing intro or first safe observation beat. In mission 07 he protects Ahmed's discretion to extract Lowtide, reinforcing trust before breaking it. No direct edits to missions 01–02 under this revision. If the creator later authorizes a tiny mission-01 cinematic patch, seed the same relationship there instead, keeping Genesis and all objectives untouched; avoid repeating the line. That patch is not authorized by this document's default invocation.
+
+**Character hierarchy:** The Solana commerce catalogue pack-pricing-v4 (11 verified playable characters, inspected 19 December 2026) establishes specialties, not biographies. Retain all characters as requested, but concentrate emotional weight on Ahmed, Commander, Kairo, Rook and the conflicted Switch. Combine Dial/Switch into one communications-and-command thread, and Papyrus/Yaaz into one records-and-witness thread. Other characters appear briefly and consequentially; avoid a parade of exposition or everyone returning for the finale.
+
+| Character / catalogue ID | Verified specialty | Narrative function and consequence |
+| --- | --- | --- |
+| LT. AHMED / character:ahmed | Field Operative | Protagonist; chooses independent action and publicly owns his involvement rather than shifting blame. |
+| Commander (NPC) | Story authority | Former mentor; knowingly frames Ahmed to protect the institution and the Directorate; final argument and refusal. |
+| KAIRO / character:kairo | Recon Specialist | Challenges Ahmed to copy evidence in 12; helps after the betrayal; keeps transmission link open in 21 at personal risk. |
+| ROOK / character:rook | Assault Operative | Missing-team thread (03, 13, 16); his scratched tower mark is first seen, unnamed, in 04; recent detention evidence (19), identifiable in-person rescue/payoff (20). |
+| SWITCH / character:switch | Tactical Specialist | Original order reference (08, 11, 14); coerced into revealing Ahmed's location (17–18); his compromised route closes rather than magically resolving the danger (20). |
+| DIAL / character:dial | Recon Specialist | One communications thread with Switch (08, 12); keeps Ahmed informed during hunt, loses live contact (20). |
+| OCTANE / character:octane | Mobility Specialist | Courier (03); arrives by launch to clear the holding unit in 04, and Ahmed escapes in that launch; route record returns in 17; no finale exposition. |
+| PAPYRUS / character:papyrus | Recon Operative | Preserves correspondence during purge (05); his original document later supports Yaaz's account (16). |
+| LOWTIDE / character:lowtide | Field Support | Packed the island's meals (six a day, then five); informant and escort target (06–07); forces Ahmed to prioritize a living person over blind orders; safe exit closes his arc. |
+| KENJI / character:kenji | Infiltration Specialist | Covert observation contact (09); extraction plan fails during the hunt (18), forcing Ahmed onto an alternate existing route. |
+| TAJI / character:taji | Assault Operative | The sixth detainee, who escaped the 04 holding unit; prior victim-team member (10, 13); aids Ahmed during hunt (18), sacrifices his chance to escape and is confirmed killed in a non-graphic scripted beat. |
+| YAAZ / character:yaaz | Support Specialist | Reluctant former Directorate support operative (15); risks exposing his own role by supplying personnel lead (16); owns the records thread with Papyrus. |
+
+**Reveal through play:** Mission 04 proves that people were held. It must not reveal who they were, who ordered it or whether they are alive. Keep Act III ambiguous: show a disputed unit seal, inconsistent dates or missing identifiers, not a definitive authorization by Ahmed's organization. The mandatory archive-copy interaction in 12 makes Ahmed's later refusal possible. In 14 the required mission-history interaction reveals his own name and a prospective scapegoat disposition; juxtapose the Commander's signed recovery directive with the altered authorization. The player sees the proof before dialogue explains it. In 16 compare records to discover Rook is alive in detention (or if established canon prevents this, show definitive evidence of his actual fate and use the same gameplay beat for a meaningful closure). 19 shows a recent detention transfer and concrete visual of Rook; 20 pays it off in person. Preserve any named missing operative established in Genesis: Rook may be a member of the same team rather than a retroactive rename.
+
+**Climax through pressure:** Act V is four escalating stealth missions, not five people authenticating evidence. (18) hunted due to Switch's betrayal; Kenji's extraction fails and Taji makes a fatal sacrifice; (19) expose leadership and discover Rook's location under a closing search; (20) recover the existing two evidence components while freeing Rook, lose communications and an escape route; (21) risk the transmission, reject the Commander's rationale and extract. No extra mission, boss, escort AI, or branching campaign. Use existing scene-local AI alert/patrol hooks, objective triggers, gates, clues and Timeline. Search escalation is scripted but player detection remains avoidable; preserve stealth mastery where possible. Fixed narrative losses must never punish the player for a perfect stealth run or introduce invisible failure conditions. Keep original durations, stable IDs, world design, inventory and progression. Stage pressure within the current objectives and available assets, not a new chase engine.
+
+**Implementation and compatibility:** Each playable character needs an identifiable existing-model cameo, archived visual or credited radio beat; no character-name-only reference as sole appearance. Use scene-local NPC copies and verified assets. Do not alter selection, unlocks, stats, economy or shared character prefabs. If existing lore contradicts an assigned fate/relationship, flag it before changing that beat; do not invent claims of prior implementation. Preserve remaining roster coverage and map any additional verified local characters to minor unfinished-scene cameos. Keep original timings, optional items optional, and no extra mandatory dependency on an earlier optional item. All vital reveals must also be available on cinematic skip and replay.
+
+### 4.2 The LARYNX thread (added 22 December 2026)
+
+Mission 04 changes the campaign question from “where did the supplies go?” to “where are the people?” Six members of Rook's team were held for nineteen days in an unmarked container on LARYNX island. One, Taji, escaped. The other five, including Rook, were moved shortly before Ahmed arrived. The operative named as missing in Genesis keeps his established identity; do not rename him.
+
+**Four clues repeat.** Use the same wording and artwork each time so that players recognise them:
+
+| Clue | First seen in 04 | Pays off |
+| --- | --- | --- |
+| **Six, then five** | A clerk carried six plates a day, then five | 06 ration count; 07 Lowtide; 10 Taji's hideout; 16 custody record |
+| **Nineteen marks** | Tally on the holding-unit wall; the last mark is fresh | 11 conflicting dates; 13 incident report; 16 custody record |
+| **The tower** | A chess tower scratched beside the tally | 13 team patch; 19 photograph; 20 Rook's door |
+| **“Every page. No copies.”** | The Commander's order at the radio post | 12 the private copy; 14 the refusal |
+
+**Rules.** From 05 onward these clues change only the content of beats that already exist. They add no objectives, required items, timers or missions, and targets for 05–21 do not change. The required clues in 04 are seen by every player, including on Skip. Ahmed may notice the tower in 04 but must not link it to Rook before 13. The Commander must sound sincere in 04; replaying the campaign is what makes his lines suspicious.
 
 ## 5. Mandatory per-mission execution sequence
 
@@ -81,23 +125,79 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 
 - **World redesign:** Audit existing scene; create observation positions and two approaches around exchange area using local cover.
 - **Gameplay sequence:** Observe exchange, identify correct courier through scripted clue, recover dropped manifest; optional second observation.
-- **Cinematic and dialogue:** Wide exchange area; cut to two NPCs gesturing; reaction and gameplay blend. Commander: “Identify the courier before you act.”
+- **Cinematic and dialogue:** Wide exchange area; cut to two NPCs gesturing; reaction and gameplay blend. Commander: “Identify the courier before you act.” Use Octane as the identifiable courier in the existing two-NPC exchange shot; his face/appearance and the scripted identification clue must agree. Preserve the Commander’s line and existing objective resolution. Before the exchange, seed the mentor bond: Commander: “I backed you when the board wanted your badge. I still do.” Ahmed: “I know, sir.” Use a short safe radio beat within the original cinematic budget; do not edit mission 01 or 02.
 - **Replay requirements:** Correct identification without alert; alternate observation point.
-- **Narrative handoff:** Manifest identifies logistics compound.
+- **Narrative handoff:** Manifest identifies logistics compound. **Character cameo:** the existing mandatory manifest also names ROOK in a personnel/transfer reference connected to the Genesis investigation. Do not require a new clue, new dialogue or edits to Genesis; preserve the established missing operative identity.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 04. LARYNX LABYRINTH
 
 **Invocation:** `Redesign LARYNX LABYRINTH following the Campaign Redesign Master Document.`
 
-**Target:** 9–12 minutes | Missing supplies.
+**Target:** 12–13 minutes of gameplay plus about 2 minutes of cutscenes. **Hard cap: 15 minutes in total for a normal first clear.** | The cargo was people.
 
-- **World redesign:** Container doors and dead trees; create distinct cargo lanes and perimeter route.
-- **Gameplay sequence:** Match shipment markings to manifest, inspect correct cargo, exit; optional inventory ledger.
-- **Cinematic and dialogue:** Tracking shot along containers; insert D-17 marking. Ahmed: “These shipments aren’t on the register.”
-- **Replay requirements:** Correct cargo first; perimeter route; ledger.
-- **Narrative handoff:** Ledger points to correspondence archive.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
+**Story in one paragraph:** Ahmed lands on LARYNX island to find missing supplies. The register lists D-17 as medical equipment, but the container holds food, enough for people who appear on no list. He follows it to an unmarked container hidden behind the crashed plane and finds six beds, nineteen marks on the wall and a scratched tower. The people have gone. The Commander asks for the paper that moved them. Taking it exposes Ahmed's boat and locks down the island, so he leaves in the launch that Octane brought to remove the evidence.
+
+- **World redesign:** Keep the existing island, both piers, both boats, the crashed plane, tents, ruined control tower and firing range. Enlarge the walkable island by about 22% in each direction (about 1.5 times the area). Widen the container lanes from about 8 to 10 units. Six areas, each with one job: west pier (insertion), register tent, container lanes, crash site and holding unit, radio post at the ruined tower, south pier (escape). Dead trees and rocks give cover on the west shore.
+
+**Gameplay sequence**
+
+| # | Objective | What the player does | First-clear budget |
+| --- | --- | --- | --- |
+| 1 | Get ashore | Leave the west pier unseen, past the first guard | 1:15 |
+| 2 | Read the yard register | Reach the register tent, overhear two clerks from cover, then check the D-17 entry | 1:45 |
+| 3 | Inspect D-17 | Cross the lanes and choose between D-11, D-71 and D-17 | 3:15 |
+| 4 | Find who the food is for | Follow the trolley tracks behind the crashed plane to the unmarked container | 1:45 |
+| 5 | Recover the transfer order | Go north along the east side to the radio post | 2:00 |
+| 6 | Escape the lockdown | Cross back over the island during the search and take Octane's launch | 2:15 |
+|  | **Gameplay total** |  | **12:15** |
+|  | **Six cutscenes** |  | **1:59** |
+|  | **Full first clear** |  | **14:14** |
+
+- **Optional ledger:** in the small building north of lane A. It names the office that receives the island's paperwork. It never blocks progress.
+- **Wrong cargo:** opening D-11 or D-71 shows ordinary stores and loses the “correct cargo first” award. It does not fail the mission.
+- **Two escape routes:** straight back through the lanes (shorter, searched) or along the west shore and firing range (longer, more cover).
+- **Lockdown:** apply when objective 5 completes. The west boat is found, so the original exit is replaced by the south pier. The existing `MissionComplication` supports this: it supersedes one stage with another and switches scene objects on and off. The search is scripted and does not count as being detected.
+- **Guards:** keep the existing eleven. Nine patrol from the start; two arrive with the launch.
+
+**Cutscenes (1:59 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. Landfall | Mission start | 36 s | Boat drifts in; island wide; tracking shot along the containers; insert of a D-17 stencil; blend to Ahmed on the pier | Commander: “Someone is stealing hospital supplies. Find out where they go.” Ahmed: “And if they’re still here?” Commander: “Then count them, and come home.” |
+| 2. Not medicine | Inspect D-17 | 12 s | From inside the container, looking out over open sacks at Ahmed | Ahmed: “These shipments aren’t on the register. This is food.” Commander: “For the garrison?” Ahmed: “They eat in the tents. Who is this for?” |
+| 3. Nineteen marks | Enter the holding unit | 30 s | Ahmed at the door; slow push past six beds; insert of the tally and tower; insert of the forced roof vent; reaction | Ahmed: “Sir. It isn’t cargo. They were keeping people in here.” (Pause.) Commander: “Are you certain?” Ahmed: “Six beds. Nineteen marks. The last one is fresh.” Commander: “Then find me the paper that moved them. I’ll carry it upstairs myself.” |
+| 4. Every page | Take the transfer order | 12 s | Ahmed at the radio table; insert of the order; the radio wakes | Ahmed: “Five transferred. There were six beds.” Commander: “Bring me every page. No copies.” Guard (radio): “West boat. It isn’t ours. Lock the island down.” |
+| 5. The courier | Approach the south pier | 14 s | Over Ahmed's shoulder: Octane and two guards come ashore; they leave for the crash site | Guard: “What was in it?” Octane: “I move them. I don’t open them. I want it gone before light.” |
+| 6. Five still out there | Board the launch | 15 s | From the water, Ahmed looks back at the island; insert of a unit patch with the name cut away | Commander: “You did well. Come home.” Ahmed: “Five of them are still out there, sir.” |
+
+- **Overheard conversation (gameplay, not a cutscene):** Clerk 1: “Seventeen’s down as medical.” Clerk 2: “Then why was I carrying six plates a day?” Clerk 1: “Five, since the storm. None, since last night.” Play it once as subtitles while the player is hidden nearby. The register repeats the six and five, so nothing is lost if the player misses it.
+- **Skip and evidence:** each required discovery also appears on a readable evidence card: the register entry, the food inventory, the wall marks and the transfer order. Skipping a cutscene must not hide the story or change an objective.
+- **Transfer order text:** “HOLDING UNIT / 5 TRANSFERRED / 19 DAYS / DESTINATION WITHHELD / AUTHORITY: SEE CORRESPONDENCE.” Do not show a name in the authority field.
+- **Voice:** use timed subtitles with voice slots until recordings are supplied. For this mission, the four mid-mission interludes are allowed in addition to the opening and ending described in section 5.
+
+**Reference layout (Unity X, Z, centre of each object)**
+
+| Element | Position | Notes |
+| --- | --- | --- |
+| Lane rows | Z -76, -91.6, -107.2, -122.8 | Containers at X 18, 36 and 54; long side along X |
+| Open rows | (36, -76) and (36, -107.2) | Gaps for the ledger office and between lanes B and C |
+| Walk-through containers | (36, -91.6) and (54, -122.8) | Yellow, turned 90 degrees, open at both ends |
+| Marked cargo | X 80; Z -83.8, -99.4, -115 | D-11, D-71, D-17; doors face west |
+| Register tent | (-2, -61) | Existing tent |
+| Ledger office | (30, -62) | Existing small building |
+| Holding unit | (99, -130) | Unmarked, under a camouflage net, open to the north |
+| Radio post | (70, -72) | Table at the foot of the ruined tower |
+| South pier | X 51.5; from Z -166 south | Moved with the enlarged shoreline |
+
+Ground tiles were enlarged and objects repositioned from the anchor (X -16, Z -52) by a factor of 1.22. Move piers, boats and the crashed plane as complete groups; do not stretch them. Treat these positions as a starting point and correct them against real colliders and the baked NavMesh.
+
+- **Camera:** keep lane cover below about 3 units and avoid double-stacked containers beside a lane. The gameplay camera sits 15 units away, and taller objects hide the player.
+- **Body hiding:** keep five spots. Move any that now fall inside a container and revalidate all five.
+- **Pacing check:** the required route is only about 450 units, roughly 65 seconds at the player's speed of 7 units per second. The time must come from patrols, listening and inspection. If a normal first clear is under 11 minutes of gameplay, lengthen patrol loops and guard pauses first. If the total passes 15 minutes, shorten objective 3 first. Do not add guards, walking distance or timers. Record measured times; the budgets above are estimates.
+- **Replay requirements:** Correct cargo first; ledger; ghost; nonlethal; west shore escape; gameplay under 12:30.
+- **Narrative handoff:** The required transfer order proves that five people were moved and sends Ahmed to the correspondence office for the authority behind it. Mission 05 therefore works even if the optional ledger is skipped. The register, food and transfer order also contradict Octane's transport record from mission 03.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm that all six cutscenes restore control correctly, that the lockdown exit is always reachable, and that a normal first clear stays within 15 minutes; preserve original scene identity; commit and stop.
 
 ### 05. MEMO MELTDOWN
 
@@ -107,9 +207,9 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 
 - **World redesign:** Office boxes, desks and shelves; separate records room from administrative floor.
 - **Gameplay sequence:** Recover correspondence before scripted evidence purge; optional backup copy. Timer begins after discovery, with generous readable warning.
-- **Cinematic and dialogue:** Insert papers being removed; medium Ahmed approaching. Commander: “Get the correspondence before it disappears.”
+- **Cinematic and dialogue:** Insert papers being removed; medium Ahmed approaching. Commander: “Get the correspondence before it disappears.” Papyrus appears briefly in the existing papers-removal shot as a recon operative preserving evidence before the purge. Papyrus: “They’re removing the originals.” The existing required correspondence survives independently of the optional backup. **From 04:** Ahmed arrives looking for the authority behind the transfer order. In the opening he says: “Five people were moved. Someone signed for it.” Papyrus adds, in the same shot: “They filed them as returned equipment.”
 - **Replay requirements:** Backup recovered; no alert; timely retrieval.
-- **Narrative handoff:** Correspondence identifies D-17 shipment.
+- **Narrative handoff:** Correspondence identifies D-17 shipment. Papyrus’s existing correspondence exposes unauthorized cargo routing; mission 06 traces the corresponding D-17 label. **From 04:** the required correspondence shows that people were recorded as freight under D-17. The signature page has already been removed, so it does not reveal who approved it.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 06. SINUS SECRETS
@@ -120,9 +220,9 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 
 - **World redesign:** Containers, barrels and cardboard boxes; organize cargo by fictional markings and create a second route.
 - **Gameplay sequence:** Inspect shipment labels, recover manifest from correct container, extract; optional duplicate manifest.
-- **Cinematic and dialogue:** Wide cargo yard; close-up mismatched label; Ahmed: “Same shipment. Different destination.”
+- **Cinematic and dialogue:** Wide cargo yard; close-up mismatched label; Ahmed: “Same shipment. Different destination.” **From 04:** the correct container is fitted like the LARYNX holding unit, but is clean and unused. Ahmed: “They’re getting ready to do it again.”
 - **Replay requirements:** No wrong cargo interactions; alternate lane; duplicate manifest.
-- **Narrative handoff:** Manifest names informant location.
+- **Narrative handoff:** Manifest names informant location and identifies the contact by the callsign LOWTIDE. Use the existing mandatory manifest; no new interaction. **From 04:** the manifest's ration count drops from six to five, matching the clerks on LARYNX. LOWTIDE signed for the meals.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 07. Voicebox Vale
@@ -133,7 +233,7 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 
 - **World redesign:** Containers, barrels and boxes; create sheltered meeting point and clear escort path.
 - **Gameplay sequence:** Locate informant, confirm identity, escort to exit; optional recover informant note. Use simple follow/wait if escort system absent.
-- **Cinematic and dialogue:** Wide meeting point; informant emerges; over-shoulder dialogue. Informant: “They know I talked.” Ahmed: “Stay close.”
+- **Cinematic and dialogue:** Wide meeting point; Lowtide emerges as the existing informant; over-shoulder dialogue. Lowtide: “They know I talked.” Ahmed: “Stay close.” Use the verified Lowtide model and existing escort/animation infrastructure; preserve the same objective and route. At identification, the Commander allows Ahmed discretion to protect Lowtide: “You have my trust. Get him out.” This makes Ahmed’s later refusal painful; do not foreshadow the setup explicitly. **From 04:** Lowtide explains what he knows in the existing dialogue. Lowtide: “I packed the meals. Six a day. Then they told me five.” Ahmed: “What happened to the sixth?” Lowtide: “Nobody would say.” Keep his existing lines.
 - **Replay requirements:** Informant unharmed; optional note; alternate exit if feasible.
 - **Narrative handoff:** Informant reveals communications relay.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
@@ -146,9 +246,9 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 
 - **World redesign:** Containers, barrels and small crates; distinguish fictional relay station with signage and existing props.
 - **Gameplay sequence:** Interact with relay, then escape changed alert state using existing AI hooks; optional copy relay log first.
-- **Cinematic and dialogue:** Wide relay yard; insert indicator; Commander: “Take the relay offline.” Ahmed: “I’ll copy its records first.”
+- **Cinematic and dialogue:** Wide relay yard; insert indicator; Commander: “Take the relay offline.” Ahmed: “I’ll copy its records first.” During the existing mandatory relay interaction, a brief recorded voice (Dial, credited as UNKNOWN in subtitles until mission 12) says: “That transmission was altered.” Use timed subtitles if recorded audio is unavailable; no new objective. An existing relay metadata insert identifies an archived tactical order attributed to Switch, with inconsistent authorization timestamps. Do not implicate Switch or the Commander conclusively yet.
 - **Replay requirements:** Log recovered; no detection before disruption; escape.
-- **Narrative handoff:** Relay log points to surveillance operation.
+- **Narrative handoff:** Relay log points to surveillance operation. **From 04:** the altered transmission in the relay record is the order that moved the five people off LARYNX. Do not reveal its author.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 09. SILENT WHIRLWIND
@@ -159,9 +259,9 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 
 - **World redesign:** Trees and sheltered edges; observation pockets and readable sightlines.
 - **Gameplay sequence:** Observe three marked events without compulsory combat; optional additional observation.
-- **Cinematic and dialogue:** Wide quiet perimeter; slow pan toward activity. Ahmed: “No contact. I need to see what they’re doing.”
+- **Cinematic and dialogue:** Wide quiet perimeter; slow pan toward activity. Ahmed: “No contact. I need to see what they’re doing.” Kenji appears briefly at an existing observation pocket, then withdraws; Kenji: “Watch the records they’re moving.” The player still observes the same three events. **From 04:** in the required observation about the earlier field team, guards unload six folded beds and burn the bedding. Ahmed recognises them from LARYNX.
 - **Replay requirements:** No eliminations; all observations; unseen clear.
-- **Narrative handoff:** Activity points to abandoned compound.
+- **Narrative handoff:** Activity points to abandoned compound. One required observation establishes that the covert activity concerns the earlier field team; Kenji identifies the abandoned site in the existing debrief.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 10. ARCANE BREEZE
@@ -170,11 +270,11 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 
 **Target:** 10–12 minutes | Abandoned operation.
 
-- **World redesign:** Dead trees and containers; contrast deserted storage with occupied sector.
+- **World redesign:** Dead trees and containers; contrast deserted storage with occupied sector. **From 04:** dress one corner as a recent hideout: bedding, an empty meal tray and the missing roof-vent cover from the LARYNX holding unit.
 - **Gameplay sequence:** Investigate abandoned site, recover operation tag, extract; optional evidence of previous team.
-- **Cinematic and dialogue:** Wide deserted yard; insert abandoned equipment. Ahmed: “Someone was here before us.”
+- **Cinematic and dialogue:** Wide deserted yard; insert abandoned equipment. Ahmed: “Someone was here before us.” The operation tag includes Taji’s field-unit identifier. Show a brief dated archival image of Taji in the existing abandoned-equipment insert, or reserve the identifiable model cameo for mission 13.
 - **Replay requirements:** All clues; alternate approach; ghost.
-- **Narrative handoff:** Tag identifies hidden storage facility.
+- **Narrative handoff:** Tag identifies hidden storage facility. The required tag links Taji and Rook’s former team to the hidden cache; it does not resolve Rook’s fate. **From 04:** this is where the sixth person hid after escaping. The tag links the escape to Taji's unit; whether he survived stays open until 18.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 11. ALVEOLI ABYSS
@@ -185,9 +285,9 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 
 - **World redesign:** Trees and container doors; create quiet entry and concealed cargo zone.
 - **Gameplay sequence:** Search facility, discover evidence implicating prior orders, recover cache and exit; optional extra file.
-- **Cinematic and dialogue:** Quiet establishing shot; clue insert; mid-mission reaction. Ahmed: “These orders carry our authorization.”
+- **Cinematic and dialogue:** Quiet establishing shot; player examines disputed unit seal, redacted operative identifiers and two conflicting dates. Ahmed: “The seal matches, but the dates don’t.” Switch appears in the existing short archived briefing: an authentic instruction differs from Dial’s altered transmission. Do not establish whose signature authorizes the counterfeit or identify Ahmed’s organization definitively yet. **From 04:** one of the conflicting dates falls inside the nineteen days counted on LARYNX. The official record says the team was already dead by then.
 - **Replay requirements:** Extra file; no alert; alternate exit.
-- **Narrative handoff:** Cache contains encrypted records reference.
+- **Narrative handoff:** Cache contains encrypted records reference. The mandatory cache includes Kenji’s authentic seal reference and the encrypted archive index. No optional item is a prerequisite.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 12. KEYBOARD KAMIKAZE 1
@@ -197,10 +297,10 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 **Target:** 10–12 minutes | Encrypted records.
 
 - **World redesign:** Crates, barrel stacks, desk and palm assets; stage a temporary records station.
-- **Gameplay sequence:** Retrieve encrypted archive through existing interaction; optional second dataset with additional exposure.
-- **Cinematic and dialogue:** Medium Ahmed approaching terminal; insert screen. Kairo (radio): “Read the archive before you hand it over.”
+- **Gameplay sequence:** Retrieve encrypted archive through existing interaction. At the same terminal, player explicitly selects or confirms a local COPY before surrendering the transmitted report; this is a mandatory beat of the existing retrieval, not an extra roaming objective. Optional second dataset remains separate. Copy persists in narrative state without requiring an optional mastery item.
+- **Cinematic and dialogue:** Medium Ahmed approaching terminal; insert screen. Kairo (radio): “Read the archive before you hand it over.” Player opens archive and makes the private copy using existing interaction. Kairo: “Keep one for yourself.” Ahmed hesitates, then complies. Do not reveal his name in the altered authorizations until 14. **From 04:** Kairo's request directly opposes the Commander's order on LARYNX. When Ahmed hesitates, he says: “He told me no copies.” Kairo: “That’s why.”
 - **Replay requirements:** Both datasets; ghost; alternate approach.
-- **Narrative handoff:** Archive reveals earlier incident.
+- **Narrative handoff:** The privately retained archive identifies Dial and an earlier erased operation; Ahmed now possesses a backup the Commander does not know about. It leads to the scene investigation in 13.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 13. VISIONS & VAPOUR
@@ -211,7 +311,7 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 
 - **World redesign:** Barrels and trees; arrange three evidence locations into a readable environmental sequence.
 - **Gameplay sequence:** Inspect three clues, assemble incident report, exit; optional fourth clue.
-- **Cinematic and dialogue:** Wide aftermath; three short clue inserts during gameplay. Ahmed: “The report left out an entire team.”
+- **Cinematic and dialogue:** Wide aftermath; three short clue inserts during gameplay. Ahmed: “The report left out an entire team.” Use one existing required clue insert as a dated archival visual of Rook with his team before the disappearance (existing model, simple pose or existing animation). This is historical evidence, not a new live encounter or additional cinematic. Include Taji alongside Rook in the same existing dated archival visual; contextualize Rook’s operation without inventing his fate. **From 04:** the team's patch in the archival visual carries the tower scratched on the LARYNX wall. Ahmed now connects the mark to Rook: “The tower. He was on the island.” Six people appear in the picture.
 - **Replay requirements:** All evidence; no eliminations; alternate clue order.
 - **Narrative handoff:** Report connects Commander to next operation.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
@@ -223,10 +323,10 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 **Target:** 10–14 minutes | Conflicting orders.
 
 - **World redesign:** Trees, bushes and container doors; create two routes from evidence area to exit.
-- **Gameplay sequence:** Recover mission history; Commander orders destruction; optional preserve a copy before completing extraction. Do not branch campaign unlocks.
-- **Cinematic and dialogue:** Wide cargo perimeter; mid-mission document insert and reaction. Commander: “Destroy that file.” Ahmed: “Why is my name on it?”
+- **Gameplay sequence:** Recover mission history and open the existing authorization record. The player sees their own operative name attached to falsified orders and the planned scapegoat disposition. Commander orders destruction; the player refuses as a fixed narrative beat and extracts with the mandatory history. Optional second preserved copy remains for mastery only. No branching unlocks. **From 04:** the falsified authorization is for the LARYNX transfer. Ahmed's name appears as the officer who approved moving the five people he was sent to find.
+- **Cinematic and dialogue:** Wide cargo perimeter; player opens the existing document: authentic Switch order, counterfeited authorization with AHMED as approving operative, and separate internal instruction assigning Ahmed to recover evidence and accept sole responsibility. Show this clearly before dialogue. Commander: “Destroy that file.” Ahmed: “Why is my name on it?” Commander: “I can still protect you. Do as I say.” The former mentor is trying to preserve his scapegoat plan; Ahmed refuses. His private copy from 12 prevents a clean cover-up. **From 04:** before refusing, Ahmed says: “Every page. No copies. You already knew what I’d find.” The Commander does not deny it.
 - **Replay requirements:** Preserve copy; unseen exit; alternate route.
-- **Narrative handoff:** Ahmed begins independent investigation.
+- **Narrative handoff:** Ahmed has tangible proof he was chosen to recover incriminating evidence and take the fall. The Commander revokes his trust; the independent investigation begins. Retain personal ownership of the evidence regardless of optional copy.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 15. VEIL OF MIST
@@ -237,7 +337,7 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 
 - **World redesign:** Audit existing geometry; use modest fog only if mobile profiling permits; landmarks and readable routes.
 - **Gameplay sequence:** Locate three navigation landmarks, recover independent contact coordinates, exit; optional signal log.
-- **Cinematic and dialogue:** Wide obscured landscape; radio fades. Ahmed: “Commander? ... I’ll find my own way.”
+- **Cinematic and dialogue:** Wide obscured landscape; radio fades. Ahmed: “Commander? ... I’ll find my own way.” During the existing third-landmark/contact-coordinate beat, Yaaz appears briefly as the independent contact, identifies the personnel-record lead and departs: “The records don’t match what happened.” Use an existing compatible character model and short subtitle/gesture; no escort, additional objective or new encounter system. **From 04:** Yaaz also says: “I signed for five from the island. The file says none arrived.”
 - **Replay requirements:** All landmarks; optional log; ghost.
 - **Narrative handoff:** Coordinates point to personnel records.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
@@ -252,7 +352,7 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 - **Gameplay sequence:** Compare two personnel records and recover signed authorization; optional unaltered roster.
 - **Cinematic and dialogue:** Office establishing shot; insert conflicting reports. Ahmed: “They rewrote the casualty report.”
 - **Replay requirements:** Both records; roster; no unnecessary eliminations.
-- **Narrative handoff:** Authorization identifies remaining supply route.
+- **Narrative handoff:** Required personnel comparison connects Papyrus’s preserved correspondence with Yaaz’s account: Rook is listed dead/disappeared in the public roster, but the internal custody record documents a live detainee. If verified lore explicitly contradicts survival, use definitive fate evidence instead and adapt the 19–20 closure without changing objective count. Signed authorization identifies remaining supply route. **From 04:** the custody record lists five arrivals from LARYNX after nineteen days, and Rook is one of them. The sixth entry reads “escaped”.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 17. VEIN VOYAGE
@@ -263,9 +363,9 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 
 - **World redesign:** Barrels and sheltered edges; build distinct staging zones using local geometry.
 - **Gameplay sequence:** Trace three shipment checkpoints, recover route ledger and exit; optional extra cargo record.
-- **Cinematic and dialogue:** Tracking shot across staging area; insert repeated D-17 code. Kairo: “Follow the records, not the orders.”
+- **Cinematic and dialogue:** Tracking shot across staging area; repeated D-17 code. Kairo: “Follow the records, not the orders.” A recorded call from Switch indicates that the Commander offered safety for Switch’s remaining team in return for Ahmed’s whereabouts. Switch reluctantly gives up Ahmed’s location. Do not add an exposition encounter; reveal the betrayal at the route-ledger or debrief beat. **From 04:** the first checkpoint record is Octane's launch, reported missing from LARYNX. His recorded note says: “I should have opened the box.”
 - **Replay requirements:** All checkpoints; extra record; alternate route.
-- **Narrative handoff:** Ledger identifies final intelligence cache.
+- **Narrative handoff:** Required route ledger ties Octane’s initial transfer to the final cache. Switch’s disclosure gives the Directorate Ahmed’s location; an immediate search order is issued. Ahmed enters Act V hunted rather than merely following another lead.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 18. CRYPTIC AIRFLOW
@@ -275,10 +375,10 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 **Target:** 12–15 minutes | Final intelligence cache.
 
 - **World redesign:** Container doors and sheltered edges; separate archive cargo from decoy cargo.
-- **Gameplay sequence:** Identify authentic cache using prior mandatory clue, recover it, extract; optional corroborating document.
-- **Cinematic and dialogue:** Wide restricted yard; close-up authentic seal. Ahmed: “This is enough to name them.”
-- **Replay requirements:** Correct cache first; corroboration; ghost.
-- **Narrative handoff:** Cache identifies leadership meeting.
+- **Gameplay sequence:** Identify authentic cache using prior mandatory clue, recover it, extract during a scripted Directorate search. Intended extraction becomes unavailable due to Switch’s disclosure and Kenji’s failed plan; open an existing alternate route with clear objective update. Taji remains behind at the obstruction to buy Ahmed time; after player reaches the existing exit, confirm Taji’s death in a brief non-graphic scripted beat. Optional corroborating document stays optional. Use existing patrol/alert hooks; no compulsory player detection, boss or companion AI.
+- **Cinematic and dialogue:** Wide restricted yard; close-up authentic seal. Ahmed: “This is enough to name them.” Kenji (radio): “The pickup is gone. They knew.” Taji, visible near the blocked exit: “Go. Get it out.” Taji’s fixed sacrifice occurs after the player completes the escape trigger, not because of player failure. A short credited report confirms he was killed; no mandatory combat or gore. **From 04:** before the final obstruction, Taji confirms who he is in one line: “Six beds. I was the one who got out.” His existing line and sacrifice then follow unchanged.
+- **Replay requirements:** Correct cache first; optional corroboration; escape the hunt without individual detection. Scripted general search is not a stealth failure.
+- **Narrative handoff:** Cache identifies leadership meeting. Taji’s death and Kenji’s failed extraction turn the investigation personal; the Directorate knows Ahmed is carrying evidence.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 19. BOARDROOM BREACH
@@ -288,10 +388,10 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 **Target:** 12–15 minutes | Directorate leadership.
 
 - **World redesign:** Corner desks, shelves and storage boxes; stage meeting room using verified furniture.
-- **Gameplay sequence:** Observe scripted conversation, retrieve leadership records, exit; optional meeting notes.
-- **Cinematic and dialogue:** Over-shoulder NPC conversation; insert records; Ahmed reaction. Directorate official: “The operation never existed.”
+- **Gameplay sequence:** Observe scripted leadership conversation while patrols actively search the area; retrieve leadership records from the existing objective, then exit before search closes the safe route. Optional meeting notes remain optional; avoid arbitrary instant-fail timers. The required record includes Rook’s current detention transfer.
+- **Cinematic and dialogue:** Over-shoulder NPC conversation; official: “The operation never existed.” Player observes the denial then finds the recent detention transfer record and clear dated archival/current image of Rook alive. Ahmed recognizes that a rescue is possible. If verified lore contradicts survival, use concrete proof of fate instead. Do not force detection. **From 04:** the tower mark is visible beside Rook in the photograph, scratched into a different wall. He is still counting days.
 - **Replay requirements:** Full conversation observed; notes; no detection.
-- **Narrative handoff:** Records identify defensive compound.
+- **Narrative handoff:** Leadership records prove the lie and identify defensive compound where Rook is held. The player chooses to act on that lead through the next fixed mission, not a new branch.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 20. RIBCAGE REALM
@@ -300,11 +400,11 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 
 **Target:** 14–18 minutes | Secure evidence chain.
 
-- **World redesign:** Bushes, barrels and container doors; perimeter and interior routes with clear checkpoints.
-- **Gameplay sequence:** Recover two evidence components, combine via existing interaction, reach extraction; optional independent corroboration.
-- **Cinematic and dialogue:** Wide compound; medium Ahmed checking evidence. Kairo: “Keep both copies. They can erase one.”
-- **Replay requirements:** Both optional and required evidence; alternate route; ghost.
-- **Narrative handoff:** Evidence establishes final confrontation.
+- **World redesign:** Bushes, barrels and container doors; perimeter and interior routes with clear checkpoints. **From 04:** a small tower scratched beside the holding-room door helps the player find it.
+- **Gameplay sequence:** Recover original two evidence components. One existing interaction releases Rook from a scene-local holding room or unlocks existing door, with the second evidence component at that spot; Rook exits independently in a brief scripted sequence, not an escort mechanic. If canon forbids survival, recover definitive fate evidence and a personal artifact at the same spot. Combine components using existing interaction. Dial’s live guidance cuts out, and the route exposed by Switch closes; reach existing alternate extraction by navigating landmarks and patrols. Optional corroboration remains optional; no new objective count.
+- **Cinematic and dialogue:** Wide compound; Kairo: “Keep both copies. They can erase one.” On opening the existing holding-room interaction, show Rook clearly in person, exhausted but alive (or definitive established fate if incompatible). Rook: “I thought they’d forgotten us.” Ahmed: “Not all of us.” Rook makes his own escape. Dial: “Ahmed, your route is—” Radio cuts out. Switch’s compromised route is shut. Ahmed must navigate without support. Keep the player’s ability to avoid detection. **From 04:** after his existing exchange with Rook, Ahmed returns the unit patch from LARYNX. Rook: “They moved the others last night.” Ahmed: “Then we give them their names back.”
+- **Replay requirements:** Both required components and optional corroboration; alternate route; evade individual detection during scripted search.
+- **Narrative handoff:** Rook is rescued and his fate is concretely resolved (or definitively established in lore-compatible fallback). Ahmed has the two recovered components; he and Kairo have separate copies, but live support is failing. Proceed to final transmission.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ### 21. AORTIC ARSENAL
@@ -314,17 +414,19 @@ Each brief supplies the minimum creative direction. Dialogue is proposed subtitl
 **Target:** 18–22 minutes | Expose the Directorate.
 
 - **World redesign:** Containers, barrels and boxes; three distinct zones for evidence, confrontation and extraction.
-- **Gameplay sequence:** Secure final records, trigger noninteractive confrontation, transmit evidence via fictional terminal and extract. No compulsory boss system; optional preserve extra testimony.
-- **Cinematic and dialogue:** Wide compound; mid-mission confrontation with Commander via radio; final insert transmission confirmed. Commander: “You were following orders.” Ahmed: “That is exactly why this ends here.”
+- **Gameplay sequence:** Secure final records, trigger noninteractive confrontation, transmit evidence via existing fictional terminal and reach extraction. After transmission begins, activate the existing scene’s general search or patrol change; player must get out without compromising the public upload. Kairo keeps the independent backup transmission available at personal risk, so Ahmed cannot rely on a rescue. No compulsory boss or new system; optional extra testimony stays optional. Mission success requires confirmed upload and extraction; never lose the mandatory copy due to a prior optional choice. **From 04:** the LARYNX transfer order is the first item in the transmission.
+- **Cinematic and dialogue:** Wide compound; Commander over radio: “I kept this country from tearing itself apart. One officer’s name was a price I could live with. I thought I could protect you.” Ahmed: “You made me the price.” Commander: “You were following orders.” Ahmed: “That is exactly why this ends here.” Kairo: “I’ll keep the second copy live. Go.” Final insert confirms public transmission, then gameplay extraction under pressure. Keep within the original cinematic budget using existing shots and short subtitle beats.
 - **Replay requirements:** Complete evidence chain; extra testimony; clean extraction.
-- **Narrative handoff:** Closing beat: evidence is public, Ahmed’s future uncertain.
+- **Narrative handoff:** Show public transmission independently confirmed, Rook’s rescue/fate acknowledged and Taji’s sacrifice recognized. Ahmed refuses the Commander’s offered protection, accepts that his name is in the public record and extracts as an independent operative. The Directorate is exposed, not magically eradicated; the Commander’s loss of authority and Ahmed’s choice complete this campaign. Kairo’s whereabouts and Ahmed’s future may remain open, but do not hedge Rook’s established outcome. **From 04:** the public record names all six people from LARYNX. Rook is free and Taji is recognised. The other four are named, with a search under way; do not claim they have been found.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
 
 ## 7. Completion report contract
 
-Return: requested scene and GUID; branch and commit SHA; implemented world changes; cinematic duration and shot list; objectives and mastery; NavMesh and test results; preview paths; measured versus target gameplay duration; remaining blockers and human QA. State explicitly whether any other mission scene changed. Never mark unexecuted tests passed. Do not proceed to another mission.
+Return: requested scene and GUID; branch and commit SHA; implemented world changes; cinematic duration and shot list; objectives and mastery; NavMesh and test results; preview paths; measured versus target gameplay duration; remaining blockers and human QA. State explicitly whether any other mission scene changed. For mission 04, report measured gameplay and cutscene time separately, and the combined total against the 15-minute cap. For missions 12, 14 and 18–21, also verify mandatory discovery/copy, skip-safe revelations, scripted route closure with a reachable alternate, loss/cameo consistency and non-detection mastery during a scripted general search. Never mark unexecuted tests passed. Do not proceed to another mission.
 
 ## 8. Source references
+
+- https://github.com/h4sashi/lt_ahmed/blob/Solana/Backend/Commerce/deploy/pack-pricing-catalogue.sql — verified 11-character catalogue and specialties; not proof of character lore or model compatibility.
 
 - https://github.com/h4sashi/lt_ahmed/blob/Solana/ProjectSettings/EditorBuildSettings.asset
 - https://github.com/h4sashi/lt_ahmed/blob/a197c8d1538a494a5260782adc00194f3ace744b/Docs/CampaignBodyHiding-placements.json

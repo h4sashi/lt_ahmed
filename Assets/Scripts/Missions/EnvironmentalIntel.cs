@@ -10,6 +10,9 @@ namespace LtAhmed.Missions
         public MissionFlowController flow;
         public TMP_Text label;
         public Canvas canvas;
+        [Tooltip("Keep a card on screen for its full time after a cutscene. Off preserves existing missions.")]
+        public bool holdDuringCutscenes;
+        [Min(1f)] public float cardSeconds=10;
         bool memoShown, fileShown, indexShown;
         float until;
         void OnEnable(){if(flow!=null)flow.Changed+=Refresh;}
@@ -21,7 +24,7 @@ namespace LtAhmed.Missions
             else if(flow.State("d17-memo")==ObjectiveState.Satisfied && !memoShown){memoShown=true;Show("D-17 / INTERNAL MEMO\nTransfer the archive before the inspection.\nRetain the original clearance stamp. — Records Office");}
             else if(flow.State("archive-index")==ObjectiveState.Satisfied && !indexShown){indexShown=true;Show("DIRECTOR / ROUTING INDEX\nGENESIS personnel file: west archive, active transfer.\nClearance logged at 0210. This routing slip was signed at 0240.");}
         }
-        void Show(string text){label.text=text;canvas.gameObject.SetActive(true);until=Time.time+10;}
-        void Update(){if(canvas!=null && canvas.gameObject.activeSelf && (Time.time>=until || flow.manager.MissionEnded))canvas.gameObject.SetActive(false);}
+        void Show(string text){label.text=text;canvas.gameObject.SetActive(true);until=Time.time+cardSeconds;}
+        void Update(){if(holdDuringCutscenes&&flow!=null&&flow.manager!=null&&flow.manager.CinematicBlocksGameplay)until+=Time.deltaTime;if(canvas!=null && canvas.gameObject.activeSelf && (Time.time>=until || flow.manager.MissionEnded))canvas.gameObject.SetActive(false);}
     }
 }

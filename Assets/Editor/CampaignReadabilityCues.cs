@@ -23,7 +23,7 @@ public static partial class CampaignReadabilityAuthoring
         else if (command == "cue-playtest") BeginCuePlaytest();
         else throw new ArgumentException(command);
     }
-    static Material CueMaterial()
+    internal static Material CueMaterial()
     {
         Directory.CreateDirectory(Folder); AssetDatabase.Refresh();
         var path = Folder + "/ObjectiveAccent.mat";
@@ -73,7 +73,7 @@ public static partial class CampaignReadabilityAuthoring
     }
     static string PhysicsSignature() => string.Join("\n", All<Collider>().OrderBy(c => PathOf(c.transform)).Select(c => PathOf(c.transform) + " " + c.enabled + " " + c.gameObject.layer + " " + c.isTrigger + " " + c.bounds));
     static string NavigationSignature() => string.Join("\n", All<Unity.AI.Navigation.NavMeshSurface>().Where(s => s.navMeshData != null).Select(s => AssetDatabase.GetAssetPath(s.navMeshData) + " " + AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(s.navMeshData))));
-    static void AddCue(Transform parent, MissionFlowController flow, Transform anchor, string[] ids, bool extraction, bool required, Material material)
+    internal static void AddCue(Transform parent, MissionFlowController flow, Transform anchor, string[] ids, bool extraction, bool required, Material material)
     {
         var root = new GameObject("Cue / " + (extraction ? "ground extraction" : anchor.name)); root.transform.SetParent(parent, false); root.transform.position = anchor.position;
         var cue = root.AddComponent<MissionAreaCue>(); cue.flow = flow; cue.anchor = anchor; cue.objectiveIds = ids; cue.extractionCue = extraction;
