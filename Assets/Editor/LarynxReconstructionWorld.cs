@@ -131,7 +131,7 @@ public static partial class LarynxReconstruction
 
     static partial void Run(string command)
     {
-        if(command=="build")Build();else if(command=="atmosphere")ApplyAtmosphere();else if(command=="capture"){Open();CaptureFinal();}else if(command=="capture-scenes"){Open();CaptureCutscenes();}else if(command=="validate")Validate();else if(command.EndsWith("playtest"))Begin(command);else throw new ArgumentException(command);
+        if(command=="build")Build();else if(command=="atmosphere")ApplyAtmosphere();else if(command=="holding-walk")ApplyHoldingWalk();else if(command=="capture"){Open();CaptureFinal();}else if(command=="capture-scenes"){Open();CaptureCutscenes();}else if(command=="validate")Validate();else if(command.EndsWith("playtest"))Begin(command);else throw new ArgumentException(command);
     }
     const string BaseScene="Library/LarynxRecovery/user-1939.unity",BuiltHash="Library/LarynxRecovery/last-build.sha";
     static string Hash(string path){using var s=System.Security.Cryptography.SHA256.Create();return BitConverter.ToString(s.ComputeHash(File.ReadAllBytes(path)));}
