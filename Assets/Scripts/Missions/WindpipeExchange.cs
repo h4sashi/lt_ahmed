@@ -17,6 +17,9 @@ namespace LtAhmed.Missions
         public MissionClosingSequence observationSequence,identificationSequence,reportSequence;
         public Transform observationCamera,identificationCamera,reportCamera;
         public Transform stagedManifest;
+        [Tooltip("Full-screen page shown during part of the recovery report.")]
+        public GameObject reportPage;
+        public float reportPageStart=7,reportPageEnd=15;
         public Transform redCase,observationReturnCamera;
         public Vector3 redCaseStart;
         public Vector3 redCaseGrip;
@@ -49,6 +52,10 @@ namespace LtAhmed.Missions
         }
         void LateUpdate()
         {
+            if(reportPage!=null){
+                bool show=reportSequence!=null&&reportSequence.IsPlaying&&reportSequence.director.time>=reportPageStart&&reportSequence.director.time<reportPageEnd;
+                if(reportPage.activeSelf!=show)reportPage.SetActive(show);
+            }
             bool presenting=(observationSequence!=null&&observationSequence.IsPlaying)||(identificationSequence!=null&&identificationSequence.IsPlaying);
             if(presenting){if(!ParticipantsDeparted)exchangePresentation.Pause();
                 if(redCase!=null&&identificationSequence!=null&&identificationSequence.IsPlaying){

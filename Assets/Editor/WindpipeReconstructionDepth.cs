@@ -105,10 +105,7 @@ public static partial class WindpipeReconstruction
         Words(report,6.5,5.5,"COMMANDER: Our missing team's Rook? Is the transfer confirmed?");
         Words(report,12,5,"OPERATIVE: Listed, not accounted for. The operative's report led us to a cover shipment.");
         Words(report,17,6,"COMMANDER: Bring the original out through the southern arch. We follow the record to Larynx.");
-        var dossier=new GameObject("Recovered original / transfer evidence",typeof(RectTransform),typeof(Image));dossier.transform.SetParent(report.overlay.transform,false);
-        var rect=(RectTransform)dossier.transform;rect.anchorMin=new Vector2(.72f,.32f);rect.anchorMax=new Vector2(.97f,.75f);rect.offsetMin=rect.offsetMax=Vector2.zero;dossier.GetComponent<Image>().color=new Color(.04f,.07f,.09f,.94f);
-        var record=new GameObject("D-17 personnel record",typeof(RectTransform),typeof(TextMeshProUGUI));record.transform.SetParent(rect,false);var text=record.GetComponent<TMP_Text>();text.font=font;text.fontSize=25;text.color=new Color(.95f,.88f,.69f);text.text="RECOVERED ORIGINAL\nD-17 / ROUTING COPY\n\nTO: LARYNX LABYRINTH\nPERSONNEL: ROOK\nSTATUS: UNACCOUNTED\n\nCargo count excludes\nthe personnel transfer.";text.raycastTarget=false;text.rectTransform.anchorMin=Vector2.zero;text.rectTransform.anchorMax=Vector2.one;text.rectTransform.offsetMin=new Vector2(20,10);text.rectTransform.offsetMax=new Vector2(-15,-15);
-        var archive=Object.Instantiate(local.archivedPortrait,report.overlay.transform);archive.name="ROOK / personnel archive in recovered original";archive.SetActive(true);var photo=(RectTransform)archive.transform;photo.anchorMin=new Vector2(.73f,.76f);photo.anchorMax=new Vector2(.82f,.93f);photo.offsetMin=photo.offsetMax=Vector2.zero;photo.localScale=Vector3.one;
+        BuildReportPage(report,local);
         local.observationSequence=observation;local.identificationSequence=identification;local.reportSequence=report;
         local.observationCamera=observation.cameras[0].transform;local.identificationCamera=identification.cameras[0].transform;local.reportCamera=report.cameras[0].transform;
         local.observationReturnCamera=observation.cameras.Last().transform;local.redCase=All<Transform>().Single(t=>t.name=="D-17").parent;local.redCaseStart=local.redCase.position;
