@@ -55,6 +55,16 @@ Results are in `edit-validation.txt` and `runtime-*.txt`. Play tests use a tempo
 - No device or build test. Editor frame time was about 15–19 ms in normal play.
 - Final human pacing and difficulty need a person to play it.
 
-## Fog and sky
+## Night look
 
-The level uses grey fog (exponential squared, density 0.008) and the ParticlePack sky, both chosen by hand by the project owner. `Larynx sky.mat` is a copy for this level with its lower half matched to the fog, so no dark band shows where the water ends. The `look` command applies them without rebuilding.
+Matched to GENESIS OF BREATH and WINDPIPE SURREAL: cool moonlight, cool dark ambient light, neutral grey fog halfway between the two (density 0.008, as the project owner set here) and amber work lights. `Larynx cloud sky.mat` draws two drifting cloud layers that fade into the fog at the horizon. The moon carries a soft cloud-shadow cookie, moved by `CloudShadowDrift`. `Larynx grade.asset` adds a little contrast, cool shadows with warm highlights, a light vignette and a small bloom. None of this has been measured on a phone.
+
+## Island cliffs
+
+The ground is a thin slab about eight metres above the sea. `LarynxCliffs` follows its real outline down into the water in layers: topsoil, clay, rock, dark rock and wet rock, with ledges, boulders and a waterline. It has no collision and does not change navigation.
+
+## Boats
+
+Both boats are at scale 1.7 (were 3.5), which matches the 2.97-unit characters. The opening shot and the three shots of the last cutscene are set from the boats' positions. Each boat has a small deck lamp.
+
+The `atmosphere` command applies all of this without rebuilding the level.

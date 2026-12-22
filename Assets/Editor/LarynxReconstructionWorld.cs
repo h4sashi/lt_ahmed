@@ -131,7 +131,7 @@ public static partial class LarynxReconstruction
 
     static partial void Run(string command)
     {
-        if(command=="build")Build();else if(command=="look")ApplyLook();else if(command=="capture"){Open();CaptureFinal();}else if(command=="capture-scenes"){Open();CaptureCutscenes();}else if(command=="validate")Validate();else if(command.EndsWith("playtest"))Begin(command);else throw new ArgumentException(command);
+        if(command=="build")Build();else if(command=="atmosphere")ApplyAtmosphere();else if(command=="capture"){Open();CaptureFinal();}else if(command=="capture-scenes"){Open();CaptureCutscenes();}else if(command=="validate")Validate();else if(command.EndsWith("playtest"))Begin(command);else throw new ArgumentException(command);
     }
     const string BaseScene="Library/LarynxRecovery/user-1939.unity",BuiltHash="Library/LarynxRecovery/last-build.sha";
     static string Hash(string path){using var s=System.Security.Cryptography.SHA256.Create();return BitConverter.ToString(s.ComputeHash(File.ReadAllBytes(path)));}
@@ -149,7 +149,7 @@ public static partial class LarynxReconstruction
             environment=All<Transform>().Single(t=>t.name=="Environment"&&t.parent==null);legacy=Group(Legacy,null);
             EnlargeIsland();Physics.SyncTransforms();
             world=Group(World,environment);world.position=Vector3.zero;solid=Group("Set pieces with collision",world);dressing=Group("Dressing without collision",world);
-            BuildContainerMeshes();Containers();HoldingUnit();RegisterTent();RadioPost();Stores();Shore();Lighting();BlockBuildings();Hiding();ClearOverlaps();Bake();
+            BuildContainerMeshes();Containers();HoldingUnit();RegisterTent();RadioPost();Stores();Shore();Lighting();BlockBuildings();Hiding();ClearOverlaps();Bake();Cliffs();
             var active=Patrols(All<NPCController>().OrderBy(g=>g.name).ToArray());BuildMission(All<PlayerScript>().Single(),active);
             Save();File.WriteAllText(BuiltHash,Hash(ScenePath));
         }catch{Open();throw;}
@@ -255,28 +255,18 @@ public static partial class LarynxReconstruction
         foreach(var (x,y) in new[]{(780f,530f),(800f,552f),(915f,522f),(970f,492f),(850f,588f),(880f,672f),(760f,100f),(765f,52f),(770f,24f),(757,130),(840,560),(825,640),(790,612),(900,600),(950,640),(1000,520),(765,650),(860,505),(935,690),(1005,655)})Prop("SM_Env_Fern_01",dressing,On(M(x,y),-.05f),random.Next(360),R(1.5f,2.4f),false);
         int i=0;foreach(var (x,y) in new[]{(1115f,118f),(1205f,122f),(1460f,322f),(932f,703f),(884f,592f),(802f,602f),(764f,470f),(1010f,572f),(756f,528f),(1486,418),(1405,130),(1528,300),(758,700),(842,488),(1535,470),(770,240)}){var p=On(M(x,y));var tree=Prop("SM_Generic_TreeDead_01",dressing,p,random.Next(360),R(1.15f,1.6f),false);tree.name="Dead tree "+ ++i;var trunk=Group("Trunk "+i,solid);trunk.position=p+Vector3.up*1.5f;trunk.gameObject.AddComponent<BoxCollider>().size=new Vector3(.7f,3,.7f);}
     }
-    // The grey fog and the sky the user chose by hand.
+    // Grey fog halfway between GENESIS and WINDPIPE, at the density the user chose here; the cloud sky fades into it.
     static void Look()
     {
-        var sky=AssetDatabase.LoadAssetAtPath<Material>("Assets/UnityTechnologies/ParticlePack/Shared/Environment/Materials/Skybox.mat");Require(sky!=null,"Missing sky material.");
-        // A copy for this level: the original is near black below the horizon, which drew a dark band where the water ends.
-        const string own=Folder+"/Larynx sky.mat";var copy=AssetDatabase.LoadAssetAtPath<Material>(own);if(copy==null){copy=new Material(sky);AssetDatabase.CreateAsset(copy,own);}
-        copy.CopyPropertiesFromMaterial(sky);copy.SetColor("_GroundColor",new Color(.494f,.494f,.494f));EditorUtility.SetDirty(copy);sky=copy;
-        RenderSettings.skybox=sky;RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=new Color(.5566038f,.5566038f,.5566038f);RenderSettings.fogDensity=.008f;
+        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=new Color(.377f,.377f,.377f);RenderSettings.fogDensity=.008f;Atmosphere();
         foreach(var c in All<Camera>().Where(c=>c.CompareTag("MainCamera"))){c.clearFlags=CameraClearFlags.Skybox;c.backgroundColor=RenderSettings.fogColor;}
-    }
-    // Changes only the look of the built scene, without rebuilding it.
-    static void ApplyLook()
-    {
-        Require(File.ReadAllText(BuiltHash)==Hash(ScenePath),"The Larynx scene was changed outside this builder; nothing was overwritten.");
-        Open();Look();Save();File.WriteAllText(BuiltHash,Hash(ScenePath));
     }
     static void Lighting()
     {
         foreach(var l in All<Light>().Where(l=>!l.transform.IsChildOf(world)))l.enabled=false;
-        RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.5f,.57f,.67f);RenderSettings.ambientEquatorColor=new Color(.42f,.47f,.53f);RenderSettings.ambientGroundColor=new Color(.24f,.24f,.25f);Look();
+        RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.5f,.57f,.67f);RenderSettings.ambientEquatorColor=new Color(.42f,.47f,.53f);RenderSettings.ambientGroundColor=new Color(.24f,.24f,.25f);
         foreach(var c in All<Camera>().Where(c=>c.CompareTag("MainCamera"))){c.farClipPlane=Mathf.Max(c.farClipPlane,420);}
-        var sun=Group("Low evening sun",world).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.color=new Color(1,.92f,.82f);sun.intensity=1.55f;sun.transform.rotation=Quaternion.Euler(38,58,0);sun.shadows=LightShadows.Soft;sun.shadowStrength=.6f;RenderSettings.sun=sun;
+        var sun=Group("Cool moonlight",world).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.color=new Color(1,.92f,.82f);sun.intensity=1.55f;sun.transform.rotation=Quaternion.Euler(38,58,0);sun.shadows=LightShadows.Soft;sun.shadowStrength=.6f;RenderSettings.sun=sun;Look();
         var glow=Material("Lamp glow",new Color(1,.93f,.76f),true);
         void Pool(Vector3 at,float height,float intensity,float range,float angle){var l=Group("Flood pool",world).gameObject.AddComponent<Light>();l.type=LightType.Spot;l.transform.position=new Vector3(at.x,height,at.z);l.transform.rotation=Quaternion.Euler(90,0,0);l.color=new Color(1,.84f,.58f);l.intensity=intensity;l.range=range;l.spotAngle=angle;l.innerSpotAngle=angle*.35f;l.shadows=LightShadows.None;}
         void Pole(float x,float z,float yaw){var p=On(new Vector3(x,0,z));var pole=Prop("SM_Prop_Spotlight_01",dressing,p,yaw,1.75f,false);pole.name="Yard floodlight";var c=Group("Floodlight post",solid);c.position=p+Vector3.up*1.5f;c.gameObject.AddComponent<BoxCollider>().size=new Vector3(.5f,3,.5f);var fwd=Quaternion.Euler(0,yaw,0)*Vector3.forward;var pb=Bounds(pole);foreach(int gx in new[]{-1,1})foreach(float gy in new[]{.42f,1.42f}){var lampFace=Box("Lit lamp",dressing,p+Quaternion.Euler(0,yaw,0)*new Vector3(gx*.6f,0,.36f)+Vector3.up*(pb.max.y-p.y-gy),new Vector3(.62f,.46f,.05f),glow,false,yaw);lampFace.GetComponent<Renderer>().shadowCastingMode=ShadowCastingMode.Off;}Pool(p+fwd*2,10.5f,105,20,96);}
