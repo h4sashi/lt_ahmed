@@ -126,6 +126,7 @@ public static partial class WindpipeReconstruction
     }
     static Vector3 Floor(Vector3 p,float radius=4)
     {
+        if(HasRelief)p.y=GroundElevation(p.x,p.z);
         Require(NavMesh.SamplePosition(Insertion,out var start,2,NavMesh.AllAreas),"Insertion must occupy the connected floor");var path=new NavMeshPath();
         foreach(float r in new[]{0f,.75f,1.5f,3f,5f})for(int i=0;i<(r==0?1:12);i++){
             var candidate=p+new Vector3(Mathf.Cos(i*Mathf.PI/6)*r,0,Mathf.Sin(i*Mathf.PI/6)*r);

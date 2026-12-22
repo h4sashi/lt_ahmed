@@ -18,7 +18,8 @@ public partial class GameManager
     public MissionCinematicController missionCinematic;
     public MissionMasteryTracker missionMastery;
     public bool CinematicBlocksGameplay => (missionCinematic != null && missionCinematic.IsBlockingGameplay) ||
-        (authoredMission != null && authoredMission.closing != null && authoredMission.closing.IsPlaying);
+        (authoredMission != null && ((authoredMission.closing != null && authoredMission.closing.IsPlaying) ||
+        (authoredMission.interludes != null && System.Array.Exists(authoredMission.interludes, sequence => sequence != null && sequence.IsPlaying))));
     public MissionCompleteController CompletionView { get; private set; }
     public bool SuccessSaved { get; private set; }
     public MissionSession Session => missionSession;

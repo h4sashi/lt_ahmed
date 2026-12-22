@@ -35,6 +35,7 @@ namespace LtAhmed.Missions
         public MissionObjective extractionBriefing;
         public MissionExtractionGate extraction;
         public MissionClosingSequence closing;
+        public MissionClosingSequence[] interludes = Array.Empty<MissionClosingSequence>();
         public MissionComplication[] complications = Array.Empty<MissionComplication>();
         readonly Dictionary<string, ObjectiveState> state = new Dictionary<string, ObjectiveState>();
         readonly HashSet<NPCController> subscribed = new HashSet<NPCController>();
@@ -168,6 +169,7 @@ namespace LtAhmed.Missions
             foreach (var complication in complications) if (complication != null) complication.TryApply(this, stage.objectiveId);
             Advance(); Changed?.Invoke();
             if(closing!=null&&closing.PlaysOnRecovery&&closing.playAfterObjectiveId==stage.objectiveId)closing.Begin(player);
+            foreach(var sequence in interludes)if(sequence!=null&&sequence.playAfterObjectiveId==stage.objectiveId)sequence.Begin(player);
         }
         void Advance()
         {

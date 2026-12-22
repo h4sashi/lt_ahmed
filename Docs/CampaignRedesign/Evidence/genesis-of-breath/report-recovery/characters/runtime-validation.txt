@@ -1,0 +1,11 @@
+FIXTURE: Genesis/Windpipe remain disabled in Build Settings. Save/progression testing uses an isolated temporary profile and test-only availability predicate; release launchability is not certified.
+PASS: ahmed: selected character starts recovery
+PASS: ahmed: right palm reaches the resting book (0.0000 m)
+PASS: ahmed: reaching hand is visible (viewport=(0.51, 0.37, 3.97) bodyOcclusion=0.134 m scenery=clear)
+PASS: ahmed: facial geometry remains rigid (537 vertices, max 0.00002 m)
+PASS: ahmed: reading arm extends forward (0.85 arm lengths, elbow 124.3°)
+PASS: ahmed: book remains attached to the extended hand
+FAIL: System.InvalidOperationException: Runtime capture must contain a complete rendered frame: report-recovery/characters/ahmed-reading
+  at GenesisReconstruction.RuntimeCapture (System.String name, System.Int32 width, System.Int32 height) [0x001bc] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/GenesisReconstructionValidation.cs:100 
+  at GenesisReconstruction+<RecoveryCharacterMatrix>d__101.MoveNext () [0x0069d] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/GenesisReconstructionRecoveryRigs.cs:89 
+  at GenesisReconstruction.Step () [0x00016] in /Users/macbook/Documents/lt_ahmed/Assets/Editor/GenesisReconstructionValidation.cs:65 

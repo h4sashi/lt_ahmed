@@ -1,0 +1,155 @@
+PASS: Isolated predecessor receipts unlock Windpipe; Build Settings remain unchanged
+PASS: Opening owns input and objectives
+PASS: Opening prevents damage
+PASS: Opening excluded from gameplay clock
+PASS: Opening patrols move while hostile perception remains paused
+PASS: Five shots naturally hand off once with input and patrols restored
+PASS: Identification and manifest cannot bypass observation
+PASS: Gameplay camera stays above terrain and looks down during direct control
+PASS: Player remains inside gameplay framing during direct control
+PASS: Minimap floor stays below guard icons during direct control
+PASS: Player world health canvas is restored during direct control
+PASS: Gameplay camera stays above terrain and looks down during click to move
+PASS: Player remains inside gameplay framing during click to move
+PASS: Minimap floor stays below guard icons during click to move
+PASS: Player world health canvas is restored during click to move
+PASS: Existing tactical map becomes available after cinematic handoff
+PASS: Existing tactical map pauses play and displays authored Windpipe areas
+PASS: Closing the tactical map restores gameplay control
+PASS: Continuous movement reaches (-12.00, 0.00, 40.00)
+PASS: Continuous movement reaches (-24.00, 0.00, 38.00)
+PASS: Continuous movement reaches (-23.00, 0.00, 32.00)
+PASS: Continuous movement reaches (-29.00, 0.00, 26.00)
+PASS: Continuous movement reaches (-28.00, 0.00, 21.00)
+PASS: Continuous movement reaches (-23.00, 0.00, 20.00)
+PASS: Actual interaction succeeds: observe-exchange
+PASS: Repeated interaction is idempotent: observe-exchange
+PASS: Investigation owns input: observe-exchange
+PASS: Ground extraction stays locked during investigation: observe-exchange
+PASS: Guard vision overlays hidden during investigation: observe-exchange
+PASS: Investigation cannot be bypassed by another interaction: observe-exchange
+PASS: Every investigation shot plays naturally: observe-exchange
+PASS: Investigation restores once: observe-exchange
+PASS: Investigation returns to actual player position: observe-exchange
+PASS: Investigation excluded from gameplay clock: observe-exchange
+PASS: Western observation makes eastern corroboration optional
+PASS: Manifest hidden until correct identification
+PASS: Gameplay camera stays above terrain and looks down during western observation
+PASS: Player remains inside gameplay framing during western observation
+PASS: Minimap floor stays below guard icons during western observation
+PASS: Player world health canvas is restored during western observation
+PASS: Courier identification starts over twenty units away behind observation cover
+PASS: Standing beside the courier cannot trigger identification
+PASS: Actual interaction succeeds: identify-courier
+PASS: Repeated interaction is idempotent: identify-courier
+PASS: Identification never requires entering the courier exchange circle
+PASS: Investigation owns input: identify-courier
+PASS: Ground extraction stays locked during investigation: identify-courier
+PASS: Guard vision overlays hidden during investigation: identify-courier
+PASS: Investigation cannot be bypassed by another interaction: identify-courier
+PASS: Remote identity close-up has a clear sightline from cover
+PASS: Every investigation shot plays naturally: identify-courier
+PASS: Red case follows courier hand after actor movement
+PASS: Investigation restores once: identify-courier
+PASS: Investigation returns to actual player position: identify-courier
+PASS: Investigation excluded from gameplay clock: identify-courier
+PASS: Correct courier reveals the physical dropped manifest
+PASS: Continuous movement reaches (-20.50, 0.00, 8.00)
+PASS: Continuous movement reaches (-20.00, 0.00, -10.00)
+PASS: Continuous movement reaches (4.00, 0.00, -5.00)
+PASS: Actual interaction succeeds: manifest
+PASS: Repeated interaction is idempotent: manifest
+PASS: Investigation owns input: manifest
+PASS: Ground extraction stays locked during investigation: manifest
+PASS: Guard vision overlays hidden during investigation: manifest
+PASS: Investigation cannot be bypassed by another interaction: manifest
+PASS: Every investigation shot plays naturally: manifest
+PASS: Selected operative stands and holds the manifest with an aligned hand
+PASS: Investigation restores once: manifest
+PASS: Investigation returns to actual player position: manifest
+PASS: Investigation excluded from gameplay clock: manifest
+PASS: Manifest recovered without optional observation; exit unlocks
+PASS: Continuous movement reaches (17.00, 0.00, 9.00)
+PASS: Continuous movement reaches (14.00, 0.00, 31.00)
+PASS: Continuous movement reaches (0.00, 0.00, 41.00)
+PASS: Continuous movement reaches (0.00, 0.00, 48.00)
+PASS: Physical extraction commits ghost and nonlethal completion
+PASS: Saved manifest clear unlocks Larynx in isolated fixture
+PASS: Repeated completion does not duplicate receipt
+PASS: Repeated Skip restores once
+PASS: Continuous movement reaches (18.00, 0.00, 40.00)
+PASS: Continuous movement reaches (26.00, 0.00, 34.00)
+PASS: Continuous movement reaches (27.00, 0.00, 24.00)
+PASS: Continuous movement reaches (19.00, 0.00, 16.00)
+PASS: Continuous movement reaches (19.00, 0.00, 9.00)
+PASS: Continuous movement reaches (25.00, 0.00, 8.00)
+PASS: Actual interaction succeeds: observe-exchange
+PASS: Repeated interaction is idempotent: observe-exchange
+PASS: Investigation owns input: observe-exchange
+PASS: Ground extraction stays locked during investigation: observe-exchange
+PASS: Guard vision overlays hidden during investigation: observe-exchange
+PASS: Investigation cannot be bypassed by another interaction: observe-exchange
+PASS: Investigation restores once: observe-exchange
+PASS: Investigation returns to actual player position: observe-exchange
+PASS: Investigation excluded from gameplay clock: observe-exchange
+PASS: Eastern observation works first and selects the opposing optional point
+PASS: Actual interaction succeeds: second-observation
+PASS: Repeated interaction is idempotent: second-observation
+PASS: Actual interaction succeeds: identify-courier
+PASS: Repeated interaction is idempotent: identify-courier
+PASS: Identification never requires entering the courier exchange circle
+PASS: Investigation owns input: identify-courier
+PASS: Ground extraction stays locked during investigation: identify-courier
+PASS: Guard vision overlays hidden during investigation: identify-courier
+PASS: Investigation cannot be bypassed by another interaction: identify-courier
+PASS: Remote identity close-up has a clear sightline from cover
+PASS: Every investigation shot plays naturally: identify-courier
+PASS: Red case follows courier hand after actor movement
+PASS: Investigation restores once: identify-courier
+PASS: Investigation returns to actual player position: identify-courier
+PASS: Investigation excluded from gameplay clock: identify-courier
+PASS: Actual interaction succeeds: manifest
+PASS: Repeated interaction is idempotent: manifest
+PASS: Investigation owns input: manifest
+PASS: Ground extraction stays locked during investigation: manifest
+PASS: Guard vision overlays hidden during investigation: manifest
+PASS: Investigation cannot be bypassed by another interaction: manifest
+PASS: Investigation restores once: manifest
+PASS: Investigation returns to actual player position: manifest
+PASS: Investigation excluded from gameplay clock: manifest
+PASS: Both observation routes satisfy all-evidence mastery
+PASS: Continuous movement reaches (0.00, 0.00, 48.00)
+PASS: Replay with optional evidence saves through existing authority
+PASS: Existing guard perception cannot see through Western approach
+PASS: Existing guard perception detects an exposed player at Western approach
+PASS: Existing guard perception cannot see through Western service passage
+PASS: Existing guard perception detects an exposed player at Western service passage
+PASS: Existing guard perception cannot see through Eastern loading passage
+PASS: Existing guard perception detects an exposed player at Eastern loading passage
+PASS: Existing guard perception cannot see through Eastern observation pocket
+PASS: Existing guard perception detects an exposed player at Eastern observation pocket
+PASS: Existing guard perception cannot see through Western front barricade
+PASS: Existing guard perception detects an exposed player at Western front barricade
+PASS: Existing guard perception cannot see through Eastern front barricade
+PASS: Existing guard perception detects an exposed player at Eastern front barricade
+PASS: Existing guard perception cannot see through Western observation stance
+PASS: Existing guard perception detects an exposed player at Western observation stance
+PASS: Existing guard perception cannot see through Eastern observation north screen
+PASS: Existing guard perception detects an exposed player at Eastern observation north screen
+PASS: Existing guard perception cannot see through Eastern observation south screen
+PASS: Existing guard perception detects an exposed player at Eastern observation south screen
+PASS: Moving guard crosses outside the western observation pocket while looking toward the concealed player
+PASS: Moving guard crosses outside the eastern observation pocket while looking toward the concealed player
+PASS: Actual interaction succeeds: observe-exchange
+PASS: Repeated interaction is idempotent: observe-exchange
+PASS: Failure during intermediate exchange uses existing authority
+PASS: Failed observation releases its camera and preserves terminal lock
+PASS: Fresh attempt resets every investigation scene and manifest
+PASS: Disabled-scene retry uses the existing Editor validation route in a fresh temporary profile
+PASS: Failure uses existing terminal authority
+PASS: Failure during opening preserves terminal lock
+PASS: Retry starts a fresh attempt and resets objectives
+PASS: Retry restores active guard perception
+PASS: Gameplay death cannot unlock extraction
+PASS: No game-script errors in exercised Windpipe paths
+PASS: 154 native Play Mode checks; isolated profile, no production saves.

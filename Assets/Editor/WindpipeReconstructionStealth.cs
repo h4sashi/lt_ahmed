@@ -25,7 +25,7 @@ public static partial class WindpipeReconstruction
         new SightProbe("Eastern observation pocket",new Vector3(25,0,9),new Vector3(33,0,9),new Vector3(33,0,13))
     };
     static Vector3[] westernStealthPath=>new[]{Insertion,new Vector3(-12,0,40),new Vector3(-24,0,38),new Vector3(-23,0,32),new Vector3(-29,0,26),new Vector3(-28,0,21),WestObserve,new Vector3(-20.5f,0,8),new Vector3(-20,0,-10),new Vector3(3,0,1)};
-    static Vector3[] easternStealthPath=>new[]{Insertion,new Vector3(18,0,40),new Vector3(24,0,34),new Vector3(26,0,27),new Vector3(26,0,21),new Vector3(25,0,14),EastObserve,new Vector3(17,0,9),new Vector3(3,0,1)};
+    static Vector3[] easternStealthPath=>HasRelief?new[]{Insertion,new Vector3(18,0,40),new Vector3(26,0,34),new Vector3(27,0,24),new Vector3(19,0,16),new Vector3(19,0,9),EastObserve,new Vector3(17,0,9),new Vector3(3,0,1)}:new[]{Insertion,new Vector3(18,0,40),new Vector3(24,0,34),new Vector3(26,0,27),new Vector3(26,0,21),new Vector3(25,0,14),EastObserve,new Vector3(17,0,9),new Vector3(3,0,1)};
 
     static void BuildStealthPass()
     {
@@ -106,11 +106,13 @@ public static partial class WindpipeReconstruction
     {
         if(!All<Transform>().Any(t=>t.name==StealthCover))yield break;
         SuspendGuards();var guard=All<NPCController>().OrderByDescending(g=>g.GetComponent<FieldOfView>().viewRadius).First();var fov=guard.GetComponent<FieldOfView>();var agent=guard.GetComponent<NavMeshAgent>();
-        foreach(var p in sightProbes){
+        foreach(var p in sightProbes.Concat(HasRelief?observationSightProbes:Array.Empty<SightProbe>())){
             Require(agent.Warp(Floor(p.watcher)),"Guard fixture occupies connected ground");Warp(player,p.hidden);Physics.SyncTransforms();guard.transform.rotation=Quaternion.LookRotation(player.transform.position-guard.transform.position);guard.DetectedPlayer(false);int before=guard.PlayerDetectionCount;
             fov.SendMessage("FindPlayer",SendMessageOptions.RequireReceiver);fov.SendMessage("DrawFieldOfView",SendMessageOptions.RequireReceiver);Check(guard.PlayerDetectionCount==before,"Existing guard perception cannot see through "+p.name);
             if(p.name=="Western approach"){yield return Wait(.3f);RuntimeCapture("gameplay-stealth-cover");}
+            if(p.name=="Western observation stance"||p.name=="Eastern observation north screen"){yield return Wait(.3f);RuntimeCapture(p.name.StartsWith("Western")?"access-pass/gameplay-west-concealment":"access-pass/gameplay-east-concealment");}
             Warp(player,p.exposed);Physics.SyncTransforms();guard.transform.rotation=Quaternion.LookRotation(player.transform.position-guard.transform.position);fov.SendMessage("FindPlayer",SendMessageOptions.RequireReceiver);Check(guard.PlayerDetectionCount>before,"Existing guard perception detects an exposed player at "+p.name);guard.DetectedPlayer(false);
         }
+        if(HasRelief)yield return ExercisePassingObservationGuards(player,guard,fov,agent);
     }
 }

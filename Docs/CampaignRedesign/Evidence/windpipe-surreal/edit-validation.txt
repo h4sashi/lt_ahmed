@@ -7,6 +7,7 @@ PASS: Stable LTA_003 and campaign order retained
 PASS: Observation → courier identification → manifest; no compulsory elimination
 PASS: Either observation point starts the same required objective
 PASS: Manifest gated by correct courier identification
+PASS: Courier identification uses the two physical screened observation pockets
 PASS: Opposing observation remains optional
 PASS: Octane is the identifiable existing-model courier
 PASS: Mentor bond and courier order preserved in Timeline
@@ -134,11 +135,11 @@ PASS: Covered route segment remains navigable: (-23.00, 0.00, 20.00) → (-20.50
 PASS: Covered route segment remains navigable: (-20.50, 0.00, 8.00) → (-20.00, 0.00, -10.00)
 PASS: Covered route segment remains navigable: (-20.00, 0.00, -10.00) → (3.00, 0.00, 1.00)
 PASS: Covered route segment remains navigable: (0.00, 0.00, 43.00) → (18.00, 0.00, 40.00)
-PASS: Covered route segment remains navigable: (18.00, 0.00, 40.00) → (24.00, 0.00, 34.00)
-PASS: Covered route segment remains navigable: (24.00, 0.00, 34.00) → (26.00, 0.00, 27.00)
-PASS: Covered route segment remains navigable: (26.00, 0.00, 27.00) → (26.00, 0.00, 21.00)
-PASS: Covered route segment remains navigable: (26.00, 0.00, 21.00) → (25.00, 0.00, 14.00)
-PASS: Covered route segment remains navigable: (25.00, 0.00, 14.00) → (25.00, 0.00, 8.00)
+PASS: Covered route segment remains navigable: (18.00, 0.00, 40.00) → (26.00, 0.00, 34.00)
+PASS: Covered route segment remains navigable: (26.00, 0.00, 34.00) → (27.00, 0.00, 24.00)
+PASS: Covered route segment remains navigable: (27.00, 0.00, 24.00) → (19.00, 0.00, 16.00)
+PASS: Covered route segment remains navigable: (19.00, 0.00, 16.00) → (19.00, 0.00, 9.00)
+PASS: Covered route segment remains navigable: (19.00, 0.00, 9.00) → (25.00, 0.00, 8.00)
 PASS: Covered route segment remains navigable: (25.00, 0.00, 8.00) → (17.00, 0.00, 9.00)
 PASS: Covered route segment remains navigable: (17.00, 0.00, 9.00) → (3.00, 0.00, 1.00)
 PASS: Standing-height guard sight is blocked at Western approach
@@ -154,4 +155,26 @@ PASS: Standing-height guard sight is blocked at Eastern observation pocket
 PASS: Crouching-height sight is blocked at Eastern observation pocket
 PASS: Leaving cover exposes a clear crossing at Eastern observation pocket
 PASS: Travel lanes use the requested darker cool nighttime exposure
-PASS: 156 native scene/navigation checks.
+PASS: Rolling terrain is real connected collision geometry
+PASS: Player can traverse raised ground at (-23.00, 0.00, 34.00) / height 1.79
+PASS: Player can traverse raised ground at (-23.00, 0.00, 8.00) / height 1.42
+PASS: Player can traverse raised ground at (23.00, 0.00, 28.00) / height 2.08
+PASS: Player can traverse raised ground at (28.00, 0.00, 18.00) / height 1.65
+PASS: At least 2.5m of physical passage clearance at (-23.00, 0.00, 32.00)
+PASS: At least 2.5m of physical passage clearance at (-28.00, 0.00, 21.00)
+PASS: At least 2.5m of physical passage clearance at (-20.50, 0.00, 8.00)
+PASS: At least 2.5m of physical passage clearance at (27.00, 0.00, 24.00)
+PASS: At least 2.5m of physical passage clearance at (19.00, 0.00, 16.00)
+PASS: At least 2.5m of physical passage clearance at (-23.00, 0.00, 20.00)
+PASS: At least 2.5m of physical passage clearance at (25.00, 0.00, 8.00)
+PASS: Opaque observation screen blocks passing patrol from Western front barricade
+PASS: Leaving the observation screen restores exposure at Western front barricade
+PASS: Opaque observation screen blocks passing patrol from Eastern front barricade
+PASS: Leaving the observation screen restores exposure at Eastern front barricade
+PASS: Opaque observation screen blocks passing patrol from Western observation stance
+PASS: Leaving the observation screen restores exposure at Western observation stance
+PASS: Opaque observation screen blocks passing patrol from Eastern observation north screen
+PASS: Leaving the observation screen restores exposure at Eastern observation north screen
+PASS: Opaque observation screen blocks passing patrol from Eastern observation south screen
+PASS: Leaving the observation screen restores exposure at Eastern observation south screen
+PASS: 179 native scene/navigation checks.

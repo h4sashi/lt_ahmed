@@ -24,6 +24,10 @@ namespace LtAhmed.Missions
         public MissionCinematicController.StagedShot[] shotStaging;
         // Optional recovery presentation; completion still requires a later walk to extraction.
         public string playAfterObjectiveId;
+        [Tooltip("Intermediate investigation scenes can play before every required objective is complete.")]
+        public bool requiresAllObjectives = true;
+        public bool showGameplayPlayer;
+        public GameObject[] hideDuringSequence = System.Array.Empty<GameObject>();
         public bool PlaysOnRecovery => !string.IsNullOrEmpty(playAfterObjectiveId);
         public bool IsPlaying { get; private set; }
         public bool ReadyToComplete { get; private set; }
@@ -32,6 +36,7 @@ namespace LtAhmed.Missions
         readonly Dictionary<Canvas,bool> hud=new Dictionary<Canvas,bool>();
         readonly Dictionary<Behaviour,bool> drivers=new Dictionary<Behaviour,bool>();
         readonly Dictionary<NavMeshAgent,bool> navigationStates=new Dictionary<NavMeshAgent,bool>();
+        readonly Dictionary<GameObject,bool> sceneryStates=new Dictionary<GameObject,bool>();
         PlayerCameraOrbit orbit;
         CinemachineBrain brain;
         bool brainEnabled,agentStopped;
@@ -39,13 +44,13 @@ namespace LtAhmed.Missions
         TakedownSilhouettes silhouettes;
         public bool Begin(PlayerScript actor)
         {
-            if(IsPlaying||ReadyToComplete||flow==null||!flow.CanAct||actor!=flow.player||!flow.RequirementsSatisfied||director==null)return false;
+            if(IsPlaying||ReadyToComplete||flow==null||!flow.CanAct||actor!=flow.player||(requiresAllObjectives&&!flow.RequirementsSatisfied)||director==null)return false;
             if(PlaysOnRecovery ? flow.State(playAfterObjectiveId)!=ObjectiveState.Satisfied : !flow.extraction.Contains(actor))return false;
             IsPlaying=true;silhouettes=new TakedownSilhouettes();flow.player.SetCombatPaused(true);
             agent=actor.GetComponent<NavMeshAgent>();if(agent!=null&&agent.enabled&&agent.isOnNavMesh){agentStopped=agent.isStopped;agent.isStopped=true;}
             var camera=Camera.main;if(camera!=null){orbit=camera.GetComponent<PlayerCameraOrbit>();brain=camera.GetComponent<CinemachineBrain>();}
             if(orbit!=null)orbit.SuspendForCinematic(this);if(brain!=null){brainEnabled=brain.enabled;brain.enabled=true;}
-            foreach(var r in actor.GetComponentsInChildren<Renderer>(true)){visuals[r]=r.enabled;r.enabled=false;}
+            if(!showGameplayPlayer)foreach(var r in actor.GetComponentsInChildren<Renderer>(true)){visuals[r]=r.enabled;r.enabled=false;}
             foreach(var root in gameObject.scene.GetRootGameObjects()){
                 foreach(var canvas in root.GetComponentsInChildren<Canvas>(true))if(canvas!=overlay){hud[canvas]=canvas.enabled;canvas.enabled=false;}
                 foreach(var pause in root.GetComponentsInChildren<PauseScript>(true)){drivers[pause]=pause.enabled;pause.enabled=false;}
@@ -54,13 +59,14 @@ namespace LtAhmed.Missions
                 var navigation=guard.GetComponent<NavMeshAgent>();if(navigation!=null&&navigation.enabled&&navigation.isOnNavMesh){navigationStates[navigation]=navigation.isStopped;navigation.isStopped=true;}
                 foreach(var sensor in guard.GetComponentsInChildren<Behaviour>(true))if(sensor is FieldOfView||sensor is TriggerSound||sensor is Weapon){drivers[sensor]=sensor.enabled;sensor.enabled=false;}}
             GuardAlertCoordinator.SetScenePaused(gameObject.scene,true);
+            foreach(var scenery in hideDuringSequence)if(scenery!=null){sceneryStates[scenery]=scenery.activeSelf;scenery.SetActive(false);}
             actors.SetActive(true);PrepareCharacter();foreach(var c in cameras)c.gameObject.SetActive(true);overlay.gameObject.SetActive(true);overlay.enabled=true;
             director.stopped+=Stopped;director.time=0;director.Play();return true;
         }
         bool characterPrepared;
         public void PrepareCharacter()
         {
-            if(characterPrepared || flow==null || flow.player==null)return;
+            if(characterPrepared || showGameplayPlayer || flow==null || flow.player==null)return;
             var entry=flow.player.GetComponent<CharacterActivator>()?.ActiveCharacter;
             if(entry==null)return;
             if(playerActor==null && actorStaging!=null && actorStaging.Length>0)playerActor=actorStaging[0].animator;
@@ -77,6 +83,7 @@ namespace LtAhmed.Missions
             if(!IsPlaying)return;IsPlaying=false;RestoreCount++;
             director.stopped-=Stopped;director.Stop();actors.SetActive(false);foreach(var c in cameras)c.gameObject.SetActive(false);overlay.gameObject.SetActive(false);
             foreach(var r in visuals)if(r.Key!=null)r.Key.enabled=r.Value;visuals.Clear();
+            foreach(var scenery in sceneryStates)if(scenery.Key!=null)scenery.Key.SetActive(scenery.Value);sceneryStates.Clear();
             silhouettes?.Dispose();silhouettes=null;
             if(flow.manager.MissionEnded)return;
             foreach(var c in hud)if(c.Key!=null)c.Key.enabled=c.Value;foreach(var d in drivers)if(d.Key!=null)d.Key.enabled=d.Value;

@@ -99,3 +99,8 @@ Unity -batchmode -projectPath /private/tmp/lt-ahmed-cold-state \
 Validation uses a fresh campaign profile under `/private/tmp`, not the user's campaign save. No live backend, authenticated XP claim, deployment, push or merge was performed. Retry's existing loadout handoff is exercised and cancelled; the automated fixture reloads the same scene without deploying equipment.
 
 Only PAPER TRAIL PROTOCOL 1 is redesigned. No other mission scene is authorized for modification. The next suggested mission is GENESIS OF BREATH; it is not executed in this task.
+
+
+## Active-area readability — 21 December 2026
+
+The explicitly requested cross-mission cue pass adds five scene-owned pulsing area bindings for active required/optional evidence, the service route and original exit. It preserves the mission graph, architecture, NavMesh and opening. Small overhead markers account for foreground architecture. See [area-readability.md](area-readability.md) for state lifecycle tests, scene integrity evidence and actual gameplay captures.
