@@ -26,17 +26,20 @@ namespace LtAhmed.Missions
         void OnEnable(){if(flow!=null)flow.Changed+=Refresh;}
         void OnDisable(){if(flow!=null)flow.Changed-=Refresh;}
         void Start(){Refresh();}
-        bool identified;
+        public bool ParticipantsDeparted {get;private set;}
         Vector3 pageRelease;
         bool pageReleased;
         void LateUpdate()
         {
             bool presenting=(observationSequence!=null&&observationSequence.IsPlaying)||(identificationSequence!=null&&identificationSequence.IsPlaying);
-            if(presenting){exchangePresentation.Pause();
+            if(presenting){if(!ParticipantsDeparted)exchangePresentation.Pause();
                 if(redCase!=null&&identificationSequence!=null&&identificationSequence.IsPlaying){
-                    FrameCourierFace();
-                    float lift=Mathf.InverseLerp(13.7f,14.5f,(float)identificationSequence.director.time);
-                    if(lift>0)CarryCase(identificationSequence.actorStaging[0].animator,lift);
+                    if(identificationSequence.director.time>=21)CompleteDeparture();
+                    else{
+                        FrameCourierFace();
+                        float lift=Mathf.InverseLerp(13.7f,14.5f,(float)identificationSequence.director.time);
+                        if(lift>0)CarryCase(identificationSequence.actorStaging[0].animator,lift);
+                    }
                 }
                 if(stagedManifest!=null&&identificationSequence!=null&&identificationSequence.IsPlaying){
                     float time=(float)identificationSequence.director.time;
@@ -51,16 +54,21 @@ namespace LtAhmed.Missions
                 }
             }
             else{
-                if(identificationSequence!=null&&identificationSequence.ReadyToComplete&&!identified){
-                    identified=true;
-                    foreach(var actor in participantStaging){actor.start=actor.end=actor.animator==courier?new Vector3(7,0,-2):new Vector3(-5,0,-5);actor.euler=new Vector3(0,actor.animator==courier?90:180,0);}
-                    if(redCase!=null)redCase.position=redCaseStart+Vector3.right*4;
+                if(identificationSequence!=null&&identificationSequence.ReadyToComplete)CompleteDeparture();
+                if(!ParticipantsDeparted){
+                    if(exchangePresentation.state!=PlayState.Playing)exchangePresentation.Play();
+                    MissionCinematicController.EvaluateStaging(exchangePresentation,participantStaging,System.Array.Empty<MissionCinematicController.StagedShot>());
                 }
-                if(exchangePresentation.state!=PlayState.Playing)exchangePresentation.Play();
-                MissionCinematicController.EvaluateStaging(exchangePresentation,participantStaging,System.Array.Empty<MissionCinematicController.StagedShot>());
-                if(identified&&redCase!=null)CarryCase(courier,1);
             }
             if(droppedManifest!=null&&identificationSequence!=null)droppedManifest.SetActive(identificationSequence.ReadyToComplete&&flow.State("manifest")!=ObjectiveState.Satisfied);
+        }
+        void CompleteDeparture()
+        {
+            if(ParticipantsDeparted)return;
+            ParticipantsDeparted=true;exchangePresentation.Stop();exchangePresentation.enabled=false;
+            courier.gameObject.SetActive(false);contact.gameObject.SetActive(false);
+            foreach(var actor in identificationSequence.actorStaging)actor.animator.gameObject.SetActive(false);
+            if(redCase!=null)redCase.gameObject.SetActive(false);
         }
         void CarryCase(Animator actor,float lift)
         {
@@ -89,11 +97,13 @@ namespace LtAhmed.Missions
             Vector3[] targets={new Vector3(3,2.3f,-2),new Vector3(4,.45f,-5),new Vector3(2,1.8f,-4),new Vector3(4,.35f,-5)};
             float[] lenses={11,15,24,13};
             for(int i=1;i<identificationSequence.cameras.Length;i++){
-                var camera=identificationSequence.cameras[i];camera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(targets[i-1]-eye));camera.m_Lens.FieldOfView=i==1?2*Mathf.Atan(1.25f/Vector3.Distance(eye,targets[i-1]))*Mathf.Rad2Deg:lenses[i-1];
+                // Lift the evidence/departure inserts above intervening walls; the face match stays at the covered eye.
+                var position=eye+Vector3.up*(i==1?0:i==2?2:3);
+                var camera=identificationSequence.cameras[i];camera.transform.SetPositionAndRotation(position,Quaternion.LookRotation(targets[i-1]-position));camera.m_Lens.FieldOfView=i==1?2*Mathf.Atan(1.25f/Vector3.Distance(position,targets[i-1]))*Mathf.Rad2Deg:lenses[i-1];
             }
             var courierStage=identificationSequence.actorStaging[0];
             float bearing=270+Mathf.DeltaAngle(270,Quaternion.LookRotation(flow.player.transform.position-courierStage.start).eulerAngles.y);
-            courierStage.yaw=new AnimationCurve(new Keyframe(0,270),new Keyframe(3.5f,bearing),new Keyframe(10.5f,bearing),new Keyframe(14,bearing+Mathf.DeltaAngle(bearing,90)));
+            courierStage.yaw=new AnimationCurve(new Keyframe(0,270),new Keyframe(3.5f,bearing),new Keyframe(10.5f,bearing),new Keyframe(14,bearing+Mathf.DeltaAngle(bearing,100.3f)));
         }
         void FrameCourierFace()
         {

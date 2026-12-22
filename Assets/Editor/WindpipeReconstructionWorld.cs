@@ -13,6 +13,7 @@ using Object=UnityEngine.Object;
 public static partial class WindpipeReconstruction
 {
     static readonly Vector3 Insertion=new Vector3(0,0,43),Exchange=new Vector3(0,0,-3),WestObserve=new Vector3(-23,0,20),EastObserve=new Vector3(25,0,8);
+    static readonly Vector3 WestConfirm=new Vector3(-28,0,21),EastConfirm=new Vector3(19,0,16);
     static Material Material(string name,Color color,bool unlit=false)
     {
         var path=Folder+"/"+name+".mat";var m=AssetDatabase.LoadAssetAtPath<Material>(path);if(m==null){m=new Material(Shader.Find(unlit?"Universal Render Pipeline/Unlit":"Universal Render Pipeline/Lit"));AssetDatabase.CreateAsset(m,path);}m.color=color;if(m.HasProperty("_Smoothness"))m.SetFloat("_Smoothness",.08f);EditorUtility.SetDirty(m);return m;

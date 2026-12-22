@@ -2,8 +2,8 @@ Native Unity Editor validation measurements; not device/build performance.
 Mac OS X 15.8.1 | Intel(R) Core(TM) i5-8257U CPU @ 1.40GHz | 8192 MB RAM
 Intel(R) Iris(TM) Plus Graphics 645 | Metal | 1536 MB GPU
 Pipeline: URP-Performant (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset); quality: Performant
-Frames sampled outside two-second screenshot cooldown: 6009
-Median frame ms: 18.29; p95 ms: 30.70
-Peak Editor UnityStats draw calls: 1110; triangles: 813170
+Frames sampled outside two-second screenshot cooldown: 7515
+Median frame ms: 16.88; p95 ms: 27.08
+Peak Editor UnityStats draw calls: 1437; triangles: 864310
 Player-loop intervals include Editor background pacing; not an isolated GPU benchmark. Target frame rate: 60; vSync: 0
 Includes Editor/Game View, validation, scene loading and AI costs. No mobile target certification. Local lights cast no realtime shadows; scenic groves use authored LOD/cull groups; render-only dressing adds no physics.

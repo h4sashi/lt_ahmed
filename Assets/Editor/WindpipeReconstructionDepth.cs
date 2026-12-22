@@ -19,10 +19,16 @@ public static partial class WindpipeReconstruction
         var flow = All<MissionFlowController>().Single(); var local = flow.GetComponent<WindpipeExchange>();
         foreach(var old in flow.transform.Cast<Transform>().Where(t=>t.name=="Investigation / witnessed exchange").ToArray()) Object.DestroyImmediate(old.gameObject);
         var root = Group("Investigation / witnessed exchange", flow.transform);
-        // Confirmation is an observation task, not a face-to-face approach into the exchange.
+        foreach(var old in flow.transform.Cast<Transform>().Where(t=>t.name=="Courier confirmation / separate screened sightlines").ToArray())Object.DestroyImmediate(old.gameObject);
+        var confirmation=Group("Courier confirmation / separate screened sightlines",flow.transform);
+        var westConfirm=Group("Western courier sightline",confirmation);westConfirm.position=Floor(WestConfirm);
+        var eastConfirm=Group("Eastern courier sightline",confirmation);eastConfirm.position=Floor(EastConfirm);
+        // A second, distinct concealed landing gives the face match a new angle.
         var identify=flow.stages.Single(s=>s.objectiveId=="identify-courier");
-        identify.destination=local.westObservation;identify.alternativeDestinations=new[]{local.eastObservation};identify.radius=1.8f;
+        flow.stages.Single(s=>s.objectiveId=="observe-exchange").radius=2.5f;
+        identify.destination=westConfirm;identify.alternativeDestinations=new[]{eastConfirm};identify.radius=1.8f;
         BuildIdentificationCover();
+        westConfirm.position=Floor(WestConfirm);eastConfirm.position=Floor(EastConfirm);
         var cast = flow.transform.Cast<Transform>().Single(t=>t.name=="Exchange participants / scene-local character copies").gameObject;
         MissionClosingSequence Scene(string name, string objective, double duration, bool all)
         {
@@ -54,15 +60,15 @@ public static partial class WindpipeReconstruction
             var courier=Actor("octane",sequence.actors.transform,new Vector3(3,0,-2),270);
             var contact=Actor("switch",sequence.actors.transform,new Vector3(-1,0,-2),90);
             sequence.actorStaging=new[]{
-                new MissionCinematicController.StagedActor{animator=courier,start=new Vector3(3,0,-2),end=depart?new Vector3(7,0,-2):new Vector3(3,0,-2),moveStart=14,moveEnd=20,euler=new Vector3(0,270,0),yaw=depart?new AnimationCurve(new Keyframe(0,270),new Keyframe(13,270),new Keyframe(14,90)):null,groundFeet=true},
-                new MissionCinematicController.StagedActor{animator=contact,start=new Vector3(-1,0,-2),end=depart?new Vector3(-5,0,-5):new Vector3(-1,0,-2),moveStart=14,moveEnd=20,euler=new Vector3(0,90,0),
-                    xPosition=depart?new AnimationCurve(new Keyframe(0,-1),new Keyframe(14,-1),new Keyframe(17,-5),new Keyframe(25,-5)):null,
-                    zPosition=depart?new AnimationCurve(new Keyframe(0,-2),new Keyframe(17,-2),new Keyframe(20,-5),new Keyframe(25,-5)):null,
-                    yaw=depart?new AnimationCurve(new Keyframe(0,90),new Keyframe(13,90),new Keyframe(14,270),new Keyframe(16.8f,270),new Keyframe(17.2f,180)):null,groundFeet=true}};
+                new MissionCinematicController.StagedActor{animator=courier,start=new Vector3(3,0,-2),end=depart?new Vector3(14,0,-4):new Vector3(3,0,-2),moveStart=14,moveEnd=21,euler=new Vector3(0,270,0),yaw=depart?new AnimationCurve(new Keyframe(0,270),new Keyframe(13,270),new Keyframe(14,100.3f)):null,groundFeet=true},
+                new MissionCinematicController.StagedActor{animator=contact,start=new Vector3(-1,0,-2),end=depart?new Vector3(-1,0,10):new Vector3(-1,0,-2),moveStart=14,moveEnd=21,euler=new Vector3(0,90,0),
+                    xPosition=null,
+                    zPosition=depart?new AnimationCurve(new Keyframe(0,-2),new Keyframe(14,-2),new Keyframe(21,10),new Keyframe(25,10)):null,
+                    yaw=depart?new AnimationCurve(new Keyframe(0,90),new Keyframe(13,90),new Keyframe(14,0)):null,groundFeet=true}};
             foreach(var actor in sequence.actorStaging){
                 var timeline=(TimelineAsset)sequence.director.playableAsset; var track=timeline.CreateTrack<AnimationTrack>(null,actor.animator==courier?"Octane / terms and withdrawal":"Contact / routing copy and withdrawal");track.trackOffset=TrackOffset.ApplyTransformOffsets;sequence.director.SetGenericBinding(track,actor.animator);
                 Motion(track,actor.animator==courier?"Assets/Animation/Cinematics/Talking.fbx":"Assets/Animation/Cinematics/Listening Idle.fbx",0,depart?14:timeline.duration);
-                if(depart){Motion(track,"Assets/Ultimate_Ninja_Anims/Animations/Ninja_Walk_Forward.fbx",14,6);Motion(track,"Assets/Animation/Cinematics/Listening Idle.fbx",20,timeline.duration-20);}
+                if(depart)Motion(track,"Assets/Ultimate_Ninja_Anims/Animations/Ninja_Walk_Forward.fbx",14,7);
             }
             sequence.shotStaging=Array.Empty<MissionCinematicController.StagedShot>();
         }
@@ -76,7 +82,7 @@ public static partial class WindpipeReconstruction
         Words(observation,5,5,"CONTACT: D-17. The case goes with you. The routing copy stays here.");
         Words(observation,10,5,"COURIER: And the personnel transfer? It isn't on the cargo count.");
         Words(observation,15,5,"CONTACT: Separate manifest. No names over the radio.");
-        Words(observation,20,4,"COMMANDER: Confirm his face and callsign before you move. Stay concealed.");
+        Words(observation,20,4,"COMMANDER: Change your angle. Use the courier sightline to confirm his face and callsign. Stay concealed.");
         var identification=Scene("WindpipeIdentification","identify-courier",25,false); Actors(identification,true);
         Shot(identification,"01 / Confirm from screened observation",WestObserve+new Vector3(0,2.7f,0),new Vector3(3,2.2f,-2),0,4,56);
         Shot(identification,"02 / Octane answers his callsign",new Vector3(.5f,2,1),new Vector3(3,1.8f,-2),4,7,40);
@@ -86,8 +92,8 @@ public static partial class WindpipeReconstruction
         Words(identification,.5,4,"CONTACT: Octane. Take the case to Larynx. Leave the duplicate here.");
         Words(identification,4.5,5,"OCTANE: Seal D-17 intact. Leave the personnel page out of the shipment.");
         Words(identification,9.5,4.5,"OPERATIVE: Face and callsign confirmed. That's Octane. He's hiding a transfer.");
-        Words(identification,14,5,"CONTACT: Finish at the truck. I'll check the dispatch desk.");
-        Words(identification,19,6,"COMMANDER: The discarded page is our link. Recover it while they're occupied. No confrontation.");
+        Words(identification,14,5,"CONTACT: Use the service exit. I'll take the yard exit.");
+        Words(identification,19,6,"COMMANDER: Wait until they're clear. Then recover the page. No confrontation.");
         local.stagedManifest=Object.Instantiate(local.droppedManifest,identification.actors.transform).transform;local.stagedManifest.name="Witnessed discarded routing copy";local.stagedManifest.gameObject.SetActive(true);
         var report=Scene("WindpipeManifestReview","manifest",23,true);
         report.actorStaging=Array.Empty<MissionCinematicController.StagedActor>();report.shotStaging=Array.Empty<MissionCinematicController.StagedShot>();
@@ -110,8 +116,8 @@ public static partial class WindpipeReconstruction
         foreach(var movable in new[]{local.redCase,local.stagedManifest})foreach(var child in movable.GetComponentsInChildren<Transform>(true))child.gameObject.isStatic=false;
         flow.interludes=new[]{observation,identification};flow.closing=report;
         BuildWindpipeReportPerformance(report,local);
-        identify.presentation.Objectives="Stay behind the observation barricade.\nUse the sightline to confirm Octane's face and overhear his callsign.";
-        flow.stages.Single(s=>s.objectiveId=="manifest").presentation.Objectives="Octane and the contact have separated.\nRecover their discarded personnel manifest behind the shelter.";
+        identify.presentation.Objectives="Move to the separate screened courier sightline.\nConfirm Octane's face and overhear his callsign from cover.";
+        flow.stages.Single(s=>s.objectiveId=="manifest").presentation.Objectives="Octane and the contact have left the exchange.\nRecover their discarded personnel manifest behind the shelter.";
         var intel=flow.GetComponent<EnvironmentalIntel>();intel.cues=intel.cues.Where(c=>c.objectiveId=="manifest"||c.objectiveId=="second-observation").ToArray();
         intel.cues.Single(c=>c.objectiveId=="second-observation").text="CORROBORATING VIEW / D-17\nFrom this angle the contact's dispatch desk is visible.\nPersonnel are routed separately from the red-case cargo.\nThe manifest, rather than the case, is the evidence to recover.";
         foreach(var sequence in flow.interludes.Concat(new[]{report})){EditorUtility.SetDirty(sequence.director.playableAsset);EditorUtility.SetDirty(sequence);}
@@ -123,12 +129,23 @@ public static partial class WindpipeReconstruction
         world=All<Transform>().Single(t=>t.name==World);solid=world.Cast<Transform>().Single(t=>t.name=="Navigation / collision and purposeful cover");
         foreach(var old in solid.Cast<Transform>().Where(t=>t.name=="Identification / low forward barricades").ToArray())Object.DestroyImmediate(old.gameObject);
         var cover=Group("Identification / low forward barricades",solid);var modifier=cover.gameObject.AddComponent<Unity.AI.Navigation.NavMeshModifier>();modifier.overrideArea=true;modifier.area=UnityEngine.AI.NavMesh.GetAreaFromName("Not Walkable");
-        foreach(var stance in new[]{WestObserve,EastObserve}){
-            var direction=(new Vector3(3,0,-2)-stance).normalized;var point=stance+direction*4.2f;
-            var frame=Group(stance.x<0?"Western barricade / concealed confirmation":"Eastern barricade / concealed confirmation",cover);
+        foreach(var stance in new[]{WestObserve,EastObserve,WestConfirm,EastConfirm}){
+            var direction=(new Vector3(3,0,-2)-stance).normalized;var point=stance+direction*(stance==WestConfirm?2.8f:4.2f);
+            bool confirmation=stance==WestConfirm||stance==EastConfirm;
+            var frame=Group((stance.x<0?"Western":"Eastern")+(confirmation?" courier confirmation / front screen":" exchange observation / front screen"),cover);
+            float bottom=GroundElevation(point.x,point.z),top=GroundElevation(stance.x,stance.z)+2.1f;
             // Size the local box before rotating its parent so collision follows the visible barricade.
-            Fit("SM_Prop_BaseWall_01",frame,Vector3.zero,new Vector3(5.2f,2.1f,.65f),0,true);
-            frame.SetPositionAndRotation(point+Vector3.up*(GroundElevation(point.x,point.z)+1.05f),Quaternion.LookRotation(direction));
+            Fit("SM_Prop_BaseWall_01",frame,Vector3.zero,new Vector3(5.2f,top-bottom,.65f),0,true);
+            frame.SetPositionAndRotation(point+Vector3.up*((bottom+top)/2),Quaternion.LookRotation(direction));
+            if(confirmation)foreach(float side in new[]{-1f,1f}){
+                float length=stance==WestConfirm?3.6f:5.2f;
+                var rotation=Quaternion.LookRotation(direction);var flankPoint=stance+rotation*new Vector3(side*3.6f,0,stance==WestConfirm?.6f:1);
+                float baseHeight=new[]{-length/2,0,length/2}.Min(z=>{var p=flankPoint+direction*z;return GroundElevation(p.x,p.z);});
+                float height=GroundElevation(stance.x,stance.z)+3.1f-baseHeight;
+                var flank=Group((stance.x<0?"Western":"Eastern")+" courier confirmation / side "+side,cover);
+                Fit("SM_Prop_BaseWall_01",flank,Vector3.zero,new Vector3(.7f,height,length),0,true);
+                flank.SetPositionAndRotation(flankPoint+Vector3.up*(baseHeight+height/2),rotation);
+            }
         }
         Bake();ConfigureGameplayCamera();
     }

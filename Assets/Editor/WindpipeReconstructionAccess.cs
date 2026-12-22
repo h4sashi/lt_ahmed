@@ -17,6 +17,8 @@ public static partial class WindpipeReconstruction
     static SightProbe[] observationSightProbes => new[] {
         new SightProbe("Western front barricade", WestObserve, new Vector3(3,0,-2), new Vector3(12,0,-2)),
         new SightProbe("Eastern front barricade", EastObserve, new Vector3(3,0,-2), new Vector3(12,0,-2)),
+        new SightProbe("Western separate courier screen", WestConfirm, new Vector3(3,0,-2), new Vector3(12,0,-2)),
+        new SightProbe("Eastern separate courier screen", EastConfirm, new Vector3(3,0,-2), new Vector3(12,0,-2)),
         new SightProbe("Western observation stance", new Vector3(-23,0,20), new Vector3(-14,0,20), new Vector3(-14,0,15)),
         new SightProbe("Eastern observation north screen", new Vector3(25,0,8), new Vector3(25,0,17), new Vector3(31,0,17)),
         new SightProbe("Eastern observation south screen", new Vector3(25,0,8), new Vector3(25,0,0), new Vector3(19,0,0))

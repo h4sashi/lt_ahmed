@@ -7,7 +7,11 @@ PASS: Stable LTA_003 and campaign order retained
 PASS: Observation → courier identification → manifest; no compulsory elimination
 PASS: Either observation point starts the same required objective
 PASS: Manifest gated by correct courier identification
-PASS: Courier identification uses the two physical screened observation pockets
+PASS: Courier identification has its own two screened landings
+PASS: Exchange and courier triggers cannot overlap: West observation / ruined customs cover / Western courier sightline
+PASS: Exchange and courier triggers cannot overlap: West observation / ruined customs cover / Eastern courier sightline
+PASS: Exchange and courier triggers cannot overlap: East observation / short exposed approach / Western courier sightline
+PASS: Exchange and courier triggers cannot overlap: East observation / short exposed approach / Eastern courier sightline
 PASS: Opposing observation remains optional
 PASS: Octane is the identifiable existing-model courier
 PASS: Mentor bond and courier order preserved in Timeline
@@ -19,6 +23,8 @@ PASS: One native scene-owned NavMesh baked
 PASS: Complete route from insertion to (0.00, 0.00, 43.00)
 PASS: Complete route from insertion to (-23.00, 0.00, 20.00)
 PASS: Complete route from insertion to (25.00, 0.00, 8.00)
+PASS: Complete route from insertion to (-28.00, 0.00, 21.00)
+PASS: Complete route from insertion to (19.00, 0.00, 16.00)
 PASS: Complete route from insertion to (-54.00, 0.00, 14.00)
 PASS: Complete route from insertion to (35.00, 0.00, 17.00)
 PASS: Complete route from insertion to (3.00, 0.00, 1.00)
@@ -26,6 +32,10 @@ PASS: Complete route from insertion to (4.00, 0.00, -5.00)
 PASS: Complete route from insertion to (0.00, 0.00, 48.00)
 PASS: Observation sightline clears architecture at (-23.00, 0.00, 20.00)
 PASS: Observation sightline clears architecture at (25.00, 0.00, 8.00)
+PASS: Observation sightline clears architecture at (-28.00, 0.00, 21.00)
+PASS: Observation sightline clears architecture at (19.00, 0.00, 16.00)
+PASS: Single departure clears physical scenery: Octane
+PASS: Single departure clears physical scenery: tripo_convert_bba1dd5e-82a6-49a7-8ed2-2dfa456f52b3
 PASS: Retained guard has four authored waypoints: Insurgent
 PASS: Complete guard path Insurgent / 0
 PASS: Complete guard path Insurgent / 1
@@ -159,7 +169,7 @@ PASS: Rolling terrain is real connected collision geometry
 PASS: Player can traverse raised ground at (-23.00, 0.00, 34.00) / height 1.79
 PASS: Player can traverse raised ground at (-23.00, 0.00, 8.00) / height 1.42
 PASS: Player can traverse raised ground at (23.00, 0.00, 28.00) / height 2.08
-PASS: Player can traverse raised ground at (28.00, 0.00, 18.00) / height 1.65
+PASS: Player can traverse raised ground at (28.00, 0.00, 18.00) / height 1.64
 PASS: At least 2.5m of physical passage clearance at (-23.00, 0.00, 32.00)
 PASS: At least 2.5m of physical passage clearance at (-28.00, 0.00, 21.00)
 PASS: At least 2.5m of physical passage clearance at (-20.50, 0.00, 8.00)
@@ -171,10 +181,14 @@ PASS: Opaque observation screen blocks passing patrol from Western front barrica
 PASS: Leaving the observation screen restores exposure at Western front barricade
 PASS: Opaque observation screen blocks passing patrol from Eastern front barricade
 PASS: Leaving the observation screen restores exposure at Eastern front barricade
+PASS: Opaque observation screen blocks passing patrol from Western separate courier screen
+PASS: Leaving the observation screen restores exposure at Western separate courier screen
+PASS: Opaque observation screen blocks passing patrol from Eastern separate courier screen
+PASS: Leaving the observation screen restores exposure at Eastern separate courier screen
 PASS: Opaque observation screen blocks passing patrol from Western observation stance
 PASS: Leaving the observation screen restores exposure at Western observation stance
 PASS: Opaque observation screen blocks passing patrol from Eastern observation north screen
 PASS: Leaving the observation screen restores exposure at Eastern observation north screen
 PASS: Opaque observation screen blocks passing patrol from Eastern observation south screen
 PASS: Leaving the observation screen restores exposure at Eastern observation south screen
-PASS: 179 native scene/navigation checks.
+PASS: 193 native scene/navigation checks.
