@@ -41,6 +41,7 @@ namespace LtAhmed.Missions
             public AnimationCurve groundedRootHeight;
             public AnimationCurve xPosition, zPosition, yaw;
             [System.NonSerialized] public MissionCinematicGrounding runtimeGrounding;
+            [System.NonSerialized] public bool externalMovement;
         }
         [System.Serializable] public sealed class StagedShot
         {
@@ -62,7 +63,7 @@ namespace LtAhmed.Missions
             if(director==null)return;
             float time=(float)director.time;
             foreach(var actor in actors) {
-                if(actor.animator==null)continue;
+                if(actor.animator==null||actor.externalMovement)continue;
                 var t=actor.animator.transform;
                 var position=Vector3.Lerp(actor.start,actor.end,Mathf.InverseLerp(actor.moveStart,actor.moveEnd,time));
                 if(actor.xPosition!=null && actor.xPosition.length>0)position.x=actor.xPosition.Evaluate(time);

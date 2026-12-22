@@ -20,6 +20,9 @@ namespace LtAhmed.Missions
         public Transform redCase,observationReturnCamera;
         public Vector3 redCaseStart;
         public Vector3 redCaseGrip;
+        public Vector3 bookGrip;
+        public Quaternion bookRotationInHand=Quaternion.identity;
+        public Vector3 bookRestScale;
         public MissionCinematicController.StagedActor[] participantStaging=System.Array.Empty<MissionCinematicController.StagedActor>();
         public bool ObservedFromEast {get;private set;}
         bool observed;
@@ -29,26 +32,49 @@ namespace LtAhmed.Missions
         public bool ParticipantsDeparted {get;private set;}
         Vector3 pageRelease;
         bool pageReleased;
+        WindpipeParticipantExit[] exits;
+        public WindpipeParticipantExit[] Exits => exits;
+        void MoveParticipants(float time)
+        {
+            if(time<14||ParticipantsDeparted)return;
+            if(exits==null){
+                exits=identificationSequence.actorStaging.Select(a=>new WindpipeParticipantExit(a,14)).ToArray();
+                // The waiting cast must never resume its looping exchange after this departure.
+                exchangePresentation.Stop();exchangePresentation.enabled=false;
+                courier.gameObject.SetActive(false);contact.gameObject.SetActive(false);
+            }
+            foreach(var exit in exits)exit.Tick(time);
+            if(exits[0].Arrived&&redCase!=null)redCase.gameObject.SetActive(false);
+            if(exits.All(e=>e.Arrived))CompleteDeparture();
+        }
         void LateUpdate()
         {
             bool presenting=(observationSequence!=null&&observationSequence.IsPlaying)||(identificationSequence!=null&&identificationSequence.IsPlaying);
             if(presenting){if(!ParticipantsDeparted)exchangePresentation.Pause();
                 if(redCase!=null&&identificationSequence!=null&&identificationSequence.IsPlaying){
-                    if(identificationSequence.director.time>=21)CompleteDeparture();
-                    else{
+                    MoveParticipants((float)identificationSequence.director.time);
+                    if(!ParticipantsDeparted){
                         FrameCourierFace();
                         float lift=Mathf.InverseLerp(13.7f,14.5f,(float)identificationSequence.director.time);
-                        if(lift>0)CarryCase(identificationSequence.actorStaging[0].animator,lift);
+                        if(lift>0&&(exits==null||!exits[0].Arrived))CarryCase(identificationSequence.actorStaging[0].animator,lift);
                     }
                 }
                 if(stagedManifest!=null&&identificationSequence!=null&&identificationSequence.IsPlaying){
                     float time=(float)identificationSequence.director.time;
                     var actor=identificationSequence.actorStaging[0].animator;
                     var hand=actor.GetBoneTransform(HumanBodyBones.RightHand);
-                    if(time<11){pageRelease=hand.position+actor.transform.forward*.12f;stagedManifest.position=pageRelease;}
+                    if(time<11){
+                        var middle=actor.GetBoneTransform(HumanBodyBones.RightMiddleProximal);
+                        var palm=middle!=null?Vector3.Lerp(hand.position,middle.position,.55f):hand.position;
+                        stagedManifest.rotation=hand.rotation*bookRotationInHand;
+                        stagedManifest.position+=palm-stagedManifest.TransformPoint(bookGrip);
+                        pageRelease=stagedManifest.position;
+                    }
                     else{
                         if(!pageReleased){pageReleased=true;if(pageRelease==Vector3.zero)pageRelease=hand.position;}
                         float fall=Mathf.InverseLerp(11,11.8f,time);
+                        stagedManifest.rotation=Quaternion.Slerp(hand.rotation*bookRotationInHand,droppedManifest.transform.rotation,fall);
+                        if(bookRestScale!=Vector3.zero)stagedManifest.localScale=Vector3.Lerp(stagedManifest.localScale,bookRestScale,fall);
                         stagedManifest.position=Vector3.Lerp(pageRelease,droppedManifest.transform.position,fall)+Vector3.up*(Mathf.Sin(fall*Mathf.PI)*.35f);
                     }
                 }
@@ -65,6 +91,7 @@ namespace LtAhmed.Missions
         void CompleteDeparture()
         {
             if(ParticipantsDeparted)return;
+            if(exits!=null)foreach(var exit in exits)exit.Complete();
             ParticipantsDeparted=true;exchangePresentation.Stop();exchangePresentation.enabled=false;
             courier.gameObject.SetActive(false);contact.gameObject.SetActive(false);
             foreach(var actor in identificationSequence.actorStaging)actor.animator.gameObject.SetActive(false);

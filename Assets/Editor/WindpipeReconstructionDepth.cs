@@ -68,7 +68,8 @@ public static partial class WindpipeReconstruction
             foreach(var actor in sequence.actorStaging){
                 var timeline=(TimelineAsset)sequence.director.playableAsset; var track=timeline.CreateTrack<AnimationTrack>(null,actor.animator==courier?"Octane / terms and withdrawal":"Contact / routing copy and withdrawal");track.trackOffset=TrackOffset.ApplyTransformOffsets;sequence.director.SetGenericBinding(track,actor.animator);
                 Motion(track,actor.animator==courier?"Assets/Animation/Cinematics/Talking.fbx":"Assets/Animation/Cinematics/Listening Idle.fbx",0,depart?14:timeline.duration);
-                if(depart)Motion(track,"Assets/Ultimate_Ninja_Anims/Animations/Ninja_Walk_Forward.fbx",14,7);
+                if(depart){Motion(track,"Assets/Ultimate_Ninja_Anims/Animations/Ninja_Walk_Forward.fbx",14,7);
+                    ((AnimationPlayableAsset)track.GetClips().Last().asset).clip=DepartureGait();}
             }
             sequence.shotStaging=Array.Empty<MissionCinematicController.StagedShot>();
         }
@@ -116,6 +117,8 @@ public static partial class WindpipeReconstruction
         foreach(var movable in new[]{local.redCase,local.stagedManifest})foreach(var child in movable.GetComponentsInChildren<Transform>(true))child.gameObject.isStatic=false;
         flow.interludes=new[]{observation,identification};flow.closing=report;
         BuildWindpipeReportPerformance(report,local);
+        foreach(var sequence in flow.interludes.Concat(new[]{report}))sequence.actors.transform.localScale=Vector3.one*1.95f;
+        ConfigureCourierBook(local);
         identify.presentation.Objectives="Move to the separate screened courier sightline.\nConfirm Octane's face and overhear his callsign from cover.";
         flow.stages.Single(s=>s.objectiveId=="manifest").presentation.Objectives="Octane and the contact have left the exchange.\nRecover their discarded personnel manifest behind the shelter.";
         var intel=flow.GetComponent<EnvironmentalIntel>();intel.cues=intel.cues.Where(c=>c.objectiveId=="manifest"||c.objectiveId=="second-observation").ToArray();

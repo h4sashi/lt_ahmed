@@ -1,89 +1,193 @@
-PASS: Actual interaction succeeds: observe-exchange
-PASS: Repeated interaction is idempotent: observe-exchange
-PASS: Investigation owns input: observe-exchange
-PASS: Ground extraction stays locked during investigation: observe-exchange
-PASS: Guard vision overlays hidden during investigation: observe-exchange
-PASS: Investigation cannot be bypassed by another interaction: observe-exchange
-PASS: Investigation restores once: observe-exchange
-PASS: Investigation returns to actual player position: observe-exchange
-PASS: Investigation excluded from gameplay clock: observe-exchange
-PASS: Remaining at the exchange viewpoint cannot identify the courier
-PASS: Only the two separate courier landings supply the next required glows
-PASS: Separate courier landing glows clearly above its concealment
-PASS: Actual interaction succeeds: identify-courier
-PASS: Repeated interaction is idempotent: identify-courier
-PASS: Identification never requires entering the courier exchange circle
-PASS: Investigation owns input: identify-courier
-PASS: Ground extraction stays locked during investigation: identify-courier
-PASS: Guard vision overlays hidden during investigation: identify-courier
-PASS: Investigation cannot be bypassed by another interaction: identify-courier
-PASS: Remote identity close-up has a clear sightline from cover
-PASS: Octane face remains centered above the subtitle band in the remote close-up
-PASS: Both participants disable immediately after leaving, before the cutscene ends
-PASS: Every investigation shot plays naturally: identify-courier
-PASS: Red case follows courier hand after actor movement
-PASS: Courier, contact and case stay disabled after a single departure, including Skip
-PASS: Investigation restores once: identify-courier
-PASS: Investigation returns to actual player position: identify-courier
-PASS: Investigation excluded from gameplay clock: identify-courier
-PASS: Remote confirmation leaves the manifest recovery opportunity / (-28.00, 0.00, 21.00)
-PASS: Completed courier landings stop glowing
-PASS: Departed actors stay disabled on later gameplay frames
-PASS: Actual interaction succeeds: observe-exchange
-PASS: Repeated interaction is idempotent: observe-exchange
-PASS: Investigation owns input: observe-exchange
-PASS: Ground extraction stays locked during investigation: observe-exchange
-PASS: Guard vision overlays hidden during investigation: observe-exchange
-PASS: Investigation cannot be bypassed by another interaction: observe-exchange
-PASS: Investigation restores once: observe-exchange
-PASS: Investigation returns to actual player position: observe-exchange
-PASS: Investigation excluded from gameplay clock: observe-exchange
-PASS: Remaining at the exchange viewpoint cannot identify the courier
-PASS: Only the two separate courier landings supply the next required glows
-PASS: Separate courier landing glows clearly above its concealment
-PASS: Actual interaction succeeds: identify-courier
-PASS: Repeated interaction is idempotent: identify-courier
-PASS: Identification never requires entering the courier exchange circle
-PASS: Investigation owns input: identify-courier
-PASS: Ground extraction stays locked during investigation: identify-courier
-PASS: Guard vision overlays hidden during investigation: identify-courier
-PASS: Investigation cannot be bypassed by another interaction: identify-courier
-PASS: Remote identity close-up has a clear sightline from cover
-PASS: Octane face remains centered above the subtitle band in the remote close-up
-PASS: Both participants disable immediately after leaving, before the cutscene ends
-PASS: Every investigation shot plays naturally: identify-courier
-PASS: Red case follows courier hand after actor movement
-PASS: Courier, contact and case stay disabled after a single departure, including Skip
-PASS: Investigation restores once: identify-courier
-PASS: Investigation returns to actual player position: identify-courier
-PASS: Investigation excluded from gameplay clock: identify-courier
-PASS: Remote confirmation leaves the manifest recovery opportunity / (19.00, 0.00, 16.00)
-PASS: Completed courier landings stop glowing
-PASS: Departed actors stay disabled on later gameplay frames
-PASS: Actual interaction succeeds: observe-exchange
-PASS: Repeated interaction is idempotent: observe-exchange
-PASS: Investigation owns input: observe-exchange
-PASS: Ground extraction stays locked during investigation: observe-exchange
-PASS: Guard vision overlays hidden during investigation: observe-exchange
-PASS: Investigation cannot be bypassed by another interaction: observe-exchange
-PASS: Investigation restores once: observe-exchange
-PASS: Investigation returns to actual player position: observe-exchange
-PASS: Investigation excluded from gameplay clock: observe-exchange
-PASS: Remaining at the exchange viewpoint cannot identify the courier
-PASS: Only the two separate courier landings supply the next required glows
-PASS: Separate courier landing glows clearly above its concealment
-PASS: Actual interaction succeeds: identify-courier
-PASS: Repeated interaction is idempotent: identify-courier
-PASS: Identification never requires entering the courier exchange circle
-PASS: Investigation owns input: identify-courier
-PASS: Ground extraction stays locked during investigation: identify-courier
-PASS: Guard vision overlays hidden during investigation: identify-courier
-PASS: Investigation cannot be bypassed by another interaction: identify-courier
-PASS: Courier, contact and case stay disabled after a single departure, including Skip
-PASS: Investigation restores once: identify-courier
-PASS: Investigation returns to actual player position: identify-courier
-PASS: Investigation excluded from gameplay clock: identify-courier
-PASS: Remote confirmation leaves the manifest recovery opportunity / (-28.00, 0.00, 21.00)
-PASS: Completed courier landings stop glowing
-PASS: Departed actors stay disabled on later gameplay frames
-PASS: No game-script errors in both remote camera performances
+PASS: Old serialized single-destination stages remain in range without the new field
+PASS: A null optional destination array retains legacy single-destination behavior
+PASS: Legacy stage plans accept an absent optional destination array
+PASS: Original Windpipe scene GUID retained
+PASS: Windpipe menu description matches its investigation objective
+PASS: Stable LTA_003 and campaign order retained
+PASS: Observation → courier identification → manifest; no compulsory elimination
+PASS: Either observation point starts the same required objective
+PASS: Manifest gated by correct courier identification
+PASS: Courier identification has its own two screened landings
+PASS: Exchange and courier triggers cannot overlap: West observation / ruined customs cover / Western courier sightline
+PASS: Exchange and courier triggers cannot overlap: West observation / ruined customs cover / Eastern courier sightline
+PASS: Exchange and courier triggers cannot overlap: East observation / short exposed approach / Western courier sightline
+PASS: Exchange and courier triggers cannot overlap: East observation / short exposed approach / Eastern courier sightline
+PASS: Opposing observation remains optional
+PASS: Octane is the identifiable existing-model courier
+PASS: Mentor bond and courier order preserved in Timeline
+PASS: 36-second opening with five Cinemachine shots
+PASS: No unrecorded dialogue represented as voice acting
+PASS: Manifest includes the existing Rook archived portrait
+PASS: Required manifest includes Rook transfer and logistics handoff
+PASS: One native scene-owned NavMesh baked
+PASS: Complete route from insertion to (0.00, 0.00, 43.00)
+PASS: Complete route from insertion to (-23.00, 0.00, 20.00)
+PASS: Complete route from insertion to (25.00, 0.00, 8.00)
+PASS: Complete route from insertion to (-28.00, 0.00, 21.00)
+PASS: Complete route from insertion to (19.00, 0.00, 16.00)
+PASS: Complete route from insertion to (-54.00, 0.00, 14.00)
+PASS: Complete route from insertion to (35.00, 0.00, 17.00)
+PASS: Complete route from insertion to (3.00, 0.00, 1.00)
+PASS: Complete route from insertion to (4.00, 0.00, -5.00)
+PASS: Complete route from insertion to (0.00, 0.00, 48.00)
+PASS: Observation sightline clears architecture at (-23.00, 0.00, 20.00)
+PASS: Observation sightline clears architecture at (25.00, 0.00, 8.00)
+PASS: Observation sightline clears architecture at (-28.00, 0.00, 21.00)
+PASS: Observation sightline clears architecture at (19.00, 0.00, 16.00)
+PASS: Single departure clears physical scenery: Octane
+PASS: Single departure clears physical scenery: tripo_convert_bba1dd5e-82a6-49a7-8ed2-2dfa456f52b3
+PASS: Retained guard has four authored waypoints: Insurgent
+PASS: Complete guard path Insurgent / 0
+PASS: Complete guard path Insurgent / 1
+PASS: Complete guard path Insurgent / 2
+PASS: Complete guard path Insurgent / 3
+PASS: Architecture blocks guard sight: Insurgent
+PASS: Retained guard has four authored waypoints: Insurgent (1)
+PASS: Complete guard path Insurgent (1) / 0
+PASS: Complete guard path Insurgent (1) / 1
+PASS: Complete guard path Insurgent (1) / 2
+PASS: Complete guard path Insurgent (1) / 3
+PASS: Architecture blocks guard sight: Insurgent (1)
+PASS: Retained guard has four authored waypoints: Insurgent (2)
+PASS: Complete guard path Insurgent (2) / 0
+PASS: Complete guard path Insurgent (2) / 1
+PASS: Complete guard path Insurgent (2) / 2
+PASS: Complete guard path Insurgent (2) / 3
+PASS: Architecture blocks guard sight: Insurgent (2)
+PASS: Retained guard has four authored waypoints: Insurgent (3)
+PASS: Complete guard path Insurgent (3) / 0
+PASS: Complete guard path Insurgent (3) / 1
+PASS: Complete guard path Insurgent (3) / 2
+PASS: Complete guard path Insurgent (3) / 3
+PASS: Architecture blocks guard sight: Insurgent (3)
+PASS: Retained guard has four authored waypoints: Insurgent (4)
+PASS: Complete guard path Insurgent (4) / 0
+PASS: Complete guard path Insurgent (4) / 1
+PASS: Complete guard path Insurgent (4) / 2
+PASS: Complete guard path Insurgent (4) / 3
+PASS: Architecture blocks guard sight: Insurgent (4)
+PASS: Retained guard has four authored waypoints: Insurgent (5)
+PASS: Complete guard path Insurgent (5) / 0
+PASS: Complete guard path Insurgent (5) / 1
+PASS: Complete guard path Insurgent (5) / 2
+PASS: Complete guard path Insurgent (5) / 3
+PASS: Architecture blocks guard sight: Insurgent (5)
+PASS: Retained guard has four authored waypoints: Insurgent (6)
+PASS: Complete guard path Insurgent (6) / 0
+PASS: Complete guard path Insurgent (6) / 1
+PASS: Complete guard path Insurgent (6) / 2
+PASS: Complete guard path Insurgent (6) / 3
+PASS: Architecture blocks guard sight: Insurgent (6)
+PASS: Retained guard has four authored waypoints: Insurgent (7)
+PASS: Complete guard path Insurgent (7) / 0
+PASS: Complete guard path Insurgent (7) / 1
+PASS: Complete guard path Insurgent (7) / 2
+PASS: Complete guard path Insurgent (7) / 3
+PASS: Architecture blocks guard sight: Insurgent (7)
+PASS: Retained guard has four authored waypoints: Insurgent (8)
+PASS: Complete guard path Insurgent (8) / 0
+PASS: Complete guard path Insurgent (8) / 1
+PASS: Complete guard path Insurgent (8) / 2
+PASS: Complete guard path Insurgent (8) / 3
+PASS: Architecture blocks guard sight: Insurgent (8)
+PASS: Retained guard has four authored waypoints: Insurgent (9)
+PASS: Complete guard path Insurgent (9) / 0
+PASS: Complete guard path Insurgent (9) / 1
+PASS: Complete guard path Insurgent (9) / 2
+PASS: Complete guard path Insurgent (9) / 3
+PASS: Architecture blocks guard sight: Insurgent (9)
+PASS: Retained guard has four authored waypoints: Insurgent (10)
+PASS: Complete guard path Insurgent (10) / 0
+PASS: Complete guard path Insurgent (10) / 1
+PASS: Complete guard path Insurgent (10) / 2
+PASS: Complete guard path Insurgent (10) / 3
+PASS: Architecture blocks guard sight: Insurgent (10)
+PASS: Retained guard has four authored waypoints: Insurgent (11)
+PASS: Complete guard path Insurgent (11) / 0
+PASS: Complete guard path Insurgent (11) / 1
+PASS: Complete guard path Insurgent (11) / 2
+PASS: Complete guard path Insurgent (11) / 3
+PASS: Architecture blocks guard sight: Insurgent (11)
+PASS: Retained guard has four authored waypoints: Insurgent (12)
+PASS: Complete guard path Insurgent (12) / 0
+PASS: Complete guard path Insurgent (12) / 1
+PASS: Complete guard path Insurgent (12) / 2
+PASS: Complete guard path Insurgent (12) / 3
+PASS: Architecture blocks guard sight: Insurgent (12)
+PASS: Retained guard has four authored waypoints: Insurgent (13)
+PASS: Complete guard path Insurgent (13) / 0
+PASS: Complete guard path Insurgent (13) / 1
+PASS: Complete guard path Insurgent (13) / 2
+PASS: Complete guard path Insurgent (13) / 3
+PASS: Architecture blocks guard sight: Insurgent (13)
+PASS: Retained guard has four authored waypoints: Insurgent (14)
+PASS: Complete guard path Insurgent (14) / 0
+PASS: Complete guard path Insurgent (14) / 1
+PASS: Complete guard path Insurgent (14) / 2
+PASS: Complete guard path Insurgent (14) / 3
+PASS: Architecture blocks guard sight: Insurgent (14)
+PASS: Existing body-hiding validator verifies eight new containers and anchors
+PASS: Local lighting avoids realtime shadow maps
+PASS: Decorative debris and scenic terrain are noncolliding
+PASS: Visible pulsing ground exit has native trigger physics
+PASS: Compact minimap reuses native navigation geometry on the existing map-only layer
+PASS: Minimap floor is visible to map cameras and excluded from gameplay framing
+PASS: Only the current ground exit supplies the tactical map extraction label
+PASS: Playable compound contains substantial planted foliage, not only distant scenery
+PASS: Tall masonry, cargo and rock shoulders provide physical cover
+PASS: Covered route segment remains navigable: (0.00, 0.00, 43.00) → (-12.00, 0.00, 40.00)
+PASS: Covered route segment remains navigable: (-12.00, 0.00, 40.00) → (-24.00, 0.00, 38.00)
+PASS: Covered route segment remains navigable: (-24.00, 0.00, 38.00) → (-23.00, 0.00, 32.00)
+PASS: Covered route segment remains navigable: (-23.00, 0.00, 32.00) → (-29.00, 0.00, 26.00)
+PASS: Covered route segment remains navigable: (-29.00, 0.00, 26.00) → (-28.00, 0.00, 21.00)
+PASS: Covered route segment remains navigable: (-28.00, 0.00, 21.00) → (-23.00, 0.00, 20.00)
+PASS: Covered route segment remains navigable: (-23.00, 0.00, 20.00) → (-20.50, 0.00, 8.00)
+PASS: Covered route segment remains navigable: (-20.50, 0.00, 8.00) → (-20.00, 0.00, -10.00)
+PASS: Covered route segment remains navigable: (-20.00, 0.00, -10.00) → (3.00, 0.00, 1.00)
+PASS: Covered route segment remains navigable: (0.00, 0.00, 43.00) → (18.00, 0.00, 40.00)
+PASS: Covered route segment remains navigable: (18.00, 0.00, 40.00) → (26.00, 0.00, 34.00)
+PASS: Covered route segment remains navigable: (26.00, 0.00, 34.00) → (27.00, 0.00, 24.00)
+PASS: Covered route segment remains navigable: (27.00, 0.00, 24.00) → (19.00, 0.00, 16.00)
+PASS: Covered route segment remains navigable: (19.00, 0.00, 16.00) → (19.00, 0.00, 9.00)
+PASS: Covered route segment remains navigable: (19.00, 0.00, 9.00) → (25.00, 0.00, 8.00)
+PASS: Covered route segment remains navigable: (25.00, 0.00, 8.00) → (17.00, 0.00, 9.00)
+PASS: Covered route segment remains navigable: (17.00, 0.00, 9.00) → (3.00, 0.00, 1.00)
+PASS: Standing-height guard sight is blocked at Western approach
+PASS: Crouching-height sight is blocked at Western approach
+PASS: Leaving cover exposes a clear crossing at Western approach
+PASS: Standing-height guard sight is blocked at Western service passage
+PASS: Crouching-height sight is blocked at Western service passage
+PASS: Leaving cover exposes a clear crossing at Western service passage
+PASS: Standing-height guard sight is blocked at Eastern loading passage
+PASS: Crouching-height sight is blocked at Eastern loading passage
+PASS: Leaving cover exposes a clear crossing at Eastern loading passage
+PASS: Standing-height guard sight is blocked at Eastern observation pocket
+PASS: Crouching-height sight is blocked at Eastern observation pocket
+PASS: Leaving cover exposes a clear crossing at Eastern observation pocket
+PASS: Travel lanes use the requested darker cool nighttime exposure
+PASS: Rolling terrain is real connected collision geometry
+PASS: Player can traverse raised ground at (-23.00, 0.00, 34.00) / height 1.79
+PASS: Player can traverse raised ground at (-23.00, 0.00, 8.00) / height 1.42
+PASS: Player can traverse raised ground at (23.00, 0.00, 28.00) / height 2.08
+PASS: Player can traverse raised ground at (28.00, 0.00, 18.00) / height 1.64
+PASS: At least 2.5m of physical passage clearance at (-23.00, 0.00, 32.00)
+PASS: At least 2.5m of physical passage clearance at (-28.00, 0.00, 21.00)
+PASS: At least 2.5m of physical passage clearance at (-20.50, 0.00, 8.00)
+PASS: At least 2.5m of physical passage clearance at (27.00, 0.00, 24.00)
+PASS: At least 2.5m of physical passage clearance at (19.00, 0.00, 16.00)
+PASS: At least 2.5m of physical passage clearance at (-23.00, 0.00, 20.00)
+PASS: At least 2.5m of physical passage clearance at (25.00, 0.00, 8.00)
+PASS: Opaque observation screen blocks passing patrol from Western front barricade
+PASS: Leaving the observation screen restores exposure at Western front barricade
+PASS: Opaque observation screen blocks passing patrol from Eastern front barricade
+PASS: Leaving the observation screen restores exposure at Eastern front barricade
+PASS: Opaque observation screen blocks passing patrol from Western separate courier screen
+PASS: Leaving the observation screen restores exposure at Western separate courier screen
+PASS: Opaque observation screen blocks passing patrol from Eastern separate courier screen
+PASS: Leaving the observation screen restores exposure at Eastern separate courier screen
+PASS: Opaque observation screen blocks passing patrol from Western observation stance
+PASS: Leaving the observation screen restores exposure at Western observation stance
+PASS: Opaque observation screen blocks passing patrol from Eastern observation north screen
+PASS: Leaving the observation screen restores exposure at Eastern observation north screen
+PASS: Opaque observation screen blocks passing patrol from Eastern observation south screen
+PASS: Leaving the observation screen restores exposure at Eastern observation south screen
