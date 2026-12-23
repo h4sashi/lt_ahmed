@@ -63,6 +63,8 @@ namespace LtAhmed.Missions
             actors.SetActive(true);PrepareCharacter();foreach(var c in cameras)c.gameObject.SetActive(true);overlay.gameObject.SetActive(true);overlay.enabled=true;
             director.stopped+=Stopped;director.time=0;director.Play();return true;
         }
+        // A checkpoint taken after this scene must not play it again.
+        internal void MarkPlayed(){if(!IsPlaying)ReadyToComplete=true;}
         bool characterPrepared;
         public void PrepareCharacter()
         {

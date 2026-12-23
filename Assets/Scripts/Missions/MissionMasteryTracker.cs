@@ -40,6 +40,7 @@ namespace LtAhmed.Missions
         void RecordClueOrder(){foreach(var id in clueOrderIds)if(flow.State(id)==ObjectiveState.Satisfied&&!clueOrder.Contains(id))clueOrder.Add(id);}
         string EvidenceDebrief => allEvidenceIds.Length==0 ? "" : "\nAll evidence: "+Mark(AllEvidence)+(wrongChoiceIds.Length>0&&clueOrderIds.Length==0?"":" · Clue order: "+ClueOrderDisplay);
         public float ElapsedSeconds { get; private set; }
+        internal void RestoreElapsed(float seconds)=>ElapsedSeconds=seconds;
         public int Detections => guards.Where(g=>g!=null).Sum(g=>g.PlayerDetectionCount);
         public int Eliminations => guards.Count(g=>g!=null && g.HasConfirmedDeath);
         public bool Ghost => Detections==0;

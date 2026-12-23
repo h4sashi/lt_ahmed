@@ -79,6 +79,9 @@ public class MissionObjective : MonoBehaviour
         onComplete?.Invoke();
     }
 
+    // A checkpoint brings a finished objective back without its events or its banner.
+    internal void RestoreCompleted() { started = completed = true; }
+
     // Scenes with the old text-only HUD keep their existing timed presentation.
     IEnumerator ShowLegacyText()
     {

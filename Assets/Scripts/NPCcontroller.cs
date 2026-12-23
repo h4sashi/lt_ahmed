@@ -1353,6 +1353,39 @@ public class NPCController : MonoBehaviour, IHear
                 try { listener(this); } catch (System.Exception error) { Debug.LogException(error, this); }
     }
 
+    // Checkpoint only: the guard is already down. No loot, score, sound or death event happens again.
+    internal void RestoreDefeated(Vector3 position, Quaternion rotation)
+    {
+        if (isDead) return;
+        isDead = deathHandled = true;
+        ReleaseSearchJob(false, false);
+        StopAllCoroutines();
+        heardSomething = isFiring = isAlerting = isChasing = detectPlayer = false;
+        ReleaseCurrentWaypoint();
+        allNPCs.Remove(this);
+        if (navMeshAgent == null) navMeshAgent = GetComponent<NavMeshAgent>();
+        if (animator == null) animator = GetComponent<Animator>();
+        navMeshAgent.enabled = false;
+        foreach (Collider hitbox in GetComponentsInChildren<Collider>()) hitbox.enabled = false;
+        if (fovMesh != null) fovMesh.SetActive(false);
+        if (alertIcon != null) alertIcon.SetActive(false);
+        if (chaseTargetIcon != null) chaseTargetIcon.SetActive(false);
+        if (alertDurationText != null) alertDurationText.text = "";
+        if (deathCanvas != null) deathCanvas.SetActive(false);
+        Die death = GetComponent<Die>();
+        if (death != null && minimapIcon != null) minimapIcon.color = death.deathColor;
+        if (weapon != null) weapon.StopShooting();
+        tag = "Untagged";
+        transform.SetPositionAndRotation(position, rotation);
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        animator.Play("Death", 0, 1f);
+        animator.Update(0f);
+        CacheBodySamples();
+        DeadBodies.Add(this);
+        enabled = false;
+    }
+    internal void RestoreDetections(int count) => PlayerDetectionCount = count;
+
     public void ShowStabText()
     {
         ShowExecutionText(false);

@@ -24,6 +24,8 @@ namespace LtAhmed.Missions
             else if(flow.State("d17-memo")==ObjectiveState.Satisfied && !memoShown){memoShown=true;Show("D-17 / INTERNAL MEMO\nTransfer the archive before the inspection.\nRetain the original clearance stamp. — Records Office");}
             else if(flow.State("archive-index")==ObjectiveState.Satisfied && !indexShown){indexShown=true;Show("DIRECTOR / ROUTING INDEX\nGENESIS personnel file: west archive, active transfer.\nClearance logged at 0210. This routing slip was signed at 0240.");}
         }
+        // Evidence collected before a checkpoint stays collected, without its card opening again.
+        internal void MarkShown(System.Collections.Generic.IReadOnlyDictionary<string,ObjectiveState> states){foreach(var s in states)if(s.Value==ObjectiveState.Satisfied)shown.Add(s.Key);}
         void Show(string text){label.text=text;canvas.gameObject.SetActive(true);until=Time.time+cardSeconds;}
         void Update(){if(holdDuringCutscenes&&flow!=null&&flow.manager!=null&&flow.manager.CinematicBlocksGameplay)until+=Time.deltaTime;if(canvas!=null && canvas.gameObject.activeSelf && (Time.time>=until || flow.manager.MissionEnded))canvas.gameObject.SetActive(false);}
     }

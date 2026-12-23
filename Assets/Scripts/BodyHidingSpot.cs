@@ -72,6 +72,21 @@ public sealed class BodyHidingSpot : MonoBehaviour
         return true;
     }
 
+    // Checkpoint only: put a body back that was already stored here.
+    internal void RestoreHidden(NPCController body)
+    {
+        if (body == null || !body.isDead || !HasPlacement) return;
+        storedBody = body;
+        body.transform.SetPositionAndRotation(storageAnchor.position, storageAnchor.rotation);
+        body.HidingSpot = this;
+        if (concealer != null)
+            foreach (var renderer in body.GetComponentsInChildren<Renderer>(true))
+            {
+                storedVisibility[renderer] = renderer.enabled;
+                renderer.enabled = false;
+            }
+    }
+
     internal bool RemoveBody(BodyCarry carrier)
     {
         ValidateContents();

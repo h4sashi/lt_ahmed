@@ -41,6 +41,8 @@ namespace LtAhmed.Missions
         readonly HashSet<NPCController> subscribed = new HashSet<NPCController>();
         readonly HashSet<TriggerEvent> deliveredInteractions = new HashSet<TriggerEvent>();
         public event Action Changed;
+        // Set by MissionCheckpoint before the mission starts: finished stages come back without repeating their events.
+        internal IReadOnlyDictionary<string, ObjectiveState> resumeFrom;
         public bool Initialized { get; private set; }
         public bool ExtractionReached { get; private set; }
         public string Error { get; private set; }
@@ -106,9 +108,22 @@ namespace LtAhmed.Missions
             if (Time.time < nextCheck) return;
             nextCheck = Time.time + .15f;
             if (!Initialized && Error == null && manager != null && manager.Session != null && player != null && player.CanAcceptGameplayInput) {
-                attemptId = manager.Session.AttemptId; Initialized = true; Advance();
+                attemptId = manager.Session.AttemptId; Initialized = true;
+                bool resumed = resumeFrom != null; if (resumed) Resume();
+                Advance();
+                if (resumed) Changed?.Invoke();
             }
             if (CanAct) CheckConditions();
+        }
+        void Resume()
+        {
+            foreach (var s in stages) {
+                if (!resumeFrom.TryGetValue(s.objectiveId, out var value)) continue;
+                state[s.objectiveId] = value;
+                if (value == ObjectiveState.Satisfied) s.presentation.RestoreCompleted();
+                foreach (var callback in s.interactionCallbacks) deliveredInteractions.Add(callback);
+            }
+            resumeFrom = null;
         }
         void CheckConditions()
         {

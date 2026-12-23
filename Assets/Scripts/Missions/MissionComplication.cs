@@ -9,6 +9,12 @@ namespace LtAhmed.Missions
         public GameObject[] disableObjects = Array.Empty<GameObject>();
         public GameObject[] enableObjects = Array.Empty<GameObject>();
         public bool Applied { get; private set; }
+        internal void RestoreApplied()
+        {
+            Applied = true;
+            foreach (var go in disableObjects) if (go != null) go.SetActive(false);
+            foreach (var go in enableObjects) if (go != null) go.SetActive(true);
+        }
         public bool TryApply(MissionFlowController flow, string completedStage)
         {
             if (Applied || !isActiveAndEnabled || flow == null || flow.gameObject.scene != gameObject.scene || !flow.CanAct || completedStage != afterStageId ||

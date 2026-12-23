@@ -1,0 +1,76 @@
+PASS: Clearing the first five missions unlocks SINUS SECRETS, and nothing after it
+PASS: Opening owns input, and both buildings are roofed
+PASS: No damage and no clock during the opening
+PASS: Opening plays through, returns control once and the roofs go
+PASS: Operatives counter shows ten guards
+PASS: Joystick is on screen after the opening
+PASS: Nothing covers the joystick: Knob
+PASS: Joystick walks the player 5.0 m
+PASS: Player framed by the gameplay camera
+PASS: Tactical map shows the yard's areas
+PASS: The cut fence completes the first objective
+PASS: Clue notes open beside the objective
+INFO: Direct walk, guards paused: inside at 7 s
+PASS: Player walks to (47.00, 0.00, 48.00)
+PASS: Player walks to (108.00, 0.00, 48.00)
+PASS: Player walks to (124.90, 0.00, 20.20)
+PASS: Outbound doors stay shut and say why
+PASS: Player walks to (126.90, 0.00, 62.60)
+PASS: Interaction works: label-exit
+PASS: Interaction cannot repeat: label-exit
+PASS: Label 1 opens its card and stays in the notes
+INFO: Direct walk, guards paused: label 1 at 124 s
+PASS: Player walks to (72.60, 0.00, 49.40)
+PASS: Interaction works: label-street
+PASS: Interaction cannot repeat: label-street
+PASS: Label 2 opens its card and stays in the notes
+INFO: Direct walk, guards paused: label 2 at 157 s
+PASS: Player walks to (42.40, 0.00, 25.60)
+PASS: Interaction works: label-water
+PASS: Interaction cannot repeat: label-water
+PASS: Label 3 opens its card and stays in the notes
+INFO: Direct walk, guards paused: label 3 at 184 s
+PASS: Player walks to (50.30, 0.00, 80.80)
+PASS: Interaction works: label-stores
+PASS: Interaction cannot repeat: label-stores
+PASS: Label 4 opens its card and stays in the notes
+INFO: Direct walk, guards paused: label 4 at 223 s
+PASS: Player walks to (124.90, 0.00, 6.20)
+PASS: Four labels without the key: padlocked
+PASS: Player walks to (88.60, 0.00, 81.50)
+PASS: Interaction works: container-key
+PASS: Interaction cannot repeat: container-key
+INFO: Direct walk, guards paused: key at 347 s
+PASS: The key leaves the desk and the containers can be opened
+PASS: Player walks to (124.90, 0.00, 20.20)
+PASS: Interaction works: manifest
+PASS: Interaction cannot repeat: manifest
+PASS: The lockdown replaces the exit gate; guards wait for the cutscene
+PASS: Cutscene owns control: container
+PASS: No damage during the cutscene: container
+PASS: Every shot plays: container
+PASS: Control returns exactly once: container
+PASS: Player stays where they stood: container
+PASS: Cutscene time is not counted: container
+PASS: Checkpoint saved, then the guards move
+PASS: Manifest is readable after the cutscene, and the save is announced
+PASS: Both gates shut, red lamps on, passage lit
+PASS: The lockdown is not a detection; seen by 
+PASS: The passage doors complete the new objective
+INFO: Direct walk, guards paused: passage doors after the lockdown at 418 s
+PASS: The car can be used without the second manifest
+PASS: Player walks to (75.00, 0.00, 14.20)
+PASS: Player stays visible inside the hollow passage
+PASS: Player walks to (40.00, 0.00, 14.00)
+PASS: Reaching the car starts the last cutscene
+PASS: Cutscene owns control: ending
+PASS: No damage during the cutscene: ending
+PASS: Every shot plays: ending
+PASS: Final cutscene ends once
+PASS: Clear saved: ghost, no eliminations, no wrong cargo; extras not credited; the checkpoint is dropped (ended True, saved True, detections 0 by , eliminations 0, clean True, second manifest False, passage False, save kept False)
+PASS: Clearing Sinus unlocks the next mission
+PASS: Repeated completion gives no second reward
+INFO: Direct walk with guards paused, including one early visit to the containers: 392 s to the manifest, 492 s in all (a lower bound, no waiting or hiding)
+PASS: No game-script errors
+INFO: Editor frame time median 18.5 ms, 95th percentile 24.6 ms; not a device measurement
+PASS: 66 Play Mode checks; temporary save profile.
