@@ -93,6 +93,24 @@ public class PlayerScript : MonoBehaviour
     bool playerAgentPosition, playerAgentRotation, victimAgentPosition, victimAgentRotation;
     AnimatorCullingMode playerCulling, victimCulling;
     AnimatorUpdateMode victimUpdateMode;
+    // A failed primary takedown and the secondary takedown that can follow it.
+    SecondaryTakedowns.Move counterMove;
+    bool counterStarted, counterWon, ownsTimeScale, briefingHidden;
+    SecondaryTakedowns.SoundCue[] takedownCues;
+    int nextTakedownCue;
+    float attackerClipLength = 1f;
+    // Animation point held by the struggle, or negative while the clip runs by itself.
+    float strugglePhase = -1f;
+    // Real time at which the current animation's first sound began.
+    float firstCueAt = -1f;
+    int pairPlacedFrame = -1;
+    float nextCameraLook;
+    TakedownHoldPrompt holdPrompt;
+    TakedownPoseBlend playerBlend, victimBlend;
+    AnimatorUpdateMode playerUpdateMode;
+    public TakedownHoldPrompt HoldPrompt => holdPrompt;
+    public bool IsTakedownFailing => IsAttacking && counterMove != null && !counterStarted;
+    public bool IsSecondaryTakedown => IsAttacking && counterStarted;
     bool combatPaused;
     bool missionEnded;
     float pausedAnimationSpeed;
@@ -241,10 +259,13 @@ public class PlayerScript : MonoBehaviour
         TakedownLoadout.Apply(takedowns);
         SelectedTakedownId = TakedownLoadout.Primary;
         TakedownSoundLibrary.Load();
+        SecondaryTakedowns.Load();
     }
 
     void Update()
     {
+        playerBlend?.Restore();
+        victimBlend?.Restore();
         if (missionEnded) return;
         UpdateMovementMode();
         if (combatPaused || (Stones != null && Stones.BlocksMovement))
@@ -762,6 +783,18 @@ public class PlayerScript : MonoBehaviour
         if (!useTakedown)
             return false;
 
+        // Any primary can fail, but only where a secondary takedown has room to answer.
+        counterMove = null;
+        counterStarted = counterWon = false;
+        SecondaryTakedowns secondary = SecondaryTakedowns.Load();
+        if (secondary != null && secondary.RollFailure() &&
+            TryPlanCounter(enemy, victimGroundPosition, secondary, out SecondaryTakedowns.Move planned, out Vector3 failedPosition))
+        {
+            counterMove = planned;
+            selected = secondary.failed;
+            alignedPosition = failedPosition;
+        }
+
         if (!enemy.TryBeginExecution())
             return false;
 
@@ -774,6 +807,7 @@ public class PlayerScript : MonoBehaviour
         IsAttacking = true;
         takedownSilhouettes = new TakedownSilhouettes();
         takedownUI = new TakedownUI(this);
+        if (counterMove != null) SetBriefingHidden(true);
         playingTakedown = useTakedown;
         takedownSoundPlayed = false;
         takedownSound = null;
@@ -792,8 +826,6 @@ public class PlayerScript : MonoBehaviour
         if (useTakedown)
         {
             // Freeze the chosen pair for this attack, even if the list is edited during playback.
-            activeAttackerState = Animator.StringToHash(selected.AttackerStatePath);
-            activeVictimState = Animator.StringToHash(selected.VictimStatePath);
             transform.rotation = enemy.transform.rotation;
             // isStopped still allows crowd avoidance to separate close actors.
             // The pair owns both root transforms until completion/cancellation.
@@ -811,44 +843,11 @@ public class PlayerScript : MonoBehaviour
             victimAnimationSpeed = victimAnimator.speed;
             animator.applyRootMotion = victimAnimator.applyRootMotion = false;
             animator.cullingMode = victimAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            playerUpdateMode = animator.updateMode;
+            // Slow motion has to reach both actors.
+            if (counterMove != null) animator.updateMode = AnimatorUpdateMode.Normal;
             victimAnimator.updateMode = animator.updateMode;
-            PairedTakedown.SetAnimatorSelection(animator, true, selected.animatorId);
-            PairedTakedown.SetAnimatorSelection(victimAnimator, true, selected.animatorId);
-            // Preserve the planted foot height when switching between locomotion
-            // and a paired clip on a nested, retargeted character model.
-            float openingFootHeight = LowestFootHeight(animator);
-            // Explicitly enter both states at time zero in the same frame.
-            animator.Play(activeAttackerState, 0, 0f);
-            victimAnimator.Play(activeVictimState, 0, 0f);
-            animator.Update(0f);
-            victimAnimator.Update(0f);
-            if (animator.isHuman && animator.transform != transform)
-            {
-                takedownVisualPosition = animator.transform.localPosition;
-                animator.transform.position += Vector3.up * (openingFootHeight - LowestFootHeight(animator));
-                adjustedTakedownVisual = true;
-            }
-            if (takedownContact == null)
-                takedownContact = GetComponent<TakedownContact>() ?? gameObject.AddComponent<TakedownContact>();
-            takedownContact.Begin(animator, victimAnimator, selected);
-            // Cache clip durations before pausing can make a state's reported length infinite.
-            AnimatorClipInfo[] attackerClips = animator.GetCurrentAnimatorClipInfo(0);
-            AnimatorClipInfo[] victimClips = victimAnimator.GetCurrentAnimatorClipInfo(0);
-            takedownSpeedRatio = attackerClips.Length > 0 && victimClips.Length > 0
-                ? victimClips[0].clip.length / Mathf.Max(attackerClips[0].clip.length, 0.001f)
-                : 1f;
-            AnimatorStateInfo attackerState = animator.GetCurrentAnimatorStateInfo(0);
-            AnimatorStateInfo victimState = victimAnimator.GetCurrentAnimatorStateInfo(0);
-            takedownSpeedRatio *= Mathf.Max(0.001f, attackerState.speed * attackerState.speedMultiplier) /
-                Mathf.Max(0.001f, victimState.speed * victimState.speedMultiplier);
-            SynchronizeTakedownSpeed();
-            if (enableTakedownCamera && takedownCamera != null)
-                takedownCamera.Begin(animator, victimAnimator, selected.ResolvedCameraAngle);
-            // A sound set on the takedown itself wins over the shared library.
-            // LateUpdate starts it on the attacker's clock.
-            takedownSound = selected.sound;
-            if (takedownSound == null)
-                TakedownSoundLibrary.TryGet(selected.animatorId, out takedownSound, out takedownSoundStart);
+            StartPair(selected, counterMove != null ? secondary.failedSounds : null);
         }
         else
         {
@@ -860,16 +859,273 @@ public class PlayerScript : MonoBehaviour
             animator.Update(0f);
         }
 
-        attackRoutine = StartCoroutine(CompleteAttack(useTakedown, useTakedown ? selected.hitText : null));
+        string hitText = !useTakedown ? null : counterMove != null ? counterMove.pair.hitText : selected.hitText;
+        attackRoutine = StartCoroutine(CompleteAttack(useTakedown, hitText));
         return true;
+    }
+
+    // Enter both halves of a pair in the same frame. A secondary takedown calls this
+    // again while the same attack still owns both actors.
+    void StartPair(PairedTakedown selected, SecondaryTakedowns.SoundCue[] cues)
+    {
+            activeAttackerState = Animator.StringToHash(selected.AttackerStatePath);
+            activeVictimState = Animator.StringToHash(selected.VictimStatePath);
+            PairedTakedown.SetAnimatorSelection(animator, true, selected.animatorId);
+            PairedTakedown.SetAnimatorSelection(victimAnimator, true, selected.animatorId);
+            // Preserve the planted foot height when switching between locomotion
+            // and a paired clip on a nested, retargeted character model.
+            float openingFootHeight = LowestFootHeight(animator);
+            // Explicitly enter both states at time zero in the same frame.
+            animator.Play(activeAttackerState, 0, 0f);
+            victimAnimator.Play(activeVictimState, 0, 0f);
+            animator.Update(0f);
+            victimAnimator.Update(0f);
+            if (!counterStarted && animator.isHuman && animator.transform != transform)
+            {
+                takedownVisualPosition = animator.transform.localPosition;
+                animator.transform.position += Vector3.up * (openingFootHeight - LowestFootHeight(animator));
+                adjustedTakedownVisual = true;
+            }
+            if (takedownContact == null)
+                takedownContact = GetComponent<TakedownContact>() ?? gameObject.AddComponent<TakedownContact>();
+            takedownContact.Begin(animator, victimAnimator, selected);
+            // Cache clip durations before pausing can make a state's reported length infinite.
+            AnimatorClipInfo[] attackerClips = animator.GetCurrentAnimatorClipInfo(0);
+            AnimatorClipInfo[] victimClips = victimAnimator.GetCurrentAnimatorClipInfo(0);
+            attackerClipLength = attackerClips.Length > 0 ? Mathf.Max(attackerClips[0].clip.length, 0.001f) : 1f;
+            takedownSpeedRatio = attackerClips.Length > 0 && victimClips.Length > 0
+                ? victimClips[0].clip.length / Mathf.Max(attackerClips[0].clip.length, 0.001f)
+                : 1f;
+            AnimatorStateInfo attackerState = animator.GetCurrentAnimatorStateInfo(0);
+            AnimatorStateInfo victimState = victimAnimator.GetCurrentAnimatorStateInfo(0);
+            takedownSpeedRatio *= Mathf.Max(0.001f, attackerState.speed * attackerState.speedMultiplier) /
+                Mathf.Max(0.001f, victimState.speed * victimState.speedMultiplier);
+            SynchronizeTakedownSpeed();
+            if (enableTakedownCamera && takedownCamera != null)
+            {
+                takedownCamera.KeepShot = counterMove != null;
+                takedownCamera.PlaceActors = PlacePair;
+                // The guard turns round before the secondary, so open on what will be their other side.
+                takedownCamera.PreferredSide = counterMove != null && !counterStarted && counterMove.sideShot ? -1f : 1f;
+                if (counterStarted) takedownCamera.Continue(animator, victimAnimator, selected.ResolvedCameraAngle);
+                else takedownCamera.Begin(animator, victimAnimator, selected.ResolvedCameraAngle);
+                // A tight corner can leave no close view of both actors. A staged attack
+                // still needs its cinematic, so look at them from ahead instead.
+                if (counterMove != null && !takedownCamera.IsActive)
+                    takedownCamera.Begin(animator, victimAnimator, TakedownCameraAngle.PlayerFront);
+            }
+            if (counterStarted && counterMove.sideShot && takedownCamera != null) takedownCamera.UseSideShot();
+            takedownCues = cues;
+            nextTakedownCue = 0;
+            firstCueAt = -1f;
+            // A sound set on the takedown itself wins over the shared library.
+            // LateUpdate starts it on the attacker's clock.
+            takedownSound = selected.sound;
+            if (takedownSound == null)
+                TakedownSoundLibrary.TryGet(selected.animatorId, out takedownSound, out takedownSoundStart);
+            // Staged moves use timed sounds instead of one recording.
+            if (cues != null) takedownSoundPlayed = takedownSound == null;
+    }
+
+    bool SupportsPair(Animator other, PairedTakedown pair) => pair != null &&
+        !string.IsNullOrEmpty(pair.AttackerStatePath) && !string.IsNullOrEmpty(pair.VictimStatePath) &&
+        animator.HasState(0, Animator.StringToHash(pair.AttackerStatePath)) &&
+        other.HasState(0, Animator.StringToHash(pair.VictimStatePath));
+
+    // The guard breaks free and turns on the player, so the secondary pair is laid out the other way round.
+    bool TryPlanCounter(NPCController enemy, Vector3 victimGroundPosition, SecondaryTakedowns settings,
+        out SecondaryTakedowns.Move move, out Vector3 failedPosition)
+    {
+        move = null;
+        failedPosition = transform.position;
+        Animator other = enemy.GetComponent<Animator>();
+        if (!animator.isHuman || !other.isHuman || !SupportsPair(other, settings.failed)) return false;
+        var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+        Vector3 desired = enemy.transform.position + enemy.transform.rotation * settings.failed.attackerOffset;
+        desired.y = victimGroundPosition.y;
+        if (!NavMesh.SamplePosition(desired, out NavMeshHit start, 0.25f, filter) || agent.Raycast(start.position, out _)) return false;
+
+        Vector3 guard = victimGroundPosition + enemy.transform.forward * settings.guardTravel;
+        Quaternion facing = enemy.transform.rotation * Quaternion.Euler(0f, 180f, 0f);
+        if (!NavMesh.SamplePosition(guard, out NavMeshHit guardHit, 0.25f, filter) ||
+            NavMesh.Raycast(victimGroundPosition, guardHit.position, out _, filter)) return false;
+        int eligible = 0;
+        foreach (SecondaryTakedowns.Move option in settings.moves)
+        {
+            if (option == null || !option.enabled || !SupportsPair(other, option.pair)) continue;
+            Vector3 stand = guardHit.position + facing * option.pair.attackerOffset;
+            if (!NavMesh.SamplePosition(stand, out NavMeshHit standHit, 0.25f, filter) ||
+                NavMesh.Raycast(guardHit.position, standHit.position, out _, filter) ||
+                NavMesh.Raycast(guardHit.position, guardHit.position - facing * Vector3.forward * option.clearBeyond, out _, filter) ||
+                !HasHeadroom(guardHit.position, option.headroom, enemy.transform)) continue;
+            if (Random.Range(0, ++eligible) == 0) move = option;
+        }
+        failedPosition = start.position + Vector3.up * agent.baseOffset * Mathf.Abs(transform.lossyScale.y);
+        return move != null;
+    }
+
+    bool HasHeadroom(Vector3 ground, float height, Transform enemy)
+    {
+        if (height <= 1f) return true;
+        foreach (RaycastHit hit in Physics.RaycastAll(ground + Vector3.up, Vector3.up, height - 1f, ~0, QueryTriggerInteraction.Ignore))
+            if (!hit.transform.IsChildOf(transform) && !hit.transform.IsChildOf(enemy)) return false;
+        return true;
+    }
+
+    void StartCounter(SecondaryTakedowns settings)
+    {
+        playerBlend = new TakedownPoseBlend(animator, settings.blendSeconds);
+        victimBlend = new TakedownPoseBlend(victimAnimator, settings.blendSeconds);
+        Transform guard = victimAnimator.transform;
+        Vector3 guardHips = Hips(victimAnimator);
+        counterStarted = true;
+        // The clip already turned the guard's body; make the root agree with it.
+        guard.rotation *= Quaternion.Euler(0f, 180f, 0f);
+        transform.rotation = guard.rotation * Quaternion.Euler(0f, counterMove.attackerYaw, 0f);
+        StartPair(counterMove.pair, counterMove.sounds);
+        // Keep the guard's body where it was, then stand the player at the authored distance.
+        Vector3 correction = Vector3.ProjectOnPlane(guardHips - Hips(victimAnimator), Vector3.up);
+        guard.position = OnGround(guard.position + correction, guard.position);
+        Vector3 stand = guard.position + guard.rotation * counterMove.pair.attackerOffset;
+        transform.position = OnGround(new Vector3(stand.x, transform.position.y, stand.z), transform.position);
+        // The guard is under the player from now on, so gameplay text and sound follow them.
+        SyncNavigation();
+    }
+
+    void SyncNavigation()
+    {
+        if (agent.enabled && agent.isOnNavMesh) agent.nextPosition = transform.position;
+        if (takedownVictimAgent != null && takedownVictimAgent.enabled && takedownVictimAgent.isOnNavMesh)
+            takedownVictimAgent.nextPosition = takedownVictimAgent.transform.position;
+    }
+
+    static Vector3 Hips(Animator actor)
+    {
+        Transform hips = actor.isHuman ? actor.GetBoneTransform(HumanBodyBones.Hips) : null;
+        return hips != null ? hips.position : actor.transform.position;
+    }
+
+    // Nearest walkable point, keeping the actor's own height above the floor.
+    Vector3 OnGround(Vector3 wanted, Vector3 current)
+    {
+        var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+        if (!NavMesh.SamplePosition(current, out NavMeshHit from, 1.5f, filter) ||
+            !NavMesh.SamplePosition(new Vector3(wanted.x, from.position.y, wanted.z), out NavMeshHit to, 1f, filter)) return current;
+        return to.position + Vector3.up * (current.y - from.position.y);
+    }
+
+    // The clips carry the bodies away from their roots. Bring the roots along before gameplay resumes.
+    void SettleBodies(bool guardSurvived)
+    {
+        if (animator == null || victimAnimator == null) return;
+        transform.position = OnGround(Hips(animator), transform.position);
+        if (!guardSurvived) return;
+        Transform guard = victimAnimator.transform;
+        guard.position = OnGround(Hips(victimAnimator), guard.position);
+        if (!counterStarted) guard.rotation *= Quaternion.Euler(0f, 180f, 0f);
+    }
+
+    // Pause, mission end and the map also write timeScale, so only replace a running clock.
+    void SetTakedownTime(float scale)
+    {
+        if (combatPaused || Time.timeScale <= 0f) return;
+        if (scale >= 1f && !ownsTimeScale) return;
+        Time.timeScale = Mathf.Clamp(scale, 0.02f, 1f);
+        ownsTimeScale = scale < 1f;
+    }
+
+    void ReleaseTakedownTime()
+    {
+        if (ownsTimeScale && Time.timeScale > 0f) Time.timeScale = 1f;
+        ownsTimeScale = false;
+    }
+
+    bool PairIsPlaying => activeEnemy != null && activeEnemy.gameObject.activeInHierarchy && !activeEnemy.isDead &&
+        animator.isActiveAndEnabled && victimAnimator != null && victimAnimator.isActiveAndEnabled &&
+        animator.GetCurrentAnimatorStateInfo(0).fullPathHash == activeAttackerState &&
+        victimAnimator.GetCurrentAnimatorStateInfo(0).fullPathHash == activeVictimState;
+
+    // Something passing the lens can block the side view for a moment. Take it back once it clears.
+    void KeepCinematicView(PairedTakedown pair)
+    {
+        if (!enableTakedownCamera || takedownCamera == null || Time.unscaledTime < nextCameraLook) return;
+        nextCameraLook = Time.unscaledTime + 0.25f;
+        TakedownCameraAngle wanted = pair.ResolvedCameraAngle;
+        if (takedownCamera.ActiveAngle == wanted || !takedownCamera.CanUpgradeShot()) return;
+        takedownCamera.Begin(animator, victimAnimator, wanted);
+        if (!takedownCamera.IsActive) takedownCamera.Begin(animator, victimAnimator, TakedownCameraAngle.PlayerFront);
+        if (counterStarted && counterMove.sideShot) takedownCamera.UseSideShot();
+    }
+
+    // The grab goes wrong: time slows, and holding the button in real time wins the secondary takedown.
+    IEnumerator PlayFailedAttempt(SecondaryTakedowns settings)
+    {
+        float held = 0f, left = settings.windowSeconds, struggleFrom = -1f;
+        // Built before it is needed, so creating it cannot stall the struggle itself.
+        holdPrompt = TakedownHoldPrompt.Create(settings);
+        holdPrompt.Hide();
+        bool lost = false;
+        while (PairIsPlaying)
+        {
+            if (combatPaused || Time.timeScale <= 0f)
+            {
+                if (holdPrompt != null) holdPrompt.Hide();
+                yield return null;
+                continue;
+            }
+            float phase = animator.GetCurrentAnimatorStateInfo(0).normalizedTime;
+            KeepCinematicView(settings.failed);
+            if (!counterWon && !lost && phase >= settings.struggleStart)
+            {
+                float step = Mathf.Min(Time.unscaledDeltaTime, 0.3f);
+                left = Mathf.Max(0f, left - step);
+                held = holdPrompt.Held ? held + step : Mathf.Max(0f, held - step * settings.drainRate);
+                counterWon = held >= settings.holdSeconds;
+                // A hold that began in time may finish; only letting go loses it.
+                lost = !counterWon && left <= 0f && !holdPrompt.Held;
+                holdPrompt.Show(held / settings.holdSeconds, left / settings.windowSeconds);
+                if (counterWon || lost)
+                {
+                    holdPrompt.Hide();
+                    strugglePhase = -1f;
+                    SetTakedownTime(1f);
+                }
+                else
+                {
+                    // The hold timer places the struggle, so a slow frame cannot skip it.
+                    if (struggleFrom < 0f) struggleFrom = Mathf.Min(phase, (settings.struggleStart + settings.struggleEnd) * 0.5f);
+                    strugglePhase = Mathf.Lerp(settings.struggleEnd, struggleFrom, left / settings.windowSeconds);
+                    SetTakedownTime((settings.struggleEnd - struggleFrom) * attackerClipLength / settings.windowSeconds);
+                }
+            }
+            // Leave before the looping clip can show its first frame again.
+            if (phase + Time.deltaTime * animator.speed / attackerClipLength >= settings.failedEnd)
+                yield break;
+            yield return null;
+        }
+        counterWon = false;
     }
 
     void LateUpdate()
     {
         takedownUI?.Refresh();
+        PlacePair();
+    }
+
+    // The takedown camera asks for this first, so it never frames the previous frame's pose.
+    void PlacePair()
+    {
+        if (pairPlacedFrame == Time.frameCount) return;
         if (playingTakedown && victimAnimator != null)
         {
+            pairPlacedFrame = Time.frameCount;
             SynchronizeTakedownSpeed();
+            if (strugglePhase >= 0f && !combatPaused && animator.GetCurrentAnimatorStateInfo(0).fullPathHash == activeAttackerState)
+            {
+                animator.Play(activeAttackerState, 0, strugglePhase);
+                animator.Update(0f);
+            }
+            PlayTakedownCues();
             var current = animator.GetCurrentAnimatorStateInfo(0);
             if (!combatPaused && !takedownSoundPlayed &&
                 current.fullPathHash == activeAttackerState && current.normalizedTime >= takedownSoundStart)
@@ -891,6 +1147,23 @@ public class PlayerScript : MonoBehaviour
                     victimAnimator.Update(0f);
                 }
             }
+            playerBlend?.Apply(Time.deltaTime);
+            victimBlend?.Apply(Time.deltaTime);
+        }
+    }
+
+    void PlayTakedownCues()
+    {
+        if (combatPaused || takedownCues == null || nextTakedownCue >= takedownCues.Length) return;
+        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+        if (state.fullPathHash != activeAttackerState) return;
+        while (nextTakedownCue < takedownCues.Length && state.normalizedTime >= takedownCues[nextTakedownCue].phase)
+        {
+            SecondaryTakedowns.SoundCue cue = takedownCues[nextTakedownCue++];
+            if (cue.clip == null) continue;
+            EnsureTakedownSource();
+            takedownSfx.PlayOneShot(cue.clip, cue.volume);
+            if (firstCueAt < 0f) firstCueAt = Time.realtimeSinceStartup;
         }
     }
 
@@ -902,6 +1175,12 @@ public class PlayerScript : MonoBehaviour
                 takedownSfx.Play();
             return;
         }
+        EnsureTakedownSource();
+        takedownSfx.PlayOneShot(takedownSound);
+    }
+
+    void EnsureTakedownSource()
+    {
         if (takedownSfx == null)
         {
             // Mission scenes predate this source, so create it on first use.
@@ -910,7 +1189,6 @@ public class PlayerScript : MonoBehaviour
             takedownSfx.spatialBlend = 0f;
         }
         SixPathStudios.SettingsUI.SettingsPreferences.RouteNewEffect(takedownSfx);
-        takedownSfx.PlayOneShot(takedownSound);
     }
 
     static float LowestFootHeight(Animator actor)
@@ -928,8 +1206,17 @@ public class PlayerScript : MonoBehaviour
     IEnumerator CompleteAttack(bool useTakedown, string hitText)
     {
         bool animationCompleted = !useTakedown;
-        if (useTakedown)
+        if (useTakedown && counterMove != null)
         {
+            SecondaryTakedowns settings = SecondaryTakedowns.Load();
+            // Stepped by hand so stopping this routine also stops the attempt.
+            IEnumerator attempt = PlayFailedAttempt(settings);
+            while (attempt.MoveNext()) yield return null;
+            if (counterWon) StartCounter(settings);
+        }
+        if (useTakedown && (counterMove == null || counterStarted))
+        {
+            float played = -1f;
             while (activeEnemy != null && activeEnemy.gameObject.activeInHierarchy && !activeEnemy.isDead)
             {
                 if (combatPaused)
@@ -943,6 +1230,20 @@ public class PlayerScript : MonoBehaviour
                 AnimatorStateInfo victimState = victimAnimator.GetCurrentAnimatorStateInfo(0);
                 if (attackerState.fullPathHash != activeAttackerState || victimState.fullPathHash != activeVictimState)
                     break;
+                if (counterStarted) KeepCinematicView(counterMove.pair);
+                if (counterStarted && takedownCamera != null) takedownCamera.Follow = counterMove.FollowAt(attackerState.normalizedTime);
+                if (counterStarted && counterMove.HasTiming)
+                {
+                    // Real time places the animation, so it cannot drift from its soundtrack.
+                    // The clock starts with the sound itself: setting up the first frame takes a moment.
+                    if (played < 0f) played = 0f;
+                    else if (played == 0f && firstCueAt >= 0f) played = Mathf.Max(0.001f, Time.realtimeSinceStartup - firstCueAt);
+                    else played += Time.unscaledDeltaTime;
+                    strugglePhase = counterMove.PhaseAt(played, out float speed);
+                    float pace = speed * attackerClipLength;
+                    SetTakedownTime(pace > 0.98f ? 1f : Mathf.Max(pace, 0.05f));
+                }
+                else if (counterStarted) SetTakedownTime(counterMove.TimeScaleAt(attackerState.normalizedTime));
                 if (attackerState.normalizedTime >= 1f && victimState.normalizedTime >= 1f)
                 {
                     animationCompleted = true;
@@ -951,7 +1252,7 @@ public class PlayerScript : MonoBehaviour
                 yield return null;
             }
         }
-        else
+        else if (!useTakedown)
         {
             float elapsed = 0f;
             while (elapsed < Mathf.Max(0f, stabAnimationDuration))
@@ -964,12 +1265,17 @@ public class PlayerScript : MonoBehaviour
 
         NPCController enemy = activeEnemy;
         int completedVictimState = activeVictimState;
+        if (counterMove != null) SettleBodies(!animationCompleted);
         RestoreAttackSettings();
         bool killed = animationCompleted && enemy != null && enemy.gameObject.activeInHierarchy && enemy.CompleteExecution(useTakedown, completedVictimState);
         if (!killed && takedownSfx != null)
             takedownSfx.Stop();
+        bool brokeFree = !killed && counterMove != null && !counterStarted;
         if (!killed && enemy != null)
             enemy.CancelExecution();
+        // Someone who has just fought off a grab does not need to see the player first.
+        if (brokeFree && enemy != null)
+            enemy.DetectedPlayer(true);
         activeEnemy = null;
         attackRoutine = null;
         ResetAttack();
@@ -986,8 +1292,23 @@ public class PlayerScript : MonoBehaviour
         }
     }
 
+    void SetBriefingHidden(bool hidden)
+    {
+        if (hidden == briefingHidden) return;
+        briefingHidden = hidden;
+        foreach (var briefing in FindObjectsByType<ObjectivePresentation>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            briefing.SetHiddenForShot(hidden);
+    }
+
     void RestoreAttackSettings()
     {
+        SetBriefingHidden(false);
+        ReleaseTakedownTime();
+        playerBlend = victimBlend = null;
+        strugglePhase = -1f;
+        takedownCues = null;
+        if (holdPrompt != null) Destroy(holdPrompt.gameObject);
+        holdPrompt = null;
         takedownContact?.End();
         takedownUI?.Dispose();
         takedownUI = null;
@@ -1006,6 +1327,7 @@ public class PlayerScript : MonoBehaviour
         }
         if (!playingTakedown)
             return;
+        animator.updateMode = playerUpdateMode;
         RestoreNavigationPose(agent, transform.position, playerAgentPosition, playerAgentRotation);
         if (takedownVictimAgent != null)
             RestoreNavigationPose(takedownVictimAgent, takedownVictimAgent.transform.position, victimAgentPosition, victimAgentRotation);
@@ -1035,6 +1357,8 @@ public class PlayerScript : MonoBehaviour
     void ResetAttack()
     {
         activeAttackerState = activeVictimState = 0;
+        counterMove = null;
+        counterStarted = counterWon = false;
         IsAttacking = false;
         if (animator != null)
         {

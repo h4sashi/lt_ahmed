@@ -71,7 +71,7 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
     Camera eventCamera;
     int activePointer = int.MinValue;
     int hovered = -1;
-    bool holding, open, built;
+    bool holding, open, built, hiddenForStage;
     float pressedAt, reveal, feedbackUntil, equippedRadius;
     string feedback;
     GameObject[] hiddenButtons;
@@ -324,6 +324,20 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
     void LateUpdate()
     {
         if (!built) return;
+        // The hold button takes this corner of the screen while a takedown can still be saved.
+        bool staged = player.IsTakedownFailing || player.IsSecondaryTakedown;
+        if (staged != hiddenForStage)
+        {
+            hiddenForStage = staged;
+            if (staged) HideOtherButtons(); else RestoreOtherButtons();
+        }
+        if (staged)
+        {
+            HideReadiness();
+            triggerGroup.interactable = false;
+            triggerGroup.alpha = 0f;
+            return;
+        }
         triggerGroup.interactable = triggerInteractable && CanChooseSkill();
         // Evaluate after actors move/turn. Holding the button still opens the wheel anywhere.
         if (open || holding || !player.CanAcceptGameplayInput || !trigger.IsInteractable())

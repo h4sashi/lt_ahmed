@@ -92,6 +92,14 @@ public class PairedTakedownSetupEditor : Editor
         if (!options.Any(option => option != null && option.animatorId == defaultStab.animatorId) &&
             FindState(controller, attacker ? defaultStab.AttackerStatePath : defaultStab.VictimStatePath) != null)
             options = options.Concat(new[] { defaultStab }).ToList();
+        // Secondary takedowns live in a shared asset rather than on the Player. Keep their routes.
+        var secondary = AssetDatabase.LoadAssetAtPath<SecondaryTakedowns>("Assets/Resources/SecondaryTakedowns.asset");
+        if (secondary != null)
+        {
+            var known = new HashSet<int>(options.Where(option => option != null).Select(option => option.animatorId));
+            options = options.Concat(secondary.Pairs.Where(pair => pair.animatorId > 0 && known.Add(pair.animatorId) &&
+                FindState(controller, attacker ? pair.AttackerStatePath : pair.VictimStatePath) != null)).ToList();
+        }
         Undo.RecordObject(machine, UndoLabel);
         // Remove generated routes for deleted/renamed entries as well: their old
         // IDs could otherwise redirect a newly added takedown into another state.
@@ -100,63 +108,67 @@ public class PairedTakedownSetupEditor : Editor
                 machine.RemoveAnyStateTransition(previous);
         int count = 0;
         foreach (PairedTakedown option in options)
-        {
-            if (option == null)
-                continue;
-            string path = attacker ? option.AttackerStatePath : option.VictimStatePath;
-            AnimatorState state = FindState(controller, path);
-            if (state == null)
-            {
-                Debug.LogWarning("Cannot connect " + controller.name + ": missing state '" + path + "'. Add the state and its clip, then sync again.", controller);
-                continue;
-            }
-            foreach (AnimatorStateTransition previous in machine.anyStateTransitions.ToArray())
-                if (previous.destinationState == state && previous.conditions.Any(condition => condition.parameter == PairedTakedown.ActiveParameter))
-                    machine.RemoveAnyStateTransition(previous);
-
-            AnimatorStateTransition transition = machine.AddAnyStateTransition(state);
-            Undo.RegisterCreatedObjectUndo(transition, UndoLabel);
-            transition.name = "Paired Takedown " + option.animatorId;
-            transition.AddCondition(AnimatorConditionMode.If, 0, PairedTakedown.ActiveParameter);
-            transition.AddCondition(AnimatorConditionMode.Equals, option.animatorId, PairedTakedown.SelectionParameter);
-            transition.hasExitTime = false;
-            transition.hasFixedDuration = true;
-            transition.duration = 0;
-            transition.offset = 0;
-            transition.canTransitionToSelf = false;
-            transition.interruptionSource = TransitionInterruptionSource.None;
-            EditorUtility.SetDirty(transition);
-
-            if (attacker && machine.defaultState != null && machine.defaultState != state)
-            {
-                AnimatorStateTransition exit = state.transitions.FirstOrDefault(candidate =>
-                    candidate.destinationState == machine.defaultState && candidate.conditions.Any(condition =>
-                        condition.parameter == PairedTakedown.ActiveParameter && condition.mode == AnimatorConditionMode.IfNot));
-                if (exit == null)
-                {
-                    Undo.RecordObject(state, UndoLabel);
-                    exit = state.AddTransition(machine.defaultState);
-                    Undo.RegisterCreatedObjectUndo(exit, UndoLabel);
-                    exit.AddCondition(AnimatorConditionMode.IfNot, 0, PairedTakedown.ActiveParameter);
-                }
-                else
-                    Undo.RecordObject(exit, UndoLabel);
-                exit.hasExitTime = false;
-                exit.hasFixedDuration = true;
-                exit.duration = 0.1f;
-                exit.offset = 0;
-                exit.canTransitionToSelf = false;
-                exit.interruptionSource = TransitionInterruptionSource.None;
-                EditorUtility.SetDirty(exit);
-                EditorUtility.SetDirty(state);
-            }
-            count++;
-        }
+            if (option != null && AddRoute(controller, option, attacker))
+                count++;
         EditorUtility.SetDirty(machine);
         EditorUtility.SetDirty(controller);
         if (!string.IsNullOrEmpty(AssetDatabase.GetAssetPath(controller)))
             RemoveDetachedTakedownObjects(controller, options);
         return count;
+    }
+
+    // Connect one paired state without touching the routes of any other takedown.
+    public static bool AddRoute(AnimatorController controller, PairedTakedown option, bool attacker)
+    {
+        AnimatorStateMachine machine = controller.layers[0].stateMachine;
+        string path = attacker ? option.AttackerStatePath : option.VictimStatePath;
+        AnimatorState state = FindState(controller, path);
+        if (state == null)
+        {
+            Debug.LogWarning("Cannot connect " + controller.name + ": missing state '" + path + "'. Add the state and its clip, then sync again.", controller);
+            return false;
+        }
+        foreach (AnimatorStateTransition previous in machine.anyStateTransitions.ToArray())
+            if (previous.destinationState == state && previous.conditions.Any(condition => condition.parameter == PairedTakedown.ActiveParameter))
+                machine.RemoveAnyStateTransition(previous);
+
+        AnimatorStateTransition transition = machine.AddAnyStateTransition(state);
+        Undo.RegisterCreatedObjectUndo(transition, UndoLabel);
+        transition.name = "Paired Takedown " + option.animatorId;
+        transition.AddCondition(AnimatorConditionMode.If, 0, PairedTakedown.ActiveParameter);
+        transition.AddCondition(AnimatorConditionMode.Equals, option.animatorId, PairedTakedown.SelectionParameter);
+        transition.hasExitTime = false;
+        transition.hasFixedDuration = true;
+        transition.duration = 0;
+        transition.offset = 0;
+        transition.canTransitionToSelf = false;
+        transition.interruptionSource = TransitionInterruptionSource.None;
+        EditorUtility.SetDirty(transition);
+
+        if (attacker && machine.defaultState != null && machine.defaultState != state)
+        {
+            AnimatorStateTransition exit = state.transitions.FirstOrDefault(candidate =>
+                candidate.destinationState == machine.defaultState && candidate.conditions.Any(condition =>
+                    condition.parameter == PairedTakedown.ActiveParameter && condition.mode == AnimatorConditionMode.IfNot));
+            if (exit == null)
+            {
+                Undo.RecordObject(state, UndoLabel);
+                exit = state.AddTransition(machine.defaultState);
+                Undo.RegisterCreatedObjectUndo(exit, UndoLabel);
+                exit.AddCondition(AnimatorConditionMode.IfNot, 0, PairedTakedown.ActiveParameter);
+            }
+            else
+                Undo.RecordObject(exit, UndoLabel);
+            exit.hasExitTime = false;
+            exit.hasFixedDuration = true;
+            exit.duration = 0.1f;
+            exit.offset = 0;
+            exit.canTransitionToSelf = false;
+            exit.interruptionSource = TransitionInterruptionSource.None;
+            EditorUtility.SetDirty(exit);
+            EditorUtility.SetDirty(state);
+        }
+        return true;
     }
 
     // A state/transition subasset can exist in the controller file without being

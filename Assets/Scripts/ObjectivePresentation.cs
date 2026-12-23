@@ -51,7 +51,18 @@ public sealed class ObjectivePresentation : MonoBehaviour
     Vector3 lastParentScale;
     bool layoutReady;
 
+    Canvas shotCanvas;
+
     void Awake() => Initialize();
+
+    // Keep the briefing running but undrawn while a close cinematic shot fills the screen.
+    public void SetHiddenForShot(bool hidden)
+    {
+        if (!Initialize() || (shotCanvas == null && !hidden)) return;
+        if (shotCanvas == null && !panel.TryGetComponent(out shotCanvas))
+            shotCanvas = panel.gameObject.AddComponent<Canvas>();
+        shotCanvas.enabled = !hidden;
+    }
 
     bool Initialize()
     {

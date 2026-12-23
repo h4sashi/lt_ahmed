@@ -49,6 +49,7 @@ public class TakedownCamera : MonoBehaviour
     CinemachineBrain brain;
     ICinemachineCamera gameplayCamera;
     CinemachineBlenderSettings originalBlends, shotBlends;
+    bool brainIgnoredTimeScale, ownsBrainClock;
     Quaternion facing;
     Quaternion gameplayRotation;
     Vector3 gameplayPosition;
@@ -66,6 +67,29 @@ public class TakedownCamera : MonoBehaviour
     bool carrying;
     Vector3 carryAnchor, carryCameraPosition;
     Quaternion carryCameraRotation;
+
+    // Set for attacks that must stay cinematic from start to finish, even when a side view gets blocked.
+    public bool KeepShot { get; set; }
+    // Which side of the guard a new shot tries first: 1 is their right.
+    public float PreferredSide { get; set; } = 1f;
+    // 0 frames both actors, 1 frames the attacker alone. Only side shots use it.
+    public float Follow { get; set; }
+    bool sideShot;
+    // Puts the actors into this frame's pose, so the shot frames them where they will be drawn.
+    public Action PlaceActors { get; set; }
+    // How much of both bodies a side shot must show before it gives up its angle.
+    const float sideShotVisibility = 0.5f;
+
+    // Slow motion slows the actors, not the camera: it must still arrive and follow in real time.
+    static float ShotDeltaTime => Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
+
+    void SetRealTimeBlends(bool value)
+    {
+        if (brain == null || value == ownsBrainClock) return;
+        if (value) brainIgnoredTimeScale = brain.m_IgnoreTimeScale;
+        brain.m_IgnoreTimeScale = value || brainIgnoredTimeScale;
+        ownsBrainClock = value;
+    }
 
     public bool IsActive => shooting && !paused && virtualCamera != null && virtualCamera.isActiveAndEnabled;
     public CinemachineVirtualCamera VirtualCamera => virtualCamera;
@@ -150,7 +174,8 @@ public class TakedownCamera : MonoBehaviour
                 obstructionLayers, cameraClearance, virtualCamera.m_Lens.NearClipPlane);
             framingEnvelope = CinematicBounds(bounds);
             Vector3 preferred = ViewDirection(1f, 0f), alternate = ViewDirection(-1f, 0f);
-            if (!placement.FindBest(framingEnvelope, preferred, alternate, fieldOfView,
+            bool startLeft = PreferredSide < 0f;
+            if (!placement.FindBest(framingEnvelope, startLeft ? alternate : preferred, startLeft ? preferred : alternate, fieldOfView,
                 Mathf.Max(fieldOfView, maximumConfinedFieldOfView), outputCamera.aspect, out var initial))
             {
                 // Keep the established gameplay view when no physical camera
@@ -181,6 +206,7 @@ public class TakedownCamera : MonoBehaviour
         }
         shooting = true;
         paused = false;
+        SetRealTimeBlends(true);
         UpdateShot(true);
         if (!shooting)
             return;
@@ -192,6 +218,57 @@ public class TakedownCamera : MonoBehaviour
         virtualCamera.PreviousStateIsValid = false;
         entryCamera.gameObject.SetActive(false);
     }
+
+    // Carry the running shot into the next animation of the same attack, without
+    // returning to gameplay or snapping the orbit back to its first angle.
+    public void Continue(Animator attackerAnimator, Animator victimAnimator, TakedownCameraAngle angle)
+    {
+        if (!shooting || UsesGameplayView || attacker != attackerAnimator || victim != victimAnimator)
+        {
+            Begin(attackerAnimator, victimAnimator, angle);
+            return;
+        }
+        orbitDirection = heldDirection;
+        orbitStartProgress = Mathf.Clamp01(attacker.GetCurrentAnimatorStateInfo(0).normalizedTime);
+        obstructionSince = -1f;
+    }
+
+    // Swing the running shot square to the pair: guard on the left, attacker on the right,
+    // or the mirrored view when that side is blocked. It frames closely and can follow the attacker.
+    public void UseSideShot()
+    {
+        if (!shooting || UsesGameplayView || placement == null) return;
+        facing = Quaternion.Euler(0f, victim.transform.eulerAngles.y, 0f);
+        sideShot = true;
+        Bounds pair = CinematicBounds(ActorBounds());
+        // A little furniture in front of a leg is better than losing the angle, but a clear view of
+        // the preferred side, even from higher up, comes first.
+        foreach (bool clear in new[] { true, false })
+        foreach (float shotSide in new[] { 1f, -1f })
+        foreach (float height in new[] { 0.2f, 0.45f })
+        {
+            Vector3 direction = facing * new Vector3(shotSide, height, 0f).normalized;
+            if (!placement.TryPlace(pair, direction, fieldOfView, fieldOfView, outputCamera.aspect, 0f, out var shot) ||
+                !(clear ? shot.fullyVisible : placement.ViewClear(shot.position, 0.75f))) continue;
+            side = shotSide;
+            confined = overheadFallback = false;
+            heldDirection = orbitDirection = direction;
+            heldRotation = shot.rotation;
+            return;
+        }
+    }
+
+    // True once the actors can be seen from a proper cinematic position, for a shot
+    // that had to open with a simpler view.
+    public bool CanUpgradeShot()
+    {
+        if (!shooting || paused || !UsesGameplayView || outputCamera == null) return false;
+        var search = new TakedownCameraPlacement(attackerRoot, victimRoot, bones, obstructionLayers, cameraClearance, 0.05f);
+        return search.FindGrounded(CinematicBounds(ActorBounds()), ViewDirectionFor(1f), ViewDirectionFor(-1f), fieldOfView,
+            Mathf.Max(fieldOfView, maximumConfinedFieldOfView), outputCamera.aspect, out _);
+    }
+
+    Vector3 ViewDirectionFor(float shotSide) => facing * new Vector3(shotSide, 0.25f, -0.35f).normalized;
 
     void SeedDirectEntry()
     {
@@ -227,7 +304,9 @@ public class TakedownCamera : MonoBehaviour
         // them. Do not blend the output camera through that wall on the way back.
         if (shooting && placement != null && outputCamera != null && gameplayCamera != null && gameplayCamera.IsValid)
             ConfigureExitBlend(!placement.CanMove(outputCamera.transform.position, gameplayCamera.State.FinalPosition));
-        shooting = paused = carrying = false;
+        shooting = paused = carrying = sideShot = false;
+        Follow = 0f;
+        SetRealTimeBlends(false);
         if (virtualCamera != null)
             virtualCamera.gameObject.SetActive(false);
         attacker = victim = null;
@@ -248,6 +327,7 @@ public class TakedownCamera : MonoBehaviour
         paused = value;
         if (!shooting || virtualCamera == null)
             return;
+        SetRealTimeBlends(!value);
         if (!paused && (attacker == null || victim == null))
             End();
         // The pause menu blurs the current camera. Keep this shot live while
@@ -264,8 +344,9 @@ public class TakedownCamera : MonoBehaviour
             End();
             return;
         }
-        if (!paused)
-            UpdateShot(false);
+        if (paused) return;
+        PlaceActors?.Invoke();
+        if (shooting) UpdateShot(false);
     }
 
     void UpdateShot(bool immediate)
@@ -291,7 +372,7 @@ public class TakedownCamera : MonoBehaviour
         }
         float progress = carrying ? 0f : Mathf.Clamp01(attacker.GetCurrentAnimatorStateInfo(0).normalizedTime);
         Vector3 direction = ViewDirection(side, progress);
-        float damping = immediate ? 1f : 1f - Mathf.Exp(-8f * Time.deltaTime);
+        float damping = immediate ? 1f : 1f - Mathf.Exp(-8f * ShotDeltaTime);
         focus = Vector3.Lerp(focus, bounds.center, damping);
         UpdateOrthographicFraming(bounds, direction);
         distance = Mathf.Lerp(distance, DesiredDistance(bounds, direction), damping);
@@ -301,7 +382,8 @@ public class TakedownCamera : MonoBehaviour
 
     Bounds CinematicBounds(Bounds bounds)
     {
-        bounds.Expand(new Vector3(animationFramingPadding * 2f, 0f, animationFramingPadding * 2f));
+        float padding = sideShot ? 0.05f : animationFramingPadding;
+        bounds.Expand(new Vector3(padding * 2f, 0f, padding * 2f));
         return bounds;
     }
 
@@ -310,12 +392,15 @@ public class TakedownCamera : MonoBehaviour
         Bounds padded = CinematicBounds(animatedBounds);
         // Expand immediately for a moving limb, then release old space slowly.
         // Retaining every earlier pose forever turns the close shot into a wide shot.
-        float release = immediate ? 1f : 1f - Mathf.Exp(-2f * Time.deltaTime);
+        float release = immediate ? 1f : 1f - Mathf.Exp((sideShot ? -9f : -2f) * ShotDeltaTime);
         framingEnvelope.SetMinMax(
             Vector3.Min(padded.min, Vector3.Lerp(framingEnvelope.min, padded.min, release)),
             Vector3.Max(padded.max, Vector3.Lerp(framingEnvelope.max, padded.max, release)));
-        float damping = immediate ? 1f : 1f - Mathf.Exp(-8f * Time.deltaTime);
-        Vector3 nextFocus = Vector3.Lerp(focus, framingEnvelope.center, damping);
+        // Swing into a side shot gently, then keep up with a body that is about to fly.
+        float sideProgress = Mathf.Clamp01(attacker.GetCurrentAnimatorStateInfo(0).normalizedTime);
+        float damping = immediate ? 1f : 1f - Mathf.Exp(-(sideShot ? Mathf.Lerp(8f, 60f, sideProgress / 0.25f) : 8f) * ShotDeltaTime);
+        // The camera's own position is smoothed below; smoothing its aim as well would double the lag.
+        Vector3 nextFocus = sideShot ? framingEnvelope.center : Vector3.Lerp(focus, framingEnvelope.center, damping);
         Bounds framed = TakedownCameraPlacement.Recenter(framingEnvelope, nextFocus);
         float progress = carrying ? 0f : Mathf.Clamp01(attacker.GetCurrentAnimatorStateInfo(0).normalizedTime - orbitStartProgress);
         Vector3 direction = confined ? heldDirection : OrbitDirection(progress);
@@ -324,7 +409,21 @@ public class TakedownCamera : MonoBehaviour
         float dollyDistance = TakedownCameraPlacement.RequiredDistance(framed,
             solveRotation, fieldOfView, outputCamera.aspect, virtualCamera.m_Lens.NearClipPlane) * DollyScale(progress);
         bool found = placement.TryPlace(framed, direction, solveRotation, fieldOfView, maximum,
-            outputCamera.aspect, dollyDistance, out var candidate) && candidate.fullyVisible;
+            outputCamera.aspect, dollyDistance, out var candidate) &&
+            (Follow > 0.05f || candidate.fullyVisible || (sideShot && candidate.visibility >= sideShotVisibility));
+        if (!found && sideShot)
+        {
+            // Look over whatever is in the way rather than cutting to the other side of the pair.
+            foreach (float height in new[] { 0.45f, 0.75f })
+            {
+                Vector3 raised = new Vector3(direction.x, 0f, direction.z).normalized + Vector3.up * height;
+                if (!placement.TryPlace(framed, raised.normalized, fieldOfView, maximum, outputCamera.aspect, 0f, out candidate) ||
+                    candidate.visibility < sideShotVisibility) continue;
+                orbitDirection = raised.normalized;
+                found = true;
+                break;
+            }
+        }
         if (!found)
         {
             // Stop the orbit and discard stale envelope space before changing
@@ -363,6 +462,18 @@ public class TakedownCamera : MonoBehaviour
                 // Retain a physically safe view of both actors during a brief
                 // animation contact instead of returning to gameplay mid-attack.
                 if (canHold) return;
+                if (KeepShot)
+                {
+                    // Look from ahead until a side view opens again; see CanUpgradeShot.
+                    shotAngle = TakedownCameraAngle.PlayerFront;
+                    obstructionSince = -1f;
+                    Vector3 ahead = ViewDirection(side, 0f);
+                    focus = animatedBounds.center;
+                    distance = DesiredDistance(animatedBounds, ahead);
+                    PublishPose(focus + ahead * ClearDistance(focus, ahead, distance), ViewRotation(ahead));
+                    virtualCamera.PreviousStateIsValid = false;
+                    return;
+                }
                 End();
                 return;
             }
@@ -384,7 +495,7 @@ public class TakedownCamera : MonoBehaviour
             Vector3 blended = Vector3.Lerp(virtualCamera.transform.position, target, damping);
             Quaternion blendedRotation = Quaternion.Slerp(virtualCamera.transform.rotation, rotation, damping);
             if (placement.CanMove(virtualCamera.transform.position, blended) &&
-                placement.PoseUsable(blended, blendedRotation, heldFieldOfView, framed, outputCamera.aspect))
+                (sideShot || placement.PoseUsable(blended, blendedRotation, heldFieldOfView, framed, outputCamera.aspect)))
             {
                 target = blended;
                 rotation = blendedRotation;
@@ -407,11 +518,11 @@ public class TakedownCamera : MonoBehaviour
     }
 
     Vector3 OrbitDirection(float progress) =>
-        Quaternion.AngleAxis(orbitDegrees * progress * side, Vector3.up) * orbitDirection;
+        sideShot ? orbitDirection : Quaternion.AngleAxis(orbitDegrees * progress * side, Vector3.up) * orbitDirection;
 
     float DollyScale(float progress)
     {
-        if (carrying) return 1f;
+        if (carrying || sideShot) return 1f;
         float approach = 1f - Mathf.SmoothStep(0f, 1f, progress / 0.32f);
         float release = Mathf.SmoothStep(0f, 1f, (progress - 0.65f) / 0.35f);
         return 1f + openingPullback * approach + finishingPullback * release;
@@ -499,11 +610,29 @@ public class TakedownCamera : MonoBehaviour
 
     Bounds ActorBounds()
     {
-        var bounds = new Bounds(bones[0].position, Vector3.zero);
-        foreach (Transform bone in bones)
-            if (bone != null)
-                bounds.Encapsulate(bone.position);
+        Bounds bounds = BoundsOf(null);
+        if (sideShot && Follow > 0f)
+        {
+            Bounds alone = BoundsOf(attacker.transform);
+            bounds.SetMinMax(Vector3.Lerp(bounds.min, alone.min, Follow), Vector3.Lerp(bounds.max, alone.max, Follow));
+        }
         bounds.Expand(framingMargin * 2f);
+        return bounds;
+    }
+
+    // One actor's body, or every framed point when no actor is given.
+    Bounds BoundsOf(Transform actor)
+    {
+        var bounds = new Bounds();
+        bool any = false;
+        foreach (Transform bone in bones)
+        {
+            // An actor's own root stays on the floor while the body flies.
+            if (bone == null || (actor != null && (bone == actor || !bone.IsChildOf(actor)))) continue;
+            if (any) bounds.Encapsulate(bone.position);
+            else bounds = new Bounds(bone.position, Vector3.zero);
+            any = true;
+        }
         return bounds;
     }
 
