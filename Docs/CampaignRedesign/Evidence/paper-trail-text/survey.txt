@@ -1,0 +1,289 @@
+STAGE archive-index required=True action=READ INDEX {"MonoBehaviour":{"m_Enabled":true,"m_EditorHideFlags":0,"m_Name":"","m_EditorClassIdentifier":"Assembly-CSharp::MissionObjective","timer":12.0,"Objectives":"Find the director's routing index. Public corridor, office route or east service passage.","objectiveText":{"instanceID":0},"presentation":{"instanceID":0},"onStart":{"m_PersistentCalls":{"m_Calls":[]}},"onComplete":{"m_PersistentCalls":{"m_Calls":[]}}}}
+STAGE classified-file required=True action=TAKE FILE {"MonoBehaviour":{"m_Enabled":true,"m_EditorHideFlags":0,"m_Name":"","m_EditorClassIdentifier":"","timer":11.0,"Objectives":"Recover the classified file in the archive. The director's routing index identifies the active transfer.","objectiveText":{"instanceID":0},"presentation":{"instanceID":0},"onStart":{"m_PersistentCalls":{"m_Calls":[]}},"onComplete":{"m_PersistentCalls":{"m_Calls":[]}}}}
+STAGE d17-memo required=False action=READ D-17 {"MonoBehaviour":{"m_Enabled":true,"m_EditorHideFlags":0,"m_Name":"","m_EditorClassIdentifier":"Assembly-CSharp::MissionObjective","timer":9.0,"Objectives":"Optional: recover D-17 correspondence in maintenance.","objectiveText":{"instanceID":0},"presentation":{"instanceID":0},"onStart":{"m_PersistentCalls":{"m_Calls":[]}},"onComplete":{"m_PersistentCalls":{"m_Calls":[]}}}}
+STAGE service-route required=False action=RECOVER {"MonoBehaviour":{"m_Enabled":true,"m_EditorHideFlags":0,"m_Name":"","m_EditorClassIdentifier":"Assembly-CSharp::MissionObjective","timer":9.0,"Objectives":"Optional: infiltrate through the east service corridor.","objectiveText":{"instanceID":0},"presentation":{"instanceID":0},"onStart":{"m_PersistentCalls":{"m_Calls":[]}},"onComplete":{"m_PersistentCalls":{"m_Calls":[]}}}}
+SCREEN [opening 2] SKIP  › | size 23 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Arrival / subtitles and skip > Skip > Text
+SCREEN [opening 8] SKIP  › | size 23 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Arrival / subtitles and skip > Skip > Text
+SCREEN [opening 14] COMMANDER: The building was cleared two hours ago. | size 28 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Arrival / subtitles and skip > Speaker-labelled subtitles > Text
+SCREEN [opening 14] SKIP  › | size 23 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Arrival / subtitles and skip > Skip > Text
+SCREEN [opening 20] COMMANDER: Locate the classified file, retrieve it, and get out. Keep your presence unnoticed. | size 28 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Arrival / subtitles and skip > Speaker-labelled subtitles > Text
+SCREEN [opening 20] SKIP  › | size 23 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Arrival / subtitles and skip > Skip > Text
+SCREEN [opening 25] SKIP  › | size 23 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Arrival / subtitles and skip > Skip > Text
+SCREEN [start] TAKEDOWN | size 27 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > TakedownBtn > Text (TMP)
+SCREEN [start] STONE | size 27 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > StoneBtn > Text (TMP)
+SCREEN [start] 1x | size 32 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > switchCameraButton > Text (TMP)
+SCREEN [start] 2x | size 32 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > switchCameraButton > Text (TMP)
+SCREEN [start] Find the director's routing index. Public corridor, office route or east service passage. | size 19 scale 1.25 | colour FFFFFFFF | CANVASES > MinimapSystem > MinimapCanvas > ObjectiveContainer > ObjectiveText
+SCREEN [start] OBJECTIVE | size 36 scale 1.25 | colour 9BCB4CFF | CANVASES > MinimapSystem > MinimapCanvas > ObjectiveContainer > Text (TMP)
+SCREEN [start] MISSION FAILED | size 100 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > Title
+SCREEN [start] RETRY MISSION | size 43 scale 1.25 | colour 161512FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > Retry > Label
+SCREEN [start] MAIN MENU | size 43 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MainMenu > Label
+SCREEN [start] CURRENT MISSION | size 30 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > Eyebrow
+SCREEN [start] CURRENT OPERATION | size 43 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > MissionName
+SCREEN [start] FAILURE REPORT | size 30 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > ReportTitle
+SCREEN [start] MISSION COMPLETE | size 92 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > Title
+SCREEN [start] Objective completed. Operation successful. | size 36 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > Success > Message
+SCREEN [start] ELIMINATIONS | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > ELIMINATIONS > Label
+SCREEN [start] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > ELIMINATIONS > Value
+SCREEN [start] DETECTIONS | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > DETECTIONS > Label
+SCREEN [start] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > DETECTIONS > Value
+SCREEN [start] TIME | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > TIME > Label
+SCREEN [start] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > TIME > Value
+SCREEN [start] CONTINUE | size 43 scale 1.25 | colour 161512FF | Mission Complete UI > Overlay > SafeArea > Stage > Next > Label
+SCREEN [start] PROCEED TO NEXT MISSION | size 30 scale 1.25 | colour 161512FF | Mission Complete UI > Overlay > SafeArea > Stage > Next > Subtitle
+SCREEN [start] MISSION SELECT | size 43 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionSelect > Label
+SCREEN [start] MAIN MENU | size 43 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MainMenu > Label
+SCREEN [start] MISSION | size 33 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Eyebrow
+SCREEN [start] PAPER TRAIL PROTOCOL | size 47 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > MissionName
+SCREEN [start] OBJECTIVE | size 32 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > ObjectiveLabel
+SCREEN [start] Infiltrate the office and retrieve the documents. | size 31 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Objective
+SCREEN [start] COMPLETED | size 26 scale 1.25 | colour 63D52FFF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Completed
+SCREEN [start] REWARDS | size 32 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > RewardStatus
+SCREEN [start] — | size 51 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > Coins
+SCREEN [start] COINS | size 30 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > CoinsLabel
+SCREEN [start] — | size 51 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > XP
+SCREEN [start] XP | size 30 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > XPLabel
+SCREEN [start] PAUSED | size 80 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Heading
+SCREEN [start] RESUME | size 48 scale 1.25 | colour 11110FFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Resume > Title
+SCREEN [start] BACK TO THE OPERATION | size 26 scale 1.25 | colour 11110FFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Resume > Subtitle
+SCREEN [start] RESTART MISSION | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Restart Mission > Title
+SCREEN [start] START THE MISSION AGAIN | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Restart Mission > Subtitle
+SCREEN [start] SETTINGS | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Settings > Title
+SCREEN [start] AUDIO, CONTROLS & GRAPHICS | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Settings > Subtitle
+SCREEN [start] MAIN MENU | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Main Menu > Title
+SCREEN [start] LEAVE THE OPERATION | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Main Menu > Subtitle
+SCREEN [start] CURRENT MISSION | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Mission Kicker
+SCREEN [start] PAPER TRAIL PROTOCOL 1 | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Mission Title
+SCREEN [start] OBJECTIVE | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Objective Label
+SCREEN [start] Optional: infiltrate through the east service corridor. | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Objective Text
+SCREEN [start] + | size 22 scale 1.25 | colour E3E6CCFF | Tactical map / shared mission overlay > Expand minimap > Expand affordance
+SIGN 1 (not reached) ADMINISTRATIVE / INTELLIGENCE REGISTRY | 7 px | at (12.0, 5.3, -4.6) yaw 0 pitch 0 | view (0.43, -0.14, 5.91) | rect (10.0, 0.9) font 3.4 colour F0D18FFF | Cold State | Rebuilt Facility > Production Registry > Exterior and facade > ADMINISTRATIVE INTELLIGENCE REGISTRY
+SIGN 2 (not reached) R / IV | 23 px | at (21.0, 3.2, -0.9) yaw 0 pitch 0 | view (0.86, 0.23, 9.88) | rect (1.2, 3.0) font 4.8 colour F0D18FFF | Cold State | Rebuilt Facility > Production Registry > Exterior and facade > R IV
+SIGN 3 CLEARANCE LOG / 0210 / BUILDING CLEARED / 0240 / TRANSFER AUTHORIZED | 8 px | at (31.0, 2.7, 0.5) yaw 180 pitch 0 | view (0.50, 0.38, 11.91) | rect (4.5, 1.6) font 2.8 colour F0D18FFF | Cold State | Rebuilt Facility > Final furnishings > CLEARANCE LOG 0210 / BUILDING CLEARED 0240 / TRANSFER AUTHORIZED
+SIGN 4 D-17 / HOLD FOR TRANSFER | 16 px | at (54.0, 3.1, 5.0) yaw 0 pitch 0 | view (0.50, 0.70, 16.31) | rect (5.0, 1.2) font 5.0 colour F0D18FFF | Cold State | Rebuilt Facility > Final furnishings > Records population > D-17 HOLD FOR TRANSFER
+SIGN 5 SECURITY / SCREENING IN PROGRESS | 10 px | at (42.0, 4.4, 18.0) yaw 0 pitch 0 | view (0.50, 0.75, 15.31) | rect (4.2, 0.8) font 2.8 colour F0D18FFF | Cold State | Rebuilt Facility > Final furnishings > Records population > SECURITY SCREENING IN PROGRESS
+SIGN 6 EAST LOADING / 04 / OUTBOUND RECORDS | 10 px | at (95.7, 3.5, 18.2) yaw 270 pitch 0 | view (0.52, 0.58, 13.43) | rect (3.2, 3.0) font 3.0 colour F0D18FFF | Cold State | Rebuilt Facility > Production Registry > Exterior and facade > EAST LOADING / 04 OUTBOUND RECORDS
+SIGN 7 CLEARANCE 0210 / TRANSFER AUTHORIZED 0240 | 7 px | at (7.0, 2.8, 19.2) yaw 0 pitch 0 | view (0.50, 0.69, 16.54) | rect (3.2, 3.0) font 2.2 colour F0D18FFF | Cold State | Rebuilt Facility > Production Registry > Interior production dressing > CLEARANCE 0210 TRANSFER AUTHORIZED 0240
+SIGN 8 RECEPTION / VISITOR REGISTRY | 13 px | at (6.0, 2.8, 19.6) yaw 0 pitch 0 | view (0.50, 0.69, 16.54) | rect (4.7, 0.8) font 4.0 colour F0D18FFF | Cold State | Rebuilt Facility > Final visual polish > RECEPTION / VISITOR REGISTRY
+SIGN 9 SECURITY / AUTHORIZED PERSONNEL | 13 px | at (31.0, 3.0, 19.6) yaw 0 pitch 0 | view (0.50, 0.69, 16.33) | rect (4.7, 0.8) font 4.0 colour F0D18FFF | Cold State | Rebuilt Facility > Final visual polish > SECURITY / AUTHORIZED PERSONNEL
+SIGN 10 DISPATCH / OUTGOING POUCHES | 13 px | at (65.0, 2.8, 19.6) yaw 0 pitch 0 | view (0.50, 0.69, 16.54) | rect (4.7, 0.8) font 4.0 colour F0D18FFF | Cold State | Rebuilt Facility > Final visual polish > DISPATCH / OUTGOING POUCHES
+SIGN 11 STORES / RETAIN SEALED | 13 px | at (55.0, 2.8, 47.6) yaw 0 pitch 0 | view (0.50, 0.69, 16.54) | rect (4.7, 0.8) font 4.0 colour F0D18FFF | Cold State | Rebuilt Facility > Final visual polish > STORES / RETAIN SEALED
+SIGN 12 PERSONNEL / RECORDS PROCESSING | 13 px | at (6.0, 2.8, 55.6) yaw 0 pitch 0 | view (0.50, 0.69, 16.54) | rect (4.7, 0.8) font 4.0 colour F0D18FFF | Cold State | Rebuilt Facility > Final visual polish > PERSONNEL / RECORDS PROCESSING
+SIGN 13 D-17 / RETAIN ORIGINAL | 14 px | at (60.0, 1.7, 64.5) yaw 0 pitch 90 | view (0.50, 0.58, 16.13) | rect (5.0, 1.2) font 5.0 colour F0D18FFF | Cold State | Rebuilt Facility > Final furnishings > D-17 correspondence > D-17 / RETAIN ORIGINAL
+SIGN 14 ARCHIVE TRANSFER / 04 | 14 px | at (8.0, 1.7, 68.5) yaw 0 pitch 90 | view (0.50, 0.58, 16.13) | rect (5.0, 1.2) font 5.0 colour F0D18FFF | Cold State | Rebuilt Facility > Final furnishings > Director archive routing index > ARCHIVE TRANSFER / 04
+SIGN 15 D-17 / HOLD FOR COLLECTION / ORIGINAL CLEARANCE REQUIRED | 10 px | at (62.0, 2.8, 75.2) yaw 0 pitch 0 | view (0.50, 0.69, 16.54) | rect (4.8, 3.0) font 2.8 colour F0D18FFF | Cold State | Rebuilt Facility > Production Registry > Interior production dressing > D-17 / HOLD FOR COLLECTION ORIGINAL CLEARANCE REQUIRED
+SIGN 16 DIRECTORATE / RECORDS / GENESIS / ACTIVE TRANSFER | 9 px | at (7.0, 3.2, 75.3) yaw 0 pitch 0 | view (0.50, 0.70, 16.23) | rect (4.8, 3.0) font 2.8 colour F0D18FFF | Cold State | Rebuilt Facility > Production Registry > Interior production dressing > DIRECTORATE / RECORDS GENESIS / ACTIVE TRANSFER
+SIGN 17 DIRECTOR / TRANSFER CONTROL | 13 px | at (25.0, 2.8, 75.6) yaw 0 pitch 0 | view (0.50, 0.66, 15.95) | rect (4.7, 0.8) font 4.0 colour F0D18FFF | Cold State | Rebuilt Facility > Final visual polish > DIRECTOR / TRANSFER CONTROL
+SIGN 18 MAINTENANCE / D-17 HOLD | 13 px | at (63.0, 2.8, 75.6) yaw 0 pitch 0 | view (0.50, 0.69, 16.54) | rect (4.7, 0.8) font 4.0 colour F0D18FFF | Cold State | Rebuilt Facility > Final visual polish > MAINTENANCE / D-17 HOLD
+SIGN 19 REG / 84 | 7 px | at (50.0, 2.9, 84.0) yaw 0 pitch 0 | view (0.50, 0.69, 16.46) | rect (1.6, 3.0) font 2.3 colour F0D18FFF | Cold State | Rebuilt Facility > Production Registry > Interior production dressing > REG / 84
+SIGN 20 REG / 92 | 7 px | at (50.0, 2.9, 92.0) yaw 0 pitch 0 | view (0.50, 0.68, 16.22) | rect (1.6, 3.0) font 2.3 colour F0D18FFF | Cold State | Rebuilt Facility > Production Registry > Interior production dressing > REG / 92
+SIGN 21 REG / 100 | 7 px | at (50.0, 2.9, 100.0) yaw 0 pitch 0 | view (0.50, 0.71, 16.97) | rect (1.6, 3.0) font 2.3 colour F0D18FFF | Cold State | Rebuilt Facility > Production Registry > Interior production dressing > REG / 100
+SIGN 22 MISSING OPERATIVE / GENESIS / LAST CONTACT 0315 | 14 px | at (12.0, 2.3, 100.5) yaw 0 pitch 0 | view (0.50, 0.67, 16.92) | rect (5.0, 1.2) font 4.8 colour F0D18FFF | Cold State | Rebuilt Facility > Final furnishings > Records population > MISSING OPERATIVE GENESIS / LAST CONTACT 0315
+SIGN 23 CLASSIFIED ARCHIVE / LEVEL 04 | 13 px | at (44.0, 2.8, 103.6) yaw 0 pitch 0 | view (0.50, 0.69, 16.54) | rect (4.7, 0.8) font 4.0 colour F0D18FFF | Cold State | Rebuilt Facility > Final visual polish > CLASSIFIED ARCHIVE / LEVEL 04
+SIGN 24 PERSONNEL / GENESIS / LAST CONTACT: 0315 / DO NOT ARCHIVE AS CLOSED | 10 px | at (12.0, 2.8, 103.6) yaw 0 pitch 0 | view (0.50, 0.67, 16.18) | rect (5.0, 1.2) font 3.3 colour F0D18FFF | Cold State | Rebuilt Facility > Final furnishings > PERSONNEL / GENESIS LAST CONTACT: 0315 DO NOT ARCHIVE AS CLOSED
+SCREEN [at archive-index] TAKEDOWN | size 27 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > TakedownBtn > Text (TMP)
+SCREEN [at archive-index] STONE | size 27 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > StoneBtn > Text (TMP)
+SCREEN [at archive-index] 1x | size 32 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > switchCameraButton > Text (TMP)
+SCREEN [at archive-index] 2x | size 32 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > switchCameraButton > Text (TMP)
+SCREEN [at archive-index] READ INDEX | size 20 scale 1.25 | colour F2CC66FF | CANVASES > Canvas > BottomContainer > Mission action > Action
+SCREEN [at archive-index] Find the director's routing index. Public corridor, office route or east service passage. | size 19 scale 1.25 | colour FFFFFFFF | CANVASES > MinimapSystem > MinimapCanvas > ObjectiveContainer > ObjectiveText
+SCREEN [at archive-index] OBJECTIVE | size 36 scale 1.25 | colour 9BCB4CFF | CANVASES > MinimapSystem > MinimapCanvas > ObjectiveContainer > Text (TMP)
+SCREEN [at archive-index] MISSION FAILED | size 100 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > Title
+SCREEN [at archive-index] RETRY MISSION | size 43 scale 1.25 | colour 161512FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > Retry > Label
+SCREEN [at archive-index] MAIN MENU | size 43 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MainMenu > Label
+SCREEN [at archive-index] CURRENT MISSION | size 30 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > Eyebrow
+SCREEN [at archive-index] CURRENT OPERATION | size 43 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > MissionName
+SCREEN [at archive-index] FAILURE REPORT | size 30 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > ReportTitle
+SCREEN [at archive-index] MISSION COMPLETE | size 92 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > Title
+SCREEN [at archive-index] Objective completed. Operation successful. | size 36 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > Success > Message
+SCREEN [at archive-index] ELIMINATIONS | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > ELIMINATIONS > Label
+SCREEN [at archive-index] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > ELIMINATIONS > Value
+SCREEN [at archive-index] DETECTIONS | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > DETECTIONS > Label
+SCREEN [at archive-index] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > DETECTIONS > Value
+SCREEN [at archive-index] TIME | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > TIME > Label
+SCREEN [at archive-index] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > TIME > Value
+SCREEN [at archive-index] CONTINUE | size 43 scale 1.25 | colour 161512FF | Mission Complete UI > Overlay > SafeArea > Stage > Next > Label
+SCREEN [at archive-index] PROCEED TO NEXT MISSION | size 30 scale 1.25 | colour 161512FF | Mission Complete UI > Overlay > SafeArea > Stage > Next > Subtitle
+SCREEN [at archive-index] MISSION SELECT | size 43 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionSelect > Label
+SCREEN [at archive-index] MAIN MENU | size 43 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MainMenu > Label
+SCREEN [at archive-index] MISSION | size 33 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Eyebrow
+SCREEN [at archive-index] PAPER TRAIL PROTOCOL | size 47 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > MissionName
+SCREEN [at archive-index] OBJECTIVE | size 32 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > ObjectiveLabel
+SCREEN [at archive-index] Infiltrate the office and retrieve the documents. | size 31 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Objective
+SCREEN [at archive-index] COMPLETED | size 26 scale 1.25 | colour 63D52FFF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Completed
+SCREEN [at archive-index] REWARDS | size 32 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > RewardStatus
+SCREEN [at archive-index] — | size 51 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > Coins
+SCREEN [at archive-index] COINS | size 30 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > CoinsLabel
+SCREEN [at archive-index] — | size 51 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > XP
+SCREEN [at archive-index] XP | size 30 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > XPLabel
+SCREEN [at archive-index] PAUSED | size 80 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Heading
+SCREEN [at archive-index] RESUME | size 48 scale 1.25 | colour 11110FFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Resume > Title
+SCREEN [at archive-index] BACK TO THE OPERATION | size 26 scale 1.25 | colour 11110FFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Resume > Subtitle
+SCREEN [at archive-index] RESTART MISSION | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Restart Mission > Title
+SCREEN [at archive-index] START THE MISSION AGAIN | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Restart Mission > Subtitle
+SCREEN [at archive-index] SETTINGS | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Settings > Title
+SCREEN [at archive-index] AUDIO, CONTROLS & GRAPHICS | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Settings > Subtitle
+SCREEN [at archive-index] MAIN MENU | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Main Menu > Title
+SCREEN [at archive-index] LEAVE THE OPERATION | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Main Menu > Subtitle
+SCREEN [at archive-index] CURRENT MISSION | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Mission Kicker
+SCREEN [at archive-index] PAPER TRAIL PROTOCOL 1 | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Mission Title
+SCREEN [at archive-index] OBJECTIVE | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Objective Label
+SCREEN [at archive-index] Optional: infiltrate through the east service corridor. | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Objective Text
+SCREEN [at archive-index] + | size 22 scale 1.25 | colour E3E6CCFF | Tactical map / shared mission overlay > Expand minimap > Expand affordance
+DID archive-index True
+SCREEN [after archive-index] TAKEDOWN | size 27 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > TakedownBtn > Text (TMP)
+SCREEN [after archive-index] STONE | size 27 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > StoneBtn > Text (TMP)
+SCREEN [after archive-index] 1x | size 32 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > switchCameraButton > Text (TMP)
+SCREEN [after archive-index] 2x | size 32 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > switchCameraButton > Text (TMP)
+SCREEN [after archive-index] Recover the classified file in the archive. The director's routing index identifies the active transfer. | size 19 scale 1.25 | colour FFFFFFFF | CANVASES > MinimapSystem > MinimapCanvas > ObjectiveContainer > ObjectiveText
+SCREEN [after archive-index] OBJECTIVE | size 36 scale 1.25 | colour 9BCB4CFF | CANVASES > MinimapSystem > MinimapCanvas > ObjectiveContainer > Text (TMP)
+SCREEN [after archive-index] DIRECTOR / ROUTING INDEX / GENESIS personnel file: west archive, active transfer. / Clearance logged at 0210. This routing slip was signed at 0240. | size 28 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Recovered intelligence > Speaker-labelled subtitles > Text
+SCREEN [after archive-index] MISSION FAILED | size 100 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > Title
+SCREEN [after archive-index] RETRY MISSION | size 43 scale 1.25 | colour 161512FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > Retry > Label
+SCREEN [after archive-index] MAIN MENU | size 43 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MainMenu > Label
+SCREEN [after archive-index] CURRENT MISSION | size 30 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > Eyebrow
+SCREEN [after archive-index] CURRENT OPERATION | size 43 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > MissionName
+SCREEN [after archive-index] FAILURE REPORT | size 30 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > ReportTitle
+SCREEN [after archive-index] MISSION COMPLETE | size 92 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > Title
+SCREEN [after archive-index] Objective completed. Operation successful. | size 36 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > Success > Message
+SCREEN [after archive-index] ELIMINATIONS | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > ELIMINATIONS > Label
+SCREEN [after archive-index] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > ELIMINATIONS > Value
+SCREEN [after archive-index] DETECTIONS | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > DETECTIONS > Label
+SCREEN [after archive-index] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > DETECTIONS > Value
+SCREEN [after archive-index] TIME | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > TIME > Label
+SCREEN [after archive-index] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > TIME > Value
+SCREEN [after archive-index] CONTINUE | size 43 scale 1.25 | colour 161512FF | Mission Complete UI > Overlay > SafeArea > Stage > Next > Label
+SCREEN [after archive-index] PROCEED TO NEXT MISSION | size 30 scale 1.25 | colour 161512FF | Mission Complete UI > Overlay > SafeArea > Stage > Next > Subtitle
+SCREEN [after archive-index] MISSION SELECT | size 43 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionSelect > Label
+SCREEN [after archive-index] MAIN MENU | size 43 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MainMenu > Label
+SCREEN [after archive-index] MISSION | size 33 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Eyebrow
+SCREEN [after archive-index] PAPER TRAIL PROTOCOL | size 47 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > MissionName
+SCREEN [after archive-index] OBJECTIVE | size 32 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > ObjectiveLabel
+SCREEN [after archive-index] Infiltrate the office and retrieve the documents. | size 31 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Objective
+SCREEN [after archive-index] COMPLETED | size 26 scale 1.25 | colour 63D52FFF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Completed
+SCREEN [after archive-index] REWARDS | size 32 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > RewardStatus
+SCREEN [after archive-index] — | size 51 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > Coins
+SCREEN [after archive-index] COINS | size 30 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > CoinsLabel
+SCREEN [after archive-index] — | size 51 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > XP
+SCREEN [after archive-index] XP | size 30 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > XPLabel
+SCREEN [after archive-index] PAUSED | size 80 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Heading
+SCREEN [after archive-index] RESUME | size 48 scale 1.25 | colour 11110FFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Resume > Title
+SCREEN [after archive-index] BACK TO THE OPERATION | size 26 scale 1.25 | colour 11110FFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Resume > Subtitle
+SCREEN [after archive-index] RESTART MISSION | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Restart Mission > Title
+SCREEN [after archive-index] START THE MISSION AGAIN | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Restart Mission > Subtitle
+SCREEN [after archive-index] SETTINGS | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Settings > Title
+SCREEN [after archive-index] AUDIO, CONTROLS & GRAPHICS | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Settings > Subtitle
+SCREEN [after archive-index] MAIN MENU | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Main Menu > Title
+SCREEN [after archive-index] LEAVE THE OPERATION | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Main Menu > Subtitle
+SCREEN [after archive-index] CURRENT MISSION | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Mission Kicker
+SCREEN [after archive-index] PAPER TRAIL PROTOCOL 1 | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Mission Title
+SCREEN [after archive-index] OBJECTIVE | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Objective Label
+SCREEN [after archive-index] Optional: infiltrate through the east service corridor. | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Objective Text
+SCREEN [after archive-index] + | size 22 scale 1.25 | colour E3E6CCFF | Tactical map / shared mission overlay > Expand minimap > Expand affordance
+SCREEN [at classified-file] TAKEDOWN | size 27 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > TakedownBtn > Text (TMP)
+SCREEN [at classified-file] STONE | size 27 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > StoneBtn > Text (TMP)
+SCREEN [at classified-file] 1x | size 32 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > switchCameraButton > Text (TMP)
+SCREEN [at classified-file] 2x | size 32 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > switchCameraButton > Text (TMP)
+SCREEN [at classified-file] TAKE FILE | size 20 scale 1.25 | colour F2CC66FF | CANVASES > Canvas > BottomContainer > Mission action > Action
+SCREEN [at classified-file] Recover the classified file in the archive. The director's routing index identifies the active transfer. | size 19 scale 1.25 | colour FFFFFFFF | CANVASES > MinimapSystem > MinimapCanvas > ObjectiveContainer > ObjectiveText
+SCREEN [at classified-file] OBJECTIVE | size 36 scale 1.25 | colour 9BCB4CFF | CANVASES > MinimapSystem > MinimapCanvas > ObjectiveContainer > Text (TMP)
+SCREEN [at classified-file] DIRECTOR / ROUTING INDEX / GENESIS personnel file: west archive, active transfer. / Clearance logged at 0210. This routing slip was signed at 0240. | size 28 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Recovered intelligence > Speaker-labelled subtitles > Text
+SCREEN [at classified-file] MISSION FAILED | size 100 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > Title
+SCREEN [at classified-file] RETRY MISSION | size 43 scale 1.25 | colour 161512FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > Retry > Label
+SCREEN [at classified-file] MAIN MENU | size 43 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MainMenu > Label
+SCREEN [at classified-file] CURRENT MISSION | size 30 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > Eyebrow
+SCREEN [at classified-file] CURRENT OPERATION | size 43 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > MissionName
+SCREEN [at classified-file] FAILURE REPORT | size 30 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > ReportTitle
+SCREEN [at classified-file] MISSION COMPLETE | size 92 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > Title
+SCREEN [at classified-file] Objective completed. Operation successful. | size 36 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > Success > Message
+SCREEN [at classified-file] ELIMINATIONS | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > ELIMINATIONS > Label
+SCREEN [at classified-file] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > ELIMINATIONS > Value
+SCREEN [at classified-file] DETECTIONS | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > DETECTIONS > Label
+SCREEN [at classified-file] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > DETECTIONS > Value
+SCREEN [at classified-file] TIME | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > TIME > Label
+SCREEN [at classified-file] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > TIME > Value
+SCREEN [at classified-file] CONTINUE | size 43 scale 1.25 | colour 161512FF | Mission Complete UI > Overlay > SafeArea > Stage > Next > Label
+SCREEN [at classified-file] PROCEED TO NEXT MISSION | size 30 scale 1.25 | colour 161512FF | Mission Complete UI > Overlay > SafeArea > Stage > Next > Subtitle
+SCREEN [at classified-file] MISSION SELECT | size 43 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionSelect > Label
+SCREEN [at classified-file] MAIN MENU | size 43 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MainMenu > Label
+SCREEN [at classified-file] MISSION | size 33 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Eyebrow
+SCREEN [at classified-file] PAPER TRAIL PROTOCOL | size 47 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > MissionName
+SCREEN [at classified-file] OBJECTIVE | size 32 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > ObjectiveLabel
+SCREEN [at classified-file] Infiltrate the office and retrieve the documents. | size 31 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Objective
+SCREEN [at classified-file] COMPLETED | size 26 scale 1.25 | colour 63D52FFF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Completed
+SCREEN [at classified-file] REWARDS | size 32 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > RewardStatus
+SCREEN [at classified-file] — | size 51 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > Coins
+SCREEN [at classified-file] COINS | size 30 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > CoinsLabel
+SCREEN [at classified-file] — | size 51 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > XP
+SCREEN [at classified-file] XP | size 30 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > XPLabel
+SCREEN [at classified-file] PAUSED | size 80 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Heading
+SCREEN [at classified-file] RESUME | size 48 scale 1.25 | colour 11110FFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Resume > Title
+SCREEN [at classified-file] BACK TO THE OPERATION | size 26 scale 1.25 | colour 11110FFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Resume > Subtitle
+SCREEN [at classified-file] RESTART MISSION | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Restart Mission > Title
+SCREEN [at classified-file] START THE MISSION AGAIN | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Restart Mission > Subtitle
+SCREEN [at classified-file] SETTINGS | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Settings > Title
+SCREEN [at classified-file] AUDIO, CONTROLS & GRAPHICS | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Settings > Subtitle
+SCREEN [at classified-file] MAIN MENU | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Main Menu > Title
+SCREEN [at classified-file] LEAVE THE OPERATION | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Main Menu > Subtitle
+SCREEN [at classified-file] CURRENT MISSION | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Mission Kicker
+SCREEN [at classified-file] PAPER TRAIL PROTOCOL 1 | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Mission Title
+SCREEN [at classified-file] OBJECTIVE | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Objective Label
+SCREEN [at classified-file] Optional: infiltrate through the east service corridor. | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Objective Text
+SCREEN [at classified-file] + | size 22 scale 1.25 | colour E3E6CCFF | Tactical map / shared mission overlay > Expand minimap > Expand affordance
+DID classified-file True
+SCREEN [after classified-file] DIAL: There's an operative listed as missing. Why wasn't this in the briefing? | size 28 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Extraction / subtitles and skip > Speaker-labelled subtitles > Text
+SCREEN [after classified-file] SKIP  › | size 23 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Extraction / subtitles and skip > Skip > Text
+SCREEN [at d17-memo] SKIP  › | size 23 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Extraction / subtitles and skip > Skip > Text
+DID d17-memo False
+SCREEN [after d17-memo] SKIP  › | size 23 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Extraction / subtitles and skip > Skip > Text
+SCREEN [at service-route] SKIP  › | size 23 scale 1.00 | colour F5E8CCFF | Cold State | Mission Direction > Extraction / subtitles and skip > Skip > Text
+DID service-route False
+SCREEN [after service-route] TAKEDOWN | size 27 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > TakedownBtn > Text (TMP)
+SCREEN [after service-route] STONE | size 27 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > StoneBtn > Text (TMP)
+SCREEN [after service-route] 1x | size 32 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > switchCameraButton > Text (TMP)
+SCREEN [after service-route] 2x | size 32 scale 1.25 | colour FFFFFFFF | CANVASES > Canvas > BottomContainer > switchCameraButton > Text (TMP)
+SCREEN [after service-route] EXTRACT / EAST LOADING BAY / Follow the green route to the extraction marker. Move out on foot. | size 18 scale 1.25 | colour FFFFFFFF | OVERFLOWS | CANVASES > MinimapSystem > MinimapCanvas > ObjectiveContainer > ObjectiveText
+SCREEN [after service-route] OBJECTIVE | size 36 scale 1.25 | colour 9BCB4CFF | CANVASES > MinimapSystem > MinimapCanvas > ObjectiveContainer > Text (TMP)
+SCREEN [after service-route] MISSION FAILED | size 100 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > Title
+SCREEN [after service-route] RETRY MISSION | size 43 scale 1.25 | colour 161512FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > Retry > Label
+SCREEN [after service-route] MAIN MENU | size 43 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MainMenu > Label
+SCREEN [after service-route] CURRENT MISSION | size 30 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > Eyebrow
+SCREEN [after service-route] CURRENT OPERATION | size 43 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > MissionName
+SCREEN [after service-route] FAILURE REPORT | size 30 scale 1.25 | colour F5F0E4FF | Mission Failed UI > Overlay > SafeArea > FitRoot > Stage > MissionCard > ReportTitle
+SCREEN [after service-route] MISSION COMPLETE | size 92 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > Title
+SCREEN [after service-route] Objective completed. Operation successful. | size 36 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > Success > Message
+SCREEN [after service-route] ELIMINATIONS | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > ELIMINATIONS > Label
+SCREEN [after service-route] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > ELIMINATIONS > Value
+SCREEN [after service-route] DETECTIONS | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > DETECTIONS > Label
+SCREEN [after service-route] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > DETECTIONS > Value
+SCREEN [after service-route] TIME | size 25 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > TIME > Label
+SCREEN [after service-route] — | size 54 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > TIME > Value
+SCREEN [after service-route] CONTINUE | size 43 scale 1.25 | colour 161512FF | Mission Complete UI > Overlay > SafeArea > Stage > Next > Label
+SCREEN [after service-route] PROCEED TO NEXT MISSION | size 30 scale 1.25 | colour 161512FF | Mission Complete UI > Overlay > SafeArea > Stage > Next > Subtitle
+SCREEN [after service-route] MISSION SELECT | size 43 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionSelect > Label
+SCREEN [after service-route] MAIN MENU | size 43 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MainMenu > Label
+SCREEN [after service-route] MISSION | size 33 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Eyebrow
+SCREEN [after service-route] PAPER TRAIL PROTOCOL | size 47 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > MissionName
+SCREEN [after service-route] OBJECTIVE | size 32 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > ObjectiveLabel
+SCREEN [after service-route] Infiltrate the office and retrieve the documents. | size 31 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Objective
+SCREEN [after service-route] COMPLETED | size 26 scale 1.25 | colour 63D52FFF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Completed
+SCREEN [after service-route] REWARDS | size 32 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > RewardStatus
+SCREEN [after service-route] — | size 51 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > Coins
+SCREEN [after service-route] COINS | size 30 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > CoinsLabel
+SCREEN [after service-route] — | size 51 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > XP
+SCREEN [after service-route] XP | size 30 scale 1.25 | colour F5F0E4FF | Mission Complete UI > Overlay > SafeArea > Stage > MissionCard > Rewards > XPLabel
+SCREEN [after service-route] PAUSED | size 80 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Heading
+SCREEN [after service-route] RESUME | size 48 scale 1.25 | colour 11110FFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Resume > Title
+SCREEN [after service-route] BACK TO THE OPERATION | size 26 scale 1.25 | colour 11110FFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Resume > Subtitle
+SCREEN [after service-route] RESTART MISSION | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Restart Mission > Title
+SCREEN [after service-route] START THE MISSION AGAIN | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Restart Mission > Subtitle
+SCREEN [after service-route] SETTINGS | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Settings > Title
+SCREEN [after service-route] AUDIO, CONTROLS & GRAPHICS | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Settings > Subtitle
+SCREEN [after service-route] MAIN MENU | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Main Menu > Title
+SCREEN [after service-route] LEAVE THE OPERATION | size 26 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Main Menu > Subtitle
+SCREEN [after service-route] CURRENT MISSION | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Mission Kicker
+SCREEN [after service-route] PAPER TRAIL PROTOCOL 1 | size 42 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Mission Title
+SCREEN [after service-route] OBJECTIVE | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Objective Label
+SCREEN [after service-route] Optional: infiltrate through the east service corridor. | size 28 scale 1.25 | colour F4F2EBFF | LtAhmed Pause Menu > Safe Area > Design 1671x941 > Pause Home > Objective Text
+SCREEN [after service-route] + | size 22 scale 1.25 | colour E3E6CCFF | Tactical map / shared mission overlay > Expand minimap > Expand affordance
+PASS: 0 checks

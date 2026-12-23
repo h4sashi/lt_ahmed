@@ -81,6 +81,16 @@ public class PauseScript : MonoBehaviour
             break;
         }
         var manager = GameManager.ForScene(gameObject.scene);
+        // Authored missions know which order the player is on; an optional one must not stand in for it.
+        var flow = manager != null ? manager.authoredMission : null;
+        if (flow != null)
+        {
+            MissionObjective order = flow.RequirementsSatisfied ? flow.extractionBriefing : null;
+            if (order == null)
+                foreach (var stage in flow.stages)
+                    if (stage.required && stage.presentation != null && flow.State(stage.objectiveId) == LtAhmed.Missions.ObjectiveState.Active) { order = stage.presentation; break; }
+            if (order != null && !string.IsNullOrWhiteSpace(order.Objectives)) objective = order.Objectives;
+        }
         if (manager != null && !string.IsNullOrWhiteSpace(manager.missionDisplayName)) title = manager.missionDisplayName;
         pauseView.SetMission(title, objective, GameManager.SnapshotForScene(gameObject.scene));
     }

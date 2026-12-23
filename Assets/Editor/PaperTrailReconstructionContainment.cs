@@ -75,6 +75,9 @@ public static partial class PaperTrailReconstruction
         Check(cine.IsBlockingGameplay&&!Manager.authoredMission.CanAct,"Exterior arrival blocks gameplay while boundary remains active");
         while(cine.IsBlockingGameplay)yield return null;
         var flow=Manager.authoredMission;var player=flow.player;var agent=player.GetComponent<NavMeshAgent>();Suspend(cine.guards);
+        // MissionFlowController starts the mission on its next check, up to .15 s after the cutscene lets go.
+        float handed=Time.time;while(!flow.CanAct&&Time.time<handed+.5f)yield return null;
+        validation.AppendLine("INFO: Control came back "+(Time.time-handed).ToString("F2")+" s after the opening, player at "+player.transform.position.ToString("F2"));
         Check(flow.CanAct&&InsideFacility(player.transform.position),"Natural opening handoff leaves the controllable player inside");
         var stick=Object.FindFirstObjectByType<PlayerJoystick>();player.SetClickToMove(false);yield return null;
         var filter=new NavMeshQueryFilter{agentTypeID=agent.agentTypeID,areaMask=agent.areaMask};

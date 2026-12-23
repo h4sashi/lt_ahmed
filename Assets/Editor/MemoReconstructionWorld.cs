@@ -56,9 +56,11 @@ public static partial class MemoReconstruction
     // ---- Commands
     static partial void Run(string command)
     {
-        if(command=="build")Build();else if(command=="capture"){Open();CaptureFinal();}else if(command=="look"){Open();CaptureLook();}else RunMission(command);
+        if(command=="build")Build();else if(command=="capture"){Open();CaptureFinal();}else if(command=="look"){Open();CaptureLook();}else if(command=="roof")AddRoof();else RunMission(command);
     }
     static partial void RunMission(string command);
+    // Adds the roof to the scene as it stands, keeping later hand edits such as each guard's takedown setting.
+    static void AddRoof(){for(int i=0;i<UnityEngine.SceneManagement.SceneManager.sceneCount;i++)Require(!UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).isDirty,"The open scene has unsaved changes; not touching it.");Open();Roof();EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());AssetDatabase.SaveAssets();}
     const string BaseScene="Library/MemoRecovery/user-base.unity",BuiltHash="Library/MemoRecovery/last-build.sha";
     static string Hash(string path){using var s=System.Security.Cryptography.SHA256.Create();return BitConverter.ToString(s.ComputeHash(File.ReadAllBytes(path)));}
     // Every build starts again from the scene as the user left it, and refuses if anyone else changed the file since.
@@ -75,7 +77,7 @@ public static partial class MemoReconstruction
             legacy=Group(Legacy,null);environment=All<NavMeshSurface>().Single().transform;PutOldOfficeAway();
             world=Group(World,environment);world.position=Vector3.zero;walls=Group("Walls and doors",world);solid=Group("Furniture and props with collision",world);dressing=Group("Dressing without collision",world);
             Ground();Floors();Shell();Furnish();Records();Yard();Street();Hiding();Lighting();Bake();
-            var guards=Patrols();BuildMission(All<PlayerScript>().Single(),guards);
+            var guards=Patrols();BuildMission(All<PlayerScript>().Single(),guards);Roof();
             foreach(var d in doors){d.blocker.SetActive(d.shut);d.leaf.localRotation=Quaternion.Euler(0,d.shut?0:OpenYaw,0);}
             Save();File.WriteAllText(BuiltHash,Hash(ScenePath));
         }catch{Open();throw;}
@@ -115,6 +117,30 @@ public static partial class MemoReconstruction
     {
         var root=Group("Floors",dressing);
         foreach(var r in Rooms)for(float x=r.x0+3.75f;x<r.x1;x+=7.5f)for(float z=r.z0+3.75f;z<r.z1;z+=7.5f)Prop("Floor"+r.floor+"_01",root,new Vector3(x,-.6f,z),0,K,false).name=r.name+" floor";
+    }
+
+    // ---- Roof. Seen only during the opening: the cinematic controller switches it on, then off when the cutscene ends or is skipped.
+    const string RoofName="Roof / opening cutscene only";
+    static void Roof()
+    {
+        world=Named(World);var cine=All<MissionCinematicController>().Single();Require(cine.openingScenery==null||cine.openingScenery.name==RoofName,"Opening scenery slot is free");
+        if(cine.openingScenery!=null)Object.DestroyImmediate(cine.openingScenery);var root=Group(RoofName,world);
+        foreach(var r in Rooms)for(float x=r.x0+3.75f;x<r.x1;x+=7.5f)for(float z=r.z0+3.75f;z<r.z1;z+=7.5f)Prop("Ceiling1_01",root,new Vector3(x,High+.03f,z),0,K,false).name=r.name+" ceiling";
+        // A slab with an overhanging edge closes the top from outside.
+        var v=new List<Vector3>();var t=new[]{new List<int>(),new List<int>()};const float Out=.9f,Base=High+.34f,Tall=1.1f;
+        for(float x=3.75f;x<127.5f;x+=7.5f)for(float z=3.75f;z<82.5f;z+=7.5f){
+            if(!Inside(x,z))continue;Cube(v,t[0],new Vector3(x,Base+.2f,z),new Vector3(7.5f,.4f,7.5f));
+            foreach(var d in new[]{Vector3.right,Vector3.left,Vector3.forward,Vector3.back}){
+                if(Inside(x+d.x*7.5f,z+d.z*7.5f))continue;var side=new Vector3(Mathf.Abs(d.z),0,Mathf.Abs(d.x));float lo=3.75f,hi=3.75f;
+                // The runs along X fill the outer corners; pieces only ever meet, never overlap.
+                if(side.x>0){if(!Inside(x-7.5f,z)&&!Inside(x-7.5f,z+d.z*7.5f))lo+=Out;if(!Inside(x+7.5f,z)&&!Inside(x+7.5f,z+d.z*7.5f))hi+=Out;}
+                Cube(v,t[1],new Vector3(x,High-.12f+Tall/2,z)+d*(3.75f+Out/2)+side*((hi-lo)/2),new Vector3(Out,Tall,Out)+side*(lo+hi-Out));}
+        }
+        // Cube() winds its faces inwards; the roof has to be seen from outside.
+        foreach(var faces in t)for(int i=0;i<faces.Count;i+=3)(faces[i],faces[i+1])=(faces[i+1],faces[i]);
+        MeshObject("Roof slab and edge",root,SaveMesh("MemoRoof",v,t),Material("Roof slab",new Color(.2f,.22f,.26f)),Material("Roof edge",new Color(.3f,.33f,.39f))).GetComponent<Renderer>().shadowCastingMode=ShadowCastingMode.Off;
+        foreach(var c in root.GetComponentsInChildren<Transform>(true))c.gameObject.isStatic=false;
+        root.gameObject.SetActive(false);cine.openingScenery=root.gameObject;cine.keepOpeningSceneryEnabled=false;
     }
 
     // ---- Walls. One camera volume for each 7.5-unit module.

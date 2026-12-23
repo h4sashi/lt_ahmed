@@ -43,6 +43,9 @@ public static partial class CampaignSeeThroughSetup
         yield return Pause(1);var manager=All<GameManager>().Single();var flow=manager.authoredMission;var player=flow.player;var cut=All<MissionOccluders>().Single();var camera=Camera.main;
         Check(manager.CinematicBlocksGameplay&&cut.OpenCount==0,"Nothing is cut open during the opening cutscene");manager.missionCinematic.Skip();yield return Pause(1.2f);
         foreach(var g in All<NPCController>().Where(g=>g.gameObject.activeInHierarchy)){g.SetInvestigationPaused(true);g.enabled=false;var a=g.GetComponent<NavMeshAgent>();if(a.enabled&&a.isOnNavMesh)a.isStopped=true;foreach(var b in g.GetComponentsInChildren<Behaviour>(true))if(b is FieldOfView||b is TriggerSound||b is Weapon)b.enabled=false;}
+        // The pause menu has to show the order the player is on, never an optional one.
+        foreach(var pause in All<PauseScript>().Where(p=>p.isActiveAndEnabled).Take(1))typeof(PauseScript).GetMethod("RefreshMission",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(pause,null);
+        var order=flow.stages.First(s=>s.required&&flow.State(s.objectiveId)==ObjectiveState.Active).presentation.Objectives;Check(All<SixPathStudios.PauseUI.PauseMenuView>().Single().objective.text==order,"Pause menu shows the current order: "+order.Replace("\n"," "));
         // The bar in both control modes.
         foreach(bool click in new[]{false,true}){player.SetClickToMove(click);yield return Pause(1.3f);OnScreen(player,camera,click?"tap-to-move":"joystick");Picture(Slug(playing)+"-bar-"+(click?"tap":"joystick"));}
         player.SetClickToMove(false);yield return Pause(.3f);

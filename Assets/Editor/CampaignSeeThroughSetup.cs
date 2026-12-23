@@ -11,13 +11,13 @@ using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using Object=UnityEngine.Object;
 
-// See-through scenery for GENESIS and WINDPIPE, and the health bars of LARYNX and MEMO placed like GENESIS.
+// See-through scenery for GENESIS and WINDPIPE, and the health bars of LARYNX, MEMO and WINDPIPE placed like GENESIS.
 // Commands arrive through Library/CampaignSeeThrough.request.
 [InitializeOnLoad]
 public static partial class CampaignSeeThroughSetup
 {
     const string Request="Library/CampaignSeeThrough.request",Recovery="Library/SeeThroughRecovery",Evidence="Docs/CampaignRedesign/Evidence/see-through";
-    static readonly string[] SeeThrough={"GENESIS OF BREATH","WINDPIPE SURREAL"},Bars={"LARYNX LABYRINTH","MEMO MELTDOWN"};
+    static readonly string[] SeeThrough={"GENESIS OF BREATH","WINDPIPE SURREAL"},Bars={"LARYNX LABYRINTH","MEMO MELTDOWN","WINDPIPE SURREAL"};
     static string home;
     static CampaignSeeThroughSetup(){EditorApplication.update+=Poll;}
     static void Poll()
@@ -38,8 +38,8 @@ public static partial class CampaignSeeThroughSetup
     static void Dispatch(string command)
     {
         if(command.StartsWith("author-"))Author(SeeThrough.Single(s=>Slug(s)==command.Substring(7)));
-        else if(command=="bars")foreach(var s in Bars)PlaceBar(s);
-        else if(command.EndsWith("-playtest"))Begin(SeeThrough.Concat(Bars).Single(s=>Slug(s)==command.Substring(0,command.Length-9)),command);
+        else if(command.StartsWith("bar-"))PlaceBar(Bars.Single(s=>Slug(s)==command.Substring(4)));
+        else if(command.EndsWith("-playtest"))Begin(SeeThrough.Union(Bars).Single(s=>Slug(s)==command.Substring(0,command.Length-9)),command);
         else throw new ArgumentException(command);
     }
     static void Require(bool ok,string message){if(!ok)throw new InvalidOperationException(message);}
