@@ -26,7 +26,7 @@ public static partial class SecondaryTakedownSetup
     static void BeginPlay(string command)
     {
         for(int i=0;i<SceneManager.sceneCount;i++)if(SceneManager.GetSceneAt(i).isDirty)throw new InvalidOperationException("The open scene has unsaved changes; not touching it.");
-        label=command.Replace("-playtest","");reopen=SceneManager.GetActiveScene().path;EditorSceneManager.OpenScene(TestScene);report.Clear();errors.Clear();kept.Clear();passed=0;ended=false;steps.Clear();steps.Push(label=="counter"||label=="open"?Counter():label=="miss"?Miss():label=="primary"?Primary():throw new ArgumentException(command));
+        label=command.Replace("-playtest","");reopen=SceneManager.GetActiveScene().path;EditorSceneManager.OpenScene(TestScene);report.Clear();errors.Clear();kept.Clear();passed=0;ended=false;steps.Clear();steps.Push(label=="counter"||label=="open"?Counter():label=="miss"?Miss():label=="primary"?Primary():label=="enemy"?Enemy():throw new ArgumentException(command));
         File.Delete(Evidence+"/playtest.result");CampaignProgressionManager.UseValidationProfile(Path.Combine(Path.GetTempPath(),"secondary-"+Guid.NewGuid().ToString("N")),"Secondary");
         savedOptions=EditorSettings.enterPlayModeOptionsEnabled;savedPlay=EditorSettings.enterPlayModeOptions;EditorSettings.enterPlayModeOptionsEnabled=true;EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.DisableDomainReload;limit=EditorApplication.timeSinceStartup+150;
         EditorApplication.playModeStateChanged+=Changed;EditorApplication.update+=Tick;Application.logMessageReceived+=Logged;EditorApplication.isPlaying=true;
@@ -43,7 +43,7 @@ public static partial class SecondaryTakedownSetup
     static void Advance(){if(ended)return;try{while(steps.Count>0){var s=steps.Peek();if(!s.MoveNext()){steps.Pop();continue;}if(s.Current is IEnumerator child){steps.Push(child);continue;}return;}End(null);}catch(Exception e){End(e);}}
     static void End(Exception e)
     {
-        ended=true;Time.timeScale=1;SecondaryTakedowns.ForceFailure=null;if(errors.Count>0)e=new Exception(string.Join("\n",errors.Take(4))+"\n"+e);report.AppendLine(e==null?"PASS "+passed+" checks":"FAIL "+e);File.WriteAllText(Evidence+"/runtime-"+label+".txt",report.ToString());File.WriteAllText(Evidence+"/playtest.result",report.ToString());EditorApplication.isPlaying=false;
+        ended=true;Time.timeScale=1;SecondaryTakedowns.ForceFailure=null;if(sharedChance>=0){SecondaryTakedowns.Load().failChance=sharedChance;sharedChance=-1;}if(errors.Count>0)e=new Exception(string.Join("\n",errors.Take(4))+"\n"+e);report.AppendLine(e==null?"PASS "+passed+" checks":"FAIL "+e);File.WriteAllText(Evidence+"/runtime-"+label+".txt",report.ToString());File.WriteAllText(Evidence+"/playtest.result",report.ToString());EditorApplication.isPlaying=false;
     }
     static IEnumerator Real(float seconds){float until=Time.realtimeSinceStartup+seconds;while(Time.realtimeSinceStartup<until)yield return null;}
 
@@ -98,6 +98,17 @@ public static partial class SecondaryTakedownSetup
         float until=Time.realtimeSinceStartup+2.5f;while(g.PlayerDetectionCount==seen&&Time.realtimeSinceStartup<until)yield return null;Check(g.PlayerDetectionCount>seen,"Guard notices the player; "+Flat(g.transform.position,player.transform.position).ToString("F2")+" m apart, "+Vector3.Angle(g.transform.forward,player.transform.position-g.transform.position).ToString("F0")+" degrees, sight enabled "+g.GetComponent<FieldOfView>().enabled+", sees "+g.GetComponent<FieldOfView>().visibleTargets.Count+", height "+g.GetComponent<FieldOfView>().sightHeight);
         // Interrupted in the middle of the airborne slow motion.
         var two=guards[1];foreach(var x in guards){x.GetComponent<FieldOfView>().enabled=false;x.DetectedPlayer(false);}yield return Behind(two);Check(player.TryExecuteSelectedTakedown(),"Second attempt starts");while(player.IsAttacking&&!Shown)yield return null;Press(true);while(player.IsAttacking&&!(player.IsSecondaryTakedown&&Time.timeScale<.5f))yield return null;Check(player.IsSecondaryTakedown,"Second attempt reaches the dive");player.enabled=false;yield return null;Check(Time.timeScale==1&&!player.IsAttacking&&!two.IsBeingExecuted&&!two.isDead,"Interrupting the dive restores time and frees the guard");player.enabled=true;
+    }
+    // The setting on each enemy decides, whatever the shared chance says.
+    static float sharedChance=-1;
+    static IEnumerator Enemy()
+    {
+        yield return Ready();var s=SecondaryTakedowns.Load();SecondaryTakedowns.ForceFailure=null;Check(guards.All(g=>g.takedownResistance!=null&&g.takedownResistance.mode==TakedownResistance.Mode.UseSharedChance),"All "+guards.Length+" enemies start on the shared chance");
+        Check(guards.All(g=>s.ChanceAgainst(g.takedownResistance)==s.failChance),"Unedited enemies keep the shared chance of "+s.failChance);var own=new TakedownResistance{mode=TakedownResistance.Mode.CustomChance,chance=.2f};int failed=0;for(int i=0;i<20000;i++)if(s.RollFailure(own))failed++;Check(Mathf.Abs(failed/20000f-.2f)<.02f,"A custom chance of 0.2 fails "+(failed/20000f).ToString("F3")+" of the time");
+        sharedChance=s.failChance;int at=0;player.SelectTakedown(0);
+        foreach(var (mode,shared,chance,fails) in new[]{(TakedownResistance.Mode.NeverFails,1f,1f,false),(TakedownResistance.Mode.AlwaysFails,0f,0f,true),(TakedownResistance.Mode.CustomChance,0f,1f,true),(TakedownResistance.Mode.UseSharedChance,1f,0f,true)}){
+            s.failChance=shared;var g=guards[at++];g.takedownResistance.mode=mode;g.takedownResistance.chance=chance;yield return Behind(g);Check(player.TryExecuteSelectedTakedown()&&player.IsTakedownFailing==fails,mode+" with shared chance "+shared+": takedown "+(fails?"fails":"succeeds"));
+            float until=Time.realtimeSinceStartup+12;while(player.IsAttacking&&Time.realtimeSinceStartup<until)yield return null;Check(g.isDead!=fails,fails?"Guard breaks free when nothing is held":"Guard is down");foreach(var x in guards)x.DetectedPlayer(false);yield return Real(.3f);}
     }
     static IEnumerator Primary()
     {

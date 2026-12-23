@@ -787,7 +787,7 @@ public class PlayerScript : MonoBehaviour
         counterMove = null;
         counterStarted = counterWon = false;
         SecondaryTakedowns secondary = SecondaryTakedowns.Load();
-        if (secondary != null && secondary.RollFailure() &&
+        if (secondary != null && secondary.RollFailure(enemy.takedownResistance) &&
             TryPlanCounter(enemy, victimGroundPosition, secondary, out SecondaryTakedowns.Move planned, out Vector3 failedPosition))
         {
             counterMove = planned;

@@ -116,7 +116,20 @@ public sealed class SecondaryTakedowns : ScriptableObject
         return loaded;
     }
 
-    public bool RollFailure() => ForceFailure ?? (failChance > 0f && UnityEngine.Random.value <= failChance);
+    public float ChanceAgainst(TakedownResistance guard) => guard == null ? failChance : guard.mode switch
+    {
+        TakedownResistance.Mode.NeverFails => 0f,
+        TakedownResistance.Mode.AlwaysFails => 1f,
+        TakedownResistance.Mode.CustomChance => guard.chance,
+        _ => failChance
+    };
+
+    public bool RollFailure(TakedownResistance guard)
+    {
+        if (ForceFailure.HasValue) return ForceFailure.Value;
+        float chance = ChanceAgainst(guard);
+        return chance > 0f && UnityEngine.Random.value <= chance;
+    }
 
     public IEnumerable<PairedTakedown> Pairs
     {

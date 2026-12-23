@@ -37,6 +37,9 @@ public class NPCController : MonoBehaviour, IHear
     public EnemyState enemyState;
     public GameObject fovMesh;
 
+    [Tooltip("Whether a takedown on this enemy can fail into the struggle and the secondary takedown. It never fails where there is no room for the secondary takedown.")]
+    public TakedownResistance takedownResistance = new TakedownResistance();
+
     [Header("Minimap Features")]
     public SpriteRenderer minimapIcon;
     public Color aliveColor;
