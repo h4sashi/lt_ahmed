@@ -22,6 +22,10 @@ namespace LtAhmed.Missions
         public string cleanChoiceLabel="Correct first time";
         public bool CleanChoice => wrongChoiceIds.All(id=>flow.State(id)!=ObjectiveState.Satisfied);
         string ChoiceDebrief => wrongChoiceIds.Length==0 ? "" : " · "+cleanChoiceLabel+": "+Mark(CleanChoice);
+        [Tooltip("Optional scene-owned replay mark, set by that scene's own controller. Empty preserves existing mission debriefs.")]
+        public string extraLabel="";
+        [System.NonSerialized] public bool extraAchieved;
+        string ExtraDebrief => string.IsNullOrEmpty(extraLabel) ? "" : " · "+extraLabel+": "+Mark(extraAchieved);
         public string[] clueOrderIds=System.Array.Empty<string>();
         public string[] clueOrderLabels=System.Array.Empty<string>();
         readonly System.Collections.Generic.List<string> clueOrder=new System.Collections.Generic.List<string>();
@@ -45,14 +49,14 @@ namespace LtAhmed.Missions
         public bool TimeTarget => ElapsedSeconds<=timeTargetSeconds;
         void Update(){if(Time.timeScale>0 && flow!=null && flow.manager!=null && flow.manager.Session!=null && !flow.manager.MissionEnded && !flow.manager.CinematicBlocksGameplay)ElapsedSeconds+=Time.deltaTime;}
         public string Debrief => narrativeHandoff+"\n"+
-            "Mastery — Ghost: "+Mark(Ghost)+" · No eliminations: "+Mark(Nonlethal)+" · "+optionalIntelLabel+": "+Mark(OptionalIntel)+" · "+routeLabel+": "+Mark(ServiceRoute)+" · "+timeTargetLabel+": "+Mark(TimeTarget)+ChoiceDebrief+EvidenceDebrief;
+            "Mastery — Ghost: "+Mark(Ghost)+" · No eliminations: "+Mark(Nonlethal)+" · "+optionalIntelLabel+": "+Mark(OptionalIntel)+" · "+routeLabel+": "+Mark(ServiceRoute)+" · "+timeTargetLabel+": "+Mark(TimeTarget)+ChoiceDebrief+ExtraDebrief+EvidenceDebrief;
         public void PresentDebrief(MissionCompleteController view)
         {
             view.objective.text=completionObjective;
             var label=view.status;
             label.rectTransform.sizeDelta=new Vector2(label.rectTransform.sizeDelta.x,allEvidenceIds.Length==0?100:135);
             label.fontSize=label.fontSizeMax=23;label.fontSizeMin=18;
-            view.SetStatus("MASTERY  Ghost: "+Mark(Ghost)+" · No eliminations: "+Mark(Nonlethal)+"\n"+optionalIntelLabel+": "+Mark(OptionalIntel)+" · "+routeLabel+": "+Mark(ServiceRoute)+" · "+timeTargetLabel+": "+Mark(TimeTarget)+ChoiceDebrief+EvidenceDebrief);
+            view.SetStatus("MASTERY  Ghost: "+Mark(Ghost)+" · No eliminations: "+Mark(Nonlethal)+"\n"+optionalIntelLabel+": "+Mark(OptionalIntel)+" · "+routeLabel+": "+Mark(ServiceRoute)+" · "+timeTargetLabel+": "+Mark(TimeTarget)+ChoiceDebrief+ExtraDebrief+EvidenceDebrief);
         }
         static string Mark(bool value)=>value?"YES":"—";
     }

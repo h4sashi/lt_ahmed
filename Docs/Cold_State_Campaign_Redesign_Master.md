@@ -1,5 +1,5 @@
 # COLD STATE — Campaign Redesign Master
-Sleepy Sailor Interactive | Codex execution specification | 15 December 2026 | Dramatic campaign revision (20 December 2026) | LARYNX LABYRINTH story revision (22 December 2026)
+Sleepy Sailor Interactive | Codex execution specification | 15 December 2026 | Dramatic campaign revision (20 December 2026) | LARYNX LABYRINTH story revision (22 December 2026) | MEMO MELTDOWN 15-minute revision (23 December 2026)
 
 ## 1. Invocation contract
 
@@ -72,7 +72,7 @@ Mission 04 changes the campaign question from “where did the supplies go?” t
 | **The tower** | A chess tower scratched beside the tally | 13 team patch; 19 photograph; 20 Rook's door |
 | **“Every page. No copies.”** | The Commander's order at the radio post | 12 the private copy; 14 the refusal |
 
-**Rules.** From 05 onward these clues change only the content of beats that already exist. They add no objectives, required items, timers or missions, and targets for 05–21 do not change. The required clues in 04 are seen by every player, including on Skip. Ahmed may notice the tower in 04 but must not link it to Rook before 13. The Commander must sound sincere in 04; replaying the campaign is what makes his lines suspicious.
+**Rules.** From 05 onward these clues change only the content of beats that already exist. They add no objectives, required items, timers or missions, and targets for 06–21 do not change. Mission 05 is the one exception: its own revision (23 December 2026) adds the director's index, the purge timer details and a longer target. The required clues in 04 are seen by every player, including on Skip. Ahmed may notice the tower in 04 but must not link it to Rook before 13. The Commander must sound sincere in 04; replaying the campaign is what makes his lines suspicious.
 
 ## 5. Mandatory per-mission execution sequence
 
@@ -203,14 +203,135 @@ Ground tiles were enlarged and objects repositioned from the anchor (X -16, Z -5
 
 **Invocation:** `Redesign MEMO MELTDOWN following the Campaign Redesign Master Document.`
 
-**Target:** 8–10 minutes | Evidence suppression.
+**Target:** 14–15 minutes of gameplay for a normal first clear, plus about 1 minute of cutscenes. | Evidence suppression.
 
-- **World redesign:** Office boxes, desks and shelves; separate records room from administrative floor.
-- **Gameplay sequence:** Recover correspondence before scripted evidence purge; optional backup copy. Timer begins after discovery, with generous readable warning.
-- **Cinematic and dialogue:** Insert papers being removed; medium Ahmed approaching. Commander: “Get the correspondence before it disappears.” Papyrus appears briefly in the existing papers-removal shot as a recon operative preserving evidence before the purge. Papyrus: “They’re removing the originals.” The existing required correspondence survives independently of the optional backup. **From 04:** Ahmed arrives looking for the authority behind the transfer order. In the opening he says: “Five people were moved. Someone signed for it.” Papyrus adds, in the same shot: “They filed them as returned equipment.”
-- **Replay requirements:** Backup recovered; no alert; timely retrieval.
+**Story in one paragraph:** The LARYNX transfer order sends Ahmed to the correspondence office to find who authorised moving five people. Outside, soldiers are already burning files. He reads the director's index and learns that the D-17 correspondence is in row D of the records room. As he reaches the records door it seals and the purge begins, so he goes round through the mail hall, storeroom and copy room while the shelves are emptied. The correspondence shows five people filed as returned equipment. The signature page has already been torn out.
+
+- **World redesign:** One office building split into two halves by a glass corridor. West: break room, lobby, administrative floor, director's office and meeting room. East: records room, mail hall, copy room and storeroom. A fenced burn yard joins the records room to the exit car. Use the existing `Assets/LowPolyOfficeInterior` modules at scale 3 (7.5-unit grid, walls 9 units high) with the project's Synty containers, trucks, crates and barrels in the yard. This building is larger than the current one; keep the scene and its GUID, and extend the layout inside it.
+- **Approved images:** overview, gameplay view, layout map and cutscene sheet (`Memo_Meltdown_v2_01` to `04`). Copy them to `Docs/CampaignRedesign/Evidence/memo-meltdown/` before starting.
+
+**Gameplay sequence**
+
+| # | Objective | What the player does | First-clear budget |
+| --- | --- | --- | --- |
+| 1 | Get inside | Use the break room side door, or the lobby street door (quicker, guarded) | 1:00 |
+| 2 | Read the director's index | Cross the administrative floor between two patrols; the index says “D-17: ROW D, BAY 3” | 3:00 |
+| 3 | Reach the records room | Enter the glass corridor. The door seals and the purge timer starts | 1:15 |
+| 4 | Find another way in | Mail hall, storeroom, copy room, then the records room's south door | 3:45 |
+| 5 | Take the correspondence | Search row D, bay 3, while guards clear the shelves | 2:30 |
+| 6 | Escape by car | Through the burn yard, or back through the storeroom | 2:30 |
+|  | **Gameplay total** |  | **14:00** |
+|  | **With the optional backup** | Added during step 4 | **15:00** |
+|  | **Six cutscenes, counted separately** |  | **1:04** |
+
+- **Required index:** the records door shows “Find out where the file is first” until objective 2 is complete. Entering the corridor early does not start the purge.
+- **Optional backup copy:** the copier in the copy room, on the way round. It takes about a minute with the timer running. It never blocks progress, and the required correspondence never depends on it.
+- **Door seal:** use the existing `MissionComplication`. When “Reach the records room” completes, it supersedes “Enter by the corridor door” with “Find another way in” and switches scene objects on and off. The purge is scripted and does not count as being detected.
+- **Two escape routes:** the burn yard (shorter, brightly lit, up to four guards) or the storeroom (back through the copy room, quieter).
+
+**Purge timer**
+
+- Starts when control returns after cutscene 4. Stops when the correspondence is taken.
+- **Length: 8:30.** Steps 4 and 5 are budgeted at 6:15, or 7:15 with the backup, which leaves at least 1:15 spare. Tune this after a person has played it.
+- Show it on the HUD throughout. Give a radio warning and subtitle at 3:00, 1:00 and 0:30 remaining. As time passes, empty rows A, B and C in that order so the player can see the threat. Row D goes last.
+- Pause it during cutscenes, evidence cards and the pause menu. Reset it on retry.
+- If it runs out, fail the mission through the existing `GameManager.TryFailMission` with the reason “The records were destroyed.” The project has no checkpoints, so this restarts the mission; that is why the timer is generous. Do not shorten it to add difficulty.
+- No reusable purge timer was found in the mission scripts. Add one small scene-local component and leave other missions unchanged.
+
+**Cutscenes (1:04 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. The burn yard | Mission start | 10 s | Wide on the yard: soldiers feed files into burning barrels | Ahmed: “Five people were moved. Someone signed for it.” |
+| 2. The originals | Follows 1 | 10 s | Papyrus hidden behind a shelf, watching two soldiers empty the records room | Papyrus: “They’re removing the originals. They filed them as returned equipment.” |
+| 3. The side door | Follows 2 | 10 s | Ahmed approaches the side door; blend to gameplay | Commander: “Get the correspondence before it disappears.” |
+| 4. Sealed | Reach the records door | 12 s | Over Ahmed's shoulder: the light turns red and the door seals | Guard (radio): “Records is sealed. Burn the rest.” |
+| 5. What it says | Take the correspondence | 10 s | Insert of the page and the torn signature strip | None. The page is readable. |
+| 6. No signature | Reach the car | 12 s | Ahmed at the gate, looking back at the fires | Ahmed: “The signature page is gone. Someone got here first.” |
+
+- **Opening and Papyrus:** cutscenes 1 to 3 are the mission opening (30 s). Papyrus stays a recon operative preserving evidence before the purge. She is not in the level during play.
+- **Interludes:** cutscenes 4 and 5 are allowed in addition to the opening and ending described in section 5.
+- **Correspondence text:** “CORRESPONDENCE D-17 / CLASS: RETURNED EQUIPMENT / UNITS: 5 / ROUTE: FREIGHT, D-17 / APPROVED BY: SEE SIGNATURE PAGE.” The strip below is torn off. Do not show a name.
+- **Skip and evidence:** the index, the correspondence and the missing signature page must each appear on a readable evidence card. Skipping a cutscene must not hide the story or change an objective.
+- **Voice:** timed subtitles with voice slots until recordings are supplied.
+
+**Reference layout (local X, Z)**
+
+The origin is the south-west corner of the building's bounding box, with X running east and Z north. Choose where that corner sits in the scene, then add it to every position below. These come from an illustration, not from Unity: correct them against real colliders and the baked NavMesh.
+
+| Area | X range | Z range | Purpose |
+| --- | --- | --- | --- |
+| Break room | 0 to 22.5 | 7.5 to 22.5 | Quiet entry |
+| Lobby | 22.5 to 60 | 0 to 22.5 | Guarded entry |
+| Administrative floor | 0 to 60 | 22.5 to 60 | Observation; two desk banks with a cabinet row between |
+| Director's office | 0 to 22.5 | 60 to 75 | Index |
+| Meeting room | 22.5 to 60 | 60 to 75 | Alternative way to the corridor |
+| Glass corridor | 60 to 67.5 | 7.5 to 82.5 | Turning point |
+| Records room | 67.5 to 127.5 | 37.5 to 82.5 | Rows A, B, C and D at Z 44.2, 51.4, 61.4 and 68.6 |
+| Mail hall | 67.5 to 97.5 | 0 to 37.5 | Way round, first part |
+| Storeroom | 97.5 to 127.5 | 0 to 15 | Way round, second part; quiet escape |
+| Copy room | 97.5 to 127.5 | 15 to 37.5 | Backup copy; way into records |
+| Burn yard | 127.5 to 176 | 0 to 90 | Fenced; four burning barrels |
+
+| Objective or prop | Position |
+| --- | --- |
+| Player start | (-8.5, 9.5) |
+| Director's index | (8, 69.4), on the desk |
+| Purge trigger | Corridor near (63, 58) |
+| Correspondence | Row D, bay 3: approach from (104, 65) |
+| Backup copier | (118.5, 36.4) |
+| Exit car | (186, 14) |
+| Yard gate | X 175.5, between Z 8 and 22 |
+| Containers | (168.5, 52), (168.5, 68) and (148, 36.5); the last is turned 90 degrees |
+| Burning barrels | (140, 58), (144.6, 62), (143.6, 54.4), (137.4, 65.4) |
+
+**Doors**
+
+| Door | Position | Before the purge | After the seal | After the correspondence |
+| --- | --- | --- | --- | --- |
+| Side door to break room | (0, 11.25) | Open | Open | Open |
+| Street door to lobby | (41.25, 0) | Open | Open | Open |
+| Inside the west half, and west half to corridor | Several | Open | Open | Open |
+| Corridor to records | (67.5, 63.75) | Shut | **Sealed, red light** | Sealed |
+| Corridor to mail hall | (67.5, 18.75) | Locked | Open | Open |
+| Mail hall to storeroom | (97.5, 11.25) | Open | Open | Open |
+| Storeroom to copy room | (116.25, 15) | Open | Open | Open |
+| Copy room to records | (108.75, 37.5) | Open | Open | Open |
+| Mail hall street door | (78.75, 0) | Locked | Locked | Locked |
+| Storeroom to yard | (127.5, 3.75) | Locked | Locked | Open |
+| Records to yard | (127.5, 56.25) | Open | Open | Open |
+| Yard gate | (175.5, 15) | Shut | Shut | Open |
+
+The locked doors matter: without them the player could enter the east half from outside and skip the purge. Close every gap in the yard fence for the same reason.
+
+**Guards**
+
+Ten patrol from the start and two join at the seal, twelve in total. Use the guards already in the scene, including its inactive ones; do not create a new enemy type.
+
+| Guard | Start post | Patrol before the purge | After the seal |
+| --- | --- | --- | --- |
+| G1 | (12, 38.4) | Round the west cabinet row | No change |
+| G2 | (43, 45.4) | Along Z 45.4, from X 27 to 54 | Corridor, (63.8, 31); arrives through the lobby |
+| G3 | (47, 6) | Lobby, along Z 6 from X 32 to 54 | Mail hall, (80, 10.2); along the lane from X 72 to 92 |
+| G4 | (63.8, 70) | Stands in the corridor | Guards the sealed door; mostly faces it |
+| G5 | (90, 56.4) | Records centre aisle, X 72 to 112 | No change |
+| G6 | (112, 66) | East end of the rows, Z 58 to 72 | Aisle beside row D, (97, 64.8), X 72 to 112 |
+| G7 | (82, 20.4) | Mail hall centre, round (72, 16) to (92, 22) | No change |
+| G8 | (114, 22) | Copy room, Z 19 to 33 | Records south aisle, (103, 41), X 72 to 112 |
+| G9 | (133.6, 45) | Yard, along X 130.6 from Z 28 to 50 | No change |
+| G10 | (147.5, 66) | Between the burning barrels and the trucks | No change |
+| G11 | (150, 26) | Not active | Joins: yard south, X 150 from Z 18 to 30 |
+| G12 | (134, 72) | Not active | Joins: yard north, X 134 from Z 70 to 82 |
+
+- **Slower loops:** each walking patrol pauses 6 to 10 seconds at each end and turns to look before moving on. Announce the turn with the existing animation so the player can read it. Aim for a safe gap of at least 8 seconds on every required crossing.
+- **Shift after the purge:** the four moving guards must walk to their new posts, not teleport. None may see the player for the first 10 seconds after cutscene 4. Bring G2 in at the south end of the corridor, never through the glass door beside the player.
+- **G4:** after the seal, faces the door for 12 seconds and looks south for 5, so the player can slip away.
+- **Body hiding:** five spots, at (3.4, 62.6), (58.4, 20.4), (70, 34.2), (123.6, 42) and (163.5, 46). Use the existing validator; earlier placement data gave this scene no valid spot, so check every one.
+- **Camera:** the gameplay camera sits 15 units away and the walls are 9 units high. Use the existing `MissionOccluders` for walls and tall shelves between the camera and the player. Do not change guard sight or colliders.
+- **Pacing check:** the required route is about 475 units, roughly 68 seconds at the player's speed of 7 units per second. The time must come from patrols, reading and searching. If a normal first clear is under 13 minutes, lengthen patrol loops and guard pauses first. If it passes 15 minutes without the backup, shorten objective 4 first. Do not add guards or walking distance. Record measured times; the budgets above are estimates.
+- **Replay requirements:** Backup recovered; ghost; nonlethal; storeroom escape; correspondence taken within 6:30 of the seal; gameplay under 13:00.
 - **Narrative handoff:** Correspondence identifies D-17 shipment. Papyrus’s existing correspondence exposes unauthorized cargo routing; mission 06 traces the corresponding D-17 label. **From 04:** the required correspondence shows that people were recorded as freight under D-17. The signature page has already been removed, so it does not reveal who approved it.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; preserve original scene identity; commit and stop.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm that the purge cannot be skipped by any outside door, that the sealed door always leaves a reachable way round, that the timer pauses, resets and fails correctly, that both escape routes work, that all six cutscenes restore control, and that the measured time is reported; preserve original scene identity; commit and stop.
 
 ### 06. SINUS SECRETS
 
@@ -422,7 +543,7 @@ Ground tiles were enlarged and objects repositioned from the anchor (X -16, Z -5
 
 ## 7. Completion report contract
 
-Return: requested scene and GUID; branch and commit SHA; implemented world changes; cinematic duration and shot list; objectives and mastery; NavMesh and test results; preview paths; measured versus target gameplay duration; remaining blockers and human QA. State explicitly whether any other mission scene changed. For mission 04, report measured gameplay and cutscene time separately, and the combined total against the 15-minute cap. For missions 12, 14 and 18–21, also verify mandatory discovery/copy, skip-safe revelations, scripted route closure with a reachable alternate, loss/cameo consistency and non-detection mastery during a scripted general search. Never mark unexecuted tests passed. Do not proceed to another mission.
+Return: requested scene and GUID; branch and commit SHA; implemented world changes; cinematic duration and shot list; objectives and mastery; NavMesh and test results; preview paths; measured versus target gameplay duration; remaining blockers and human QA. State explicitly whether any other mission scene changed. For mission 04, report measured gameplay and cutscene time separately, and the combined total against the 15-minute cap. For mission 05, report gameplay with and without the optional backup, cutscene time separately, and the time left on the purge timer. For missions 12, 14 and 18–21, also verify mandatory discovery/copy, skip-safe revelations, scripted route closure with a reachable alternate, loss/cameo consistency and non-detection mastery during a scripted general search. Never mark unexecuted tests passed. Do not proceed to another mission.
 
 ## 8. Source references
 

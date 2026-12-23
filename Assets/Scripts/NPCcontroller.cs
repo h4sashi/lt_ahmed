@@ -747,6 +747,20 @@ public class NPCController : MonoBehaviour, IHear
             currentWaypointIndex = Random.Range(0, waypoints.Length);
     }
 
+    // Hand this guard a new patrol from its first stop. A guard busy with something else picks it up afterwards.
+    public void StartRoute(Waypoint[] route)
+    {
+        if (isDead || route == null || route.Length == 0) return;
+        ReleaseCurrentWaypoint();
+        waypoints = route;
+        currentWaypointIndex = 0;
+        currentWaypoint = null;
+        isIdling = false;
+        idleTimer = 0f;
+        if (enemyState == EnemyState.Idle) enemyState = EnemyState.Patrol;
+        PatrolToDestination();
+    }
+
     public void PatrolToDestination()
     {
         if (isDead || IsBeingExecuted || !isActiveAndEnabled || enemyState != EnemyState.Patrol ||
