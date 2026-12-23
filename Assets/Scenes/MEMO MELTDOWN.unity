@@ -235962,19 +235962,14 @@ PrefabInstance:
       value: 0.27098775
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 5141344468979292876, guid: 157aaa7ea058e43d9a7b5a0245cc98ef, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 157aaa7ea058e43d9a7b5a0245cc98ef, type: 3}
 --- !u!4 &983308121 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5901657663519151684, guid: 157aaa7ea058e43d9a7b5a0245cc98ef,
-    type: 3}
-  m_PrefabInstance: {fileID: 983308120}
-  m_PrefabAsset: {fileID: 0}
---- !u!95 &983308122 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 1941691311855999500, guid: 157aaa7ea058e43d9a7b5a0245cc98ef,
     type: 3}
   m_PrefabInstance: {fileID: 983308120}
   m_PrefabAsset: {fileID: 0}
@@ -350433,62 +350428,6 @@ MonoBehaviour:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-  - animator: {fileID: 983308122}
-    start: {x: 98.7, y: 0, z: 61.3}
-    end: {x: 98.7, y: 0, z: 61.3}
-    euler: {x: 0, y: 100, z: 0}
-    moveStart: 0
-    moveEnd: 1
-    groundFeet: 1
-    seatedHeadHeight: 0
-    soleCorrection:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 28
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    groundedRootHeight:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    xPosition:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    zPosition:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    yaw:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
   - animator: {fileID: 754591997}
     start: {x: 129.6, y: 0.07, z: 56.2}
     end: {x: 138.2, y: 0.07, z: 57.2}
@@ -350861,8 +350800,6 @@ PlayableDirector:
   m_DirectorUpdateMode: 1
   m_InitialTime: 0
   m_SceneBindings:
-  - key: {fileID: -4119179998931597731, guid: 5c69f5b7aa0c546ffa7b83f323df7e0a, type: 2}
-    value: {fileID: 983308122}
   - key: {fileID: -9023499571407327684, guid: 5c69f5b7aa0c546ffa7b83f323df7e0a, type: 2}
     value: {fileID: 523498750}
   - key: {fileID: 8304456679050996408, guid: 5c69f5b7aa0c546ffa7b83f323df7e0a, type: 2}
@@ -533373,7 +533310,7 @@ PrefabInstance:
     - target: {fileID: 174006500960998980, guid: b9ed2c8017ea640a38b45b3f5959d5a6,
         type: 3}
       propertyPath: enableClickToMove
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 174006500960998980, guid: b9ed2c8017ea640a38b45b3f5959d5a6,
         type: 3}

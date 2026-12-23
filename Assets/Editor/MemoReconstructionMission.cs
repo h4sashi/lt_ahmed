@@ -203,11 +203,12 @@ public static partial class MemoReconstruction
     static void BuildOpening(Transform root,MissionCinematicController cine)
     {
         var d=root.gameObject.AddComponent<PlayableDirector>();d.playableAsset=Timeline("MemoOpening",30);d.playOnAwake=false;d.extrapolationMode=DirectorWrapMode.None;cine.opening=d;cine.overlay=Overlay("Opening / subtitles and skip",root,out var words,cine.Skip);cine.subtitle=words;
-        var actors=Group("Selected operative and opening cast",root);cine.stagedActors=actors.gameObject;var hero=Actor("ahmed",actors,Start,90);cine.playerActor=hero;hero.name="Ahmed";var papyrus=Actor("papyrus",actors,Start,90);papyrus.name="Papyrus";
+        var actors=Group("Selected operative and opening cast",root);cine.stagedActors=actors.gameObject;var hero=Actor("ahmed",actors,Start,90);cine.playerActor=hero;hero.name="Ahmed";
         var one=Actor("SM_Chr_Insurgent_Male_03",actors,Start,0);var two=Actor("SM_Chr_Insurgent_Male_02",actors,Start,0);var three=Actor("SM_Chr_Insurgent_Male_03",actors,Start,0);var four=Actor("SM_Chr_Insurgent_Male_02",actors,Start,0);
-        var hide=new Vector3(98.7f,0,61.3f);Motion(d,papyrus,(Idle,0,30));Motion(d,two,(Talk,0,30));Motion(d,four,(Stand,0,30));
+        // Nobody from our side is staged indoors: Papyrus shares a playable model, so she read as the player already inside.
+        Motion(d,two,(Talk,0,30));Motion(d,four,(Stand,0,30));
         var reach=WalkTo(d,hero,new Vector3(-9.6f,0,-2.4f),new Vector3(-8.5f,0,9.5f),20,30,90,Stand);
-        cine.actorStaging=new[]{reach,Still(papyrus,hide,100,.0f),WalkTo(d,one,new Vector3(129.6f,0,56.2f),new Vector3(138.2f,0,57.2f),.6f,30,70,Stand),Still(two,new Vector3(141.4f,0,54.6f),55,0),WalkTo(d,three,new Vector3(111.8f,0,57.4f),new Vector3(123.4f,0,56.6f),11.6f,30,100,Stand),Still(four,new Vector3(120.6f,0,60),200,0)};
+        cine.actorStaging=new[]{reach,WalkTo(d,one,new Vector3(129.6f,0,56.2f),new Vector3(138.2f,0,57.2f),.6f,30,70,Stand),Still(two,new Vector3(141.4f,0,54.6f),55,0),WalkTo(d,three,new Vector3(111.8f,0,57.4f),new Vector3(123.4f,0,56.6f),11.6f,30,100,Stand),Still(four,new Vector3(120.6f,0,60),200,0)};
         var yard=Shot(d,"01 / The burn yard",new Vector3(153,5.4f,48.2f),new Vector3(135.6f,2.5f,59.4f),0,10,48);var room=Shot(d,"02 / The originals",new Vector3(91.6f,3.2f,57.4f),new Vector3(110,.7f,60),10,10,50);var door=Shot(d,"03 / The side door",new Vector3(-13.6f,4.5f,-6.4f),new Vector3(-3.4f,2.9f,11),20,10,50);
         cine.shots=new[]{yard,room,door};cine.shotStaging=Array.Empty<MissionCinematicController.StagedShot>();Dolly(d,yard,"MemoYardShot",new Vector3(151,4.8f,46.6f),0,10);Dolly(d,room,"MemoRecordsShot",new Vector3(92.6f,3.1f,57.6f),10,10);Dolly(d,door,"MemoDoorShot",new Vector3(-12.8f,4.2f,-2.6f),20,10);
         Say(d,words,(1.4,5.4,"AHMED: Five people were moved. Someone signed for it."),(11,7,"PAPYRUS: They’re removing the originals. They filed them as returned equipment."),(21.6,5.6,"COMMANDER: Get the correspondence before it disappears."));
