@@ -45,7 +45,7 @@ namespace LtAhmed.Missions
                 else if (e.open && (!playing || Time.unscaledTime - e.changed > .3f)) Present(e, false);
             }
         }
-        static bool Blocks(Entry e, Vector3 from, Vector3 to)
+        public static bool Blocks(Entry e, Vector3 from, Vector3 to)
         {
             Vector3 a = e.space.InverseTransformPoint(from), b = e.space.InverseTransformPoint(to);
             if (e.volume.Contains(b)) return true;
@@ -55,7 +55,13 @@ namespace LtAhmed.Missions
         static void Present(Entry e, bool open)
         {
             e.open = open;
-            for (int i = 0; i < e.shell.Length; i++) if (e.shell[i] != null) e.shell[i].shadowCastingMode = open ? ShadowCastingMode.ShadowsOnly : e.shadows[i];
+            for (int i = 0; i < e.shell.Length; i++)
+            {
+                if (e.shell[i] == null) continue;
+                // Scenery that never cast a shadow must not start casting one while hidden.
+                if (e.shadows[i] == ShadowCastingMode.Off) e.shell[i].forceRenderingOff = open;
+                else e.shell[i].shadowCastingMode = open ? ShadowCastingMode.ShadowsOnly : e.shadows[i];
+            }
             if (e.outline != null) e.outline.SetActive(open);
         }
     }

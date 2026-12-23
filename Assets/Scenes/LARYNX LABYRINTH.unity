@@ -35963,6 +35963,7 @@ MonoBehaviour:
   - decoy-d11
   - decoy-d71
   cleanChoiceLabel: Correct cargo first
+  extraLabel: 
   clueOrderIds: []
   clueOrderLabels: []
 --- !u!114 &669552205
@@ -119244,8 +119245,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2118976305174156561, guid: b9ed2c8017ea640a38b45b3f5959d5a6,
         type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.9147049
+      objectReference: {fileID: 0}
+    - target: {fileID: 2118976305174156561, guid: b9ed2c8017ea640a38b45b3f5959d5a6,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.40412244
+      objectReference: {fileID: 0}
+    - target: {fileID: 2118976305174156561, guid: b9ed2c8017ea640a38b45b3f5959d5a6,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2118976305174156561, guid: b9ed2c8017ea640a38b45b3f5959d5a6,
+        type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 1.9166669
+      value: 1.9000001
       objectReference: {fileID: 0}
     - target: {fileID: 2511523631266902323, guid: b9ed2c8017ea640a38b45b3f5959d5a6,
         type: 3}
@@ -119376,6 +119392,26 @@ PrefabInstance:
         type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8305933279877514634, guid: b9ed2c8017ea640a38b45b3f5959d5a6,
+        type: 3}
+      propertyPath: m_Camera
+      value: 
+      objectReference: {fileID: 330585545}
+    - target: {fileID: 9205899074123870184, guid: b9ed2c8017ea640a38b45b3f5959d5a6,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9205899074123870184, guid: b9ed2c8017ea640a38b45b3f5959d5a6,
+        type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9205899074123870184, guid: b9ed2c8017ea640a38b45b3f5959d5a6,
+        type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
