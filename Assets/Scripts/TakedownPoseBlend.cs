@@ -46,7 +46,8 @@ public sealed class TakedownPoseBlend
     public void Apply(float deltaTime)
     {
         if (Done || hips == null) return;
-        elapsed += deltaTime;
+        // Starting a new animation often costs a slow frame. It must not use up the blend, or the body snaps across.
+        elapsed += Mathf.Min(deltaTime, duration * 0.2f);
         if (Done) return;
         float weight = 1f - Mathf.SmoothStep(0f, 1f, elapsed / duration);
         for (int index = 0; index < bones.Count; index++) animated[index] = bones[index].localRotation;

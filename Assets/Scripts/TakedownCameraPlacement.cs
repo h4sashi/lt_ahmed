@@ -118,14 +118,25 @@ public sealed class TakedownCameraPlacement
         return result;
     }
 
-    bool SubjectVisible(Vector3 position, Transform subject)
+    bool SubjectVisible(Vector3 position, Transform subject) => PointVisible(position, subject.position);
+
+    // Share of a space the bodies will fill later that can be seen from here.
+    public float Visibility(Vector3 position, Bounds space)
     {
-        Vector3 delta = subject.position - position;
+        int visible = 0;
+        for (int index = 0; index < 8; index++)
+            if (PointVisible(position, space.center + Corner(space.extents * 0.6f, index))) visible++;
+        return visible / 8f;
+    }
+
+    bool PointVisible(Vector3 position, Vector3 point)
+    {
+        Vector3 delta = point - position;
         int count = Physics.RaycastNonAlloc(position, delta.normalized, hits,
             Mathf.Max(0f, delta.magnitude - 0.04f), layers, QueryTriggerInteraction.Ignore);
         if (count == hits.Length) return false;
         for (int index = 0; index < count; index++)
-            if (IsObstruction(hits[index].collider) && !IsSurfaceContact(hits[index], subject.position))
+            if (IsObstruction(hits[index].collider) && !IsSurfaceContact(hits[index], point))
                 return false;
         return true;
     }
@@ -289,7 +300,7 @@ public sealed class TakedownCameraPlacement
     }
 
     public bool FindGrounded(Bounds bounds, Vector3 preferred, Vector3 alternate, float baseFov,
-        float maximumFov, float aspect, out Shot best, float minimumVisibility = 0.999f)
+        float maximumFov, float aspect, out Shot best, float minimumVisibility = 0.999f, Vector3 keepSide = default)
     {
         best = default;
         float bestScore = float.NegativeInfinity;
@@ -315,6 +326,7 @@ public sealed class TakedownCameraPlacement
                 float elevation = pitch * Mathf.Deg2Rad;
                 Vector3 direction = new Vector3(Mathf.Sin(heading) * Mathf.Cos(elevation),
                     Mathf.Sin(elevation), Mathf.Cos(heading) * Mathf.Cos(elevation));
+                if (keepSide != default && Vector3.Dot(direction, keepSide) < 0.2f) continue;
                 if (!TryPlace(bounds, direction, baseFov, maximumFov, aspect, 0f, out Shot candidate) ||
                     !ViewClear(candidate.position, minimumVisibility)) continue;
                 float deviation = Mathf.Min(Vector3.Angle(direction, preferred), Vector3.Angle(direction, alternate));

@@ -1,6 +1,8 @@
 PASS: Shared takedown list loaded and the player can act
-INFO: Of 256 positions and directions in MEMO MELTDOWN: Dive Drop fits 251, Body Collide 183, Horizontal Toss 94, all three 65, at least one 254
-PASS: There is a place where all three fit
-PASS: In the open any of them comes up: Body Collide 106 of 300, Horizontal Toss 95 of 300, Dive Drop 99 of 300
-PASS: Under a low roof only the Body Collide is chosen
-PASS 4 checks
+INFO: Of 256 positions and directions in MEMO MELTDOWN: Dive Drop fits 251, Body Collide fits 183, Horizontal Toss fits 94, Flip High Kick fits 87, Jump Grab fits 55, Roll Air fits 90, Spin Kick fits 79, Double Knee fits 165, Roll Climb fits 92; at least one 254; up to 9 in one place
+PASS: Every move fits somewhere
+PASS: The button never offers more than four moves, one for each direction
+PASS: A shared direction never offers the same move twice running
+PASS: All 9 that fit get their turn, offered / played in 600 tries: Dive Drop 208/65, Body Collide 300/70, Horizontal Toss 300/66, Flip High Kick 300/90, Jump Grab 199/42, Roll Air 300/68, Spin Kick 300/80, Double Knee 300/75, Roll Climb 193/44
+PASS: Under a low roof only the low moves are left: Body Collide, Roll Air, Spin Kick
+PASS 6 checks

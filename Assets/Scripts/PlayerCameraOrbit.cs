@@ -218,7 +218,7 @@ public class PlayerCameraOrbit : MonoBehaviour
         foreach (var entry in suspendedDrivers)
             if (entry.Key != null) entry.Key.enabled = false;
         if (!player.CanAcceptGameplayInput) CancelLook();
-        UpdateView(Time.unscaledDeltaTime);
+        UpdateView(TakedownClock.DeltaTime);
     }
 
     void UpdateView(float deltaTime)

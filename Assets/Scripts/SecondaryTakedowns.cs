@@ -21,7 +21,7 @@ public sealed class SecondaryTakedowns : ScriptableObject
         public bool enabled = true;
         [Tooltip("Attacker Offset is measured from the guard, along the direction the guard faces after breaking free.")]
         public PairedTakedown pair = new PairedTakedown();
-        [Tooltip("Where this move sits around the hold button. Holding and pushing that way chooses it: (0, 1) is up, (-1, 0) is left. Zero leaves it to chance.")]
+        [Tooltip("Where this move sits around the hold button. Holding and pushing that way chooses it: (0, 1) is up, (-1, 0) is left. Zero leaves it to chance. Moves that share a direction take turns.")]
         public Vector2 choose;
         public Sprite icon;
         [Tooltip("Player heading relative to the guard. 180 means they face each other.")]
@@ -40,6 +40,12 @@ public sealed class SecondaryTakedowns : ScriptableObject
         public Vector4 followPlayer;
         [Tooltip("For throws to the side: animation points (0-1) between which the side shot swings round behind the player, and by how many degrees, so the throw crosses the picture. Zero degrees keeps it square.")]
         public Vector3 swing;
+        [Tooltip("For moves that carry the bodies far from where they stood: keep only the bodies in the picture, not their starting points.")]
+        public bool framesBodies;
+        public bool FramesBodies => framesBodies || swing.z != 0f;
+        [Tooltip("Space both bodies fill at even steps through the animation, measured from the guard's starting point and facing. Written by the setup tool; the camera uses it to pick the side that stays clear for the whole move.")]
+        public Bounds[] path = Array.Empty<Bounds>();
+        public float PathPhase(int step) => (step + 0.5f) / path.Length;
         [Header("Space needed")]
         [Tooltip("Clear height above the guard, in metres.")]
         [Min(0f)] public float headroom = 9.5f;

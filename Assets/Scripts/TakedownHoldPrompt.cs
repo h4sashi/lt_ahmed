@@ -45,6 +45,7 @@ public sealed class TakedownHoldPrompt : MonoBehaviour
     Image ring, timer;
     RectTransform button;
     CanvasGroup group;
+    float pulseTime;
 
     // Space gives keyboard players the same hold.
     public bool Held => isActiveAndEnabled && (pad.Pressed || Input.GetKey(KeyCode.Space));
@@ -105,8 +106,8 @@ public sealed class TakedownHoldPrompt : MonoBehaviour
             option.icon.enabled = move.icon != null;
             option.icon.preserveAspect = true;
             option.icon.raycastTarget = false;
-            // Names go where no thumb or other button is: beside an upper icon, above the rest.
-            bool top = way.y > 0.5f;
+            // Names go where no thumb or other button is: beside an upper or lower icon, above the rest.
+            bool top = Mathf.Abs(way.y) > 0.5f;
             option.name = Label(move.pair.displayName.ToUpperInvariant(), rect, settings.font,
                 top ? new Vector2(-OptionSize * 0.5f - 114f, 0f) : new Vector2(0f, OptionSize * 0.5f + 24f), 30f, Color.white);
             option.name.rectTransform.sizeDelta = new Vector2(200f, 45f);
@@ -166,10 +167,10 @@ public sealed class TakedownHoldPrompt : MonoBehaviour
         ring.fillAmount = Mathf.Clamp01(progress);
         timer.fillAmount = Mathf.Clamp01(timeLeft);
         timer.color = Color.Lerp(Danger, new Color(1f, 1f, 1f, 0.55f), Mathf.Clamp01(timeLeft * 2f));
-        group.alpha = Mathf.MoveTowards(group.alpha, 1f, Time.unscaledDeltaTime * 8f);
-        float pulse = Held ? 0.93f : 1f + 0.04f * Mathf.Sin(Time.unscaledTime * 10f);
-        PaintOptions(1f - Mathf.Exp(-20f * Time.unscaledDeltaTime));
-        button.localScale = Vector3.Lerp(button.localScale, Vector3.one * pulse, 1f - Mathf.Exp(-20f * Time.unscaledDeltaTime));
+        group.alpha = Mathf.MoveTowards(group.alpha, 1f, TakedownClock.DeltaTime * 8f);
+        float pulse = Held ? 0.93f : 1f + 0.04f * Mathf.Sin((pulseTime += TakedownClock.DeltaTime) * 10f);
+        PaintOptions(1f - Mathf.Exp(-20f * TakedownClock.DeltaTime));
+        button.localScale = Vector3.Lerp(button.localScale, Vector3.one * pulse, 1f - Mathf.Exp(-20f * TakedownClock.DeltaTime));
     }
 
     public void Hide() { if (gameObject.activeSelf) gameObject.SetActive(false); }

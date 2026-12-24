@@ -97,6 +97,7 @@ public class PlayerScript : MonoBehaviour
     SecondaryTakedowns.Move counterMove;
     // Every secondary takedown with room around this guard; the hold button offers these.
     readonly List<SecondaryTakedowns.Move> counterOptions = new List<SecondaryTakedowns.Move>();
+    readonly List<SecondaryTakedowns.Move> lastOffered = new List<SecondaryTakedowns.Move>();
     bool counterStarted, counterWon, ownsTimeScale, briefingHidden;
     SecondaryTakedowns.SoundCue[] takedownCues;
     int nextTakedownCue;
@@ -916,7 +917,7 @@ public class PlayerScript : MonoBehaviour
                 if (counterMove != null && !takedownCamera.IsActive)
                     takedownCamera.Begin(animator, victimAnimator, TakedownCameraAngle.PlayerFront);
             }
-            if (counterStarted && counterMove.sideShot && takedownCamera != null) takedownCamera.UseSideShot(counterMove.swing.z != 0f);
+            if (counterStarted && counterMove.sideShot && takedownCamera != null) takedownCamera.UseSideShot(counterMove);
             takedownCues = cues;
             nextTakedownCue = 0;
             firstCueAt = -1f;
@@ -964,10 +965,34 @@ public class PlayerScript : MonoBehaviour
                 !HasFloor(guardHit.position, facing, option.clearFloor, filter)) continue;
             counterOptions.Add(option);
         }
+        TakeTurns(counterOptions, lastOffered);
         // Used unless the player chooses while holding.
         if (counterOptions.Count > 0) move = counterOptions[Random.Range(0, counterOptions.Count)];
         failedPosition = start.position + Vector3.up * agent.baseOffset * Mathf.Abs(transform.lossyScale.y);
         return move != null;
+    }
+
+    // The hold button has four directions. Moves that share one take turns, so the button stays
+    // readable and the same direction does not offer the same move twice running.
+    static void TakeTurns(List<SecondaryTakedowns.Move> options, List<SecondaryTakedowns.Move> last)
+    {
+        for (int index = 0; index < options.Count; index++)
+        {
+            Vector2 way = options[index].choose;
+            if (way == Vector2.zero) continue;
+            SecondaryTakedowns.Move kept = null;
+            int seen = 0;
+            foreach (bool fresh in new[] { true, false })
+            {
+                foreach (SecondaryTakedowns.Move option in options)
+                    if (option.choose == way && last.Contains(option) != fresh && Random.Range(0, ++seen) == 0) kept = option;
+                if (kept != null) break;
+            }
+            options.RemoveAll(option => option.choose == way);
+            options.Insert(index, kept);
+        }
+        foreach (SecondaryTakedowns.Move option in options) last.RemoveAll(old => old.choose == option.choose);
+        last.AddRange(options);
     }
 
     static bool HasFloor(Vector3 guard, Quaternion facing, Vector2[] points, NavMeshQueryFilter filter)
@@ -1061,13 +1086,15 @@ public class PlayerScript : MonoBehaviour
     // Something passing the lens can block the side view for a moment. Take it back once it clears.
     void KeepCinematicView(PairedTakedown pair)
     {
-        if (!enableTakedownCamera || takedownCamera == null || Time.unscaledTime < nextCameraLook) return;
-        nextCameraLook = Time.unscaledTime + 0.25f;
+        if (!enableTakedownCamera || takedownCamera == null) return;
+        nextCameraLook -= TakedownClock.DeltaTime;
+        if (nextCameraLook > 0f) return;
+        nextCameraLook = 0.25f;
         TakedownCameraAngle wanted = pair.ResolvedCameraAngle;
         if (takedownCamera.ActiveAngle == wanted || !takedownCamera.CanUpgradeShot()) return;
         takedownCamera.Begin(animator, victimAnimator, wanted);
         if (!takedownCamera.IsActive) takedownCamera.Begin(animator, victimAnimator, TakedownCameraAngle.PlayerFront);
-        if (counterStarted && counterMove.sideShot) takedownCamera.UseSideShot(counterMove.swing.z != 0f);
+        if (counterStarted && counterMove.sideShot) takedownCamera.UseSideShot(counterMove);
     }
 
     // The grab goes wrong: time slows, and holding the button in real time wins the secondary takedown.
@@ -1090,7 +1117,7 @@ public class PlayerScript : MonoBehaviour
             KeepCinematicView(settings.failed);
             if (!counterWon && !lost && phase >= settings.struggleStart)
             {
-                float step = Mathf.Min(Time.unscaledDeltaTime, 0.3f);
+                float step = Mathf.Min(TakedownClock.DeltaTime, 0.3f);
                 left = Mathf.Max(0f, left - step);
                 held = holdPrompt.Held ? held + step : Mathf.Max(0f, held - step * settings.drainRate);
                 counterWon = held >= settings.holdSeconds;
@@ -1259,8 +1286,9 @@ public class PlayerScript : MonoBehaviour
                     // Real time places the animation, so it cannot drift from its soundtrack.
                     // The clock starts with the sound itself: setting up the first frame takes a moment.
                     if (played < 0f) played = 0f;
-                    else if (played == 0f && firstCueAt >= 0f) played = Mathf.Max(0.001f, Time.realtimeSinceStartup - firstCueAt);
-                    else played += Time.unscaledDeltaTime;
+                    else if (played == 0f && firstCueAt >= 0f) played = TakedownClock.IsRecording
+                        ? TakedownClock.DeltaTime : Mathf.Max(0.001f, Time.realtimeSinceStartup - firstCueAt);
+                    else played += TakedownClock.DeltaTime;
                     strugglePhase = counterMove.PhaseAt(played, out float speed);
                     float pace = speed * attackerClipLength;
                     SetTakedownTime(pace > 0.98f ? 1f : Mathf.Max(pace, 0.05f));
