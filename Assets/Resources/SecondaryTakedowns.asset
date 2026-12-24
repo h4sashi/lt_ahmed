@@ -106,6 +106,27 @@ MonoBehaviour:
     - clip: {fileID: 8300000, guid: 1c7011a9ee2644c30850f3eceae6c1b7, type: 3}
       phase: 0
       volume: 1
+    vfx:
+    - kind: 0
+      phase: 0.105
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.145
+      limb: 3
+      size: 1
+    - kind: 1
+      phase: 0.645
+      limb: 3
+      size: 1
+    - kind: 2
+      phase: 0.71
+      limb: 0
+      size: 1
+    trail:
+      limb: 3
+      windows:
+      - {x: 0.27, y: 0.61}
   - enabled: 1
     pair:
       displayName: Body Collide
@@ -198,6 +219,27 @@ MonoBehaviour:
     - clip: {fileID: 8300000, guid: f9713a2853cf2452187e12e4159b142b, type: 3}
       phase: 0.757
       volume: 0.5
+    vfx:
+    - kind: 0
+      phase: 0.165
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.19
+      limb: 5
+      size: 1
+    - kind: 3
+      phase: 0.555
+      limb: 0
+      size: 1
+    - kind: 2
+      phase: 0.605
+      limb: 0
+      size: 1
+    trail:
+      limb: 3
+      windows:
+      - {x: 0.24, y: 0.52}
   - enabled: 1
     pair:
       displayName: Horizontal Toss
@@ -221,11 +263,10 @@ MonoBehaviour:
     - {x: 0.5, y: 0.19}
     - {x: 0.62, y: 0.23}
     - {x: 0.78, y: 0.25}
-    - {x: 3.3, y: 0.47}
-    - {x: 3.5, y: 0.5}
-    - {x: 3.65, y: 0.54}
-    - {x: 3.835, y: 0.61}
-    - {x: 4.862, y: 1}
+    - {x: 3.25, y: 0.465}
+    - {x: 3.42, y: 0.49}
+    - {x: 3.73, y: 0.61}
+    - {x: 4.757, y: 1}
     sideShot: 1
     followPlayer: {x: 0, y: 0, z: 0, w: 0}
     swing: {x: 0.24, y: 0.48, z: 70}
@@ -264,30 +305,30 @@ MonoBehaviour:
     - clip: {fileID: 8300000, guid: 0a994048b06f647b69dc4dac9be89fc2, type: 3}
       phase: 0
       volume: 0.6
-    - clip: {fileID: 8300000, guid: be6fd32cd66184de8bd6dd973f0c3d01, type: 3}
-      phase: 0.182
+    - clip: {fileID: 8300000, guid: d34bc58ddbbe6422fa4c6c196a7e4e51, type: 3}
+      phase: 0.0646
       volume: 1
-    - clip: {fileID: 8300000, guid: e8638cb3b8901409bb97c2a963228123, type: 3}
-      phase: 0.312
-      volume: 1
-    - clip: {fileID: 8300000, guid: 0cd08a60520e748cfaaa1b3dca0e9363, type: 3}
-      phase: 0.338
-      volume: 0.8
-    - clip: {fileID: 8300000, guid: 0d7237d998f9f43eeb3da807255ccb35, type: 3}
-      phase: 0.421
-      volume: 1
-    - clip: {fileID: 8300000, guid: be6fd32cd66184de8bd6dd973f0c3d01, type: 3}
-      phase: 0.497
-      volume: 1
-    - clip: {fileID: 8300000, guid: 37ae4a0ba477e4c1ba8a39aacfa908a2, type: 3}
-      phase: 0.547
-      volume: 1
-    - clip: {fileID: 8300000, guid: ddfd2fc440bc145fe9b4f5d9efa4c3d8, type: 3}
-      phase: 0.615
-      volume: 1
-    - clip: {fileID: 8300000, guid: f9713a2853cf2452187e12e4159b142b, type: 3}
-      phase: 0.678
-      volume: 0.5
+    vfx:
+    - kind: 0
+      phase: 0.17
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.325
+      limb: 2
+      size: 1
+    - kind: 3
+      phase: 0.61
+      limb: 0
+      size: 1
+    - kind: 2
+      phase: 0.62
+      limb: 0
+      size: 1
+    trail:
+      limb: 3
+      windows:
+      - {x: 0.2, y: 0.52}
   - enabled: 1
     pair:
       displayName: Flip High Kick
@@ -384,6 +425,31 @@ MonoBehaviour:
     - clip: {fileID: 8300000, guid: 0a994048b06f647b69dc4dac9be89fc2, type: 3}
       phase: 0.782
       volume: 0.4
+    vfx:
+    - kind: 1
+      phase: 0.095
+      limb: 2
+      size: 1
+    - kind: 0
+      phase: 0.305
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.55
+      limb: 2
+      size: 1
+    - kind: 3
+      phase: 0.575
+      limb: 0
+      size: 1
+    - kind: 2
+      phase: 0.77
+      limb: 0
+      size: 1
+    trail:
+      limb: 2
+      windows:
+      - {x: 0.36, y: 0.56}
   - enabled: 1
     pair:
       displayName: Jump Grab
@@ -488,6 +554,39 @@ MonoBehaviour:
     - clip: {fileID: 8300000, guid: 0a994048b06f647b69dc4dac9be89fc2, type: 3}
       phase: 0.7357
       volume: 0.4
+    vfx:
+    - kind: 0
+      phase: 0.09
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.15
+      limb: 1
+      size: 1
+    - kind: 3
+      phase: 0.3
+      limb: 0
+      size: 1
+    - kind: 0
+      phase: 0.395
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.575
+      limb: 7
+      size: 1
+    - kind: 3
+      phase: 0.7
+      limb: 0
+      size: 1
+    - kind: 2
+      phase: 0.74
+      limb: 0
+      size: 1
+    trail:
+      limb: 3
+      windows:
+      - {x: 0.42, y: 0.62}
   - enabled: 1
     pair:
       displayName: Roll Air
@@ -583,6 +682,31 @@ MonoBehaviour:
     - clip: {fileID: 8300000, guid: 0a994048b06f647b69dc4dac9be89fc2, type: 3}
       phase: 0.73
       volume: 0.4
+    vfx:
+    - kind: 1
+      phase: 0.235
+      limb: 2
+      size: 1
+    - kind: 0
+      phase: 0.455
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.615
+      limb: 3
+      size: 1
+    - kind: 2
+      phase: 0.73
+      limb: 0
+      size: 1
+    - kind: 3
+      phase: 0.78
+      limb: 0
+      size: 1
+    trail:
+      limb: 3
+      windows:
+      - {x: 0.46, y: 0.62}
   - enabled: 1
     pair:
       displayName: Spin Kick
@@ -679,6 +803,31 @@ MonoBehaviour:
     - clip: {fileID: 8300000, guid: 0a994048b06f647b69dc4dac9be89fc2, type: 3}
       phase: 0.6823
       volume: 0.4
+    vfx:
+    - kind: 1
+      phase: 0.175
+      limb: 2
+      size: 1
+    - kind: 0
+      phase: 0.44
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.495
+      limb: 1
+      size: 1
+    - kind: 3
+      phase: 0.6
+      limb: 0
+      size: 1
+    - kind: 2
+      phase: 0.66
+      limb: 0
+      size: 1
+    trail:
+      limb: 1
+      windows:
+      - {x: 0.44, y: 0.56}
   - enabled: 1
     pair:
       displayName: Double Knee
@@ -774,6 +923,31 @@ MonoBehaviour:
     - clip: {fileID: 8300000, guid: ddfd2fc440bc145fe9b4f5d9efa4c3d8, type: 3}
       phase: 0.685
       volume: 1
+    vfx:
+    - kind: 0
+      phase: 0.12
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.17
+      limb: 2
+      size: 1
+    - kind: 1
+      phase: 0.455
+      limb: 4
+      size: 1
+    - kind: 3
+      phase: 0.645
+      limb: 0
+      size: 1
+    - kind: 2
+      phase: 0.68
+      limb: 0
+      size: 1
+    trail:
+      limb: 4
+      windows:
+      - {x: 0.14, y: 0.45}
   - enabled: 1
     pair:
       displayName: Roll Climb
@@ -878,6 +1052,45 @@ MonoBehaviour:
     - clip: {fileID: 8300000, guid: d033dbf2b18fc4c74b2e4e11365f47da, type: 3}
       phase: 0.7874
       volume: 1
+    vfx:
+    - kind: 0
+      phase: 0.09
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.12
+      limb: 2
+      size: 1
+    - kind: 3
+      phase: 0.255
+      limb: 0
+      size: 1
+    - kind: 0
+      phase: 0.35
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.66
+      limb: 3
+      size: 1
+    - kind: 2
+      phase: 0.755
+      limb: 0
+      size: 1
+    - kind: 3
+      phase: 0.81
+      limb: 0
+      size: 1
+    trail:
+      limb: 3
+      windows:
+      - {x: 0.38, y: 0.47}
+      - {x: 0.66, y: 0.76}
+  vfxEnabled: 1
+  vfxIntensity: 1
+  trailIntensity: 1
+  cameraKick: 1
+  vfxRig: {fileID: 2115455910153820921, guid: 418e147165bbe46cbbc637179d5afaf9, type: 3}
   buttonPlate: {fileID: 21300000, guid: a47865426a9759dc92227c8b38c348aa, type: 3}
   buttonRing: {fileID: 21300000, guid: 18c23efd5c90510c172ef2e7ee155c71, type: 3}
   font: {fileID: 11400000, guid: 045cd2ef429a34554b9c99d97f463508, type: 2}

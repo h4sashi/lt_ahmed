@@ -12,7 +12,7 @@ public static partial class SecondaryTakedownSetup
     const string PlayerController="Assets/Animation/playerAnim.controller",EnemyController="Assets/Animation/enemyAnim.controller";
     static partial void RunMore(string command)
     {
-        if(command=="build")Build();else if(command=="icons")Icons();else if(command=="reference")Reference();else if(command.EndsWith("playtest"))BeginPlay(command);else throw new ArgumentException(command);
+        if(command=="build")Build();else if(command=="icons")Icons();else if(command=="reference")Reference();else if(command=="vfx")Vfx();else if(command=="vfx-measure")VfxMeasure();else if(command.EndsWith("playtest"))BeginPlay(command);else throw new ArgumentException(command);
     }
     static AudioClip Sound(string folder,string start)
     {
@@ -48,7 +48,7 @@ public static partial class SecondaryTakedownSetup
             if(asset.moves.All(m=>m.pair.animatorId!=made.pair.animatorId))asset.moves=asset.moves.Append(made).ToArray();
             Connect(asset.moves.First(m=>m.pair.animatorId==made.pair.animatorId).pair,Clip(Pack+made.pair.attackerState+".fbx"),Clip(Pack+made.pair.victimState+".fbx"));}
         foreach(var move in asset.moves)move.path=Path12(move);
-        EditorUtility.SetDirty(asset);AssetDatabase.SaveAssets();
+        EditorUtility.SetDirty(asset);AssetDatabase.SaveAssets();Vfx();
     }
     // Where both bodies are at twelve even steps, so the camera can look ahead.
     static Bounds[] Path12(SecondaryTakedowns.Move move)
@@ -101,10 +101,10 @@ public static partial class SecondaryTakedownSetup
         pair=new PairedTakedown{displayName="Horizontal Toss",animatorId=23,attackerState="AS_AB_T_HorizontalToss",victimState="AS_AB_T_HorizontalToss_React",overrideAlignment=true,attackerOffset=new Vector3(0,0,2.45f),hitText="Horizontal Toss!"},
         airStart=0,airEnd=0,sideShot=true,followPlayer=Vector4.zero,swing=new Vector3(.24f,.48f,70),
         // Normal speed into the leap, about a quarter of it for the leg lock and spin, normal again from the release.
-        timing=new[]{new Vector2(0,0),new Vector2(.5f,.19f),new Vector2(.62f,.23f),new Vector2(.78f,.25f),new Vector2(3.3f,.47f),new Vector2(3.5f,.5f),new Vector2(3.65f,.54f),new Vector2(3.835f,.61f),new Vector2(4.862f,1)},
+        timing=new[]{new Vector2(0f,0f),new Vector2(0.5f,0.19f),new Vector2(0.62f,0.23f),new Vector2(0.78f,0.25f),new Vector2(3.25f,0.465f),new Vector2(3.42f,0.49f),new Vector2(3.73f,0.61f),new Vector2(4.757f,1f)},
         headroom=5.8f,clearBeyond=.8f,clearFloor=new[]{new Vector2(4.6f,1.8f),new Vector2(10f,.9f)},
-        // Placed so each sound's own peak falls on its frame.
-        sounds=new[]{Cue(Sound("Head Stomp/Sfx ","Tactical_clothing"),0,.6f),Cue(Sound("Reverse DDT/ReverseSFX","A_quick_aerial_body"),.182f),Cue(Sound("Clavicle Knife /Sfx","A_forceful_body_grab"),.312f),Cue(Sound("Clavicle Knife /Sfx","A_suppressed_male_gr"),.338f,.8f),Cue(Sound("Reverse DDT/ReverseSFX","Quick_tactical_cloth"),.421f),Cue(Sound("Reverse DDT/ReverseSFX","A_quick_aerial_body"),.497f),Cue(Sound("Reverse DDT/ReverseSFX","A_powerful_double-bo"),.547f),Cue(Sound("Head Stomp/Sfx ","Heavy_body_falling"),.615f),Cue(Sound("Neck Break/Sfx","A_limp_human_body_co"),.678f,.5f)}};
+        // One finished mix. Started here, its push-off, leg lock, throw, landing and head hit fall on their frames.
+        sounds=new[]{Cue(Sound("Head Stomp/Sfx ","Tactical_clothing"),0,.6f),Cue(AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sound/HorizontalToss_sfx/mix.wav"),.0646f)}};
     // The player sweeps the guard to one knee, runs back, flips and kicks them in the head. The guard spins
     // away and slides seven metres, so it needs room behind both of them.
     static SecondaryTakedowns.Move FlipHighKick()=>new SecondaryTakedowns.Move{

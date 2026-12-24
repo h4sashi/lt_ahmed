@@ -88,6 +88,7 @@ public class PlayerScript : MonoBehaviour
     float takedownSpeedRatio = 1f;
     Vector3 takedownVisualPosition;
     TakedownContact takedownContact;
+    TakedownVfx takedownVfx;
     bool adjustedTakedownVisual;
     NavMeshAgent takedownVictimAgent;
     bool playerAgentPosition, playerAgentRotation, victimAgentPosition, victimAgentRotation;
@@ -262,7 +263,7 @@ public class PlayerScript : MonoBehaviour
         TakedownLoadout.Apply(takedowns);
         SelectedTakedownId = TakedownLoadout.Primary;
         TakedownSoundLibrary.Load();
-        SecondaryTakedowns.Load();
+        PrepareTakedownVfx();
     }
 
     void Update()
@@ -1028,6 +1029,15 @@ public class PlayerScript : MonoBehaviour
         transform.position = OnGround(new Vector3(stand.x, transform.position.y, stand.z), transform.position);
         // The guard is under the player from now on, so gameplay text and sound follow them.
         SyncNavigation();
+        if (takedownVfx == null) PrepareTakedownVfx();
+        takedownVfx.Begin(settings, counterMove, animator, victimAnimator, activeAttackerState, attackerClipLength,
+            enableTakedownCamera ? takedownCamera : null);
+    }
+
+    void PrepareTakedownVfx()
+    {
+        if (!TryGetComponent(out takedownVfx)) takedownVfx = gameObject.AddComponent<TakedownVfx>();
+        takedownVfx.Prepare(SecondaryTakedowns.Load());
     }
 
     void SyncNavigation()
@@ -1315,6 +1325,7 @@ public class PlayerScript : MonoBehaviour
 
         NPCController enemy = activeEnemy;
         int completedVictimState = activeVictimState;
+        if (animationCompleted && counterStarted) takedownVfx.Finish();
         if (counterMove != null) SettleBodies(!animationCompleted);
         RestoreAttackSettings();
         bool killed = animationCompleted && enemy != null && enemy.gameObject.activeInHierarchy && enemy.CompleteExecution(useTakedown, completedVictimState);
@@ -1360,6 +1371,8 @@ public class PlayerScript : MonoBehaviour
         if (holdPrompt != null) Destroy(holdPrompt.gameObject);
         holdPrompt = null;
         takedownContact?.End();
+        // Does nothing after a normal finish.
+        if (takedownVfx != null) takedownVfx.Cancel();
         takedownUI?.Dispose();
         takedownUI = null;
         takedownSilhouettes?.Dispose();
@@ -1433,6 +1446,7 @@ public class PlayerScript : MonoBehaviour
         ResetJoystickInput();
         if (combatPaused)
             return;
+        if (takedownVfx != null) takedownVfx.ClearAll();
         if (Carry != null) Carry.Cancel();
         StopFollowing();
         if (attackRoutine != null)
@@ -1470,6 +1484,7 @@ public class PlayerScript : MonoBehaviour
             if (paused) takedownSfx.Pause();
             else takedownSfx.UnPause();
         }
+        if (takedownVfx != null) takedownVfx.SetPaused(paused);
         if (IsCarryingBody)
             Carry.SetCameraPaused(paused);
         else if (takedownCamera != null)

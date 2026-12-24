@@ -15,6 +15,29 @@ public sealed class SecondaryTakedowns : ScriptableObject
         [Range(0f, 1f)] public float volume = 1f;
     }
 
+    public enum VfxKind { TakeOff, Strike, GroundImpact, Landing }
+    public enum VfxLimb { Nearest, LeftFoot, RightFoot, Feet, Knees, LeftHand, RightHand, Hands }
+
+    [Serializable]
+    public sealed class VfxCue
+    {
+        public VfxKind kind;
+        [Tooltip("Point in the attacker animation (0-1) at which this effect starts.")]
+        [Range(0f, 1f)] public float phase;
+        [Tooltip("Strike only: the player's limb that hits. Nearest takes the one closest to the guard at that moment.")]
+        public VfxLimb limb;
+        [Range(0.25f, 2f)] public float size = 1f;
+    }
+
+    [Serializable]
+    public sealed class VfxTrail
+    {
+        [Tooltip("Limb the faint line follows. A pair of limbs draws two lines.")]
+        public VfxLimb limb = VfxLimb.Feet;
+        [Tooltip("Animation ranges (0-1), as from and to, in which the line is drawn. None draws no line.")]
+        public Vector2[] windows = Array.Empty<Vector2>();
+    }
+
     [Serializable]
     public sealed class Move
     {
@@ -54,6 +77,10 @@ public sealed class SecondaryTakedowns : ScriptableObject
         [Tooltip("Further floor the bodies travel over, in metres from the guard: X to their right, Y ahead of them, after they break free.")]
         public Vector2[] clearFloor = Array.Empty<Vector2>();
         public SoundCue[] sounds = Array.Empty<SoundCue>();
+        [Header("Effects")]
+        [Tooltip("Dust and camera knocks. Left empty, the guard hitting the floor is still marked by itself.")]
+        public VfxCue[] vfx = Array.Empty<VfxCue>();
+        public VfxTrail trail = new VfxTrail();
 
         public bool HasTiming => timing != null && timing.Length > 1;
 
@@ -69,6 +96,19 @@ public sealed class SecondaryTakedowns : ScriptableObject
             }
             speed = 0f;
             return 1f;
+        }
+
+        // Whether time is slowed at this point, given the animation's own length in seconds.
+        public bool IsSlowAt(float phase, float clipLength)
+        {
+            if (!HasTiming) return airEnd > airStart && phase > airStart && phase < airEnd;
+            for (int index = 1; index < timing.Length; index++)
+            {
+                Vector2 from = timing[index - 1], to = timing[index];
+                if (phase >= to.y && index < timing.Length - 1) continue;
+                return (to.y - from.y) * clipLength < 0.7f * (to.x - from.x);
+            }
+            return false;
         }
 
         public float FollowAt(float phase)
@@ -116,6 +156,14 @@ public sealed class SecondaryTakedowns : ScriptableObject
     [Tooltip("Seconds used to blend from the broken grab into the secondary takedown.")]
     [Min(0f)] public float blendSeconds = 0.25f;
     public Move[] moves = Array.Empty<Move>();
+
+    [Header("Secondary takedown effects")]
+    public bool vfxEnabled = true;
+    [Tooltip("Amount of dust and stone chips, and strength of the slow-motion look.")]
+    [Range(0f, 1f)] public float vfxIntensity = 1f;
+    [Range(0f, 1f)] public float trailIntensity = 1f;
+    [Range(0f, 1f)] public float cameraKick = 1f;
+    public TakedownVfxRig vfxRig;
 
     [Header("Hold button artwork")]
     public Sprite buttonPlate;
