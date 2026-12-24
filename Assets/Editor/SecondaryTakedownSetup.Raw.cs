@@ -23,6 +23,8 @@ public static partial class SecondaryTakedownSetup
             case "roster":Roster();break;
             case "phases":Phases();break;
             case "guards":Guards();break;
+            case "folded":repaired=false;Folded("FaceOff");break;
+            case "repair":EnemyModelRepair.RepairAll();repaired=true;Folded("FaceOff");break;
             default:RunMore(command);break;
         }
     }

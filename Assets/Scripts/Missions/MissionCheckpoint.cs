@@ -70,6 +70,8 @@ namespace LtAhmed.Missions
                     if (s.hiddenIn >= 0 && s.hiddenIn < hidingSpots.Length) hidingSpots[s.hiddenIn].RestoreHidden(g);
                     continue;
                 }
+                // A guard who has not arrived yet stays away.
+                if (!g.gameObject.activeInHierarchy) continue;
                 var walk = g.GetComponent<NavMeshAgent>();
                 if (walk.enabled && walk.Warp(s.position)) { g.transform.rotation = s.rotation; g.PatrolToDestination(); }
             }

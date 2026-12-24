@@ -9,6 +9,9 @@ namespace LtAhmed.Missions
     public sealed class MissionInteractionPrompt : MonoBehaviour
     {
         public MissionFlowController flow;
+        [Tooltip("Optional. Lends the same button to a person being led when no objective needs it.")]
+        public MissionEscort escort;
+        bool escorting;
         public Button PromptButton { get; private set; }
         MissionStage candidate;
         RectTransform zoom, rect;
@@ -39,12 +42,13 @@ namespace LtAhmed.Missions
         void LateUpdate()
         {
             if (PromptButton == null || flow == null) return;
-            if (!flow.CanAct) { candidate = null; PromptButton.gameObject.SetActive(false); return; }
+            if (!flow.CanAct) { candidate = null; escorting = false; PromptButton.gameObject.SetActive(false); return; }
             if (Time.unscaledTime >= nextCheck) {
                 nextCheck = Time.unscaledTime + .15f;
                 candidate = flow.stages.Where(flow.CanInteract).OrderBy(s => Vector3.SqrMagnitude(flow.player.transform.position-s.destination.position)).FirstOrDefault();
-                PromptButton.gameObject.SetActive(candidate != null);
-                if (candidate != null) label.text = candidate.actionLabel;
+                string order = null; escorting = candidate == null && escort != null && escort.Offer(out order);
+                PromptButton.gameObject.SetActive(candidate != null || escorting);
+                if (candidate != null) label.text = candidate.actionLabel; else if (escorting) label.text = order;
             }
             if (PromptButton.gameObject.activeSelf) {
                 rect.localScale = zoom.localScale;
@@ -53,7 +57,7 @@ namespace LtAhmed.Missions
                 HudControlLayout.ClampToSafeArea(rect);
             }
         }
-        void Interact() { if (candidate != null) flow.TryInteract(candidate.objectiveId, flow.player); nextCheck = 0; }
+        void Interact() { if (candidate != null) flow.TryInteract(candidate.objectiveId, flow.player); else if (escorting) escort.Press(); nextCheck = 0; }
         void OnDisable() { candidate = null; if (PromptButton != null) PromptButton.gameObject.SetActive(false); }
         void OnDestroy() { if (PromptButton != null) Destroy(PromptButton.gameObject); }
     }

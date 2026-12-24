@@ -173,6 +173,7 @@ public static class EnemyModelSetup
             item.skin.transform.localRotation = Quaternion.identity;
             item.skin.transform.localScale = Vector3.one;
             mesh.bindposes = item.skin.bones.Select(bone => bone.worldToLocalMatrix * item.skin.transform.localToWorldMatrix).ToArray();
+            if (name == "FaceOff") EnemyModelRepair.Repair(mesh); // his source model has inside-out clothing
             mesh.RecalculateBounds();
             string meshPath = Generated + "/" + name + "Body" + index + ".asset";
             var existingMesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);

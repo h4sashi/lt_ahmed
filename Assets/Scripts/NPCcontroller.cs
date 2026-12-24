@@ -816,6 +816,25 @@ public class NPCController : MonoBehaviour, IHear
         }
     }
 
+    // Someone the player is protecting came into view. It counts as the player being seen,
+    // but the guard goes to where that person was. Returns true for a new sighting.
+    public bool SpotCompanion(Vector3 position)
+    {
+        if (isDead || IsBeingExecuted || !isActiveAndEnabled || target == null || detectPlayer) return false;
+        bool moved = (lastKnownPosition - position).sqrMagnitude > 1f;
+        lastKnownPosition = position;
+        hasPlayerObservation = true;
+        if (enemyState == EnemyState.Alert) return false;
+        if (respondingToPlayerAlert || IsInCombat)
+        {
+            if (moved) SearchLastObservation();
+            return false;
+        }
+        PlayerDetectionCount++;
+        StartAlerting();
+        return true;
+    }
+
     void TryAlertNearestGuard()
     {
         if (isDead || IsBeingExecuted || !isActiveAndEnabled || target == null ||

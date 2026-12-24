@@ -1,5 +1,5 @@
 # COLD STATE — Campaign Redesign Master
-Sleepy Sailor Interactive | Codex execution specification | 15 December 2026 | Dramatic campaign revision (20 December 2026) | LARYNX LABYRINTH story revision (22 December 2026) | MEMO MELTDOWN 15-minute revision (23 December 2026) | SINUS SECRETS level design (23 December 2026) | 17-minute standard for missions 06–21 (23 December 2026)
+Sleepy Sailor Interactive | Codex execution specification | 15 December 2026 | Dramatic campaign revision (20 December 2026) | LARYNX LABYRINTH story revision (22 December 2026) | MEMO MELTDOWN 15-minute revision (23 December 2026) | SINUS SECRETS level design (23 December 2026) | 17-minute standard for missions 06–21 (23 December 2026) | Voicebox Vale level design (23 December 2026)
 
 ## 1. Invocation contract
 
@@ -499,27 +499,144 @@ Ten. The scene already contains 21 guard objects; reuse those and leave the rest
 
 **Invocation:** `Redesign Voicebox Vale following the Campaign Redesign Master Document.`
 
-**Target:** 17 minutes of gameplay, plus about 1 minute of cutscenes. | Informant extraction.
+**Target:** 17 minutes of gameplay for a normal first clear, plus about 1 minute of cutscenes. One checkpoint (section 6.0). | Informant extraction.
 
-- **World redesign:** Containers, barrels and boxes; create sheltered meeting point and clear escort path.
-- **Gameplay sequence:** Locate informant, confirm identity, escort to exit; optional recover informant note. Use simple follow/wait if escort system absent.
+**Story in one paragraph:** LOWTIDE collects the prisoners' meals from a field kitchen in a quiet valley. Ahmed gets there at dawn and finds that the meeting place is being watched. He meets Lowtide somewhere else, asks how many meals he packed, and gets the answer that only the right man would know: six a day, then five. The Commander lets Ahmed protect him. The road out is closed before they reach it, so Ahmed leaves Lowtide in a barn, opens the north gate alone, and brings him out. Lowtide's last words point to the relay at VOCAL CORD.
+
+- **World redesign:** A green valley at dawn between two walls of rock, with a dirt road, a stream, old village houses and a field kitchen. West of the stream: lookout, old houses, kitchen, the old meeting house and the pump shed. East of it: garden rows, a barn, the east gate, a winch post and the north gate. It must feel open and calm, unlike the container yards of 04 and 06.
+- **Assets:** the project's Synty village houses, tents, rocks, trees, bushes, cooking pots, tables, containers, barrels, cardboard boxes, trucks and fences. The meeting house and barn are simple roofless shells so the camera can see inside.
+- **Sightlines:** use bushes, not trees, wherever the player must hide. In the test images full trees hid the player from the gameplay camera. Keep trees to the edges.
+- **What is in the scene now:** an integrated pilot mission, LTA_007 (recover three packages). This brief replaces its objectives. Keep the scene, its GUID, the `MissionFlowController`, `MissionComplication`, `MissionInteractionPrompt` and extraction gate, and rewire them.
+- **Images:** overview, gameplay view, layout map and cutscene sheet (`Voicebox_Vale_01` to `04`). Copy them to `Docs/CampaignRedesign/Evidence/voicebox-vale/` before starting.
 
 **17-minute plan**
 
-| # | Stage | What the player does | Budget | Notes |
+| # | Objective | What the player does | Budget | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Reach the lookout | Get above the meeting area without being seen | 2:00 |  |
-| 2 | Check for a trap | Find two signs that the meeting point is being watched | 3:30 | New |
-| 3 | Meet Lowtide | Confirm his identity against the manifest name | 2:00 | Saves here |
-| 4 | First leg | Lead him from cover to cover, using follow and wait | 4:00 |  |
-| 5 | Clear the way | The planned exit is watched. Leave him in shelter and open the second gate | 3:00 | New |
-| 6 | Get him out | Last leg to the exit | 2:30 |  |
-|  | **Total** |  | **17:00** |  |
+| 1 | Reach the lookout | Follow the goat path from the west to the low hill | 2:00 |  |
+| 2 | Make sure he was not followed (0/2) | Find two signs of a trap, in either order | 3:30 | New |
+| 3 | Meet Lowtide | At the pump shed, not the old meeting house | 2:00 | Saves here |
+| 4 | Lead Lowtide to the barn | From shelter to shelter, by the ford or by the bridge | 4:00 |  |
+| 5 | Open the north gate | The east gate is closed. Leave him in the barn and work the winch alone | 3:00 | New |
+| 6 | Get Lowtide out | Fetch him and take him through the north gate to the car | 2:30 |  |
+|  | **Gameplay total** |  | **17:00** |  |
+|  | **With the optional note** | In Lowtide's tent behind the kitchen, during step 2 | **18:15** |  |
+|  | **Six cutscenes, counted separately** |  | **1:06** |  |
 
-- **Cinematic and dialogue:** Wide meeting point; Lowtide emerges as the existing informant; over-shoulder dialogue. Lowtide: “They know I talked.” Ahmed: “Stay close.” Use the verified Lowtide model and existing escort/animation infrastructure; preserve the same objective and route. At identification, the Commander allows Ahmed discretion to protect Lowtide: “You have my trust. Get him out.” This makes Ahmed’s later refusal painful; do not foreshadow the setup explicitly. **From 04:** Lowtide explains what he knows in the existing dialogue. Lowtide: “I packed the meals. Six a day. Then they told me five.” Ahmed: “What happened to the sixth?” Lowtide: “Nobody would say.” Keep his existing lines.
-- **Replay requirements:** Informant unharmed; optional note; alternate exit if feasible.
-- **Narrative handoff:** Informant reveals communications relay.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; preserve original scene identity; commit and stop.
+**The two signs of a trap**
+
+| Sign | Where | What the card says | What it tells the player |
+| --- | --- | --- | --- |
+| The watcher's seat | Under a camouflage net west of the old meeting house, (52.4, 11.6) | “A chair, a radio, a clear view of the meeting house door.” | Someone is waiting for them |
+| The hidden car | Under a net north-east of the kitchen, (87.5, 66) | “Engine still warm. It came in after the kitchen staff.” | He was followed here |
+
+- When both are found, the objective changes from the old meeting house to the pump shed. Use the existing prompt and marker; no cutscene is needed. The player sees Lowtide walk from the kitchen to the shed.
+- **Seen in the opening:** the hidden car is visible behind Lowtide in cutscene 2. Do not point it out.
+- The old meeting house can be entered. The watcher (G4) sees anyone at its north door or inside. Nothing is gained there.
+
+**Leading Lowtide**
+
+The project has no escort code. Add one small component with two states, and nothing more:
+
+- **Follow:** he crouches and stays 3 to 4 units behind Ahmed, using the NavMesh. He stops when Ahmed stops.
+- **Wait:** at a marked shelter, one button tells him to wait. The same button calls him back.
+- **Shelters:** seven marked places. Guards do not look for him there and he cannot be seen while waiting. This lets the player go ahead, check a patrol and come back.
+- **Being seen:** guards see him with the same field of view as Ahmed, and it counts as the player being detected. If a guard reaches him, fail the mission with the existing `GameManager.TryFailMission` and the reason “Lowtide was caught.” The player continues from the checkpoint at the pump shed.
+- **He never** fights, runs off, blocks a doorway or needs healing. If he is stuck for 3 seconds, move him to the nearest point behind Ahmed that is off camera.
+- **Distance:** if Ahmed gets more than 25 units away while Lowtide is following, he waits where he is and the HUD shows “Lowtide is waiting”.
+
+| Way across (step 4) | Length | What it is like |
+| --- | --- | --- |
+| **By the ford** | About 60 units | Stepping stones, then the garden rows. One guard (G8) walks the lane beside the path. Good cover |
+| **By the bridge** | About 95 units | Along the bank, over the bridge behind G6, then north of the road. Fewer places to hide, but no guard in the lane |
+
+**The road closes**
+
+- **Trigger:** Lowtide reaches the barn. Cutscene 5 plays. A truck and two guards (G9, G10) arrive at the east gate.
+- **How:** the existing `MissionComplication` replaces “Take Lowtide to the east gate” with “Open the north gate” and switches on the truck, the barriers and both guards.
+- **Alone again:** Lowtide must wait in the barn. If the player tries to take him, the prompt says “Leave him here. The gate is shut.”
+- **The winch** takes 4 seconds and is loud. G11 walks over to check it 5 seconds later, so the player must move away at once.
+
+**Cutscenes (1:06 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. The valley | Mission start | 10 s | Wide from the hill over the kitchen and the road, mist behind | Commander: “Lowtide collects here at first light. Bring him in.” |
+| 2. Six trays | Follows 1 | 8 s | Lowtide behind a row of six trays. Five are full and one is empty | None |
+| 3. The goat path | Follows 2 | 8 s | Ahmed on the path; blend to gameplay | Commander: “Make sure nobody followed him.” |
+| 4. Lowtide | Meet him at the pump shed | 20 s | Over Ahmed's shoulder, the stream behind them | See below |
+| 5. The road closes | Reach the barn | 8 s | From behind Ahmed and Lowtide: the truck and guards at the gate | Guard (radio): “Close the road. Check every face.” |
+| 6. Safe | Reach the car | 12 s | Lowtide and Ahmed by the car, the open gate behind them | Lowtide: “The order came through the relay. Vocal Cord.” Ahmed: “Go. Don't stop.” |
+
+- **Cutscene 4 dialogue:** Lowtide: “They know I talked.” Ahmed: “How many meals?” Lowtide: “I packed the meals. Six a day. Then they told me five.” Ahmed: “What happened to the sixth?” Lowtide: “Nobody would say.” Commander (radio): “You have my trust. Get him out.” Ahmed: “Stay close.”
+- **Confirming who he is:** Ahmed's question is the identity check. The manifest from 06 showed six meals crossed out and five written in, so the answer proves he is LOWTIDE. The prompt reads “Ask about the meals”.
+- **The Commander must sound sincere.** His trust here is what makes Ahmed's refusal in 14 painful. Do not hint at the betrayal.
+- **The trays in cutscene 2** are the kitchen's own breakfast. The five and one only echo the count. Do not say or suggest that the five prisoners are still being fed: whether they are alive stays open until 16.
+- **Cutscene 5** shows three guards: G9, G10 and G7, who has walked over from the road. G7 returns to his patrol.
+- **Interludes:** cutscenes 1 to 3 are the opening (26 s) and 6 is the ending. Cutscenes 4 and 5 are allowed in addition to section 5.
+- **Optional note:** in Lowtide's tent. “Six a day until the storm. Five after it. Nothing after day 19. Nobody asked for the sixth tray back.” It counts to nineteen, like the marks in 04. It never blocks progress.
+- **Skip and evidence:** both signs, the meal answer and the relay name must be readable on an evidence card or in the objective text, so that skipping a cutscene hides nothing.
+- **Voice:** timed subtitles with voice slots until recordings are supplied.
+
+**Reference layout (local X, Z)**
+
+Choose where the origin sits in the scene, then add it to every position below. X runs east and Z north. These come from an illustration, not from Unity: correct them against real colliders and the baked NavMesh.
+
+| Area | X range | Z range | Purpose |
+| --- | --- | --- | --- |
+| Whole valley | -8 to 168 | 0 to 86 | Rock on the north, south and east sides |
+| Lookout | 25 to 49 | 58 to 78 | Low hill, 2 units high, with ramps |
+| Old houses | 2 to 50 | 5 to 34 | Cover on the way to the first sign |
+| Field kitchen | 42 to 92 | 32 to 68 | Busy; five guards in or near it |
+| Old meeting house | 62 to 79 | 9 to 22 | Watched |
+| Pump shed | 83 to 95 | 14 to 31 | Safe meeting place |
+| Stream | 97 to 105.5 | all | Cross by the ford at Z 13.4 or the bridge at Z 44 |
+| Garden rows | 110 to 132 | 8 to 25 | Three rows of bushes |
+| Barn | 130 to 144 | 27 to 38 | Doors at (130, 32.4) and (139.6, 38) |
+| Winch post | 126 to 150 | 63 to 80 | Opens the north gate |
+
+| Objective or prop | Position |
+| --- | --- |
+| Player start | (-5, 68.4) |
+| Lookout point | (34, 67) |
+| Sign 1, watcher's seat | (52.4, 11.6) |
+| Sign 2, hidden car | (87.5, 66) |
+| Lowtide at the start | (72.6, 48.5), behind the trays |
+| Meeting point | (91.6, 17) |
+| Optional note | (76, 74), in the tent |
+| Barn waiting place | (134, 33) |
+| Winch | (141.4, 70.6) |
+| East gate | X 168, between Z 38.6 and 49.4 |
+| North gate | Z 86, between X 146.2 and 154.4 |
+| Exit car | (153.6, 106) |
+| Shelters | (95, 10.6), (110, 16.6), (123, 23), (114.6, 58), (126.6, 39.6), (145.4, 52.6), (147, 76) |
+
+**Guards**
+
+Nine from the start and two who arrive when the road closes, eleven in total. The scene already contains 22 guard objects, eight of them active; reuse those. Do not create a new enemy type.
+
+| Guard | Start post | Patrol |
+| --- | --- | --- |
+| G1 | (22, 45) | West road, X 6 to 42 |
+| G2 | (66, 55) | Kitchen north side, along Z 49.8 from X 52 to 90 |
+| G3 | (69, 34.6) | Kitchen south side, along Z 34.6 from X 69 to 80 |
+| G4 | (53.8, 13.8) | The watcher. Sits facing the old meeting house; looks round every 12 seconds |
+| G5 | (86, 59.6) | Near the hidden car, along Z 58 from X 82 to 93 |
+| G6 | (94, 44) | Bridge, X 92 to 112 |
+| G7 | (130, 45) | East road, X 112 to 148 |
+| G8 | (121, 12.4) | Garden lane, along Z 12.8 from X 112 to 134 |
+| G9 | (158.6, 43.6) | Arrives when the road closes; faces west |
+| G10 | (161, 49) | Arrives when the road closes; faces south-west |
+| G11 | (137, 66.6) | Winch post, along Z 67 from X 126 to 147 |
+
+- **Slower loops:** each walking patrol pauses 6 to 10 seconds at each end and turns to look before moving on. Aim for a safe gap of at least 10 seconds on every crossing made with Lowtide, because two people need longer than one.
+- **Arrivals:** G9 and G10 arrive with the truck, not from thin air, and may not see the player for the first 10 seconds after cutscene 5.
+- **Body hiding:** six proposed spots, at (23, 38), (44, 62), (70, 24), (110, 63), (156, 24) and (131, 79.6). The scene has eight `BodyHidingSpot` objects to move and reuse. Validate every one. A body left in Lowtide's path does not affect him.
+- **Camera:** use the existing `MissionOccluders` for tents, houses and the pump shed. Both Ahmed and Lowtide must stay visible while he follows.
+- **Pacing check:** the required route is about 440 units, roughly 65 seconds at the player's speed of 7 units per second. The time must come from watching, waiting and leading Lowtide. If a normal first clear is under 16 minutes, lengthen patrol loops and guard pauses first. If it passes 18 without the note, shorten step 5 first. Record measured times; the budgets above are estimates.
+- **Replay requirements:** Informant never seen; optional note; bridge route; ghost; nonlethal; gameplay under 14:00.
+- **Narrative handoff:** Informant reveals communications relay at VOCAL CORD. His safe exit closes his part in the story; do not bring him back in danger. **From 04:** six meals, then five, is confirmed by the man who packed them. Nobody here knows that the sixth person escaped.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; confirm that the two signs work in either order, that Lowtide can cross by both ways without getting stuck, that every shelter is reachable, that he waits and returns correctly after a retry from the checkpoint, that he can never be taken to the closed gate, that the north gate always opens, that all six cutscenes restore control, and that the measured time is reported; preserve original scene identity; commit and stop.
 
 ### 08. VOCAL CORD VORTEX
 

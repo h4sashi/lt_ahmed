@@ -21,6 +21,8 @@ namespace LtAhmed.Missions
         }
         public MissionFlowController flow;
         public Transform player;
+        [Tooltip("Optional second person who must stay visible too.")]
+        public Transform companion;
         public Entry[] entries = System.Array.Empty<Entry>();
         public int OpenCount { get { int n = 0; foreach (var e in entries) if (e.open) n++; return n; } }
         void Start()
@@ -39,7 +41,8 @@ namespace LtAhmed.Missions
             foreach (var e in entries)
             {
                 if (e.space == null || e.shadows == null) continue;
-                bool hidden = playing && (Blocks(e, view.transform.position, player.position + Vector3.up * .8f) || Blocks(e, view.transform.position, player.position + Vector3.up * 2.6f));
+                bool hidden = playing && (Blocks(e, view.transform.position, player.position + Vector3.up * .8f) || Blocks(e, view.transform.position, player.position + Vector3.up * 2.6f)
+                    || companion != null && (Blocks(e, view.transform.position, companion.position + Vector3.up * .8f) || Blocks(e, view.transform.position, companion.position + Vector3.up * 2.2f)));
                 // Open at once, close after a moment, so walking along an edge does not flicker.
                 if (hidden) { e.changed = Time.unscaledTime; if (!e.open) Present(e, true); }
                 else if (e.open && (!playing || Time.unscaledTime - e.changed > .3f)) Present(e, false);
