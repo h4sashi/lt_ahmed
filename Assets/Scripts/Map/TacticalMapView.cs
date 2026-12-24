@@ -215,6 +215,8 @@ public sealed class TacticalMapView : MonoBehaviour
     {
         var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();rect.SetParent(parent,false);rect.anchorMin=min;rect.anchorMax=max;rect.offsetMin=rect.offsetMax=Vector2.zero;return rect;
     }
-    void OnDisable(){Close();}
+    // Pausing switches the minimap off, and this with it, before LateUpdate can hide the
+    // button. Left behind, it would sit invisibly over the pause menu and swallow taps.
+    void OnDisable(){Close();if(MapButton!=null)MapButton.gameObject.SetActive(false);}
     void OnDestroy(){Close();views.Remove(this);if(MapCanvas!=null)Destroy(MapCanvas.gameObject);}
 }

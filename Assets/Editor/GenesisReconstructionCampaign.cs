@@ -104,11 +104,10 @@ public static partial class GenesisReconstruction
         cine.playerActor=hero;
         var anim=timeline.CreateTrack<AnimationTrack>(null,"Ahmed / approach, listen and acknowledge");anim.trackOffset=TrackOffset.ApplyTransformOffsets;director.SetGenericBinding(anim,hero);
         const string motion="Assets/StealthFinishers_Knife_and_Hand/Animations/H2H_Stealth/";
-        GenesisMotion(anim,motion+"H2H_Stealth_WalkForward_rm.fbx",0,4);
-        GenesisMotion(anim,"Assets/Animation/Cinematics/Listening Idle.fbx",4,16);
+        GenesisApproach(anim);
         GenesisMotion(anim,motion+"H2H_Stealth_Idle.FBX",19.3,12.7);
         BuildGenesisHeadGestures(timeline,anim);
-        cine.actorStaging=new[]{new MissionCinematicController.StagedActor{animator=hero,start=new Vector3(-2.18f,0,18.07f),end=new Vector3(-2.18f,0,14.07f),moveStart=0,moveEnd=4,euler=new Vector3(0,180,0),groundFeet=true,yaw=AnimationCurve.Constant(0,32,180)}};
+        cine.actorStaging=new[]{GenesisApproachStage(hero)};
         var main=Camera.main;Require(main!=null,"Gameplay camera required.");var brain=main.GetComponent<CinemachineBrain>()??main.gameObject.AddComponent<CinemachineBrain>();
         var cameras=timeline.CreateTrack<CinemachineTrack>(null,"Post reveal → arrival → discarded log → Ahmed reaction → control");director.SetGenericBinding(cameras,brain);
         Vector3[] positions={new Vector3(42,48,52),new Vector3(2,3.2f,20),log.position+new Vector3(1.5f,2.7f,2.3f),new Vector3(-5.4f,3.1f,11.7f),new Vector3(-2.18f,14.47f,26.47f)};
@@ -141,6 +140,30 @@ public static partial class GenesisReconstruction
         var presentation=All<PaperTrailArchitecturalPresentation>().Single();presentation.opening=null;presentation.arrival=null;presentation.SetEnclosed(false);
     }
     static AnimationCurve GenesisCurve(params float[] values){var curve=new AnimationCurve();for(int i=0;i<values.Length;i+=2)curve.AddKey(values[i],values[i+1]);for(int i=0;i<curve.length;i++){AnimationUtility.SetKeyLeftTangentMode(curve,i,AnimationUtility.TangentMode.Linear);AnimationUtility.SetKeyRightTangentMode(curve,i,AnimationUtility.TangentMode.Linear);}return curve;}
+    // Ahmed creeps up in two whole steps, rises and listens. The plain walk clip keeps its soles on the
+    // floor; its "_rm" twin sinks them by up to 40 cm mid-step, which correcting turned into bouncing.
+    const float ApproachPace=.65f,ApproachSpeed=1.75f,ApproachEase=2.35f,ApproachStop=2.8f,ApproachEnd=14.07f;
+    static void GenesisApproach(AnimationTrack track)
+    {
+        const string motion="Assets/StealthFinishers_Knife_and_Hand/Animations/H2H_Stealth/";
+        double steps=2*.9/ApproachPace;
+        GenesisMotion(track,motion+"H2H_Stealth_WalkForward.FBX",0,steps);track.GetClips().Last().timeScale=ApproachPace;
+        GenesisMotion(track,motion+"H2H_Stealth_to_Standing_Idle.FBX",steps-.4,.5/.36);var rise=track.GetClips().Last();rise.timeScale=.36;((AnimationPlayableAsset)rise.asset).loop=AnimationPlayableAsset.LoopMode.Off;
+        double listen=rise.end-.4;GenesisMotion(track,"Assets/Animation/Cinematics/Listening Idle.fbx",listen,20-listen);
+    }
+    static MissionCinematicController.StagedActor GenesisApproachStage(Animator hero)
+    {
+        float easing=(ApproachStop-ApproachEase)*.5f,from=ApproachEnd+ApproachSpeed*(ApproachEase+easing);
+        var path=new AnimationCurve(new Keyframe(0,from,-ApproachSpeed,-ApproachSpeed),new Keyframe(ApproachEase,ApproachEnd+ApproachSpeed*easing,-ApproachSpeed,-ApproachSpeed),new Keyframe(ApproachStop,ApproachEnd,0,0),new Keyframe(32,ApproachEnd,0,0));
+        return new MissionCinematicController.StagedActor{animator=hero,start=new Vector3(-2.18f,0,from),end=new Vector3(-2.18f,0,ApproachEnd),moveStart=0,moveEnd=ApproachStop,euler=new Vector3(0,180,0),groundFeet=false,zPosition=path,yaw=AnimationCurve.Constant(0,32,180)};
+    }
+    // Refresh only the approach in the existing Timeline; the scene keeps every other binding.
+    public static void SmoothOpening()
+    {
+        var timeline=AssetDatabase.LoadAssetAtPath<TimelineAsset>(Folder+"/GenesisOpening.playable");var track=timeline.GetOutputTracks().OfType<AnimationTrack>().Single(t=>t.name.StartsWith("Ahmed /"));
+        foreach(var clip in track.GetClips().Where(c=>c.start<19).ToArray())timeline.DeleteClip(clip);GenesisApproach(track);
+        EditorUtility.SetDirty(timeline);AssetDatabase.SaveAssets();
+    }
     static void GenesisMotion(AnimationTrack track,string path,double start,double length){var clip=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(c=>!c.name.StartsWith("__preview__"));Require(clip!=null&&clip.isHumanMotion,"Compatible animation required: "+path);var c=track.CreateClip(clip);c.start=start;c.duration=length;var a=(AnimationPlayableAsset)c.asset;a.removeStartOffset=true;a.applyFootIK=true;a.loop=AnimationPlayableAsset.LoopMode.On;}
     static void GenesisCue(MissionSubtitleTrack track,double start,double length,string text){var c=track.CreateClip<MissionSubtitleClip>();c.start=start;c.duration=length;c.displayName=text.Split('\n')[0];((MissionSubtitleClip)c.asset).subtitle=text;}
     static Canvas GenesisOverlay(string name,Transform parent,out TMP_Text text,UnityAction skip)

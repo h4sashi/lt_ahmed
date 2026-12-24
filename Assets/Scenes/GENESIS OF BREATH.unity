@@ -2748,12 +2748,12 @@ MonoBehaviour:
     offset: {x: -3.8, y: 0.8, z: -2.7}
   actorStaging:
   - animator: {fileID: 1968608113}
-    start: {x: -2.18, y: 0, z: 18.07}
+    start: {x: -2.18, y: 0, z: 18.57625}
     end: {x: -2.18, y: 0, z: 14.07}
     euler: {x: 0, y: 180, z: 0}
     moveStart: 0
-    moveEnd: 4
-    groundFeet: 1
+    moveEnd: 2.8
+    groundFeet: 0
     seatedHeadHeight: 0
     soleCorrection:
       serializedVersion: 2
@@ -2793,7 +2793,43 @@ MonoBehaviour:
       m_RotationOrder: 4
     zPosition:
       serializedVersion: 2
-      m_Curve: []
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 18.57625
+        inSlope: -1.75
+        outSlope: -1.75
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 2.35
+        value: 14.46375
+        inSlope: -1.75
+        outSlope: -1.75
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 2.8
+        value: 14.07
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 32
+        value: 14.07
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4

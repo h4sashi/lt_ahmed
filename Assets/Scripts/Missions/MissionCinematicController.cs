@@ -96,6 +96,7 @@ namespace LtAhmed.Missions
         readonly Dictionary<Behaviour,bool> drivers = new Dictionary<Behaviour,bool>();
         readonly Dictionary<NPCController,bool> guardEnabled = new Dictionary<NPCController,bool>();
         readonly Dictionary<NavMeshAgent,bool> guardStopped = new Dictionary<NavMeshAgent,bool>();
+        readonly List<PatrolStride> strides = new List<PatrolStride>();
         CinemachineBrain brain;
         TakedownSilhouettes silhouettes;
         PlayerCameraOrbit orbit;
@@ -122,6 +123,7 @@ namespace LtAhmed.Missions
             if(agent!=null && agent.enabled && agent.isOnNavMesh){agentStopped=agent.isStopped;agent.isStopped=true;}
             foreach(var r in player.GetComponentsInChildren<Renderer>(true)){playerVisuals[r]=r.enabled;r.enabled=false;}
             foreach(var guard in guards)if(guard!=null){guardEnabled[guard]=guard.enabled;guard.SetInvestigationPaused(true);guard.enabled=allowOpeningPatrols&&guardEnabled[guard];
+                if(guard.enabled)strides.Add(guard.gameObject.AddComponent<PatrolStride>());
                 var navigation=guard.GetComponent<NavMeshAgent>();if(navigation!=null&&navigation.enabled&&navigation.isOnNavMesh){guardStopped[navigation]=navigation.isStopped;if(!allowOpeningPatrols)navigation.isStopped=true;}
                 foreach(var sensor in guard.GetComponentsInChildren<Behaviour>(true))if(sensor is FieldOfView || sensor is TriggerSound || sensor is Weapon){drivers[sensor]=sensor.enabled;sensor.enabled=false;}
                 var weapon=guard.GetComponent<Weapon>();if(weapon!=null)weapon.StopShooting();}
@@ -153,6 +155,7 @@ namespace LtAhmed.Missions
         void Restore()
         {
             if(restored)return;restored=true;RestoreCount++;
+            foreach(var stride in strides)if(stride!=null){stride.enabled=false;Destroy(stride);}strides.Clear();
             if(fogDuringOpening)RenderSettings.fog=false;
             if(opening!=null){opening.stopped-=Stopped;opening.Stop();}
             if(stagedActors!=null)stagedActors.SetActive(false);
