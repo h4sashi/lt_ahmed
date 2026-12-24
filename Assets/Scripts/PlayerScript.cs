@@ -95,6 +95,8 @@ public class PlayerScript : MonoBehaviour
     AnimatorUpdateMode victimUpdateMode;
     // A failed primary takedown and the secondary takedown that can follow it.
     SecondaryTakedowns.Move counterMove;
+    // Every secondary takedown with room around this guard; the hold button offers these.
+    readonly List<SecondaryTakedowns.Move> counterOptions = new List<SecondaryTakedowns.Move>();
     bool counterStarted, counterWon, ownsTimeScale, briefingHidden;
     SecondaryTakedowns.SoundCue[] takedownCues;
     int nextTakedownCue;
@@ -914,7 +916,7 @@ public class PlayerScript : MonoBehaviour
                 if (counterMove != null && !takedownCamera.IsActive)
                     takedownCamera.Begin(animator, victimAnimator, TakedownCameraAngle.PlayerFront);
             }
-            if (counterStarted && counterMove.sideShot && takedownCamera != null) takedownCamera.UseSideShot();
+            if (counterStarted && counterMove.sideShot && takedownCamera != null) takedownCamera.UseSideShot(counterMove.swing.z != 0f);
             takedownCues = cues;
             nextTakedownCue = 0;
             firstCueAt = -1f;
@@ -949,19 +951,30 @@ public class PlayerScript : MonoBehaviour
         Quaternion facing = enemy.transform.rotation * Quaternion.Euler(0f, 180f, 0f);
         if (!NavMesh.SamplePosition(guard, out NavMeshHit guardHit, 0.25f, filter) ||
             NavMesh.Raycast(victimGroundPosition, guardHit.position, out _, filter)) return false;
-        int eligible = 0;
+        counterOptions.Clear();
         foreach (SecondaryTakedowns.Move option in settings.moves)
         {
             if (option == null || !option.enabled || !SupportsPair(other, option.pair)) continue;
+            if (SecondaryTakedowns.ForceMove != null && option.pair.displayName != SecondaryTakedowns.ForceMove) continue;
             Vector3 stand = guardHit.position + facing * option.pair.attackerOffset;
             if (!NavMesh.SamplePosition(stand, out NavMeshHit standHit, 0.25f, filter) ||
                 NavMesh.Raycast(guardHit.position, standHit.position, out _, filter) ||
                 NavMesh.Raycast(guardHit.position, guardHit.position - facing * Vector3.forward * option.clearBeyond, out _, filter) ||
-                !HasHeadroom(guardHit.position, option.headroom, enemy.transform)) continue;
-            if (Random.Range(0, ++eligible) == 0) move = option;
+                !HasHeadroom(guardHit.position, option.headroom, enemy.transform) ||
+                !HasFloor(guardHit.position, facing, option.clearFloor, filter)) continue;
+            counterOptions.Add(option);
         }
+        // Used unless the player chooses while holding.
+        if (counterOptions.Count > 0) move = counterOptions[Random.Range(0, counterOptions.Count)];
         failedPosition = start.position + Vector3.up * agent.baseOffset * Mathf.Abs(transform.lossyScale.y);
         return move != null;
+    }
+
+    static bool HasFloor(Vector3 guard, Quaternion facing, Vector2[] points, NavMeshQueryFilter filter)
+    {
+        foreach (Vector2 point in points)
+            if (NavMesh.Raycast(guard, guard + facing * new Vector3(point.x, 0f, point.y), out _, filter)) return false;
+        return true;
     }
 
     bool HasHeadroom(Vector3 ground, float height, Transform enemy)
@@ -1054,7 +1067,7 @@ public class PlayerScript : MonoBehaviour
         if (takedownCamera.ActiveAngle == wanted || !takedownCamera.CanUpgradeShot()) return;
         takedownCamera.Begin(animator, victimAnimator, wanted);
         if (!takedownCamera.IsActive) takedownCamera.Begin(animator, victimAnimator, TakedownCameraAngle.PlayerFront);
-        if (counterStarted && counterMove.sideShot) takedownCamera.UseSideShot();
+        if (counterStarted && counterMove.sideShot) takedownCamera.UseSideShot(counterMove.swing.z != 0f);
     }
 
     // The grab goes wrong: time slows, and holding the button in real time wins the secondary takedown.
@@ -1062,7 +1075,7 @@ public class PlayerScript : MonoBehaviour
     {
         float held = 0f, left = settings.windowSeconds, struggleFrom = -1f;
         // Built before it is needed, so creating it cannot stall the struggle itself.
-        holdPrompt = TakedownHoldPrompt.Create(settings);
+        holdPrompt = TakedownHoldPrompt.Create(settings, counterOptions);
         holdPrompt.Hide();
         bool lost = false;
         while (PairIsPlaying)
@@ -1086,6 +1099,7 @@ public class PlayerScript : MonoBehaviour
                 holdPrompt.Show(held / settings.holdSeconds, left / settings.windowSeconds);
                 if (counterWon || lost)
                 {
+                    if (counterWon && holdPrompt.Choice != null) counterMove = holdPrompt.Choice;
                     holdPrompt.Hide();
                     strugglePhase = -1f;
                     SetTakedownTime(1f);
@@ -1212,7 +1226,11 @@ public class PlayerScript : MonoBehaviour
             // Stepped by hand so stopping this routine also stops the attempt.
             IEnumerator attempt = PlayFailedAttempt(settings);
             while (attempt.MoveNext()) yield return null;
-            if (counterWon) StartCounter(settings);
+            if (counterWon)
+            {
+                hitText = counterMove.pair.hitText;
+                StartCounter(settings);
+            }
         }
         if (useTakedown && (counterMove == null || counterStarted))
         {
@@ -1231,7 +1249,11 @@ public class PlayerScript : MonoBehaviour
                 if (attackerState.fullPathHash != activeAttackerState || victimState.fullPathHash != activeVictimState)
                     break;
                 if (counterStarted) KeepCinematicView(counterMove.pair);
-                if (counterStarted && takedownCamera != null) takedownCamera.Follow = counterMove.FollowAt(attackerState.normalizedTime);
+                if (counterStarted && takedownCamera != null)
+                {
+                    takedownCamera.Follow = counterMove.FollowAt(attackerState.normalizedTime);
+                    takedownCamera.Swing = counterMove.SwingAt(attackerState.normalizedTime);
+                }
                 if (counterStarted && counterMove.HasTiming)
                 {
                     // Real time places the animation, so it cannot drift from its soundtrack.

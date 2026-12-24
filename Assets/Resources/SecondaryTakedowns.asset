@@ -55,6 +55,8 @@ MonoBehaviour:
       sound: {fileID: 0}
       hitText: Dive Drop!
       cameraAngle: 0
+    choose: {x: 0, y: 1}
+    icon: {fileID: 21300000, guid: dbe1c28c2af2543d989fbb7e26020997, type: 3}
     attackerYaw: 180
     airStart: 0.2
     airEnd: 0.52
@@ -70,12 +72,144 @@ MonoBehaviour:
     - {x: 5.28, y: 1}
     sideShot: 1
     followPlayer: {x: 0.25, y: 0.35, z: 0.5, w: 0.62}
+    swing: {x: 0, y: 0, z: 0}
     headroom: 9.5
     clearBeyond: 1.2
+    clearFloor: []
     sounds:
     - clip: {fileID: 8300000, guid: 1c7011a9ee2644c30850f3eceae6c1b7, type: 3}
       phase: 0
       volume: 1
+  - enabled: 1
+    pair:
+      displayName: Body Collide
+      animatorId: 22
+      enabled: 1
+      attackerState: AS_AB_T_BodyColide
+      victimState: AS_AB_T_BodyColide_React
+      overrideAlignment: 1
+      attackerOffset: {x: 0, y: 0, z: 2.45}
+      sound: {fileID: 0}
+      hitText: Body Collide!
+      cameraAngle: 0
+    choose: {x: -1, y: 0}
+    icon: {fileID: 21300000, guid: ada92de900d82400d8e8110ce48b2ba6, type: 3}
+    attackerYaw: 180
+    airStart: 0
+    airEnd: 0
+    airTimeScale: 0.35
+    timing:
+    - {x: 0, y: 0}
+    - {x: 0.5, y: 0.19}
+    - {x: 0.62, y: 0.225}
+    - {x: 0.78, y: 0.245}
+    - {x: 3.1, y: 0.44}
+    - {x: 3.25, y: 0.465}
+    - {x: 3.4, y: 0.51}
+    - {x: 3.65, y: 0.605}
+    - {x: 4.675, y: 1}
+    sideShot: 1
+    followPlayer: {x: 0, y: 0, z: 0, w: 0}
+    swing: {x: 0, y: 0, z: 0}
+    headroom: 4.2
+    clearBeyond: 1.8
+    clearFloor:
+    - {x: -1.3, y: 0}
+    - {x: 1.6, y: 0.3}
+    - {x: 2.2, y: 3.1}
+    - {x: 0.9, y: 3.2}
+    sounds:
+    - clip: {fileID: 8300000, guid: 0a994048b06f647b69dc4dac9be89fc2, type: 3}
+      phase: 0
+      volume: 0.6
+    - clip: {fileID: 8300000, guid: be6fd32cd66184de8bd6dd973f0c3d01, type: 3}
+      phase: 0.16
+      volume: 1
+    - clip: {fileID: 8300000, guid: e8638cb3b8901409bb97c2a963228123, type: 3}
+      phase: 0.19
+      volume: 1
+    - clip: {fileID: 8300000, guid: 0cd08a60520e748cfaaa1b3dca0e9363, type: 3}
+      phase: 0.3
+      volume: 0.8
+    - clip: {fileID: 8300000, guid: 0d7237d998f9f43eeb3da807255ccb35, type: 3}
+      phase: 0.449
+      volume: 1
+    - clip: {fileID: 8300000, guid: d0f2939e99de4453d888df32540ef7c7, type: 3}
+      phase: 0.495
+      volume: 0.7
+    - clip: {fileID: 8300000, guid: 37ae4a0ba477e4c1ba8a39aacfa908a2, type: 3}
+      phase: 0.58
+      volume: 1
+    - clip: {fileID: 8300000, guid: ddfd2fc440bc145fe9b4f5d9efa4c3d8, type: 3}
+      phase: 0.615
+      volume: 1
+    - clip: {fileID: 8300000, guid: f9713a2853cf2452187e12e4159b142b, type: 3}
+      phase: 0.757
+      volume: 0.5
+  - enabled: 1
+    pair:
+      displayName: Horizontal Toss
+      animatorId: 23
+      enabled: 1
+      attackerState: AS_AB_T_HorizontalToss
+      victimState: AS_AB_T_HorizontalToss_React
+      overrideAlignment: 1
+      attackerOffset: {x: 0, y: 0, z: 2.45}
+      sound: {fileID: 0}
+      hitText: Horizontal Toss!
+      cameraAngle: 0
+    choose: {x: 1, y: 0}
+    icon: {fileID: 21300000, guid: 3031ed6efc3fa4d28aac3c7725eac8bf, type: 3}
+    attackerYaw: 180
+    airStart: 0
+    airEnd: 0
+    airTimeScale: 0.35
+    timing:
+    - {x: 0, y: 0}
+    - {x: 0.5, y: 0.19}
+    - {x: 0.62, y: 0.23}
+    - {x: 0.78, y: 0.25}
+    - {x: 3.3, y: 0.47}
+    - {x: 3.5, y: 0.5}
+    - {x: 3.65, y: 0.54}
+    - {x: 3.835, y: 0.61}
+    - {x: 4.862, y: 1}
+    sideShot: 1
+    followPlayer: {x: 0, y: 0, z: 0, w: 0}
+    swing: {x: 0.24, y: 0.48, z: 70}
+    headroom: 5.8
+    clearBeyond: 0.8
+    clearFloor:
+    - {x: 4.6, y: 1.8}
+    - {x: 10, y: 0.9}
+    sounds:
+    - clip: {fileID: 8300000, guid: 0a994048b06f647b69dc4dac9be89fc2, type: 3}
+      phase: 0
+      volume: 0.6
+    - clip: {fileID: 8300000, guid: be6fd32cd66184de8bd6dd973f0c3d01, type: 3}
+      phase: 0.182
+      volume: 1
+    - clip: {fileID: 8300000, guid: e8638cb3b8901409bb97c2a963228123, type: 3}
+      phase: 0.312
+      volume: 1
+    - clip: {fileID: 8300000, guid: 0cd08a60520e748cfaaa1b3dca0e9363, type: 3}
+      phase: 0.338
+      volume: 0.8
+    - clip: {fileID: 8300000, guid: 0d7237d998f9f43eeb3da807255ccb35, type: 3}
+      phase: 0.421
+      volume: 1
+    - clip: {fileID: 8300000, guid: be6fd32cd66184de8bd6dd973f0c3d01, type: 3}
+      phase: 0.497
+      volume: 1
+    - clip: {fileID: 8300000, guid: 37ae4a0ba477e4c1ba8a39aacfa908a2, type: 3}
+      phase: 0.547
+      volume: 1
+    - clip: {fileID: 8300000, guid: ddfd2fc440bc145fe9b4f5d9efa4c3d8, type: 3}
+      phase: 0.615
+      volume: 1
+    - clip: {fileID: 8300000, guid: f9713a2853cf2452187e12e4159b142b, type: 3}
+      phase: 0.678
+      volume: 0.5
   buttonPlate: {fileID: 21300000, guid: a47865426a9759dc92227c8b38c348aa, type: 3}
   buttonRing: {fileID: 21300000, guid: 18c23efd5c90510c172ef2e7ee155c71, type: 3}
   font: {fileID: 11400000, guid: 045cd2ef429a34554b9c99d97f463508, type: 2}

@@ -10,8 +10,13 @@ using Object=UnityEngine.Object;
 
 public static partial class SecondaryTakedownSetup
 {
+    // Which pack animation the studies look at, and how far in front of the guard the player starts (cm).
+    // "raw", "phases" and "roster" take both: phases-BodyColide-235.
+    static string subject="DiveDrop";static float gap=2.35f;static string Attack=>"AS_AB_T_"+subject;static string Suffix=>subject=="DiveDrop"?"":"-"+subject;
     static partial void Run(string command)
     {
+        subject="DiveDrop";gap=2.35f;var parts=command.Split('-');
+        if(new[]{"raw","phases","roster"}.Contains(parts[0])&&parts.Length>1){subject=parts[1];if(parts.Length>2)gap=int.Parse(parts[2])/100f;command=parts[0];MakeHumanoid(Attack);}
         switch(command){
             case "raw":Raw();break;
             case "fit":Fit();break;
@@ -29,7 +34,7 @@ public static partial class SecondaryTakedownSetup
         var scene=EditorSceneManager.NewPreviewScene();
         try{
             var bodies=new List<(GameObject go,AnimationClip clip)>();
-            foreach(var name in new[]{"AS_AB_T_DiveDrop","AS_AB_T_DiveDrop_React"}){
+            foreach(var name in new[]{Attack,Attack+"_React"}){
                 var path=temp+"/"+name+".fbx";AssetDatabase.CopyAsset(Pack+name+".fbx",path);var importer=(ModelImporter)AssetImporter.GetAtPath(path);importer.clipAnimations=new ModelImporterClipAnimation[0];importer.animationType=ModelImporterAnimationType.Generic;importer.avatarSetup=ModelImporterAvatarSetup.NoAvatar;importer.SaveAndReimport();
                 var go=(GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go,scene);go.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);bodies.Add((go,Clip(path)));
                 log.AppendLine(name+" bones: "+string.Join(", ",go.GetComponentsInChildren<Transform>().Take(14).Select(t=>t.name+t.localPosition.ToString("F2")+t.localScale.ToString("F2"))));
@@ -39,7 +44,7 @@ public static partial class SecondaryTakedownSetup
                 var l=go.GetComponentsInChildren<Transform>().FirstOrDefault(x=>x.name.ToLowerInvariant()=="thigh_l");var r=go.GetComponentsInChildren<Transform>().FirstOrDefault(x=>x.name.ToLowerInvariant()=="thigh_r");if(l&&r)line+=" faces "+Vector3.Cross(r.position-l.position,Vector3.up).normalized.ToString("F1");line+=" |";}
                 log.AppendLine(line);}
             foreach(var b in bodies)Object.DestroyImmediate(b.go);
-        }finally{EditorSceneManager.ClosePreviewScene(scene);AssetDatabase.DeleteAsset(temp);File.WriteAllText(Evidence+"/raw.txt",log.ToString());}
+        }finally{EditorSceneManager.ClosePreviewScene(scene);AssetDatabase.DeleteAsset(temp);File.WriteAllText(Evidence+"/raw"+Suffix+".txt",log.ToString());}
     }
     // The pair at gameplay size: the attacker faces the victim from the pack's authored 180 degree placement.
     static void Fit()
@@ -85,8 +90,8 @@ public static partial class SecondaryTakedownSetup
         try{
             var a=Player(scene);var v=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Terrorist.prefab"),scene);v.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
             foreach(var r in v.GetComponentsInChildren<MeshRenderer>())r.enabled=false;
-            using(var pa=new Puppet(a,Clip(Pack+"AS_AB_T_DiveDrop.fbx")))using(var pv=new Puppet(v,Clip(Pack+"AS_AB_T_DiveDrop_React.fbx"))){
-                a.transform.SetPositionAndRotation(new Vector3(0,0,2.35f),Quaternion.Euler(0,180,0));for(int i=0;i<=45;i++){float t=i*.02f;pa.At(t);pv.At(t);Picture(scene,"phase-"+t.ToString("F2"),(pa.Bone(HumanBodyBones.Hips)+pv.Bone(HumanBodyBones.Hips))/2);}}
+            using(var pa=new Puppet(a,Clip(Pack+Attack+".fbx")))using(var pv=new Puppet(v,Clip(Pack+Attack+"_React.fbx"))){
+                a.transform.SetPositionAndRotation(new Vector3(0,0,gap),Quaternion.Euler(0,180,0));var log=new StringBuilder("length "+pa.clip.length+" / "+pv.clip.length+"\n");for(int i=0;i<=50;i++){float t=i*.02f;pa.At(t);pv.At(t);string B(Puppet q,HumanBodyBones b)=>q.Bone(b).ToString("F2");log.AppendLine(t.ToString("F2")+" player hips "+B(pa,HumanBodyBones.Hips)+" head "+B(pa,HumanBodyBones.Head)+" feet "+B(pa,HumanBodyBones.LeftFoot)+B(pa,HumanBodyBones.RightFoot)+" arms "+B(pa,HumanBodyBones.LeftUpperArm)+B(pa,HumanBodyBones.LeftLowerArm)+B(pa,HumanBodyBones.LeftHand)+B(pa,HumanBodyBones.RightUpperArm)+B(pa,HumanBodyBones.RightLowerArm)+B(pa,HumanBodyBones.RightHand)+" neck "+B(pv,HumanBodyBones.Neck)+" | guard hips "+B(pv,HumanBodyBones.Hips)+" chest "+B(pv,HumanBodyBones.Chest)+" head "+B(pv,HumanBodyBones.Head)+" feet "+B(pv,HumanBodyBones.LeftFoot)+B(pv,HumanBodyBones.RightFoot));Picture(scene,"phase"+Suffix+"-"+t.ToString("F2"),(pa.Bone(HumanBodyBones.Hips)+pv.Bone(HumanBodyBones.Hips))/2);}File.WriteAllText(Evidence+"/phases"+Suffix+".txt",log.ToString());}
             Object.DestroyImmediate(a);Object.DestroyImmediate(v);
         }finally{EditorSceneManager.ClosePreviewScene(scene);}
     }

@@ -74,7 +74,10 @@ public class TakedownCamera : MonoBehaviour
     public float PreferredSide { get; set; } = 1f;
     // 0 frames both actors, 1 frames the attacker alone. Only side shots use it.
     public float Follow { get; set; }
-    bool sideShot;
+    // Degrees a side shot has turned from square toward the attacker's back.
+    public float Swing { get; set; }
+    // A thrown body leaves its root far behind, so frame the bodies only.
+    bool sideShot, bodiesOnly;
     // Puts the actors into this frame's pose, so the shot frames them where they will be drawn.
     public Action PlaceActors { get; set; }
     // How much of both bodies a side shot must show before it gives up its angle.
@@ -235,8 +238,9 @@ public class TakedownCamera : MonoBehaviour
 
     // Swing the running shot square to the pair: guard on the left, attacker on the right,
     // or the mirrored view when that side is blocked. It frames closely and can follow the attacker.
-    public void UseSideShot()
+    public void UseSideShot(bool thrown = false)
     {
+        bodiesOnly = thrown;
         if (!shooting || UsesGameplayView || placement == null) return;
         facing = Quaternion.Euler(0f, victim.transform.eulerAngles.y, 0f);
         sideShot = true;
@@ -304,8 +308,8 @@ public class TakedownCamera : MonoBehaviour
         // them. Do not blend the output camera through that wall on the way back.
         if (shooting && placement != null && outputCamera != null && gameplayCamera != null && gameplayCamera.IsValid)
             ConfigureExitBlend(!placement.CanMove(outputCamera.transform.position, gameplayCamera.State.FinalPosition));
-        shooting = paused = carrying = sideShot = false;
-        Follow = 0f;
+        shooting = paused = carrying = sideShot = bodiesOnly = false;
+        Follow = Swing = 0f;
         SetRealTimeBlends(false);
         if (virtualCamera != null)
             virtualCamera.gameObject.SetActive(false);
@@ -419,7 +423,7 @@ public class TakedownCamera : MonoBehaviour
                 Vector3 raised = new Vector3(direction.x, 0f, direction.z).normalized + Vector3.up * height;
                 if (!placement.TryPlace(framed, raised.normalized, fieldOfView, maximum, outputCamera.aspect, 0f, out candidate) ||
                     candidate.visibility < sideShotVisibility) continue;
-                orbitDirection = raised.normalized;
+                orbitDirection = Quaternion.AngleAxis(Swing * side, Vector3.up) * raised.normalized;
                 found = true;
                 break;
             }
@@ -518,7 +522,7 @@ public class TakedownCamera : MonoBehaviour
     }
 
     Vector3 OrbitDirection(float progress) =>
-        sideShot ? orbitDirection : Quaternion.AngleAxis(orbitDegrees * progress * side, Vector3.up) * orbitDirection;
+        sideShot ? Quaternion.AngleAxis(-Swing * side, Vector3.up) * orbitDirection : Quaternion.AngleAxis(orbitDegrees * progress * side, Vector3.up) * orbitDirection;
 
     float DollyScale(float progress)
     {
@@ -611,6 +615,11 @@ public class TakedownCamera : MonoBehaviour
     Bounds ActorBounds()
     {
         Bounds bounds = BoundsOf(null);
+        if (sideShot && bodiesOnly)
+        {
+            bounds = BoundsOf(attacker.transform);
+            bounds.Encapsulate(BoundsOf(victim.transform));
+        }
         if (sideShot && Follow > 0f)
         {
             Bounds alone = BoundsOf(attacker.transform);

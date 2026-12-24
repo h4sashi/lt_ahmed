@@ -21,6 +21,9 @@ public sealed class SecondaryTakedowns : ScriptableObject
         public bool enabled = true;
         [Tooltip("Attacker Offset is measured from the guard, along the direction the guard faces after breaking free.")]
         public PairedTakedown pair = new PairedTakedown();
+        [Tooltip("Where this move sits around the hold button. Holding and pushing that way chooses it: (0, 1) is up, (-1, 0) is left. Zero leaves it to chance.")]
+        public Vector2 choose;
+        public Sprite icon;
         [Tooltip("Player heading relative to the guard. 180 means they face each other.")]
         public float attackerYaw = 180f;
         [Header("Airborne slow motion")]
@@ -35,11 +38,15 @@ public sealed class SecondaryTakedowns : ScriptableObject
         public bool sideShot;
         [Tooltip("Animation points (0-1) at which the camera starts leaving the guard, is fully on the player, starts returning, and has both again.")]
         public Vector4 followPlayer;
+        [Tooltip("For throws to the side: animation points (0-1) between which the side shot swings round behind the player, and by how many degrees, so the throw crosses the picture. Zero degrees keeps it square.")]
+        public Vector3 swing;
         [Header("Space needed")]
         [Tooltip("Clear height above the guard, in metres.")]
         [Min(0f)] public float headroom = 9.5f;
         [Tooltip("Clear floor beyond the guard, on the side away from the player, in metres.")]
         [Min(0f)] public float clearBeyond = 1.2f;
+        [Tooltip("Further floor the bodies travel over, in metres from the guard: X to their right, Y ahead of them, after they break free.")]
+        public Vector2[] clearFloor = Array.Empty<Vector2>();
         public SoundCue[] sounds = Array.Empty<SoundCue>();
 
         public bool HasTiming => timing != null && timing.Length > 1;
@@ -64,6 +71,9 @@ public sealed class SecondaryTakedowns : ScriptableObject
             return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(followPlayer.x, followPlayer.y, phase)) *
                 (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(followPlayer.z, followPlayer.w, phase)));
         }
+
+        public float SwingAt(float phase) =>
+            swing.z == 0f ? 0f : swing.z * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(swing.x, swing.y, phase));
 
         public float TimeScaleAt(float phase)
         {
@@ -109,6 +119,8 @@ public sealed class SecondaryTakedowns : ScriptableObject
     static SecondaryTakedowns loaded;
     // Lets play tests choose the outcome. Null uses Fail Chance.
     public static bool? ForceFailure;
+    // Lets play tests choose the secondary takedown by name. Null picks among those that fit.
+    public static string ForceMove;
 
     public static SecondaryTakedowns Load()
     {
@@ -142,5 +154,5 @@ public sealed class SecondaryTakedowns : ScriptableObject
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { loaded = null; ForceFailure = null; }
+    static void ResetStatics() { loaded = null; ForceFailure = null; ForceMove = null; }
 }
