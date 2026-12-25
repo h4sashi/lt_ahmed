@@ -81,7 +81,7 @@ public static partial class VoiceReconstruction
         try{
             legacy=Group(Legacy,null);environment=All<NavMeshSurface>().First().transform;PutOldLevelAway();
             world=Group(World,environment);world.position=Vector3.zero;walls=Group("Walls and gates",world);solid=Group("Props with collision",world);dressing=Group("Dressing without collision",world);
-            var log=new System.Text.StringBuilder();var watch=System.Diagnostics.Stopwatch.StartNew();foreach(var step in new Action[]{Ground,Stream,Rocks,Houses,Kitchen,EastSide,Gates,Shelters,Scatter,Hiding,Lighting,Bake,Populate,Save}){watch.Restart();step();log.AppendLine(step.Method.Name+" "+watch.Elapsed.TotalSeconds.ToString("F1"));}File.WriteAllText("Library/VoiceRecovery/build-times.txt",log.ToString());File.WriteAllText(BuiltHash,Hash(ScenePath));
+            var log=new System.Text.StringBuilder();var watch=System.Diagnostics.Stopwatch.StartNew();foreach(var step in new Action[]{Ground,Stream,Rocks,Houses,Kitchen,EastSide,Gates,Shelters,Scatter,Decals,Hiding,Lighting,Bake,Populate,Save}){watch.Restart();step();log.AppendLine(step.Method.Name+" "+watch.Elapsed.TotalSeconds.ToString("F1"));}File.WriteAllText("Library/VoiceRecovery/build-times.txt",log.ToString());File.WriteAllText(BuiltHash,Hash(ScenePath));
         }catch{Open();throw;}
         File.WriteAllText(Evidence+"/resolved-assets.txt",string.Join("\n",assets.OrderBy(p=>p)));CaptureFinal();
     }

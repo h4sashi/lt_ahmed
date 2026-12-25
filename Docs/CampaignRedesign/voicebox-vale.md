@@ -10,6 +10,7 @@ Branch `codex/cold-state-campaign-redesign`, base `66da5b7d`. Scene `Assets/Scen
 - West of the stream: goat path, lookout, old houses, field kitchen, old meeting house, pump shed. East of it: garden rows, barn, east gate, winch post, north gate and the car.
 - The stream can be crossed only by the ford and the bridge.
 - Bushes are used wherever the player hides; trees stay at the edges.
+- The green has painted decals: grass, clover, flowers, dry patches and soft shading on the ground, tufts over the path edges, and leaves on the 60 bushes inside the valley. `VoiceReconstructionDecals.cs` draws the picture (1024 x 512) and builds plain meshes: 7,188 triangles in 56 pieces, one material, no colliders or shadows. They are drawn before the health bar and the objective markers. Trees and small plants are unchanged.
 - Prefabs used are listed in `Evidence/voicebox-vale/resolved-assets.txt`. New materials, meshes, timelines and sounds are in `Assets/CampaignRedesign/VoiceboxVale`. The old level's objects are kept, inactive. The pilot's `MissionFlowController`, `MissionComplication`, `MissionInteractionPrompt` and extraction gate are kept and rewired.
 
 ## Objectives
@@ -72,11 +73,11 @@ Small additions, unused in other scenes: `NPCController.SpotCompanion`, an optio
 
 Write a command to `Library/VoiceReconstruction.request` with the Editor open: `build`, `validate`, `capture-scenes`, `look`, or one of `story-`, `replay-`, `checkpoint-`, `checkpoint-end-`, `failure-`, `crossing-`, `escort-`, `sight-`, `gaps-`, `gaps-after-`, `arrivals-`, `patrol-playtest`. `build` starts from the pre-redesign scene saved in `Library/VoiceRecovery` and refuses to run if the scene was edited since the last build.
 
-Results of 24 December 2026 (`edit-validation.txt`, `runtime-*.txt`), all on the final scene. Play tests use a temporary save profile and an automatic player. Guards are paused except in the patrol, arrivals, gaps and sight tests.
+Results of 24 December 2026 (`edit-validation.txt`, `runtime-*.txt`). Play tests use a temporary save profile and an automatic player. Guards are paused except in the patrol, arrivals, gaps and sight tests.
 
 | Test | Result |
 |---|---|
-| Scene checks | 23 passed |
+| Scene checks | 25 passed |
 | Story by the ford, every cutscene played | 106 passed |
 | Replay: signs in the other order, note, bridge, every cutscene skipped | 62 passed |
 | Checkpoint: failing before and after, continuing twice | 54 passed |
@@ -91,6 +92,8 @@ Results of 24 December 2026 (`edit-validation.txt`, `runtime-*.txt`), all on the
 
 The story run failed once on the final scene: the test ran at four times speed, and slow Editor frames used up the ten quiet seconds before they were read. The test now returns to normal speed first; it then passed with 8.9 seconds left.
 
+After the decals were added, the scene was rebuilt and these were run again: scene checks, story, patrols, guard sight, crossings and safe gaps before the road closes. The other results are from the scene without decals.
+
 Closing the app was tested by clearing the checkpoint the way a fresh start does, not by quitting a built game.
 
 Run again because of the shared code, all passed: PAPER TRAIL PROTOCOL 1 containment (52), GENESIS OF BREATH (66), WINDPIPE SURREAL (177), LARYNX LABYRINTH story (70) and sight (6), MEMO MELTDOWN story (77) and sight (7), SINUS SECRETS story (66), checkpoint (58), checkpoint end (66), sight (10), patrol (10) and shift (22).
@@ -104,7 +107,7 @@ Longest unwatched time at each required crossing, over 90 seconds: at least 13 s
 ## Time
 
 - Cutscenes: 1:06, from the timelines.
-- Gameplay, automatic player walking straight with guards paused: 5:53 by the ford. At 0:24 lookout, 1:31 first sign, 2:35 second sign, 3:41 pump shed, 4:25 barn, 5:06 north gate open.
+- Gameplay, automatic player walking straight with guards paused: 5:38 by the ford. At 0:24 lookout, 1:28 first sign, 2:29 second sign, 3:32 pump shed, 4:12 barn, 4:53 north gate open.
 - 4:18 with the note, the bridge and the signs in the shorter order (car, then seat).
 - These are lower bounds. A first clear by a person has not been measured, so the 17-minute target and the budget of each stage are **not confirmed**. If it plays under 16 minutes, lengthen patrol loops and pauses first.
 
