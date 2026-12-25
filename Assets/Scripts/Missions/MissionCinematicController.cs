@@ -14,6 +14,8 @@ namespace LtAhmed.Missions
     {
         public GameManager manager;
         public PlayerScript player;
+        [Tooltip("Operatives whose name this mission keeps secret. Their lines stay credited to Ahmed.")]
+        public string[] withheldSpeakers=System.Array.Empty<string>();
         public NPCController[] guards;
         public PlayableDirector opening;
         public GameObject stagedActors;

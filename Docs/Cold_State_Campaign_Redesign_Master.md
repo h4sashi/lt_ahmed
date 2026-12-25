@@ -1,5 +1,5 @@
 # COLD STATE — Campaign Redesign Master
-Sleepy Sailor Interactive | Codex execution specification | 15 December 2026 | Dramatic campaign revision (20 December 2026) | LARYNX LABYRINTH story revision (22 December 2026) | MEMO MELTDOWN 15-minute revision (23 December 2026) | SINUS SECRETS level design (23 December 2026) | 17-minute standard for missions 06–21 (23 December 2026) | Voicebox Vale level design (23 December 2026)
+Sleepy Sailor Interactive | Codex execution specification | 15 December 2026 | Dramatic campaign revision (20 December 2026) | LARYNX LABYRINTH story revision (22 December 2026) | MEMO MELTDOWN 15-minute revision (23 December 2026) | SINUS SECRETS level design (23 December 2026) | 17-minute standard for missions 06–21 (23 December 2026) | Voicebox Vale level design (23 December 2026) | VOCAL CORD VORTEX level design (24 December 2026)
 
 ## 1. Invocation contract
 
@@ -642,27 +642,140 @@ Nine from the start and two who arrive when the road closes, eleven in total. Th
 
 **Invocation:** `Redesign VOCAL CORD VORTEX following the Campaign Redesign Master Document.`
 
-**Target:** 17 minutes of gameplay, plus about 1 minute of cutscenes. | Communications disruption.
+**Target:** 17 minutes of gameplay for a normal first clear, plus about 1 minute of cutscenes. One checkpoint (section 6.0). | Communications disruption.
 
-- **World redesign:** Containers, barrels and small crates; distinguish fictional relay station with signage and existing props.
-- **Gameplay sequence:** Interact with relay, then escape changed alert state using existing AI hooks; optional copy relay log first.
+**Story in one paragraph:** Lowtide's order came through the relay at VOCAL CORD, a round radio station on top of a red mesa. Ahmed spirals in, cuts the power to the inner fence and reaches the relay. As he takes it off air, an unknown voice breaks in: “That transmission was altered.” The record on the screen agrees. The order that moved five people off LARYNX was sent thirty minutes before anyone authorised it. A backup transmitter wakes up, he shuts it down in the middle of a search, and he leaves with one lead: a copy went to a watch team at WHIRLWIND.
+
+- **World redesign:** A flat-topped red mesa under a dark storm sky, reached by one raised road. Three rings, one inside the other: the open rim, the outer yard, and the inner yard behind a powered fence. The radio tower stands in the exact middle and can be seen from everywhere, so the player always knows which way is in. One pale dirt track spirals from the west gate to the tower. That spiral is the vortex in the name.
+- **Assets:** the project's Synty radio tower, satellite dishes, radar vehicle, control cabins, large generators, speaker poles, barracks, containers, barrels, crates and fences. The relay room is a simple roofless shell so that the camera can see inside.
+- **What is in the scene now:** two inactive objectives, 24 guards and eight body hiding spots. There is no `MissionFlowController`; add the one used in VOICEBOX VALE. Keep the scene and its GUID.
+- **Images:** overview, gameplay view, layout map and cutscene sheet (`Vocal_Cord_Vortex_01` to `04`). Copy them to `Docs/CampaignRedesign/Evidence/vocal-cord-vortex/` before starting.
 
 **17-minute plan**
 
-| # | Stage | What the player does | Budget | Notes |
+| # | Objective | What the player does | Budget | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Enter the relay yard | Pick one of two approaches | 2:00 |  |
-| 2 | Cut the fence power | Find and switch off the supply to the relay fence | 3:30 | New |
-| 3 | Reach the relay | Cross the guarded inner yard | 2:30 |  |
-| 4 | Use the relay | Copy the records if wanted, then take it offline | 1:30 | Saves here |
-| 5 | Stop the backup | A second transmitter starts. Shut it down while guards search | 4:00 | New |
-| 6 | Escape | Leave through the changed patrols | 3:30 |  |
-|  | **Total** |  | **17:00** |  |
+| 1 | Enter the station | Through the west gate, or along the rim to a gap in the fence | 2:00 |  |
+| 2 | Cut the power to the relay fence | Find the locked relay gate, then follow the yellow cable back to its generator | 3:30 | New |
+| 3 | Reach the relay | Through the relay gate or the small service door | 2:30 |  |
+| 4 | Take the relay off air | Copy the full log first if wanted | 1:30 | Saves here |
+| 5 | Stop the backup (0/2) | Pull the aerial cable on the radar truck, then switch off the set in the cabin | 4:00 | New |
+| 6 | Escape by the north gate | Round the ring, by the east side or the west side | 3:30 |  |
+|  | **Gameplay total** |  | **17:00** |  |
+|  | **With the optional full log** | Hold for 20 seconds at the relay, before taking it off air | **17:45** |  |
+|  | **Seven cutscenes, counted separately** |  | **1:08** |  |
 
-- **Cinematic and dialogue:** Wide relay yard; insert indicator; Commander: “Take the relay offline.” Ahmed: “I’ll copy its records first.” During the existing mandatory relay interaction, a brief recorded voice (Dial, credited as UNKNOWN in subtitles until mission 12) says: “That transmission was altered.” Use timed subtitles if recorded audio is unavailable; no new objective. An existing relay metadata insert identifies an archived tactical order attributed to Switch, with inconsistent authorization timestamps. Do not implicate Switch or the Commander conclusively yet.
-- **Replay requirements:** Log recovered; no detection before disruption; escape.
-- **Narrative handoff:** Relay log points to surveillance operation. **From 04:** the altered transmission in the relay record is the order that moved the five people off LARYNX. Do not reveal its author.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; preserve original scene identity; commit and stop.
+**The radio network: what makes this level different**
+
+While the station is on air, guards can call for help from far away. When it is off air, they cannot. The project already has both behaviours in `GuardAlertCoordinator`: `WiderSearch` (helpers from up to 60 units) and `NearbyResponse` (only guards close by).
+
+| Part of the mission | Network | Guard response | Shown to the player |
+| --- | --- | --- | --- |
+| Steps 1 to 4 | On air | `WiderSearch` | Red lights on the tower; HUD: “Network: on air” |
+| Relay off, before the backup | Off air | `NearbyResponse` | Tower lights go out |
+| Step 5, until both parts are done | Backup on air | `WiderSearch` | Red light on the radar truck; HUD: “Network: backup” |
+| Step 6 | Off air | `NearbyResponse` | All red lights out; HUD: “Network: off air” |
+
+- **Code needed:** the setting is a private field today. Add one small public method that changes it during play and leaves every other scene on its current value. Nothing else in the guard AI changes.
+- **Teach it once:** when the relay goes off air, a guard's radio is heard hissing, followed by “Say again? Say again?” as a subtitle.
+
+**Following the cable**
+
+- The relay gate has a box with two cables. **Yellow** runs round the ring to the middle generator, about 95 degrees away. **Blue** runs further, to the barracks lights.
+- Switching off the yellow supply turns off the red lights on the fence and unlocks both the relay gate and the service door. Blue is not needed. Its switch only makes the barracks lights flicker, and G3 goes to look, so it can be used as a distraction.
+- The player may find the generator first. Its switch works at any time, and the objective then completes early.
+- **The fence does not hurt the player.** It is a locked barrier with lights, not a damage trap.
+- Cables differ by thickness and by a label at each end (F for fence, B for barracks), not only by colour.
+
+**Routes**
+
+| Choice | Shorter | Quieter |
+| --- | --- | --- |
+| Way in (step 1, then to the gate) | West gate, past G1, then round the north side: about 120 units | Rim path outside the fence, through the gap, then round the south side: about 155 units |
+| Into the inner yard (step 3) | Relay gate, past G6 | Service door on the south-west, behind crates, past G10 |
+| Way out (step 6) | West side: about 90 units, past the barracks | East side: about 110 units, along the containers, with more cover |
+
+**The backup**
+
+- **Trigger:** control returns after cutscene 6. Use `MissionComplication` to replace “Leave by the north gate” with “Stop the backup” and to move the five guards.
+- **Two parts, in order:** pulling the aerial cable is silent and takes 2 seconds. Switching off the set in the cabin takes 4 seconds and is heard by guards close by.
+- **North gate:** use the existing extraction gate. It stays shut until both parts are done, and the HUD says why.
+- **No timer.** The pressure is that every sighting now brings help.
+
+**Cutscenes (1:08 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. The station | Mission start | 10 s | High and wide over the rings and the tower | Commander: “Take the relay offline.” |
+| 2. The fence | Follows 1 | 8 s | Red lights on the relay fence; two cables leaving the box | None |
+| 3. The rim | Follows 2 | 8 s | Ahmed runs along the edge of the mesa; blend to gameplay | Ahmed: “I'll copy its records first.” |
+| 4. The voice | Use the relay | 16 s | Over Ahmed's shoulder at the console; the sound waves jump | Unknown: “That transmission was altered.” Ahmed: “Who is this?” (Static.) |
+| 5. The record | Follows 4 | 8 s | Insert of the screen | None. The screen is readable. |
+| 6. The backup | Relay goes off air | 8 s | Tower lights go out; the radar truck lights up red; two guards run to it | Guard (radio): “Main's down. Bring up the backup.” |
+| 7. Off air | Reach the car | 10 s | Ahmed by the car, the dark tower behind him | Ahmed: “Sir, that order was sent before it was signed.” Commander: “Then leave it with me.” |
+
+- **Screen text:** “ARCHIVED ORDER, RECORD 0417 / ORDER: MOVE FIVE FROM LARYNX / ROUTE: D-17 / SENT UNDER: SWITCH / SENT: 21:10 / AUTHORISED: 21:40 / COPY TO: WATCH TEAM, WHIRLWIND.”
+- **The voice** is Dial. Credit it as UNKNOWN until mission 12, and do not name Dial anywhere, including in file names shown to players.
+- **Do not accuse anyone.** “Sent under: Switch” means that the name was used. Ahmed does not say that Switch did it. The Commander's last line must sound helpful, not threatening.
+- **Tie to earlier missions:** D-17 is the shipment number from 04 to 06, and this is the order that moved the five people off LARYNX. Do not reveal who changed it.
+- **Optional full log:** the same record, plus a list of eleven other orders sent under the same name on the same night. It never blocks progress, and nothing later depends on it.
+- **Interludes:** cutscenes 1 to 3 are the opening (26 s) and 7 is the ending. Cutscenes 4 to 6 play together at the relay and are allowed in addition to section 5.
+- **Skip and evidence:** the record, the unknown message and the WHIRLWIND lead must appear on readable evidence cards, so that skipping a cutscene hides nothing.
+- **Voice:** timed subtitles with voice slots until recordings are supplied.
+
+**Reference layout (local X, Z)**
+
+The centre of the mesa is (80, 48). Choose where it sits in the scene, then shift every position below by the same amount. X runs east and Z north. These come from an illustration, not from Unity: correct them against real colliders and the baked NavMesh.
+
+| Area | Distance from the centre | Purpose |
+| --- | --- | --- |
+| Rim | 46 to 57 | Rim path on the south-west; elsewhere rocks close it off |
+| Outer fence | 46 | Openings: west gate, south-west gap, north gate |
+| Outer yard | 22 to 46 | Barracks, generators, containers, backup, dish field |
+| Relay fence | 22 | Powered. Openings: relay gate, service door |
+| Inner yard | 0 to 22 | Tower, relay room, dishes |
+
+| Objective or prop | Position |
+| --- | --- |
+| Player start | (4, 46.4), on the raised road |
+| West gate | (34, 48) |
+| Gap in the outer fence | (60.6, 6.3) |
+| Relay gate | (100.9, 54.8) |
+| Service door | (62.2, 35.1) |
+| Fence generator switch | (62.4, 77.3) |
+| Relay room | X 73.5 to 86.5, Z 33.4 to 42.4; doors at (77.5, 42.4) and (86.5, 38) |
+| Relay console | (82.6, 40.6) |
+| Backup, aerial cable | (97.8, 24.4), on the radar truck |
+| Backup, set in the cabin | (86.8, 18.4) |
+| North gate | (75.2, 93.7) |
+| Exit car | (75.4, 112) |
+
+**Guards**
+
+Ten. The scene already contains 24 guard objects; reuse those and leave the rest inactive. Do not create a new enemy type. No guards are added; five change posts when the backup starts. Patrols follow the rings, so give each one enough waypoints to walk a curve without cutting through the fence.
+
+| Guard | Start post | Patrol | After the backup starts |
+| --- | --- | --- | --- |
+| G1 | (37, 47.2) | West gate, out along the road to X 26 and back | Goes to (69.6, 19.4), south side |
+| G2 | (58.9, 29) | South-west curve, beside the barracks | No change |
+| G3 | (54.4, 62.8) | North-west curve, beside the barracks | Goes to (56.3, 36.4), outside the service door |
+| G4 | (67.3, 77.8) | Generators | No change |
+| G5 | (80, 78) | North curve, across the track to the north gate | Goes to (108.1, 44), east side |
+| G6 | (106.2, 54.5) | Stands outside the relay gate; looks each way for 6 seconds | Goes into the relay room, (80.6, 38) |
+| G7 | (115.4, 49.2) | East curve, between the containers | Goes to the radar truck, (104.7, 28.7) |
+| G8 | (78.8, 12.2) | Dish field, south curve | No change |
+| G9 | (76.8, 61) | Inner yard, north side of the tower | No change |
+| G10 | (74.5, 33) | Inner yard, south of the relay room | No change |
+
+- **Leaving the relay room:** the five guards walk to their new posts, not teleport. None may see the player for the first 10 seconds. G6 enters by the east door only after the player has left the room.
+- **Slower loops:** each walking patrol pauses 6 to 10 seconds at each end and turns to look before moving on. Aim for a safe gap of at least 8 seconds on every required crossing.
+- **Body hiding:** six proposed spots, at (72.5, 90.7), (46.1, 54), (69.5, 5.7), (113, 61.3), (63.4, 57.6) and (121.9, 37.5). The scene has eight `BodyHidingSpot` objects to move and reuse. Validate every one.
+- **Camera:** the ring means the player walks in every direction, so test the camera all the way round. Use the existing `MissionOccluders` for the fences, containers and barracks.
+- **Mobile performance:** many small red lights are expensive. Use glowing materials for the fence lights and keep real lights to the tower, the radar truck and the relay room.
+- **Pacing check:** the required route is about 390 units, roughly 55 seconds at the player's speed of 7 units per second. The time must come from patrols, tracing the cable and the search during step 5. If a normal first clear is under 16 minutes, lengthen patrol loops and guard pauses first. If it passes 18 without the full log, shorten step 5 first. Record measured times; the budgets above are estimates.
+- **Replay requirements:** Full log recovered; no detection before the relay goes off air; service door route; nonlethal; gameplay under 14:00.
+- **Narrative handoff:** The record's copy line, WATCH TEAM, WHIRLWIND, points to a surveillance operation and sends Ahmed to mission 09. It is part of the mandatory record, so skipping the optional log loses nothing.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; confirm that the network setting changes at the four points above and that no other scene is affected, that a retry from the checkpoint restores the correct network state, that the generator works before or after the gate is found, that both ways in, both inner doors and both ways out work, that no guard cuts through a fence, that all seven cutscenes restore control, and that the measured time is reported; preserve original scene identity; commit and stop.
 
 ### 09. SILENT WHIRLWIND
 

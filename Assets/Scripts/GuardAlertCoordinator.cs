@@ -84,6 +84,8 @@ public sealed class GuardAlertCoordinator : MonoBehaviour
     public int ActiveResponderCount => jobs.Count;
     public int AcceptedReportCount { get; private set; }
     public GuardEscalation Escalation => escalation;
+    // For scenes whose guards can lose and regain their radio. Searches already running keep their guards.
+    public void SetEscalation(GuardEscalation value) => escalation = value;
     public int ActivePatrolRevisitCount
     {
         get { int count = 0; foreach (var job in jobs) if (job.Job.IsPatrolRevisit) count++; return count; }

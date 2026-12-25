@@ -70,7 +70,9 @@ namespace LtAhmed.Missions
             var opening=owner.GetComponentInParent<MissionCinematicController>();
             var closing=owner.GetComponentInParent<MissionClosingSequence>();
             var player=opening!=null?opening.player:closing!=null && closing.flow!=null?closing.flow.player:null;
-            return player!=null?player.GetComponent<CharacterActivator>()?.ActiveCharacter?.displayName:null;
+            var name=player!=null?player.GetComponent<CharacterActivator>()?.ActiveCharacter?.displayName:null;
+            var scene=opening!=null?opening:closing!=null && closing.flow!=null && closing.flow.manager!=null?closing.flow.manager.missionCinematic:null;
+            return name!=null && scene!=null && scene.withheldSpeakers.Any(w=>string.Equals(w,name,StringComparison.OrdinalIgnoreCase))?null:name;
         }
 
         public static string FormatSubtitle(string text,string speaker)
