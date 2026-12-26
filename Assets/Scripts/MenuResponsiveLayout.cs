@@ -111,6 +111,6 @@ public static class MenuResponsiveLayout
         NewMenuManager.Place(back, Vector2.up, Vector2.up, new Vector2(40f, -26f) * unit, new Vector2(300f, 76f));
         NewMenuManager.Place(settings, Vector2.one * .5f, Vector2.one * .5f, new Vector2(0f, -40f), new Vector2(1200f, 666.1049f));
         Scale(settings, Mathf.Min(1f, (canvasWidth - 80f) / 1200f));
-        Scale(dialog, Mathf.Min(1f, (canvasWidth - 80f) / 900f));
+        if (dialog != null) Scale(dialog, Mathf.Min(1f, (canvasWidth - 80f) / 900f));
     }
 }

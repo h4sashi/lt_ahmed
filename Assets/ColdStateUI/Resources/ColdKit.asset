@@ -1,0 +1,115 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a70a1e8f70cbb4a73ae07e997dcf5b7b, type: 3}
+  m_Name: ColdKit
+  m_EditorClassIdentifier: Assembly-CSharp::SleepySailor.ColdStateUI.ColdKit
+  heavy: {fileID: 11400000, guid: 23c37a29d3a6e46afa842ef20b53ed0b, type: 2}
+  bold: {fileID: 11400000, guid: dd0660c7c747d4abdaf59bd5f6076b34, type: 2}
+  medium: {fileID: 11400000, guid: 5daede7ee68e84b2cbf1e44c84147fc9, type: 2}
+  heavyItalic: {fileID: 11400000, guid: 42aa13b7c2d45445f80b9cf000fb08c7, type: 2}
+  boldItalic: {fileID: 11400000, guid: 60a5ed41fc5c7487284779b733e3df41, type: 2}
+  back: {fileID: 2800000, guid: 214fcd6b2b34b44678241ae026223916, type: 3}
+  left: {fileID: 2800000, guid: f8a78d225aff54b59a9847385573bd34, type: 3}
+  right: {fileID: 2800000, guid: 65ae5f6d8029c4d3aa81d49f3301dba4, type: 3}
+  chevron: {fileID: 2800000, guid: fc69430bc8fb14d60adc65251544320d, type: 3}
+  tick: {fileID: 2800000, guid: ea22f4167724f4d56a1d082829f273d6, type: 3}
+  coin: {fileID: 2800000, guid: d2b206ce2516f4bc29df48a6ac036d82, type: 3}
+  coinStack: {fileID: 2800000, guid: 5048c53a735754acb961be579dccb85d, type: 3}
+  settings: {fileID: 2800000, guid: a1a99becc856a4f75b7ed2dc97f2edae, type: 3}
+  mail: {fileID: 2800000, guid: 7bbb1e0377bcd4cb49c74f55ff239a80, type: 3}
+  pause: {fileID: 2800000, guid: 9eb90680a9a444f86ad849049edcba63, type: 3}
+  hand: {fileID: 2800000, guid: 4dc043b0f1c174d88908fded3d6c2ac6, type: 3}
+  guards: {fileID: 2800000, guid: 5d57a36d869b441a3b2c496cff7554de, type: 3}
+  takedown: {fileID: 2800000, guid: 25d0506783c7c449c95bbcbca73e0691, type: 3}
+  stone: {fileID: 2800000, guid: f575952234d74455c9973a83e7d3123f, type: 3}
+  campfire: {fileID: 2800000, guid: 6344e2724887c4233b16e6404e514fb9, type: 3}
+  yard: {fileID: 2800000, guid: 8615c0f6d259846ce86680783ae9b233, type: 3}
+  lane: {fileID: 2800000, guid: 78313c727ad084ba295e48d2dd760c76, type: 3}
+  loading: {fileID: 2800000, guid: 29a378917f36c4afb96374b7d3afa663, type: 3}
+  weapons:
+  - id: swiss_army_nomad
+    texture: {fileID: 2800000, guid: 48c45dc60a19748758b92e0dd2bd2409, type: 3}
+  - id: stornguard_axe
+    texture: {fileID: 2800000, guid: ebe367fc057644bfe980e4638c378754, type: 3}
+  - id: razorclaw_kukri
+    texture: {fileID: 2800000, guid: be0fc7017e35c46beae29b29565695ee, type: 3}
+  - id: blazeheart_knife
+    texture: {fileID: 2800000, guid: 57434dd2d826d4989a99beb9759cd0f9, type: 3}
+  - id: celestial_dagger
+    texture: {fileID: 2800000, guid: 0fb74ca9829744f82bf1271b4b0a0301, type: 3}
+  - id: karambit_emberfang
+    texture: {fileID: 2800000, guid: 586d715d351a84feba951fd877f04551, type: 3}
+  - id: karambit_bloodthorn
+    texture: {fileID: 2800000, guid: f05837f4eaa6143ee96526e7ed0dad84, type: 3}
+  - id: karambit_stormfang
+    texture: {fileID: 2800000, guid: 9c148d737b9624469b6bd30888a6ee81, type: 3}
+  moves:
+  - id: 0
+    texture: {fileID: 2800000, guid: 48c45dc60a19748758b92e0dd2bd2409, type: 3}
+  - id: 7
+    texture: {fileID: 2800000, guid: adc0c7da3043c4fad921e99730f2128a, type: 3}
+  - id: 5
+    texture: {fileID: 2800000, guid: 68205a40053e340029ea7118db4898b6, type: 3}
+  - id: 2
+    texture: {fileID: 2800000, guid: fc0eadd0358fa4273878c8d7b98ce74f, type: 3}
+  - id: 3
+    texture: {fileID: 2800000, guid: 059673e7ce0b444918d2a2ed383ca852, type: 3}
+  - id: 6
+    texture: {fileID: 2800000, guid: 92f1e807da98942c0a4ec0adad03e978, type: 3}
+  - id: 1
+    texture: {fileID: 2800000, guid: bea3fc2b2f3a443f196d9b4f0db6226f, type: 3}
+  - id: 4
+    texture: {fileID: 2800000, guid: bea3fc2b2f3a443f196d9b4f0db6226f, type: 3}
+  - id: 8
+    texture: {fileID: 2800000, guid: bea3fc2b2f3a443f196d9b4f0db6226f, type: 3}
+  portraits:
+  - id: ahmed
+    texture: {fileID: 2800000, guid: bfeeb30fd2a7f42c0b1cc5638dc2deaa, type: 3}
+  - id: dial
+    texture: {fileID: 2800000, guid: f1f83a4d09c3a40cd9d6f074e01c062d, type: 3}
+  - id: kairo
+    texture: {fileID: 2800000, guid: bc35e47f246a0485aba52eb1ebcd5ed5, type: 3}
+  - id: kenji
+    texture: {fileID: 2800000, guid: 21b5fd03b8b914d259af79e6dcff633d, type: 3}
+  - id: lowtide
+    texture: {fileID: 2800000, guid: ec00c6ad7c91a41dc9c45bc5d3a07613, type: 3}
+  - id: octane
+    texture: {fileID: 2800000, guid: 42465062675c14f8fb32443c51fb3e8a, type: 3}
+  - id: papyrus
+    texture: {fileID: 2800000, guid: 18ee3dac0a71f49eebaa9803a92064e4, type: 3}
+  - id: rook
+    texture: {fileID: 2800000, guid: 87e431da0801f4bc2a7a294751d66b94, type: 3}
+  - id: switch
+    texture: {fileID: 2800000, guid: 83b4c5a41931340f79404e4d739f2d5a, type: 3}
+  - id: taji
+    texture: {fileID: 2800000, guid: 7f5032e368bd849e59aef47ad815c4c0, type: 3}
+  - id: yaaz
+    texture: {fileID: 2800000, guid: 6dc95be3414c64cabbd88c2729bc7052, type: 3}
+  silhouettes:
+  - id: 0
+    texture: {fileID: 2800000, guid: d074e8d17457844f7abeaae05e406646, type: 3}
+  - id: 7
+    texture: {fileID: 2800000, guid: 81a988ec84a2f4929a4dc78f566f53a3, type: 3}
+  - id: 5
+    texture: {fileID: 2800000, guid: def361df4b228459d88f8a8010a50cc4, type: 3}
+  - id: 1
+    texture: {fileID: 2800000, guid: 38d377795a4054068be82997c51b9c27, type: 3}
+  - id: 2
+    texture: {fileID: 2800000, guid: 5d5e0f7f3e30946d0843e6941f1586de, type: 3}
+  - id: 3
+    texture: {fileID: 2800000, guid: ec0c44297ab4f400985f28897c460136, type: 3}
+  - id: 4
+    texture: {fileID: 2800000, guid: 58011ca5079e24b618919ef265ecedf6, type: 3}
+  - id: 6
+    texture: {fileID: 2800000, guid: 99ef6f54cd871477eb015bf685cfd36d, type: 3}
+  - id: 8
+    texture: {fileID: 2800000, guid: 34a729c849b93497792d4a8a81a6f5f6, type: 3}

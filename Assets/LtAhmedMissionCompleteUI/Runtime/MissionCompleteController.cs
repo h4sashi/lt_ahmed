@@ -23,14 +23,15 @@ namespace LtAhmed.MissionCompleteUI {
   public GameObject gameplayHud, completionBlur;
   public UnityEvent onCompleted = new UnityEvent(), onNextRequested = new UnityEvent(), onMissionSelectRequested = new UnityEvent(), onMainMenuRequested = new UnityEvent();
   public UnityEvent onRetrySaveRequested = new UnityEvent();
-  bool savePending; string nextLabel, nextSubtitleLabel; TMP_Text nextSubtitle;
+  [Tooltip("Coins show when the mission reports them; XP shows when the mission earns it.")]
+  public RectTransform coinsColumn, xpColumn;
+  const float FourthColumn = 747, FifthColumn = 960;
+  bool savePending; long collected = -1;
   public bool reducedMotion; [Min(0)] public float fadeSeconds = .22f;
-  bool shown, pending, hasNext, hudWasActive, blurWasActive; string attemptId; Coroutine fade; Rect lastSafe; Vector2Int lastSize;
+  bool shown, pending, hasNext, hudWasActive, blurWasActive; string attemptId; Coroutine fade;
   RewardState currentReward;
   public bool IsShown => shown;
-  void Awake(){ next.onClick.AddListener(Next); missionSelect.onClick.AddListener(SelectMission); mainMenu.onClick.AddListener(MainMenu); Visible(false); Safe(); }
-  void Update(){ if(lastSafe!=Screen.safeArea || lastSize.x!=Screen.width || lastSize.y!=Screen.height) Safe(); }
-  void Safe(){ if(!safeArea || Screen.width<=0 || Screen.height<=0)return; lastSafe=Screen.safeArea;lastSize=new Vector2Int(Screen.width,Screen.height);safeArea.anchorMin=new Vector2(lastSafe.xMin/Screen.width,lastSafe.yMin/Screen.height);safeArea.anchorMax=new Vector2(lastSafe.xMax/Screen.width,lastSafe.yMax/Screen.height);safeArea.offsetMin=safeArea.offsetMax=Vector2.zero; }
+  void Awake(){ next.onClick.AddListener(Next); missionSelect.onClick.AddListener(SelectMission); mainMenu.onClick.AddListener(MainMenu); Visible(false); }
   void Visible(bool v){overlay.alpha=v?1:0;overlay.interactable=v;overlay.blocksRaycasts=v;}
   static string Count(long n)=>n<0?"—":n.ToString("N0");
   static string TimeLabel(int s)=>s<0?"—":$"{s/60:00}:{s%60:00}";
@@ -39,62 +40,54 @@ namespace LtAhmed.MissionCompleteUI {
   public bool Show(Result r){
    if(shown || r==null || string.IsNullOrWhiteSpace(r.attemptId))return false;
    shown=true; pending=false; attemptId=r.attemptId; hasNext=r.hasNextMission;
-   missionName.text=SafeText(r.missionName,"CURRENT OPERATION"); objective.text=SafeText(r.objective,"Objective completed.");
-   thumbnail.sprite=r.thumbnail;thumbnail.enabled=r.thumbnail!=null;
+   missionName.text=SafeText(r.missionName,"Current operation"); if(objective)objective.text=SafeText(r.objective,"Objective completed.");
+   if(thumbnail){thumbnail.sprite=r.thumbnail;thumbnail.enabled=r.thumbnail!=null;}
    eliminations.text=Count(r.eliminations); detections.text=Count(r.detections); elapsed.text=TimeLabel(r.elapsedSeconds);
-   currentReward=RewardState.NotApplicable; UpdateRewards(attemptId,r.rewardState,r.coins,r.xp);
-   DisplayCollectedCoins(r.collectedCoins); status.text=""; Buttons(true);
+   collected=r.collectedCoins; currentReward=RewardState.NotApplicable; UpdateRewards(attemptId,r.rewardState,r.coins,r.xp);
+   status.text=""; Buttons(true);
    if(gameplayHud){hudWasActive=gameplayHud.activeSelf;gameplayHud.SetActive(false);} if(completionBlur){blurWasActive=completionBlur.activeSelf;completionBlur.SetActive(true);}
    overlay.blocksRaycasts=true;overlay.interactable=false;if(EventSystem.current)EventSystem.current.SetSelectedGameObject(null);
    if(reducedMotion||fadeSeconds<=0)Finish();else fade=StartCoroutine(Fade());if(!savePending)onCompleted.Invoke();return true;
-  }
-  void DisplayCollectedCoins(int amount){
-   bool collected=amount>=0; var row=coins.transform.parent;
-   foreach(string name in new[]{"XpIcon","XP","XPLabel","Divider"}){var child=row.Find(name);if(child)child.gameObject.SetActive(!collected);}
-   var label=row.Find("CoinsLabel").GetComponent<TMP_Text>();label.text=collected?"COINS COLLECTED":"COINS";
-   label.rectTransform.sizeDelta=new Vector2(collected?430:150,40);
-   coins.rectTransform.sizeDelta=new Vector2(collected?430:150,75);
-   if(collected){coins.text=Count(amount);rewardStatus.text="FIELD COLLECTION";}
   }
   // Presentation only. Caller verifies receipt identity and server authorization before invoking.
   public bool UpdateRewards(string id,RewardState state,long coinAmount,long xpAmount){
    if(!shown||!string.Equals(attemptId,id,StringComparison.Ordinal))return false;
    if(currentReward==RewardState.Confirmed)return false;
-   currentReward=state; coins.text=state==RewardState.Confirmed&&coinAmount>=0?"+"+Count(coinAmount):"—";xp.text=state==RewardState.Confirmed&&xpAmount>=0?"+"+Count(xpAmount):"—";
-   rewardStatus.text=state==RewardState.Pending?"CONFIRMING REWARDS…":state==RewardState.Unavailable?"REWARDS NOT CONFIRMED":state==RewardState.NotApplicable?"NO REWARDS AVAILABLE": "REWARDS";return true;
+   currentReward=state; bool waiting=state==RewardState.Pending||savePending;
+   long found=collected>=0?collected:state==RewardState.Confirmed?coinAmount:-1;
+   coins.text=found<0?"—":waiting?"Saving":Count(found);
+   xp.text=waiting?"Saving":state==RewardState.Confirmed&&xpAmount>=0?Count(xpAmount):"—";
+   rewardStatus.text=state==RewardState.Unavailable?"XP not confirmed":state==RewardState.NotApplicable?"NO REWARDS AVAILABLE":"XP earned";
+   if(coinsColumn)coinsColumn.gameObject.SetActive(found>=0);
+   if(xpColumn){xpColumn.gameObject.SetActive(state!=RewardState.NotApplicable);var p=xpColumn.anchoredPosition;p.x=found>=0?FifthColumn:FourthColumn;xpColumn.anchoredPosition=p;}
+   return true;
   }
   IEnumerator Fade(){float t=0;overlay.alpha=0;while(t<fadeSeconds){t+=Time.unscaledDeltaTime;overlay.alpha=Mathf.Clamp01(t/fadeSeconds);yield return null;}Finish();fade=null;}
   void Finish(){Visible(true);Focus();}
-  void Focus(){if(EventSystem.current)EventSystem.current.SetSelectedGameObject(((hasNext||savePending)?next:missionSelect).gameObject);}
+  void Focus(){if(EventSystem.current)EventSystem.current.SetSelectedGameObject(next.gameObject);}
+  // One yellow plate, always there: the next mission, the mission list after the last one, or saving again.
   void Buttons(bool v){
-   next.gameObject.SetActive(hasNext || savePending);
-   next.interactable=v&&(hasNext || savePending);missionSelect.interactable=v&&!savePending;mainMenu.interactable=v;
-   var n=missionSelect.navigation;n.selectOnUp=hasNext?next:mainMenu;missionSelect.navigation=n;
-   n=mainMenu.navigation;n.selectOnDown=hasNext?next:missionSelect;mainMenu.navigation=n;
-   n=next.navigation;n.selectOnUp=mainMenu;next.navigation=n;
+   next.transform.Find("Label").GetComponent<TMP_Text>().text=savePending?"TRY AGAIN":hasNext?"NEXT MISSION":"MISSIONS";
+   next.interactable=v; missionSelect.gameObject.SetActive(hasNext||savePending); missionSelect.interactable=v&&!savePending; mainMenu.interactable=v;
   }
-  public void Next()=>Request(savePending?onRetrySaveRequested:onNextRequested,hasNext||savePending);public void SelectMission()=>Request(onMissionSelectRequested,!savePending);public void MainMenu()=>Request(onMainMenuRequested,true);
-  void Request(UnityEvent action,bool allowed){if(!shown||pending||!allowed||!overlay.interactable)return;pending=true;Buttons(false);status.text="LOADING…";try{action.Invoke();}catch(Exception e){Debug.LogException(e,this);NavigationFailed("Unable to continue. Try again.");}}
+  public void Next(){if(savePending)Request(onRetrySaveRequested,true);else if(hasNext)Request(onNextRequested,true);else SelectMission();}
+  public void SelectMission()=>Request(onMissionSelectRequested,!savePending);public void MainMenu()=>Request(onMainMenuRequested,true);
+  void Request(UnityEvent action,bool allowed){if(!shown||pending||!allowed||!overlay.interactable)return;pending=true;Buttons(false);status.text="Loading";try{action.Invoke();}catch(Exception e){Debug.LogException(e,this);NavigationFailed("Unable to continue. Try again.");}}
   public void NavigationFailed(string message){if(!shown||!pending)return;pending=false;Buttons(true);status.text=SafeText(message,"Unable to continue. Try again.");Focus();}
   public void SetStatus(string message){status.text=message;}
   public void ShowSaveError(Result r,string message){
    savePending=true;
    if(!shown)Show(r);
    pending=false;
-   var label=next.GetComponentInChildren<TMP_Text>(true);
-   if(label){if(nextLabel==null)nextLabel=label.text;label.text="RETRY SAVE";}
-   foreach(var text in next.GetComponentsInChildren<TMP_Text>(true))
-    if(text!=label && text.text.Contains("NEXT MISSION")){nextSubtitle=text;nextSubtitleLabel=text.text;text.text="SAVE MISSION RESULT";break;}
    status.text=message;Buttons(true);
   }
   public void ConfirmSaved(Result r){
    if(!shown||!savePending||r==null||r.attemptId!=attemptId)return;
    savePending=false;pending=false;hasNext=r.hasNextMission;
-   var label=next.GetComponentInChildren<TMP_Text>(true);if(label&&nextLabel!=null)label.text=nextLabel;
-   if(nextSubtitle)nextSubtitle.text=nextSubtitleLabel;
-   status.text="RESULT SAVED";Buttons(true);Focus();onCompleted.Invoke();
+   collected=r.collectedCoins; currentReward=RewardState.NotApplicable; UpdateRewards(attemptId,r.rewardState,r.coins,r.xp);
+   status.text="Result saved";Buttons(true);Focus();onCompleted.Invoke();
   }
-  public void ResetOverlay(){if(nextLabel!=null){var label=next.GetComponentInChildren<TMP_Text>(true);if(label)label.text=nextLabel;}if(nextSubtitle)nextSubtitle.text=nextSubtitleLabel;if(fade!=null){StopCoroutine(fade);fade=null;}if(shown){if(gameplayHud)gameplayHud.SetActive(hudWasActive);if(completionBlur)completionBlur.SetActive(blurWasActive);}shown=pending=savePending=false;attemptId=null;Visible(false);}
+  public void ResetOverlay(){if(fade!=null){StopCoroutine(fade);fade=null;}if(shown){if(gameplayHud)gameplayHud.SetActive(hudWasActive);if(completionBlur)completionBlur.SetActive(blurWasActive);}shown=pending=savePending=false;attemptId=null;Visible(false);}
   void OnDestroy(){if(next)next.onClick.RemoveListener(Next);if(missionSelect)missionSelect.onClick.RemoveListener(SelectMission);if(mainMenu)mainMenu.onClick.RemoveListener(MainMenu);}
  }
 }

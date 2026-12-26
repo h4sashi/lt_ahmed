@@ -10,7 +10,7 @@ using UnityEngine.UI;
 public class LoginManager : MonoBehaviour
 {
     [SerializeField] private GameObject providerContainer;
-    [SerializeField] private RectTransform accessPanel;
+    [SerializeField] private SleepySailor.ColdStateUI.ColdBackdrop backdrop;
     [SerializeField] private GameObject backButton;
     [SerializeField] private GameObject cancelGoogleButton;
     [SerializeField] private GameObject loginContainer;
@@ -25,7 +25,6 @@ public class LoginManager : MonoBehaviour
     [SerializeField] private TMP_InputField forgotEmailInputField;
     [SerializeField] private TMP_Text statusText;
     [SerializeField] private TMP_Text titleText;
-    [SerializeField] private TMP_Text subtitleText;
     [SerializeField] private GameObject loadingBar;
     [SerializeField] private CanvasGroup formGroup;
     [SerializeField] private TMP_Text passwordVisibilityText;
@@ -35,12 +34,13 @@ public class LoginManager : MonoBehaviour
     private bool busy;
     private bool showPassword;
     private int page;
-    private static readonly Color ErrorColor = new Color(1f, .52f, .45f);
-    private static readonly Color InfoColor = new Color(.65f, .66f, .65f);
+    private static readonly Color ErrorColor = SleepySailor.ColdStateUI.ColdTheme.Alert;
+    private static readonly Color InfoColor = SleepySailor.ColdStateUI.ColdTheme.Text;
 
     private void Start()
     {
         manager = PlayFabManager.Instance;
+        if (backdrop != null) backdrop.Show(true);
         if (manager == null)
         {
             Debug.LogWarning("[GoogleAuth] Login UI cannot initialize: PlayFabManager is missing from the scene.", this);
@@ -166,15 +166,14 @@ public class LoginManager : MonoBehaviour
         ClearPasswords();
         providerContainer.SetActive(page == -1);
         backButton.SetActive(page != -1);
-        accessPanel.sizeDelta = new Vector2(440, page == -1 ? 430 : page == 0 ? 470 : page == 1 ? 540 : 420);
         loginContainer.SetActive(page == 0);
         registerContainer.SetActive(page == 1);
         forgotPasswordPanel.SetActive(page == 2);
         passwordVisibilityButton.SetActive(page == 0 || page == 1);
-        ((RectTransform)passwordVisibilityButton.transform).anchoredPosition = new Vector2(44, page == 0 ? -254 : -366);
-        titleText.text = page == -1 ? "SIGN IN" : page == 0 ? "EMAIL SIGN IN" : page == 1 ? "CREATE ACCOUNT" : "RESET PASSWORD";
-        subtitleText.text = page == -1 ? "Choose how you want to continue." : page == 0 ? "Welcome back, operative." : page == 1
-            ? "Your account. Every device." : "Get back to your account.";
+        // The button sits at the end of whichever page's password field.
+        var eye = (RectTransform)passwordVisibilityButton.transform; eye.anchoredPosition = new Vector2(eye.anchoredPosition.x, page == 0 ? -258 : -332);
+        if (backdrop != null) backdrop.Show(true, page == -1 ? 0 : .45f);
+        titleText.text = page == 0 ? "EMAIL SIGN IN" : page == 1 ? "CREATE ACCOUNT" : "RESET PASSWORD";
         ShowStatus("");
     }
 
@@ -192,7 +191,7 @@ public class LoginManager : MonoBehaviour
             input.contentType = showPassword ? TMP_InputField.ContentType.Standard : TMP_InputField.ContentType.Password;
             input.ForceLabelUpdate();
         }
-        passwordVisibilityText.text = showPassword ? "HIDE" : "SHOW";
+        passwordVisibilityText.text = showPassword ? "Hide" : "Show";
     }
 
     private void ClearPasswords()

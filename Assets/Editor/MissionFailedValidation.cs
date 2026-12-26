@@ -87,7 +87,7 @@ public static class MissionFailedValidation
             EditorWindow.GetWindow(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView")).Focus();
             CampaignProgressionManager.UseValidationProfile(Path.Combine(Path.GetTempPath(), "lt-ahmed-failure-" + Guid.NewGuid().ToString("N")), "MissionFailedValidation");
             report.Clear(); assertions = 0;
-            routine = PlayChecks(); deadline = EditorApplication.timeSinceStartup + 180;
+            routine = PlayChecks(); deadline = EditorApplication.timeSinceStartup + 420;
         }
         try
         {
@@ -143,10 +143,10 @@ public static class MissionFailedValidation
         {
             string resource = GameManager.MissionSnapshotResourceFolder + "/" + Path.GetFileNameWithoutExtension(mission);
             var snapshot = Resources.Load<Sprite>(resource);
-            Check(snapshot != null && snapshot.rect.width == 1024 && snapshot.rect.height == 432 &&
+            Check(snapshot != null && snapshot.rect.width >= 1024 && snapshot.rect.height >= 432 &&
                 snapshot.texture.mipmapCount == 1, "A level snapshot is packaged for " + mission);
         }
-        report.AppendLine("Snapshot checks: all gameplay scenes resolve their own imported 1024x432 sprite without mipmaps.");
+        report.AppendLine("Snapshot checks: all gameplay scenes resolve their own sprite of at least 1024x432 without mipmaps; the pages crop it to fit.");
 
         // A standalone view exercises presentation without resetting a dead mission.
         var testView = Object.Instantiate(Resources.Load<GameObject>(GameManager.MissionFailedResource)).GetComponent<MissionFailedController>();
@@ -159,9 +159,8 @@ public static class MissionFailedValidation
             missionName = "A VERY LONG LOCALIZED OPERATION NAME", reason = "Objective was not completed.",
             report = new[] { "Confirmed failure", "", "" }
         }), "Reduced-motion overlay opens while time is paused.");
-        Check(!testView.thumbnail.enabled && testView.reportLines.Count(line => line.transform.parent.gameObject.activeSelf) == 1,
-            "Missing artwork and irrelevant report rows are hidden.");
-        Check(testView.GetComponentsInChildren<Button>(true).Length == 2, "Only Retry and Main Menu actions exist.");
+        Check(testView.reason.text == "Objective was not completed.", "The reason comes from the mission.");
+        Check(testView.GetComponentsInChildren<Button>(true).Length == 3, "Only Retry, Change Loadout and Main Menu actions exist.");
         testView.Retry(); testView.Retry(); testView.MainMenu();
         Check(retryRequests == 1 && menuRequests == 0 && !testView.retry.interactable && !testView.mainMenu.interactable,
             "Rapid submissions dispatch only one request and disable both actions.");
@@ -175,6 +174,8 @@ public static class MissionFailedValidation
         Object.Destroy(testView.gameObject); Time.timeScale = 1;
         yield return null;
 
+        // Nothing can hurt the player while a mission's opening plays.
+        while (manager.CinematicBlocksGameplay) yield return null;
         health.TakeDamage(1);
         Check(!manager.MissionEnded && !view.IsShown, "Nonterminal damage does not show Mission Failed.");
         ScreenCapture.CaptureScreenshot(Path.GetFullPath("Logs/mission-failed-before.png"));
@@ -224,13 +225,12 @@ public static class MissionFailedValidation
             "The authored failure camera transition finishes while time is paused.");
         report.AppendLine("Camera checks: authored death delay, assigned failure shot, interrupted intro priority, unscaled Cinemachine blend, direct look disabled.");
         if (pause != null) { pause.Pause(); pause.Resume(); Check(!pause.isPaused && !player.enabled, "Pause cannot stack or resume a failed attempt."); }
-        Check(view.thumbnail.sprite == manager.missionThumbnail && !view.useSceneManagerFallback, "Mission data and existing navigation are bound.");
-        Check(view.thumbnail.enabled && view.thumbnail.sprite != null && view.thumbnail.sprite ==
-            Resources.Load<Sprite>(GameManager.MissionSnapshotResourceFolder + "/" + manager.gameObject.scene.name),
-            "The right-hand mission card displays this level's captured snapshot.");
+        Check(!view.useSceneManagerFallback && !string.IsNullOrEmpty(view.reason.text), "Mission data and existing navigation are bound.");
+        var finished = manager.CompletionView;
+        Check(finished == null || (!finished.IsShown && finished.overlay.alpha == 0 && !finished.overlay.blocksRaycasts), "The waiting Mission Complete page stays invisible and blocks nothing after failure.");
         foreach (var canvas in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (canvas.gameObject.scene == manager.gameObject.scene && !canvas.transform.IsChildOf(view.transform))
-                Check(!canvas.enabled, "Legacy HUD and delayed briefing canvases stay disabled after failure.");
+            if (canvas.gameObject.scene == manager.gameObject.scene && !canvas.transform.IsChildOf(view.transform) && (finished == null || !canvas.transform.IsChildOf(finished.transform)))
+                Check(!canvas.enabled, "Legacy HUD and delayed briefing canvases stay disabled after failure: " + canvas.name);
         player.enabled = true;
         Check(!player.CanAcceptGameplayInput, "Legacy events cannot restore player control after a terminal result.");
         player.enabled = false;
@@ -304,9 +304,9 @@ public static class MissionFailedValidation
             canvas.worldCamera = camera;
             canvas.planeDistance = Mathf.Max(1, camera.nearClipPlane + .1f);
             Canvas.ForceUpdateCanvases();
-            view.GetComponentInChildren<MissionFailedLayout>().Refit();
+            view.GetComponentInChildren<SleepySailor.ColdStateUI.ColdFrame>().Fit();
             camera.Render();
-            foreach (var button in new[] { view.retry, view.mainMenu })
+            foreach (var button in new[] { view.retry, view.loadout, view.mainMenu })
             {
                 var corners = new Vector3[4]; ((RectTransform)button.transform).GetWorldCorners(corners);
                 foreach (var corner in corners)

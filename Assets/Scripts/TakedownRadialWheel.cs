@@ -1,3 +1,4 @@
+using SleepySailor.ColdStateUI;
 using SleepySailor.Economy;
 using System.Linq;
 using System;
@@ -24,47 +25,38 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         new Skill { animatorId = 2 }, new Skill { animatorId = 3 },
         new Skill { animatorId = 7 }, new Skill { animatorId = 5 }
     };
-    [Header("Radial HUD artwork")]
-    [SerializeField] Sprite selectedRim;
-    [SerializeField] Sprite selectedPointer;
-    [SerializeField] Sprite fanArc;
-    [SerializeField] Sprite fanSpoke;
-    [SerializeField] TMP_FontAsset font;
     [Header("Interaction")]
     [SerializeField] GameObject[] buttonsToHide = Array.Empty<GameObject>();
     [SerializeField, Min(0.1f)] float holdDuration = 0.35f;
     [SerializeField, Min(0.05f)] float animationDuration = 0.22f;
-    [SerializeField, Min(100f)] float radius = 245f;
-    [SerializeField, Min(50f)] float skillSize = 108f;
-    [Header("Takedown availability")]
-    [SerializeField] Color readyGlowColor = new Color(1f, 0.85f, 0.3f, 1f);
-    [SerializeField, Min(0.1f)] float readyPulseSpeed = 1.5f;
+
+    // The design's numbers, on its 780-unit-tall page.
+    const float Radius = 232, Tile = 136, Chosen = 1.12f, Main = 172;
 
     sealed class View
     {
         public RectTransform rect;
         public CanvasGroup group;
         public Button button;
-        public Image rim, pointer;
-        public TMP_Text label;
+        public ColdShape plate, line;
+        public ColdArt art;
+        public string name, detail;
         public Vector2 destination;
         public float highlight;
         public bool available;
     }
 
-    static readonly Color Gold = new Color(1f, 0.79f, 0.22f);
     View[] views;
     Button trigger;
     RectTransform triggerRect, overlay, wheel;
     Canvas canvas;
-    CanvasGroup overlayGroup, guideGroup, triggerGroup;
-    float triggerAlpha;
+    CanvasGroup overlayGroup, triggerGroup;
     bool triggerInteractable;
-    Image holdRing;
-    Image readyRim, readyHalo;
+    ColdShape plate, holdRing, openRing;
+    ColdArt triggerArt;
     float readyFade;
-    TMP_Text hint;
-    Image triggerIcon;
+    TMP_Text hint, moveName, moveDetail;
+    Texture shownArt;
     Sprite originalIcon;
     Vector3 originalScale;
     Vector2 pointerPosition;
@@ -72,7 +64,7 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
     int activePointer = int.MinValue;
     int hovered = -1;
     bool holding, open, built, hiddenForStage;
-    float pressedAt, reveal, feedbackUntil, equippedRadius;
+    float pressedAt, reveal, feedbackUntil;
     string feedback;
     GameObject[] hiddenButtons;
     bool[] previousButtonStates;
@@ -85,6 +77,7 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
     void Build()
     {
         if (built) return;
+        ColdHud.For(gameObject.scene); // The button takes its new place and plate first.
         trigger = GetComponent<Button>();
         triggerRect = (RectTransform)transform;
         originalScale = triggerRect.localScale;
@@ -92,77 +85,54 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         if (canvas == null || player == null) return;
         triggerGroup = GetComponent<CanvasGroup>();
         if (triggerGroup == null) triggerGroup = gameObject.AddComponent<CanvasGroup>();
-        triggerAlpha = triggerGroup.alpha;
         triggerInteractable = triggerGroup.interactable;
-        if (font == null) font = GetComponentInChildren<TMP_Text>(true)?.font;
-        Transform icon = transform.Find("_ico");
-        if (icon != null) triggerIcon = icon.GetComponent<Image>();
-        if (triggerIcon != null) originalIcon = triggerIcon.sprite;
+        plate = trigger.targetGraphic as ColdShape;
+        if (plate == null) plate = ColdHud.Plate(triggerRect, ColdShape.Kind.Circle, 0, Dark(.72f));
+        // The plate shows readiness itself, so the button must not fade it as well.
+        trigger.transition = Selectable.Transition.None;
+        if (transform.Find("_ico") is Transform old && old.TryGetComponent(out Image image)) originalIcon = image.sprite;
+        triggerArt = ColdHud.Centre(transform, "Move", ColdUI.Kit?.takedown, 104, 95);
+        if (triggerArt.Picture == null) triggerArt.Set(originalIcon);
 
         overlay = Rect("Takedown Radial Overlay", canvas.transform, Vector2.zero, Vector2.zero);
         overlay.anchorMin = Vector2.zero; overlay.anchorMax = Vector2.one;
         overlay.offsetMin = overlay.offsetMax = Vector2.zero;
         overlayGroup = overlay.gameObject.AddComponent<CanvasGroup>();
-        var backdrop = overlay.gameObject.AddComponent<Image>();
-        backdrop.color = new Color(0, 0, 0, 0.035f);
+        var backdrop = ColdUI.Shape(overlay, ColdShape.Kind.Box, 0, new Color(0, 0, 0, .3f)); backdrop.raycastTarget = true;
         overlay.gameObject.AddComponent<Button>().onClick.AddListener(() => { if (!holding) Cancel(); });
         wheel = Rect("Skill Fan", overlay, Vector2.zero, Vector2.zero);
-        var guides = Rect("Guides", wheel, Vector2.zero, Vector2.zero);
-        guideGroup = guides.gameObject.AddComponent<CanvasGroup>();
-        Graphic("Fan Arc", guides, fanArc, new Vector2(-115, 72), new Vector2(220, 138));
-        Graphic("Upper Spoke", guides, fanSpoke, new Vector2(0, 130), new Vector2(5, 72));
-        // Reuse the existing attack control, showing only the pre-mission equipped moves.
+        // Only the moves equipped before the mission.
         Skill[] artwork = skills;
-        var moveArt = Resources.Load<SixPathStudios.TakedownsUI.TakedownShopCatalog>("TakedownShopCatalog");
-        skills = TakedownLoadout.Equipped.Select(id => {
-            var existing = Array.Find(artwork, skill => skill.animatorId == id);
-            var thumbnail = moveArt?.packs?.Where(pack => pack.moves != null).SelectMany(pack => pack.moves).FirstOrDefault(move => move.animatorId == id)?.thumbnail;
-            return new Skill { animatorId = id, plate = existing?.plate ?? artwork.FirstOrDefault()?.plate ?? selectedRim,
-                icon = id == 0 ? originalIcon : existing?.icon ?? thumbnail };
-        }).ToArray();
-        views = new View[skills.Length];
-        equippedRadius = TakedownFanLayout.Radius(views.Length, radius, skillSize);
-        guides.gameObject.SetActive(views.Length > 2);
+        var catalog = Resources.Load<SixPathStudios.TakedownsUI.TakedownShopCatalog>("TakedownShopCatalog");
+        var ids = TakedownLoadout.Equipped; skills = ids.Select(id => Array.Find(artwork, skill => skill.animatorId == id) ?? new Skill { animatorId = id }).ToArray();
+        views = new View[skills.Length]; var lines = Rect("Lines", wheel, Vector2.zero, Vector2.zero);
         for (int i = 0; i < views.Length; i++)
         {
-            int index = i;
-            var point = TakedownFanLayout.Position(i, views.Length, radius, skillSize);
-            float angle = Mathf.Atan2(point.Y, point.X);
-            var view = new View { destination = new Vector2(point.X, point.Y) };
-            views[i] = view;
-            view.rect = Rect("Skill " + skills[i].animatorId, wheel, Vector2.zero, Vector2.one * skillSize);
-            view.group = view.rect.gameObject.AddComponent<CanvasGroup>();
-            var plate = view.rect.gameObject.AddComponent<Image>(); plate.sprite = skills[i].plate; plate.preserveAspect = true;
-            view.button = view.rect.gameObject.AddComponent<Button>();
-            view.button.targetGraphic = plate; view.button.transition = Selectable.Transition.None;
-            view.button.onClick.AddListener(() => Commit(index));
-            Graphic("Icon", view.rect, skills[i].icon, new Vector2(0, 18), new Vector2(66, 49));
-            view.label = Label("Skill Name", view.rect, new Vector2(0, -26), new Vector2(95, 36), 18);
-            view.rim = Graphic("Selected Rim", view.rect, selectedRim, Vector2.zero, Vector2.one * (skillSize + 3));
-            view.pointer = Graphic("Selected Pointer", view.rect, selectedPointer, -view.destination.normalized * (skillSize * 0.5f + 5), new Vector2(17, 19));
-            view.pointer.rectTransform.localEulerAngles = new Vector3(0, 0, angle * Mathf.Rad2Deg - 90f);
-            var events = view.rect.gameObject.AddComponent<EventTrigger>();
-            Listen(events, EventTriggerType.PointerEnter, () => { if (open && !holding) hovered = index; });
-            Listen(events, EventTriggerType.PointerExit, () => { if (!holding && hovered == index) hovered = -1; });
+            int index = i, id = skills[i].animatorId; var point = TakedownFanLayout.Position(i, views.Length, Radius, Tile);
+            var move = catalog?.packs?.Where(pack => pack.moves != null).SelectMany(pack => pack.moves).FirstOrDefault(item => item.animatorId == id);
+            var view = views[i] = new View { destination = new Vector2(point.X, point.Y), name = id == 0 ? "DEFAULT STAB" : TakedownLoadout.Find(id).Name.ToUpperInvariant(), detail = id == 0 ? "Blade" : MissionLoadoutScreen.MoveDetail(move, id) };
+            Vector2 way = view.destination.normalized; var line = Rect("Line", lines, way * (Radius * .5f + 9), new Vector2(Radius - Tile * .5f - Main * .5f, 5)); line.localEulerAngles = new Vector3(0, 0, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg); view.line = ColdUI.Shape(line, ColdShape.Kind.Box, 0, ColdTheme.Muted);
+            view.rect = Rect("Skill " + id, wheel, Vector2.zero, Vector2.one * Tile); view.group = view.rect.gameObject.AddComponent<CanvasGroup>();
+            view.plate = ColdUI.Shape(view.rect, ColdShape.Kind.Circle, 0, Dark(.88f)); view.plate.raycastTarget = true;
+            view.art = ColdHud.Centre(view.rect, "Move", ColdUI.Kit?.Silhouette(id), 96, 96); if (view.art.Picture == null) view.art.Set(skills[i].icon != null ? skills[i].icon : move != null ? move.thumbnail : originalIcon);
+            view.button = view.rect.gameObject.AddComponent<Button>(); view.button.targetGraphic = view.plate; view.button.transition = Selectable.Transition.None; view.button.onClick.AddListener(() => Commit(index));
         }
-        // Stretch around the parent's bounds: adding rect.center to a centered
-        // anchor offsets the ring twice when the button has a noncentral pivot.
-        readyHalo = ButtonRim("Takedown Ready Halo", 10f);
-        readyRim = ButtonRim("Takedown Ready Rim", 3f);
-        HideReadiness();
-        holdRing = Graphic("Hold Progress", transform, selectedRim, Vector2.zero, Vector2.zero);
-        holdRing.rectTransform.anchorMin = Vector2.zero;
-        holdRing.rectTransform.anchorMax = Vector2.one;
-        holdRing.rectTransform.offsetMin = Vector2.one * -2.5f;
-        holdRing.rectTransform.offsetMax = Vector2.one * 2.5f;
-        holdRing.type = Image.Type.Filled; holdRing.fillMethod = Image.FillMethod.Radial360;
-        holdRing.fillOrigin = (int)Image.Origin360.Top; holdRing.fillAmount = 0;
-        hint = Label("Takedown Hint", transform, new Vector2(-45, -20), new Vector2(250, 30), 13);
-        hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(0.5f, 0);
-        hint.color = Gold;
+        moveName = Words("Move Name", 72, 800, true, 640, 86); moveDetail = Words("Move Detail", 34, 500, false, 640, 42);
+        holdRing = Ring("Hold Progress"); holdRing.Amount = 0; openRing = Ring("Open Ring"); openRing.enabled = false;
+        hint = ColdUI.Text(transform, "Takedown Hint", "", 0, 0, 420, 34, 26, 600, ColdTheme.Text, false, TextAlignmentOptions.MidlineRight);
+        hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(1, 0); hint.rectTransform.pivot = new Vector2(1, 1); hint.rectTransform.anchoredPosition = new Vector2(0, -6);
         built = true;
         overlay.gameObject.SetActive(false);
-        RefreshSkills();
+        RefreshSkills(); HideReadiness();
+    }
+    static Color Dark(float alpha) { var color = ColdTheme.Ink; color.a = alpha; return color; }
+    ColdShape Ring(string name)
+    {
+        var rect = Rect(name, transform, Vector2.zero, Vector2.one * (Main + 14)); return ColdUI.Shape(rect, ColdShape.Kind.Ring, 6, ColdTheme.Yellow);
+    }
+    TMP_Text Words(string name, float size, int weight, bool italic, float w, float h)
+    {
+        var text = ColdUI.Text(wheel, name, "", 0, 0, w, h, size, weight, ColdTheme.Text, italic, TextAlignmentOptions.MidlineRight); var rect = text.rectTransform; rect.anchorMin = rect.anchorMax = Vector2.one * .5f; rect.pivot = new Vector2(1, .5f); return text;
     }
 
     bool CanChooseSkill()
@@ -182,14 +152,12 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
             PairedTakedown option = player.GetAvailableTakedown(skills[i].animatorId);
             views[i].available = skills[i].animatorId == 0 || option != null;
             views[i].button.interactable = views[i].available;
-            views[i].label.text = skills[i].animatorId == 0 ? "DEFAULT STAB" : option == null ? "UNAVAILABLE" : ShortName(option.displayName);
             if (!views[i].available) continue;
             if (firstAvailable < 0) firstAvailable = i;
             selectionAvailable |= player.SelectedTakedownId == skills[i].animatorId;
         }
         if (!selectionAvailable && firstAvailable >= 0)
             player.SelectTakedown(skills[firstAvailable].animatorId);
-        UpdateTriggerIcon();
     }
 
     void Update()
@@ -212,28 +180,43 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         {
             PlaceWheel();
             overlayGroup.alpha = Mathf.SmoothStep(0, 1, reveal);
-            guideGroup.alpha = reveal * reveal;
             overlayGroup.blocksRaycasts = open;
+            int chosen = -1;
             for (int i = 0; i < views.Length; i++)
             {
                 View view = views[i];
                 float t = Mathf.Clamp01((reveal - i * 0.045f) / (1f - i * 0.045f));
                 float ease = 1f - Mathf.Pow(1f - t, 3);
-                bool selected = hovered >= 0 ? hovered == i : player.SelectedTakedownId == skills[i].animatorId;
-                view.highlight = Mathf.MoveTowards(view.highlight, selected && view.available ? 1 : 0, Time.unscaledDeltaTime * 10);
+                bool selected = view.available && (hovered >= 0 ? hovered == i : player.SelectedTakedownId == skills[i].animatorId);
+                if (selected) chosen = i;
+                view.highlight = Mathf.MoveTowards(view.highlight, selected ? 1 : 0, Time.unscaledDeltaTime * 10);
                 view.rect.anchoredPosition = Vector2.Lerp(view.destination * 0.18f, view.destination, ease);
-                view.rect.localScale = Vector3.one * (Mathf.Lerp(0.45f, 1f, ease) + view.highlight * 0.08f);
+                view.rect.localScale = Vector3.one * Mathf.Lerp(0.45f, 1f, ease) * Mathf.Lerp(1, Chosen, view.highlight);
                 view.group.alpha = t * (view.available ? 1f : 0.3f);
-                view.rim.color = new Color(1, 1, 1, view.highlight);
-                view.pointer.color = new Color(1, 1, 1, view.highlight);
-                view.label.color = Color.Lerp(Color.white, Gold, view.highlight);
+                view.plate.color = Color.Lerp(Dark(.88f), ColdTheme.Yellow, view.highlight); view.art.color = Color.Lerp(ColdTheme.Text, ColdTheme.Ink, view.highlight);
+                var line = Color.Lerp(ColdTheme.Muted, ColdTheme.Yellow, view.highlight); line.a = Mathf.Lerp(.3f, 1, view.highlight) * t; view.line.color = line;
             }
+            Describe(chosen);
             if (!open && reveal <= 0) overlay.gameObject.SetActive(false);
         }
         float pressScale = holding && !open ? 0.94f : 1f;
         triggerRect.localScale = Vector3.Lerp(triggerRect.localScale, originalScale * pressScale, 1f - Mathf.Exp(-18 * Time.unscaledDeltaTime));
-        holdRing.fillAmount = holding && !open ? Mathf.Clamp01((Time.unscaledTime - pressedAt) / holdDuration) : 0;
-        hint.text = Time.unscaledTime < feedbackUntil ? feedback : open ? "DRAG TO CHOOSE  /  RELEASE" : "";
+        holdRing.Amount = holding && !open ? Mathf.Clamp01((Time.unscaledTime - pressedAt) / holdDuration) : 0; openRing.enabled = open;
+        hint.text = Time.unscaledTime < feedbackUntil ? feedback : "";
+    }
+
+    // The chosen move's name and length stand to the left of the fan, level with it.
+    void Describe(int index)
+    {
+        moveName.enabled = moveDetail.enabled = index >= 0; if (index < 0) return;
+        var view = views[index]; if (moveName.text != view.name) { moveName.text = view.name; moveDetail.text = view.detail; }
+        moveName.rectTransform.anchoredPosition = new Vector2(-326, view.destination.y - 6); moveDetail.rectTransform.anchoredPosition = new Vector2(-326, view.destination.y - 71);
+        ShowOnButton(view.art);
+    }
+    void ShowOnButton(ColdArt move)
+    {
+        var picture = move != null ? move.Picture : ColdUI.Kit?.takedown; if (picture == null || picture == shownArt) return;
+        shownArt = picture; triggerArt.Set(picture); triggerArt.rectTransform.sizeDelta = move != null ? Vector2.one * 118 : new Vector2(104, 95);
     }
 
     public void OnPointerDown(PointerEventData data)
@@ -264,8 +247,7 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         {
             int index = HitSkill(data.position);
             if (index >= 0) Commit(index);
-            else if (!RectTransformUtility.RectangleContainsScreenPoint(triggerRect, data.position, data.pressEventCamera)) Cancel();
-            // Releasing on the main button leaves the wheel open for a second tap.
+            else Cancel(); // Letting go in the middle changes nothing.
         }
         else
         {
@@ -279,7 +261,7 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         RefreshSkills();
         if (Array.FindIndex(views, view => view.available) < 0)
         {
-            Cancel(); ShowFeedback("NO ENABLED SKILLS"); return;
+            Cancel(); ShowFeedback("No takedown is ready"); return;
         }
         open = true; hovered = -1;
         HideOtherButtons();
@@ -291,7 +273,7 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
     int HitSkill(Vector2 screenPoint)
     {
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(wheel, screenPoint, eventCamera, out Vector2 point)) return -1;
-        float nearest = skillSize * 0.75f; int result = -1;
+        float nearest = Tile * 0.75f; int result = -1;
         for (int i = 0; i < views.Length; i++)
         {
             float distance = Vector2.Distance(point, views[i].destination);
@@ -303,22 +285,16 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
     void Commit(int index)
     {
         if (!open || holding || !player.CanUseTakedownControls || !player.SelectTakedown(skills[index].animatorId)) return;
-        ShowFeedback(ShortName(TakedownLoadout.Find(skills[index].animatorId).Name).Replace('\n', ' ') + " SELECTED");
-        UpdateTriggerIcon(); Cancel();
+        Cancel();
+        // Sliding to a move uses it straight away. With no guard in reach it simply becomes the starting move.
+        if (player.CanUseTakedownControls && player.TryGetSelectedTakedownTarget(out _)) player.TryExecuteSelectedTakedown();
     }
 
     void Execute()
     {
         if (!player.CanUseTakedownControls || Time.timeScale <= 0f) return;
         RefreshSkills();
-        if (!player.TryExecuteSelectedTakedown()) ShowFeedback("GET CLOSE BEHIND AN ENEMY");
-    }
-
-    void UpdateTriggerIcon()
-    {
-        if (triggerIcon == null) return;
-        int index = Array.FindIndex(skills, skill => skill.animatorId == player.SelectedTakedownId);
-        triggerIcon.sprite = index >= 0 && skills[index].icon != null ? skills[index].icon : originalIcon;
+        if (!player.TryExecuteSelectedTakedown()) ShowFeedback("Get close behind a guard");
     }
 
     void LateUpdate()
@@ -338,42 +314,25 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
             triggerGroup.alpha = 0f;
             return;
         }
-        triggerGroup.interactable = triggerInteractable && CanChooseSkill();
+        triggerGroup.interactable = triggerInteractable && CanChooseSkill(); triggerGroup.alpha = 1f;
+        if (!open && reveal <= 0) ShowOnButton(null);
         // Evaluate after actors move/turn. Holding the button still opens the wheel anywhere.
         if (open || holding || !player.CanAcceptGameplayInput || !trigger.IsInteractable())
         {
             HideReadiness();
-            triggerGroup.alpha = triggerAlpha * (trigger.IsInteractable() && (open || holding) ? 1f : .35f);
+            if (open || holding) triggerArt.color = ColdTheme.Text;
             return;
         }
         IsTakedownReady = player.TryGetSelectedTakedownTarget(out _);
-        triggerGroup.alpha = triggerAlpha * (IsTakedownReady ? 1f : .35f);
-        readyFade = Mathf.MoveTowards(readyFade, IsTakedownReady ? 1f : 0f, Time.unscaledDeltaTime * 10f);
-        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * readyPulseSpeed * Mathf.PI * 2f);
-        Color color = readyGlowColor;
-        color.a *= readyFade * Mathf.Lerp(0.65f, 1f, pulse);
-        readyRim.color = color;
-        color.a *= Mathf.Lerp(0.25f, 0.45f, pulse);
-        readyHalo.color = color;
+        readyFade = Mathf.MoveTowards(readyFade, IsTakedownReady ? 1f : 0f, Time.unscaledDeltaTime * 10f); PaintReadiness();
     }
 
-    Image ButtonRim(string name, float margin)
+    // Solid yellow with a guard in reach, a dim plate without one.
+    void PaintReadiness()
     {
-        Image image = Graphic(name, transform, selectedRim, Vector2.zero, Vector2.zero);
-        image.rectTransform.anchorMin = Vector2.zero;
-        image.rectTransform.anchorMax = Vector2.one;
-        image.rectTransform.offsetMin = Vector2.one * -margin;
-        image.rectTransform.offsetMax = Vector2.one * margin;
-        return image;
+        var dim = ColdTheme.Text; dim.a = .38f; plate.color = Color.Lerp(Dark(.72f), ColdTheme.Yellow, readyFade); triggerArt.color = Color.Lerp(dim, ColdTheme.Ink, readyFade);
     }
-
-    void HideReadiness()
-    {
-        IsTakedownReady = false;
-        readyFade = 0f;
-        if (readyRim != null) readyRim.color = Color.clear;
-        if (readyHalo != null) readyHalo.color = Color.clear;
-    }
+    void HideReadiness() { IsTakedownReady = false; readyFade = 0f; if (built) PaintReadiness(); }
 
     public void Cancel()
     {
@@ -386,7 +345,7 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
     void HideOtherButtons()
     {
         if (hiddenButtons != null) return;
-        hiddenButtons = (GameObject[])buttonsToHide.Clone();
+        hiddenButtons = buttonsToHide.Concat(ColdHud.For(gameObject.scene).Others).Where(item => item != null).Distinct().ToArray();
         previousButtonStates = new bool[hiddenButtons.Length];
         for (int i = 0; i < hiddenButtons.Length; i++)
         {
@@ -421,7 +380,7 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         Cancel(); reveal = 0;
         if (overlay != null) overlay.gameObject.SetActive(false);
         if (triggerRect != null) triggerRect.localScale = originalScale;
-        if (holdRing != null) holdRing.fillAmount = 0;
+        if (holdRing != null) holdRing.Amount = 0;
     }
     void OnDestroy() { if (overlay != null) Destroy(overlay.gameObject); }
     void ShowFeedback(string message) { feedback = message; feedbackUntil = Time.unscaledTime + 1.8f; }
@@ -432,43 +391,18 @@ public sealed class TakedownRadialWheel : MonoBehaviour, IPointerDownHandler, IP
         Vector2 center = RectTransformUtility.WorldToScreenPoint(camera, triggerRect.TransformPoint(triggerRect.rect.center));
         RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, center, camera, out Vector2 local);
         wheel.anchoredPosition = local;
-        // Keep the fan within the device safe area while preserving the button as its origin.
+        // Drawn at the button's own size, and smaller only if the fan would leave the safe area.
         RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, Screen.safeArea.min, camera, out Vector2 min);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(overlay, Screen.safeArea.max, camera, out Vector2 max);
-        float reach = equippedRadius + skillSize * 0.65f;
-        float scale = Mathf.Min(1f, (local.x - min.x - 10) / reach, (max.y - local.y - 10) / reach);
-        wheel.localScale = Vector3.one * Mathf.Clamp(scale, 0.35f, 1f);
+        float unit = triggerRect.rect.width * triggerRect.lossyScale.x / Mathf.Max(.0001f, overlay.lossyScale.x) / Main;
+        float reach = Radius + Tile * 0.6f;
+        wheel.localScale = Vector3.one * Mathf.Max(.2f, Mathf.Min(unit, (local.x - min.x - 10) / reach, (max.y - local.y - 10) / reach));
     }
 
-    static string ShortName(string name)
-    {
-        string value = (name ?? "TAKEDOWN").Replace("Hand To Hand ", "").Replace("Grab Flip ", "").ToUpperInvariant();
-        int split = value.LastIndexOf(' ');
-        return split > 0 ? value.Substring(0, split) + "\n" + value.Substring(split + 1) : value;
-    }
     static RectTransform Rect(string name, Transform parent, Vector2 position, Vector2 size)
     {
         var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
         rect.SetParent(parent, false); rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * 0.5f;
         rect.anchoredPosition = position; rect.sizeDelta = size; return rect;
-    }
-    static Image Graphic(string name, Transform parent, Sprite sprite, Vector2 position, Vector2 size)
-    {
-        var image = Rect(name, parent, position, size).gameObject.AddComponent<Image>();
-        image.sprite = sprite; image.preserveAspect = true; image.raycastTarget = false;
-        if (sprite == null) image.enabled = false;
-        return image;
-    }
-    TMP_Text Label(string name, Transform parent, Vector2 position, Vector2 size, float fontSize)
-    {
-        var label = Rect(name, parent, position, size).gameObject.AddComponent<TextMeshProUGUI>();
-        if (font != null) label.font = font;
-        label.fontSize = fontSize; label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
-        label.enableAutoSizing = true; label.fontSizeMin = fontSize - 3; label.fontSizeMax = fontSize;
-        label.textWrappingMode = TextWrappingModes.NoWrap; return label;
-    }
-    static void Listen(EventTrigger trigger, EventTriggerType type, UnityEngine.Events.UnityAction action)
-    {
-        var entry = new EventTrigger.Entry { eventID = type }; entry.callback.AddListener(_ => action()); trigger.triggers.Add(entry);
     }
 }

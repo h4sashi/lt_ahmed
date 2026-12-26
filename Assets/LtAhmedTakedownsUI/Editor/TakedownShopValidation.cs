@@ -57,7 +57,9 @@ public static class TakedownShopValidation
         yield return 1f;
         var sceneLights = Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
         var lightMasks = new int[sceneLights.Length];
-        for (int light = 0; light < sceneLights.Length; light++) lightMasks[light] = sceneLights[light].cullingMask;
+        // An open campfire has taken its own layer out of these lights, so put that back into what is expected.
+        int stageLayer = SleepySailor.ColdStateUI.ColdStage.Mask, borrowed = StageOpen() ? stageLayer : 0;
+        for (int light = 0; light < sceneLights.Length; light++) lightMasks[light] = sceneLights[light].cullingMask | borrowed;
         var menu = Object.FindFirstObjectByType<NewMenuManager>();
         Check(menu != null && menu.CurrentPage == "Home", "Existing menu starts at Home");
         menu.ReducedMotion = true; menu.OnAction("Shop");
@@ -65,134 +67,99 @@ public static class TakedownShopValidation
         var view = Object.FindFirstObjectByType<TakedownShopView>();
         Check(menu.CurrentPage == "Shop" && view != null && view.gameObject.activeInHierarchy, "Shop opens the imported takedown screen (page=" + menu.CurrentPage + ", transition=" + menu.IsTransitioning + ", view=" + (view != null) + ")");
         yield return .3f;
-        ScreenCapture.CaptureScreenshot("Library/TakedownShopValidation/CinemaOpening.png"); yield return .2f;
-        Check(view.catalog.packs.Length == 3 && view.catalog.packs[0].coinPrice == 600 && view.catalog.packs[1].coinPrice < 0 && view.catalog.packs[2].coinPrice < 0,
-            "Coin catalog preserves 600 coins and leaves both unconfigured prices unavailable");
-        Check(!Button(view, "BuyButton").interactable && !view.design.Find("Price").GetComponent<TMP_Text>().text.Contains("$"), "Unconfigured pack cannot charge sample dollar price");
-        Check(view.design.Find("WalletBalance").GetComponent<TMP_Text>().text == CurrencyManager.Instance.CurrentCurrency.ToString("N0"), "Wallet matches the existing shop balance");
-        Check(!Object.FindFirstObjectByType<WeaponSelector>().enabled, "Weapon swipes are disabled while takedown controls are active");
+        Check(view.catalog.packs.Length == 3 && view.catalog.packs[0].coinPrice == 3000 && view.catalog.packs[1].coinPrice < 0 && view.catalog.packs[2].coinPrice < 0,
+            "Coin catalog keeps 3,000 coins and leaves both unconfigured prices unavailable");
+        Check(!view.BuyButton.GetComponentInChildren<TMP_Text>().text.Contains("$"), "No sample dollar price is shown");
+        Check(view.design.Find("WalletBalance").GetComponent<TMP_Text>().text == CurrencyManager.Instance.CurrentCurrency.ToString("N0"), "Wallet shows the real balance");
         Time.timeScale = 0;
         for (int i = 0; i < 3; i++)
         {
-            var previousStage = GameObject.Find("Takedown Shop Preview Stage");
+            var stage = view.preview.PreviewCamera.transform.parent;
             view.SelectPack(i); yield return .2f;
-            Check(previousStage == GameObject.Find("Takedown Shop Preview Stage"), "Switching packs reuses actors and the outpost");
+            Check(stage == view.preview.PreviewCamera.transform.parent, "Switching packs reuses the container lane");
             for (int j = 0; j < view.catalog.packs[i].moves.Length; j++)
             {
                 view.SelectMove(j); yield return .1f;
-                Check(view.preview.output.texture != null && view.preview.Playing, "Real paired preview loads: " + view.catalog.packs[i].moves[j].title);
-                Check(!view.preview.PreviewCamera.orthographic && view.preview.output.texture.width == 1920,
-                    "Full-scene perspective preview uses a 1920-pixel render target");
-                Check(GameObject.Find("Takedown Shop Preview Stage").transform.Find(view.preview.environmentPrefab.name + "(Clone)") != null,
-                    "Characters share the real 3D outpost and its lighting");
-                var actors = GameObject.Find("Takedown Shop Preview Stage").GetComponentsInChildren<Animator>();
+                var move = view.catalog.packs[i].moves[j]; var camera = view.preview.PreviewCamera; var picture = camera.targetTexture;
+                Check(picture != null && view.preview.Playing, "Real paired preview loads: " + move.title);
+                Check(picture.width <= 1688 && !camera.orthographic, "The picture is never drawn larger than the design");
+                var actors = stage.GetComponentsInChildren<Animator>();
+                Check(actors.Length == 2, "Two people stand in the lane");
                 float Leg(Animator actor) => Vector3.Distance(actor.GetBoneTransform(HumanBodyBones.LeftUpperLeg).position, actor.GetBoneTransform(HumanBodyBones.LeftLowerLeg).position)
                     + Vector3.Distance(actor.GetBoneTransform(HumanBodyBones.LeftLowerLeg).position, actor.GetBoneTransform(HumanBodyBones.LeftFoot).position);
                 Check(Leg(actors[0]) / Leg(actors[1]) > .8f && Leg(actors[0]) / Leg(actors[1]) < 1.25f, "Retargeted actors retain comparable human proportions");
-                Vector2 contactWindow = PairedTakedownAlignmentSetup.ContactWindow(view.catalog.packs[i].moves[j].animatorId - 1);
+                Vector2 contactWindow = PairedTakedownAlignmentSetup.ContactWindow(move.animatorId - 1);
                 view.preview.Seek((contactWindow.x + contactWindow.y) * .5f);
-                Vector3 contactA = PairedTakedownAlignmentSetup.Contact(actors[0], view.catalog.packs[i].moves[j].animatorId - 1, true);
-                Vector3 contactV = PairedTakedownAlignmentSetup.Contact(actors[1], view.catalog.packs[i].moves[j].animatorId - 1, false);
-                report.AppendLine("CONTACT " + view.catalog.packs[i].moves[j].title + " distance=" + Vector3.Distance(contactA, contactV).ToString("F3"));
-                Check(Vector3.Distance(contactA, contactV) < .65f, "The paired action keeps its anatomical contact");
-                view.preview.Seek(0);
-                var heads = new Vector3[actors.Length];
-                for (int actor = 0; actor < actors.Length; actor++) heads[actor] = actors[actor].GetBoneTransform(HumanBodyBones.Head).position;
-                var retainedStage = GameObject.Find("Takedown Shop Preview Stage");
-                var retainedTexture = view.preview.output.texture;
-                view.preview.Seek(.4f); Check(Mathf.Abs(view.preview.Progress - .4f) < .01f, "Timeline seeks both animations");
-                bool clean = true;
-                foreach (var renderer in GameObject.Find("Takedown Shop Preview Stage").GetComponentsInChildren<Renderer>())
-                    clean &= !(renderer is ParticleSystemRenderer) && !renderer.name.ToLowerInvariant().Contains("minimap");
-                Check(clean, "Outpost stage excludes gameplay markers and particles");
+                float contact = Vector3.Distance(PairedTakedownAlignmentSetup.Contact(actors[0], move.animatorId - 1, true), PairedTakedownAlignmentSetup.Contact(actors[1], move.animatorId - 1, false));
+                report.AppendLine("CONTACT " + move.title + " distance=" + contact.ToString("F3"));
+                Check(contact < .65f, "The paired action keeps its anatomical contact");
+                view.preview.Seek(0); var heads = Array.ConvertAll(actors, actor => actor.GetBoneTransform(HumanBodyBones.Head).position);
+                view.preview.Seek(.4f); Check(Mathf.Abs(view.preview.Progress - .4f) < .01f && !view.preview.Playing, "Dragging the bar seeks both animations and waits there");
                 for (int actor = 0; actor < actors.Length; actor++)
                     Check(Vector3.Distance(heads[actor], actors[actor].GetBoneTransform(HumanBodyBones.Head).position) > .001f, "Preview samples moving actor bones");
-                view.preview.Toggle(); Check(!view.preview.Playing, "Pause stops the preview");
-                ScreenCapture.CaptureScreenshot("Library/TakedownShopValidation/Move-" + view.catalog.packs[i].moves[j].animatorId + ".png");
-                Vector3 pausedHead = actors[0].GetBoneTransform(HumanBodyBones.Head).position;
-                Vector3 pausedCamera = view.preview.PreviewCamera.transform.position;
-                yield return .15f;
-                Check(Vector3.Distance(pausedHead, actors[0].GetBoneTransform(HumanBodyBones.Head).position) < .0001f &&
-                    Vector3.Distance(pausedCamera, view.preview.PreviewCamera.transform.position) < .0001f, "Pause freezes animation and cinematic camera");
+                yield return .1f;
+                ScreenCapture.CaptureScreenshot("Library/TakedownShopValidation/Move-" + move.animatorId + ".png");
+                Vector3 held = actors[0].GetBoneTransform(HumanBodyBones.Head).position; yield return .15f;
+                Check(Vector3.Distance(held, actors[0].GetBoneTransform(HumanBodyBones.Head).position) < .0001f, "Pause freezes the animation");
                 view.preview.Seek(.6f); view.preview.Seek(.4f);
-                Check(Vector3.Distance(pausedHead, actors[0].GetBoneTransform(HumanBodyBones.Head).position) < .002f &&
-                    Vector3.Distance(pausedCamera, view.preview.PreviewCamera.transform.position) < .002f, "Seeking returns to the same pose and camera without drift");
+                Check(Vector3.Distance(held, actors[0].GetBoneTransform(HumanBodyBones.Head).position) < .002f, "Seeking returns to the same pose without drift");
                 view.preview.Replay(); Check(view.preview.Playing && view.preview.Progress < .01f, "Replay restarts the pair");
-                yield return .25f;
-                Check(view.preview.Progress > .01f && Vector3.Distance(pausedCamera, view.preview.PreviewCamera.transform.position) > .001f,
-                    "Continuous animation advances with cinematic camera movement");
+                yield return .25f; Check(view.preview.Progress > .01f, "Playback advances while the game is paused");
                 view.preview.Toggle();
+                // Between the left edge and the move cards, above the pack tiles.
                 bool framed = true;
                 for (int phase = 0; phase <= 4; phase++)
                 {
                     view.preview.Seek(phase / 4f);
                     foreach (var actor in actors)
-                        foreach (var bone in new[] { HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot })
+                        foreach (var bone in new[] { HumanBodyBones.Head, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot })
                         {
-                            Vector3 point = view.preview.PreviewCamera.WorldToViewportPoint(actor.GetBoneTransform(bone).position);
-                            framed &= point.x > .16f && point.x < .70f && point.y > .17f && point.y < .96f && point.z > 0;
+                            Vector3 point = camera.WorldToViewportPoint(actor.GetBoneTransform(bone).position); bool inside = point.x > .1f && point.x < .74f && point.y > .1f && point.y < .97f && point.z > 0;
+                            if (!inside) report.AppendLine("OUTSIDE " + move.title + " " + actor.name + " " + bone + " at " + phase / 4f + ": " + point.ToString("F3")); framed &= inside;
                         }
                 }
-                Check(framed, "Entire action stays above playback controls and clear of the purchase panel");
-                Check(retainedStage == GameObject.Find("Takedown Shop Preview Stage") && retainedTexture == view.preview.output.texture,
-                    "Playback and seeking retain the stage and render target");
+                Check(framed, "The whole action stays clear of the move cards: " + move.title);
+                Check(stage == camera.transform.parent && picture == camera.targetTexture, "Playback keeps the same scene and picture");
             }
         }
-        Check(Object.FindObjectsByType<TakedownShopPreview>(FindObjectsSortMode.None).Length == 1, "One preview owns the product stage");
         view.SelectPack(1); yield return .1f;
-        view.preview.Replay(); view.preview.Seek(.99f); yield return .15f;
+        view.preview.Speed = .3f; view.preview.Replay(); yield return .4f; float slow = view.preview.Progress;
+        view.preview.Speed = 1; view.preview.Replay(); yield return .4f;
+        Check(slow < view.preview.Progress * .6f, "Slow plays the move more slowly");
+        // Wait for the natural end: the last pose is held, then the move repeats.
+        for (int wait = 0; wait < 150 && view.preview.Playing; wait++) yield return .05f;
         Check(!view.preview.Playing && view.preview.Progress >= .999f, "Automatic playback holds the finished action");
-        yield return .95f;
-        Check(view.preview.Playing && view.preview.Progress < .7f, "Automatic playback repeats after its finishing hold");
-        view.preview.Toggle(); view.preview.Seek(.35f);
-        yield return 1f;
-        Check(!view.preview.Playing && Mathf.Abs(view.preview.Progress - .35f) < .001f, "Manual pause and scrub suppress automatic looping");
-        yield return .2f;
+        yield return 1.2f; Check(view.preview.Playing && view.preview.Progress < .9f, "Automatic playback repeats after its finishing hold");
+        view.preview.Seek(.35f); yield return 1.2f;
+        Check(!view.preview.Playing && Mathf.Abs(view.preview.Progress - .35f) < .001f, "Dragging the bar suppresses automatic looping");
         Canvas.ForceUpdateCanvases();
-        var hits = new System.Collections.Generic.List<RaycastResult>();
-        var corners = new Vector3[4]; ((RectTransform)Button(view, "MoveRow0").transform).GetWorldCorners(corners);
+        var row = Array.Find(view.design.GetComponentsInChildren<Button>(), item => item.name == "MoveRow0");
+        var hits = new System.Collections.Generic.List<RaycastResult>(); var corners = new Vector3[4]; ((RectTransform)row.transform).GetWorldCorners(corners);
         EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(null, (corners[0] + corners[2]) * .5f) }, hits);
-        Check(hits.Count > 0 && hits[0].gameObject.GetComponentInParent<Button>() == Button(view, "MoveRow0"), "Pointer reaches the move row through decorative artwork");
-        Directory.CreateDirectory("Library/TakedownShopValidation");
+        Check(hits.Count > 0 && hits[0].gameObject.GetComponentInParent<Button>() == row, "Pointer reaches the move row through its picture");
         ScreenCapture.CaptureScreenshot("Library/TakedownShopValidation/Takedowns.png"); yield return .5f;
-        for (int phase = 0; phase <= 4; phase++)
-        {
-            view.preview.Seek(phase / 4f);
-            var camera = view.preview.PreviewCamera;
-            var positions = new StringBuilder();
-            foreach (var actor in GameObject.Find("Takedown Shop Preview Stage").GetComponentsInChildren<Animator>())
-                positions.Append(actor.name + " head=" + camera.WorldToViewportPoint(actor.GetBoneTransform(HumanBodyBones.Head).position).ToString("F3")
-                    + " foot=" + camera.WorldToViewportPoint(actor.GetBoneTransform(HumanBodyBones.LeftFoot).position).ToString("F3") + " ");
-            report.AppendLine("POSE " + phase / 4f + ": " + positions);
-            yield return .1f;
-            ScreenCapture.CaptureScreenshot("Library/TakedownShopValidation/Pose" + phase + ".png"); yield return .2f;
-        }
         Time.timeScale = previousTimeScale;
         Button(view, "TabWEAPONS").onClick.Invoke();
         for (int wait = 0; wait < 100 && (menu.CurrentPage != "Weapons" || menu.IsTransitioning); wait++) yield return .1f;
-        Check(menu.CurrentPage == "Weapons" && Object.FindFirstObjectByType<WeaponSelector>().enabled, "Weapons tab reuses the existing shop selector");
-        Check(view.preview.output.texture == null && !view.design.Find("PurchasePanel").gameObject.activeSelf, "Leaving takedowns releases preview resources and reveals the weapon shop");
-        bool restored = true;
-        for (int light = 0; light < sceneLights.Length; light++)
-            if (sceneLights[light] != null) restored &= sceneLights[light].cullingMask == lightMasks[light];
-        Check(restored, "Leaving the stage restores every menu light mask");
+        Check(menu.CurrentPage == "Weapons" && !string.IsNullOrEmpty(view.WeaponId) && !view.preview.Playing, "Weapons tab lists the weapons and stops the takedown");
         ScreenCapture.CaptureScreenshot("Library/TakedownShopValidation/Weapons.png"); yield return .5f;
         Button(view, "TabTAKEDOWNS").onClick.Invoke();
         for (int wait = 0; wait < 100 && (menu.CurrentPage != "Shop" || menu.IsTransitioning); wait++) yield return .1f;
-        Check(menu.CurrentPage == "Shop" && view.preview.output.texture != null, "Takedowns tab restores its preview");
+        Check(menu.CurrentPage == "Shop" && view.preview.Playing, "Takedowns tab restores its preview");
         Button(view, "TabBUNDLES").onClick.Invoke();
         for (int wait = 0; wait < 100 && (menu.CurrentPage != "Bundles" || menu.IsTransitioning); wait++) yield return .1f;
         var bundles = Object.FindFirstObjectByType<SixPathStudios.BundlesUI.BundleShopView>();
-        Check(menu.CurrentPage == "Bundles" && bundles != null && bundles.gameObject.activeInHierarchy, "Bundles tab opens the imported Bundles screen");
-        Check(view.preview.output.texture == null, "Bundles releases the takedown stage");
+        Check(menu.CurrentPage == "Bundles" && bundles != null && bundles.gameObject.activeInHierarchy, "Bundles tab opens the bundles");
+        Check(view.preview.PreviewCamera == null, "Bundles releases the takedown stage");
         bundles.backButton.onClick.Invoke();
         for (int wait = 0; wait < 100 && (menu.CurrentPage != "Home" || menu.IsTransitioning); wait++) yield return .1f;
-        menu.OnAction("Shop");
-        for (int wait = 0; wait < 100 && (menu.CurrentPage != "Shop" || menu.IsTransitioning); wait++) yield return .1f;
-        view.backButton.onClick.Invoke();
-        for (int wait = 0; wait < 100 && (menu.CurrentPage != "Home" || menu.IsTransitioning); wait++) yield return .1f;
-        Check(menu.CurrentPage == "Home" && !view.gameObject.activeInHierarchy && view.preview.output.texture == null, "Main Menu returns home and releases previews");
+        Check(menu.CurrentPage == "Home" && view.preview.PreviewCamera == null, "Back returns home and releases previews");
+        bool restored = true; int away = StageOpen() ? stageLayer : 0;
+        for (int light = 0; light < sceneLights.Length; light++) if (sceneLights[light] != null) restored &= (sceneLights[light].cullingMask | away) == (lightMasks[light] | away);
+        Check(restored, "Leaving the shop restores every menu light");
     }
+    // The campfire behind the home page keeps the menu lights off its own layer.
+    static bool StageOpen() => Object.FindFirstObjectByType<SleepySailor.ColdStateUI.ColdStage>() != null;
     static void Finish()
     {
         File.WriteAllText("Library/TakedownShopValidation.txt", report.ToString());

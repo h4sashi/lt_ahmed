@@ -59,6 +59,12 @@ public partial class GameManager : MonoBehaviour
     public void Restart()
     {
         // AdsManager.Instance.ShowInterstitial();
+        // Same gear, straight back in. Change Loadout is the way to the gear screen.
+        NavigateAfterMission(gameObject.scene.path, true);
+    }
+
+    public void ChangeLoadout()
+    {
         NavigateAfterMission(gameObject.scene.path);
     }
 

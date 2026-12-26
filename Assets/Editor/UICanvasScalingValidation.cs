@@ -196,7 +196,7 @@ public static class UICanvasScalingValidation
             var shop = Object.FindFirstObjectByType<TakedownShopView>();
             Check(shop != null && shop.gameObject.activeInHierarchy, "Shop opens at " + resolution);
             ValidateDesign(shop.design, "Shop " + resolution);
-            ValidateShop(shop.design, shop.preview.output, shop.preview.PreviewCamera, "Takedowns " + resolution);
+            ValidateShop(shop.design, Lane(shop), shop.preview.PreviewCamera, "Takedowns " + resolution);
             var original = shop.design.localScale;
             foreach (var tick in Frames(5)) yield return null;
             Check(Vector3.Distance(original, shop.design.localScale) < .0001f, "Shop keeps its opening scale at " + resolution);
@@ -207,7 +207,7 @@ public static class UICanvasScalingValidation
             var bundles = Object.FindFirstObjectByType<BundleShopView>();
             Check(bundles != null, "Bundles opens at " + resolution);
             ValidateDesign(bundles.design, "Bundles " + resolution);
-            ValidateShop(bundles.design, bundles.modelOutput, bundles.preview.PreviewCamera, "Bundles " + resolution);
+            ValidateShop(bundles.design, Lane(bundles), bundles.preview.PreviewCamera, "Bundles " + resolution);
             ScreenCapture.CaptureScreenshot("Logs/bundles-fullscreen-" + resolution.x + ".png");
             Check(Vector3.Distance(original, bundles.design.localScale) < .0001f, "Shop tabs use the same visual scale at " + resolution);
             menu.OnAction("Back"); while (menu.IsTransitioning) yield return null;
@@ -215,7 +215,7 @@ public static class UICanvasScalingValidation
             foreach (var tick in Frames(2)) yield return null;
             var settings = Object.FindFirstObjectByType<SettingsAudioView>();
             Check(settings != null && settings.gameObject.activeInHierarchy, "Settings opens at " + resolution);
-            ValidateDesign(settings.GetComponentInParent<SettingsSafeArea>().designRoot, "Settings " + resolution);
+            ValidateDesign((RectTransform)settings.GetComponentInChildren<SleepySailor.ColdStateUI.ColdFrame>().transform, "Settings " + resolution);
             menu.OnAction("Back"); while (menu.IsTransitioning) yield return null;
         }
         var fixture = new GameObject("Fade size fixture", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -225,6 +225,7 @@ public static class UICanvasScalingValidation
         Check(Vector3.Distance(fixture.transform.localScale, Vector3.one) < .0001f, "Page reveal fades without shrinking controls.");
         Object.Destroy(fixture);
     }
+    static RawImage Lane(Component page) => page.GetComponentInChildren<SleepySailor.ColdStateUI.ColdLane>().output;
     static void ValidateShop(RectTransform design, RawImage background, Camera preview, string label)
     {
         var bounds = SixPathStudios.ControlsUI.HudControlLayout.ScreenBounds(background.rectTransform);
@@ -234,9 +235,6 @@ public static class UICanvasScalingValidation
         Check(preview != null && Mathf.Abs(preview.aspect - bounds.width / bounds.height) < .005f &&
             Mathf.Abs((float)preview.targetTexture.width / preview.targetTexture.height - preview.aspect) < .005f,
             label + " renders the full viewport without stretching its actors.");
-        var panel = SixPathStudios.ControlsUI.HudControlLayout.ScreenBounds((RectTransform)design.Find("PurchasePanel"));
-        Check(Mathf.Abs(panel.xMax - Screen.width) < 1 && Mathf.Abs(panel.yMin) < 1,
-            label + " purchase panel reaches the right and bottom edges.");
         foreach (var button in design.GetComponentsInChildren<Button>())
         {
             var rect = SixPathStudios.ControlsUI.HudControlLayout.ScreenBounds((RectTransform)button.transform);

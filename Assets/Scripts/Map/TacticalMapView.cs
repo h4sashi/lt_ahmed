@@ -67,7 +67,6 @@ public sealed class TacticalMapView : MonoBehaviour
         MapCanvas=root.GetComponent<Canvas>();MapCanvas.renderMode=RenderMode.ScreenSpaceOverlay;MapCanvas.sortingOrder=150;
         var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1280,720);scaler.matchWidthOrHeight=.5f;
         MapButton=Button("Expand minimap",root.transform,"",Open);MapButton.image.color=Color.clear;
-        Text("Expand affordance",MapButton.transform,"+",new Vector2(.72f,.02f),new Vector2(.98f,.24f),22);
         panel=Rect("Expanded map",root.transform,Vector2.zero,Vector2.one).gameObject;
         var shade=panel.AddComponent<Image>();shade.color=new Color(.015f,.025f,.035f,.42f);
         var card=Rect("Map panel",panel.transform,new Vector2(.055f,.055f),new Vector2(.945f,.945f));

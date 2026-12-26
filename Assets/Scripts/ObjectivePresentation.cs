@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Text.RegularExpressions;
+using SleepySailor.ColdStateUI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,7 +21,6 @@ public sealed class ObjectivePresentation : MonoBehaviour
     [Header("Briefing timing")]
     [SerializeField, Min(0f)] float arrivalDelay = .2f;
     [SerializeField, Min(.01f)] float revealDuration = .45f;
-    [SerializeField, Min(1f)] float charactersPerSecond = 48f;
     [SerializeField, Min(0f)] float completionHold = 1.25f;
     [SerializeField, Min(.01f)] float fadeOutDuration = 1.2f;
     [SerializeField, Min(0f)] float slideDistance = 28f;
@@ -42,14 +42,13 @@ public sealed class ObjectivePresentation : MonoBehaviour
     Briefing active, pending;
     Coroutine sequence;
     Vector2 restingPosition;
-    Vector3 railScale, reticleScale;
-    Quaternion reticleRotation;
     bool initialized;
     GuardAlertPresentation guardNotice;
-    Rect lastSafeArea, lastParentRect;
-    Vector2Int lastScreenSize;
-    Vector3 lastParentScale;
-    bool layoutReady;
+    RectTransform page;
+    CanvasGroup briefings;
+    ColdArt done;
+    ColdShape bar;
+    string plateText;
 
     Canvas shotCanvas;
 
@@ -75,69 +74,43 @@ public sealed class ObjectivePresentation : MonoBehaviour
             return false;
         }
 
-        // The imported HUD is authored at 1280x720. Older minimap canvases kept
-        // Constant Pixel Size, placing the incident panel below shorter screens.
+        // The imported HUD is authored at 1280x720. Older minimap canvases kept Constant Pixel Size.
         var canvas = panel.GetComponentInParent<Canvas>();
-        if (canvas != null && canvas.TryGetComponent(out CanvasScaler scaler) &&
-            scaler.uiScaleMode == CanvasScaler.ScaleMode.ConstantPixelSize)
-        {
-            UICanvasScaling.Configure(scaler);
-        }
+        if (canvas != null && canvas.TryGetComponent(out CanvasScaler scaler) && scaler.uiScaleMode == CanvasScaler.ScaleMode.ConstantPixelSize) UICanvasScaling.Configure(scaler);
 
-        // Keep briefings above the right-hand actions and away from the movement stick.
-        panel.anchorMin = panel.anchorMax = panel.pivot = Vector2.one;
-        restingPosition = new Vector2(-24f, -80f);
-        panel.anchoredPosition = restingPosition;
-        if (accentRail != null) railScale = accentRail.localScale;
-        if (reticle != null)
-        {
-            reticleScale = reticle.localScale;
-            reticleRotation = reticle.localRotation;
-        }
+        // One quiet plate beside the map. The guard alert takes the same place while it lasts.
+        page = ColdHud.PageIn(panel.parent); var slot = ColdUI.Fill(page, "Objective Slot"); briefings = slot.gameObject.AddComponent<CanvasGroup>(); briefings.interactable = briefings.blocksRaycasts = false;
+        foreach (Transform child in panel) child.gameObject.SetActive(child == body.transform);
+        panel.SetParent(slot, false); panel.localScale = Vector3.one; ColdTheme.Place(panel, 214, 58, 362, 72); restingPosition = panel.anchoredPosition;
+        ColdHud.Plate(panel, ColdShape.Kind.Slant, 24, new Color(ColdTheme.Ink.r, ColdTheme.Ink.g, ColdTheme.Ink.b, .78f));
+        bar = ColdUI.Shape(ColdUI.Rect(panel, "Marker", 30, 19, 19, 34), ColdShape.Kind.Slant, 12, ColdTheme.Yellow);
+        done = ColdUI.Art(panel, "Done", ColdUI.Kit?.tick, 24, 20, 32, 32, true); done.color = ColdTheme.Yellow; done.enabled = false;
         visibility.interactable = false;
         visibility.blocksRaycasts = false;
-        foreach (Graphic graphic in GetComponentsInChildren<Graphic>(true))
-            graphic.raycastTarget = false;
-
-        // Fit the actual briefing inside the artist's panel, including two-line orders.
-        float availableWidth = panel.rect.width - body.rectTransform.anchoredPosition.x - 24f;
-        body.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(100f, availableWidth));
-        body.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 46f);
-        body.enableAutoSizing = true;
-        body.fontSizeMax = body.fontSize;
-        body.fontSizeMin = Mathf.Min(18f, body.fontSize);
-        body.overflowMode = TextOverflowModes.Ellipsis;
-        heading.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(100f, availableWidth));
-        heading.enableAutoSizing = true;
-        heading.fontSizeMax = heading.fontSize;
-        heading.fontSizeMin = Mathf.Min(22f, heading.fontSize);
+        if (ColdUI.Kit != null) body.font = ColdUI.Kit.bold;
+        ColdTheme.Place(body.rectTransform, 66, 0, 252, 72); ColdTheme.Style(body, 32, ColdTheme.Text, false); body.rectTransform.localScale = Vector3.one; body.margin = Vector4.zero;
+        body.characterSpacing = body.lineSpacing = 0; body.overflowMode = TextOverflowModes.Ellipsis; body.enableAutoSizing = false;
+        foreach (Graphic graphic in panel.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
         visibility.alpha = 0f;
-        if (Application.isPlaying && guardNotice == null)
-            guardNotice = GuardAlertPresentation.Create(panel, heading, body, accentRail, reticle);
+        if (Application.isPlaying && guardNotice == null) guardNotice = GuardAlertPresentation.Create(page);
         initialized = true;
         return true;
     }
 
     void LateUpdate()
     {
-        if (!initialized || !(panel.parent is RectTransform parent)) return;
-        var screenSize = new Vector2Int(Screen.width, Screen.height);
-        Rect safe = Screen.safeArea;
-        if (layoutReady && lastSafeArea == safe && lastScreenSize == screenSize &&
-            lastParentRect == parent.rect && lastParentScale == parent.lossyScale) return;
-        // Intro-hidden canvases can have zero scale until gameplay begins.
-        if (Mathf.Abs(parent.lossyScale.x) < .0001f || Mathf.Abs(parent.lossyScale.y) < .0001f) return;
-        var canvas = panel.GetComponentInParent<Canvas>();
-        var camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, safe.max, camera, out var topRight)) return;
-        Vector2 animationOffset = panel.anchoredPosition - restingPosition;
-        restingPosition = topRight - parent.rect.max + new Vector2(-24f, -80f);
-        panel.anchoredPosition = restingPosition + animationOffset;
-        if (guardNotice != null)
-            ((RectTransform)guardNotice.transform).anchoredPosition = restingPosition + Vector2.down * (panel.rect.height + 12f);
-        lastSafeArea = safe; lastScreenSize = screenSize;
-        lastParentRect = parent.rect; lastParentScale = parent.lossyScale;
-        layoutReady = true;
+        if (initialized && briefings != null) briefings.alpha = guardNotice != null && guardNotice.IsShowing ? 0f : 1f;
+    }
+
+    // The plate is as wide as its words. A long order takes two lines instead of running under the other controls.
+    void Fit()
+    {
+        if (plateText == body.text) return;
+        plateText = body.text; const float most = 720; body.textWrappingMode = TextWrappingModes.NoWrap; body.fontSize = 32; float width = body.GetPreferredValues(body.text, 9999, 72).x; bool rows = body.text.Trim().Contains("\n"), two = rows || width > most;
+        if (rows) { body.fontSize = 28; width = body.GetPreferredValues(body.text, 9999, 88).x; if (width > most) { body.textWrappingMode = TextWrappingModes.Normal; width = most; } }
+        else if (two) { body.fontSize = 28; body.textWrappingMode = TextWrappingModes.Normal; width = Mathf.Min(most, body.GetPreferredValues(body.text, 9999, 72).x * .5f + 90); }
+        float height = two ? 88 : 72; panel.sizeDelta = new Vector2(Mathf.Ceil(width) + 112, height); body.rectTransform.sizeDelta = new Vector2(Mathf.Ceil(width) + 4, height);
+        bar.rectTransform.anchoredPosition = new Vector2(30, -(height - 34) * .5f); done.rectTransform.anchoredPosition = new Vector2(24, -(height - 32) * .5f);
     }
 
     void OnDestroy()
@@ -150,7 +123,7 @@ public sealed class ObjectivePresentation : MonoBehaviour
         if (!Initialize()) return;
         string text = objective ?? string.Empty;
         Match prefix = LegacyPrefix.Match(text);
-        string title = "OBJECTIVE";
+        string title = "OBJECTIVE"; // Kept for the mission checks; the plate shows only the order itself.
         if (prefix.Success)
         {
             if (prefix.Groups[1].Success)
@@ -225,52 +198,19 @@ public sealed class ObjectivePresentation : MonoBehaviour
         RestoreArtwork();
         visibility.alpha = 0f;
         heading.text = active.title;
-        heading.alpha = 0f;
-        body.text = active.text;
-        body.maxVisibleCharacters = 0;
-        body.ForceMeshUpdate();
-        if (!reducedMotion)
-        {
-            panel.anchoredPosition = restingPosition + Vector2.left * slideDistance;
-            if (accentRail != null) accentRail.localScale = Vector3.Scale(railScale, new Vector3(1f, 0f, 1f));
-            yield return Wait(arrivalDelay);
-        }
-
+        body.text = active.text; body.maxVisibleCharacters = int.MaxValue; bar.enabled = true; done.enabled = false; Fit();
+        if (!reducedMotion) yield return Wait(arrivalDelay);
         float elapsed = 0f;
-        float duration = reducedMotion ? .15f : Mathf.Max(.01f, revealDuration);
+        float duration = reducedMotion ? .01f : Mathf.Max(.01f, revealDuration);
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            float ease = 1f - Mathf.Pow(1f - t, 3f);
-            visibility.alpha = ease;
-            heading.alpha = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.25f, .9f, t));
-            if (!reducedMotion)
-            {
-                panel.anchoredPosition = restingPosition + Vector2.left * (slideDistance * (1f - ease));
-                if (accentRail != null) accentRail.localScale = Vector3.Scale(railScale, new Vector3(1f, ease, 1f));
-                if (reticle != null)
-                {
-                    reticle.localScale = reticleScale * Mathf.Lerp(1.18f, 1f, ease);
-                    reticle.localRotation = reticleRotation * Quaternion.Euler(0f, 0f, Mathf.Lerp(-25f, 0f, ease));
-                }
-            }
+            float ease = 1f - Mathf.Pow(1f - Mathf.Clamp01(elapsed / duration), 3f);
+            visibility.alpha = ease; panel.anchoredPosition = restingPosition + Vector2.left * (reducedMotion ? 0 : slideDistance * (1f - ease));
             yield return null;
         }
         RestoreArtwork();
         visibility.alpha = 1f;
-        heading.alpha = 1f;
-
-        // TMP visibility preserves rich text and lays out the whole sentence from frame one.
-        int count = body.textInfo.characterCount;
-        float visible = 0f;
-        while (!reducedMotion && visible < count)
-        {
-            visible += Time.deltaTime * Mathf.Max(1f, charactersPerSecond);
-            body.maxVisibleCharacters = Mathf.Min(count, Mathf.FloorToInt(visible));
-            yield return null;
-        }
-        body.maxVisibleCharacters = int.MaxValue;
         yield return Wait(active.hold);
         yield return FadeTo(0f, Mathf.Max(.01f, fadeOutDuration));
         active.dismissed = true;
@@ -281,17 +221,9 @@ public sealed class ObjectivePresentation : MonoBehaviour
     {
         RestoreArtwork();
         visibility.alpha = 1f;
-        heading.alpha = 1f;
         heading.text = "OBJECTIVE SECURED";
         body.text = active.text;
-        body.maxVisibleCharacters = int.MaxValue;
-        float elapsed = 0f;
-        while (!reducedMotion && elapsed < .28f)
-        {
-            elapsed += Time.deltaTime;
-            if (reticle != null) reticle.localScale = reticleScale * (1f + .12f * Mathf.Sin(Mathf.Clamp01(elapsed / .28f) * Mathf.PI));
-            yield return null;
-        }
+        body.maxVisibleCharacters = int.MaxValue; bar.enabled = false; done.enabled = true; Fit();
         RestoreArtwork();
         yield return Wait(completionHold);
         yield return FadeTo(0f, .22f);
@@ -325,14 +257,5 @@ public sealed class ObjectivePresentation : MonoBehaviour
         while (elapsed < duration) { elapsed += Time.deltaTime; yield return null; }
     }
 
-    void RestoreArtwork()
-    {
-        panel.anchoredPosition = restingPosition;
-        if (accentRail != null) accentRail.localScale = railScale;
-        if (reticle != null)
-        {
-            reticle.localScale = reticleScale;
-            reticle.localRotation = reticleRotation;
-        }
-    }
+    void RestoreArtwork() => panel.anchoredPosition = restingPosition;
 }

@@ -1,3 +1,7 @@
+using System;
+using System.IO;
+using SleepySailor.ColdStateUI;
+using SleepySailor.ColdStateUI.EditorTools;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -6,405 +10,162 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using SixPathStudios.MainMenuUI;
+using Object = UnityEngine.Object;
 
-/// <summary>Authors standard, editable Unity UI; no hierarchy is generated at runtime.</summary>
+/// <summary>Builds the login screen and the account windows as ordinary, editable Unity UI.</summary>
 public static class LoginScreenSetup
 {
     public const string PrefabPath = "Assets/UI/LoginScreen.prefab";
     public const string IdentityPrefabPath = "Assets/UI/PlayerIdentity.prefab";
-    private static TMP_FontAsset font, headingFont, actionFont;
-    private static Texture2D characterAtlas;
-    private static Sprite secondaryButton;
-    private const string CharacterFonts = "Assets/Sprites/All New/Desktop Fonts/TMP/";
-    private const string CharacterAtlasPath = "Assets/Sprites/Ahmed/Characters/Lt. Ahmed Character Select UI Atlas.png";
-    private const string MenuSprites = "Assets/LtAhmedMainMenuUI/Sprites/";
-    private static readonly Color Ink = new Color(.025f, .03f, .03f, .94f);
-    private static readonly Color Muted = new Color(.65f, .66f, .65f);
-    private static readonly Color Accent = new Color(1f, .82f, .08f);
-
-    private static readonly Color TextColor = new Color32(244, 242, 235, 255);
+    const string ScenePath = "Assets/Scenes/Login_Screen.unity";
+    static readonly string[] OldScenery = { "NPCs", "Environment", "Plane", "Campfire", "FX_Smoke_01 (5)", "--LIGHTS--", "Directional Light" };
 
     [MenuItem("Tools/Lt Ahmed/Rebuild Login UI Prefab")]
     public static void BuildPrefab()
     {
-        System.IO.Directory.CreateDirectory("Assets/UI");
-        LoadThemeAssets();
-        var root = new GameObject("LoginScreen", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        root.layer = 5;
-        var canvas = root.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 10;
-        var scaler = root.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1280, 720);
-        scaler.matchWidthOrHeight = .5f;
-        var shade = Image("Screen Shade", root.transform, new Color(.015f, .018f, .02f, .6f));
-        Stretch(shade.rectTransform);
-        shade.raycastTarget = false;
-        var safe = Rect("Safe Area", root.transform, Vector2.zero, Vector2.zero);
-        Stretch(safe);
-        var design = Rect("Design", safe, Vector2.zero, new Vector2(1280, 720));
-        var fit = safe.gameObject.AddComponent<MainMenuSafeArea>();
-        fit.designRoot = design;
-        fit.referenceSize = new Vector2(1280, 720);
-        var wordmark = Label("Wordmark", design, "COLD STATE", 420, 65, 440, 66, 54, TextColor);
-        wordmark.font = actionFont;
-        wordmark.fontStyle = FontStyles.Italic;
-        wordmark.alignment = TextAlignmentOptions.Center;
-        var studio = Label("Studio", design, "SIX PATH STUDIOS", 420, 127, 440, 18, 12, Muted);
-        studio.alignment = TextAlignmentOptions.Center;
-        studio.characterSpacing = 4;
+        Directory.CreateDirectory("Assets/UI"); ColdKitBuilder.Ensure();
+        var root = Screen("LoginScreen", 10);
+        var still = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/ColdStateUI/Stills/still-01.jpg");
+        var backdrop = ColdBackdrop.Build(root.transform, still, ColdStage.Yard);
+        var controller = root.AddComponent<LoginManager>(); var data = new SerializedObject(controller); Assign(data, "backdrop", backdrop);
+        var frame = ColdUI.Frame(root.transform, true); var form = ColdUI.Fill(frame, "Form"); Assign(data, "formGroup", form.gameObject.AddComponent<CanvasGroup>());
 
-        var card = Image("Access Panel", design, Ink).rectTransform;
-        card.anchorMin = card.anchorMax = card.pivot = new Vector2(.5f, 1);
-        card.anchoredPosition = new Vector2(0, -162);
-        card.sizeDelta = new Vector2(440, 430);
-        var controller = root.AddComponent<LoginManager>();
-        var serialized = new SerializedObject(controller);
-        Assign(serialized, "accessPanel", card);
-        var form = Rect("Form", card, Vector2.zero, Vector2.zero);
-        Top(form, 0, 0, 440, 540);
-        Assign(serialized, "formGroup", form.gameObject.AddComponent<CanvasGroup>());
-        var back = TextButton("Back", form, "< BACK", 24, 12, 80, 24, controller.ShowLoginOptions);
-        Assign(serialized, "backButton", back.gameObject);
-        var heading = Label("Heading", card, "SIGN IN", 44, 42, 352, 32, 28, TextColor);
-        heading.font = headingFont;
-        heading.fontStyle = FontStyles.Italic;
-        Assign(serialized, "titleText", heading);
-        var underline = Art("Title Underline", card, new Rect(1095, 61, 199, 26));
-        Top(underline.rectTransform, 44, 75, 52, 5);
-        underline.raycastTarget = false;
-        Assign(serialized, "subtitleText", Label("Subtitle", card, "Choose how you want to continue.", 44, 84, 352, 23, 18, Muted));
-        var providers = Page("Login Options", form);
-        var login = Page("Sign In", form);
-        var register = Page("Create Account", form);
-        var reset = Page("Password Reset", form);
-        Assign(serialized, "providerContainer", providers.gameObject);
-        Assign(serialized, "loginContainer", login.gameObject);
-        Assign(serialized, "registerContainer", register.gameObject);
-        Assign(serialized, "forgotPasswordPanel", reset.gameObject);
+        var providers = ColdUI.Fill(form, "Login Options"); Assign(data, "providerContainer", providers.gameObject);
+        ColdUI.Text(providers, "Wordmark", "COLD STATE", 96, 84, 620, 139, 116, 800, ColdTheme.Text, true); ColdUI.Bar(providers, 98, 230, 175, ColdTheme.Yellow);
+        Button("Google Sign In Button", providers, "CONTINUE WITH GOOGLE", 316, 104, true, controller.LoginWithGoogle);
+        Button("Email Option Button", providers, "SIGN IN WITH EMAIL", 434, 92, false, controller.LoginTab);
+        Button("Guest Button", providers, "PLAY AS GUEST", 540, 92, false, controller.LoginAsGuest);
+        ColdUI.Text(providers, "Guest Notice", "Guest progress stays on this device.", 100, 657, 520, 34, 28, 500, ColdTheme.Muted);
 
-        Button("Google Sign In Button", providers, "CONTINUE WITH GOOGLE", 0, 8, 352, 46, true, controller.LoginWithGoogle);
-        Button("Email Option Button", providers, "SIGN IN WITH EMAIL", 0, 68, 352, 46, false, controller.LoginTab);
-        TextButton("Guest Button", providers, "PLAY AS GUEST", 0, 138, 352, 32, controller.LoginAsGuest);
-        TextButton("Register Option Button", providers, "CREATE AN ACCOUNT", 0, 198, 352, 28, controller.RegisterTab);
-        var guestNote = Label("Guest Notice", providers, "Guest progress is tied to this device.", 0, 224, 352, 18, 15, Muted);
-        guestNote.alignment = TextAlignmentOptions.Center;
+        var pages = ColdUI.Fill(form, "Account Forms"); Assign(data, "backButton", pages.gameObject);
+        Click(ColdUI.Icon(pages, "Back", ColdKit.Get.back, 40, 24), controller.ShowLoginOptions);
+        Assign(data, "titleText", ColdUI.Text(pages, "Heading", "EMAIL SIGN IN", 140, 40, 700, 58, 50, 800, ColdTheme.Text, true));
+        var login = ColdUI.Fill(pages, "Sign In"); var register = ColdUI.Fill(pages, "Create Account"); var reset = ColdUI.Fill(pages, "Password Reset");
+        Assign(data, "loginContainer", login.gameObject); Assign(data, "registerContainer", register.gameObject); Assign(data, "forgotPasswordPanel", reset.gameObject);
 
-        var email = Field("Email", login, "EMAIL", "Email address", 0, false, true);
-        var password = Field("Password", login, "PASSWORD", "Password", 76, true);
-        Assign(serialized, "emailInputField", email);
-        Assign(serialized, "passwordInputField", password);
-        UnityEventTools.AddPersistentListener(password.onSubmit, controller.SubmitEmailLogin);
-        TextButton("Forgot Password", login, "FORGOT PASSWORD?", 176, 142, 176, 28, controller.OpenForgotPasswordPanel);
-        Button("Sign In Button", login, "SIGN IN", 0, 196, 352, 46, true, controller.AttemptEmailLogin);
-        TextButton("Create Account Link", login, "CREATE AN ACCOUNT", 0, 250, 352, 28, controller.RegisterTab);
+        Assign(data, "emailInputField", Field(login, "Email", "Email address", 88, 160, 600, false, true));
+        var password = Field(login, "Password", "Password", 88, 258, 600, true); Assign(data, "passwordInputField", password); UnityEventTools.AddPersistentListener(password.onSubmit, controller.SubmitEmailLogin);
+        Button("Sign In Button", login, "SIGN IN", 372, 104, true, controller.AttemptEmailLogin);
+        Quiet("Forgot Password", login, "Forgot password?", 88, 484, 250, controller.OpenForgotPasswordPanel); Quiet("Create Account Link", login, "Create an account", 348, 484, 260, controller.RegisterTab);
 
-        Assign(serialized, "registerUsernameInputField", Field("Display Name", register, "USERNAME / PLAYER ID", "3-20 letters, numbers or _", 0));
-        Assign(serialized, "registerEmailInputField", Field("Email", register, "EMAIL", "Email address", 64, false, true));
-        Assign(serialized, "registerPasswordInputField", Field("Password", register, "PASSWORD", "6-100 characters", 128, true));
-        var confirm = Field("Confirm Password", register, "CONFIRM PASSWORD", "Repeat password", 192, true);
-        Assign(serialized, "confirmPasswordInputField", confirm);
-        UnityEventTools.AddPersistentListener(confirm.onSubmit, controller.SubmitRegistration);
-        Button("Create Account Button", register, "CREATE ACCOUNT", 0, 290, 352, 44, true, controller.AttemptRegisterUser);
+        Assign(data, "registerUsernameInputField", Field(register, "Display Name", "Username, 3 to 20 letters, numbers or _", 88, 136, 600));
+        Assign(data, "registerEmailInputField", Field(register, "Email", "Email address", 88, 234, 600, false, true));
+        Assign(data, "registerPasswordInputField", Field(register, "Password", "Password, 6 characters or more", 88, 332, 600, true));
+        var confirm = Field(register, "Confirm Password", "Repeat password", 88, 430, 600, true); Assign(data, "confirmPasswordInputField", confirm); UnityEventTools.AddPersistentListener(confirm.onSubmit, controller.SubmitRegistration);
+        Button("Create Account Button", register, "CREATE ACCOUNT", 544, 104, true, controller.AttemptRegisterUser);
 
-        Assign(serialized, "forgotEmailInputField", Field("Email", reset, "EMAIL", "Email address", 0, false, true));
-        Label("Instructions", reset, "Enter your account email to receive a password reset link.", 0, 88, 352, 52, 19, Muted);
-        Button("Reset Password Button", reset, "SEND RESET EMAIL", 0, 176, 352, 44, true, controller.ResetPassword);
+        Assign(data, "forgotEmailInputField", Field(reset, "Email", "Email address", 88, 160, 600, false, true));
+        ColdUI.Text(reset, "Instructions", "We will send a link to this address.", 100, 262, 580, 40, 30, 500, ColdTheme.Muted);
+        Button("Reset Password Button", reset, "SEND RESET EMAIL", 324, 104, true, controller.ResetPassword);
 
-        var visibility = TextButton("Password Visibility", form, "SHOW", 44, 254, 80, 28, controller.TogglePasswordVisibility);
-        Assign(serialized, "passwordVisibilityText", visibility.GetComponentInChildren<TMP_Text>());
-        Assign(serialized, "passwordVisibilityButton", visibility.gameObject);
-        var status = Label("Status", card, "", 0, 0, 352, 40, 17, Muted);
-        Bottom(status.rectTransform, 44, 24, 352, 40);
-        Assign(serialized, "statusText", status);
-        var loading = Label("Loading", card, "CONNECTING...", 0, 0, 352, 18, 13, Muted);
-        Bottom(loading.rectTransform, 44, 4, 352, 18);
-        Assign(serialized, "loadingBar", loading.gameObject);
-        var cancel = TextButton("Cancel Google", card, "CANCEL", 0, 0, 80, 24, controller.CancelGoogleLogin);
-        Bottom((RectTransform)cancel.transform, 316, 3, 80, 24);
-        Assign(serialized, "cancelGoogleButton", cancel.gameObject);
-        cancel.gameObject.SetActive(false);
-        login.gameObject.SetActive(false);
-        back.gameObject.SetActive(false);
-        visibility.gameObject.SetActive(false);
-        serialized.ApplyModifiedPropertiesWithoutUndo();
-        register.gameObject.SetActive(false);
-        reset.gameObject.SetActive(false);
-        loading.gameObject.SetActive(false);
-        PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
-        Object.DestroyImmediate(root);
-        AssetDatabase.SaveAssets();
-    }
+        var visibility = Quiet("Password Visibility", pages, "Show", 584, 258, 104, controller.TogglePasswordVisibility);
+        Assign(data, "passwordVisibilityText", visibility.GetComponentInChildren<TMP_Text>()); Assign(data, "passwordVisibilityButton", visibility.gameObject);
 
-    private static void LoadThemeAssets()
-    {
-        // Reference the existing menu/character UI assets so their look stays consistent.
-        font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(CharacterFonts + "BarlowCondensed-Regular SDF.asset");
-        headingFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(CharacterFonts + "BarlowCondensed-Bold SDF.asset");
-        actionFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/LtAhmedTakedownsUI/Resources/BarlowCondensed-ExtraBold SDF.asset");
-        characterAtlas = AssetDatabase.LoadAssetAtPath<Texture2D>(CharacterAtlasPath);
-        secondaryButton = AssetDatabase.LoadAssetAtPath<Sprite>(MenuSprites + "button_row.png");
-        if (font == null || headingFont == null || actionFont == null || characterAtlas == null || secondaryButton == null)
-            throw new System.InvalidOperationException("The shared menu fonts or button artwork could not be loaded.");
+        Assign(data, "statusText", ColdUI.Text(frame, "Status", "", 100, 694, 900, 40, 30, 600, ColdTheme.Muted));
+        var loading = ColdUI.Text(frame, "Loading", "Connecting…", 100, 734, 500, 34, 28, 500, ColdTheme.Muted); Assign(data, "loadingBar", loading.gameObject);
+        var cancel = ColdUI.Button(frame, "CANCEL", 624, 316, 220, 104, 38, false); cancel.name = "Cancel Google"; Click(cancel, controller.CancelGoogleLogin); Assign(data, "cancelGoogleButton", cancel.gameObject);
+        data.ApplyModifiedPropertiesWithoutUndo();
+        foreach (var item in new[] { pages.gameObject, loading.gameObject, cancel.gameObject }) item.SetActive(false);
+        Save(root, PrefabPath);
     }
 
     [MenuItem("Tools/Lt Ahmed/Rebuild Player Identity UI")]
     public static void BuildPlayerIdentityPrefab()
     {
-        System.IO.Directory.CreateDirectory("Assets/UI");
-        LoadThemeAssets();
-        var root = new GameObject("PlayerIdentity", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        root.layer = 5;
-        var canvas = root.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 300;
-        var scaler = root.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1686, 933);
-        scaler.matchWidthOrHeight = .5f;
-        var safe = Rect("Safe Area", root.transform, Vector2.zero, Vector2.zero);
-        Stretch(safe);
-        var design = Rect("Design", safe, Vector2.zero, new Vector2(1686, 933));
-        var fit = safe.gameObject.AddComponent<MainMenuSafeArea>();
-        fit.designRoot = design;
-        fit.referenceSize = new Vector2(1686, 933);
-        var identity = root.AddComponent<PlayerIdentityView>();
-        var serialized = new SerializedObject(identity);
-        var card = Image("Player Profile", root.transform, new Color(0, 0, 0, .84f)).rectTransform;
-        Stretch(card);
-        var profileSafe = Rect("Profile Safe Area", card, Vector2.zero, Vector2.zero);
-        Stretch(profileSafe);
-        var profileDesign = Rect("Profile Design", profileSafe, Vector2.zero, new Vector2(1280, 720));
-        var profileFit = profileSafe.gameObject.AddComponent<MainMenuSafeArea>();
-        profileFit.designRoot = profileDesign;
-        profileFit.referenceSize = new Vector2(1280, 720);
-        var profile = Image("Profile Panel", profileDesign, Ink).rectTransform;
-        profile.sizeDelta = new Vector2(560, 428);
-        var profileHeading = Label("Profile Heading", profile, "PLAYER PROFILE", 32, 26, 340, 34, 25, TextColor);
-        profileHeading.font = headingFont;
-        profileHeading.fontStyle = FontStyles.Italic;
-        Assign(serialized, "closeProfileButton", TextButton("Close Profile", profile, "CLOSE  ×", 428, 26, 100, 34, identity.CloseProfile));
-        Assign(serialized, "profileUsernameText", Label("Profile Username", profile, "", 32, 88, 496, 40, 34, TextColor));
-        Assign(serialized, "profileRankText", Label("Profile Rank", profile, "", 32, 134, 496, 30, 22, Muted));
-        var rule = Image("Profile Rule", profile, new Color(1, 1, 1, .12f));
-        Top(rule.rectTransform, 32, 184, 496, 1);
-        Label("Player ID Label", profile, "PLAYER ID", 32, 204, 380, 20, 14, Accent);
-        Assign(serialized, "playerIdText", Label("Player ID Value", profile, "", 32, 229, 390, 34, 26, TextColor));
-        Assign(serialized, "copyPlayerButton", TextButton("Copy Player ID", profile, "COPY", 448, 229, 80, 34, identity.CopyPlayerId));
-        Label("Store ID Label", profile, "STORE ID", 32, 286, 380, 20, 14, Accent);
-        Assign(serialized, "storeIdText", Label("Store ID Value", profile, "", 32, 311, 390, 34, 24, TextColor));
-        Assign(serialized, "copyStoreButton", TextButton("Copy Store ID", profile, "COPY", 448, 311, 80, 34, identity.CopyStoreId));
-        Label("Store Hint", profile, "Buy at store.sleepycello.xyz with your Player ID.", 32, 374, 496, 24, 17, Muted);
-        Assign(serialized, "identityCard", card.gameObject);
+        Directory.CreateDirectory("Assets/UI"); ColdKitBuilder.Ensure();
+        var root = Screen("PlayerIdentity", 300); var identity = root.AddComponent<PlayerIdentityView>(); var data = new SerializedObject(identity);
 
-        var overlay = Image("Username Setup", root.transform, new Color(0, 0, 0, .84f)).rectTransform;
-        Stretch(overlay);
-        var modalSafe = Rect("Safe Area", overlay, Vector2.zero, Vector2.zero);
-        Stretch(modalSafe);
-        var modalDesign = Rect("Design", modalSafe, Vector2.zero, new Vector2(1280, 720));
-        var modalFit = modalSafe.gameObject.AddComponent<MainMenuSafeArea>();
-        modalFit.designRoot = modalDesign;
-        modalFit.referenceSize = new Vector2(1280, 720);
-        var box = Image("Username Panel", modalDesign, Ink).rectTransform;
-        box.sizeDelta = new Vector2(480, 360);
-        var heading = Label("Heading", box, "SET YOUR USERNAME", 28, 29, 424, 42, 32, TextColor);
-        heading.font = headingFont;
-        heading.fontStyle = FontStyles.Italic;
-        Label("Description", box, "Choose your unique Cold State Player ID.\nUse 3-20 letters, numbers or underscores.", 28, 83, 424, 48, 19, Muted);
-        var fieldRoot = Rect("Username Form", box, Vector2.zero, Vector2.zero);
-        Top(fieldRoot, 28, 140, 424, 64);
-        var input = Field("Username", fieldRoot, "USERNAME / PLAYER ID", "your_username", 0, false, false, 424);
-        Assign(serialized, "usernameInput", input);
-        UnityEventTools.AddPersistentListener(input.onSubmit, identity.SubmitUsername);
-        Assign(serialized, "saveButton", Button("Save Username", box, "CONFIRM PLAYER ID", 28, 226, 424, 46, true, identity.SaveUsername));
-        Assign(serialized, "statusText", Label("Status", box, "", 28, 284, 424, 56, 17, Muted));
-        Assign(serialized, "usernamePanel", overlay.gameObject);
-        serialized.ApplyModifiedPropertiesWithoutUndo();
-        overlay.gameObject.SetActive(false);
-        card.gameObject.SetActive(false);
-        PrefabUtility.SaveAsPrefabAsset(root, IdentityPrefabPath);
-        Object.DestroyImmediate(root);
-        AssetDatabase.SaveAssets();
+        var profile = Window(root.transform, "Player Profile", 820, 560, out var card); Assign(data, "identityCard", card);
+        ColdUI.Text(profile, "Heading", "PLAYER PROFILE", 48, 34, 560, 56, 48, 800, ColdTheme.Text, true);
+        var close = Quiet("Close Profile", profile, "Close", 672, 18, 120, identity.CloseProfile); Assign(data, "closeProfileButton", close);
+        Assign(data, "profileUsernameText", ColdUI.Text(profile, "Username", "", 48, 112, 724, 54, 46, 700, ColdTheme.Text)); Assign(data, "profileRankText", ColdUI.Text(profile, "Rank", "", 48, 166, 724, 38, 30, 500, ColdTheme.Muted));
+        Assign(data, "playerIdText", Identifier(profile, "Player ID", 226, identity.CopyPlayerId, out var copyPlayer)); Assign(data, "copyPlayerButton", copyPlayer);
+        Assign(data, "storeIdText", Identifier(profile, "Store ID", 340, identity.CopyStoreId, out var copyStore)); Assign(data, "copyStoreButton", copyStore);
+        ColdUI.Text(profile, "Store Hint", "Buy at store.sleepycello.xyz with your Player ID.", 48, 474, 724, 40, 28, 500, ColdTheme.Muted);
+
+        var naming = Window(root.transform, "Username Setup", 820, 500, out var overlay); Assign(data, "usernamePanel", overlay);
+        ColdUI.Text(naming, "Heading", "CHOOSE YOUR USERNAME", 48, 40, 724, 56, 48, 800, ColdTheme.Text, true);
+        ColdUI.Text(naming, "Description", "This is also your Player ID. Use 3 to 20 letters, numbers or underscores.", 48, 104, 724, 72, 28, 500, ColdTheme.Muted, false, TextAlignmentOptions.TopLeft, true);
+        var input = Field(naming, "Username", "Username", 48, 192, 724); Assign(data, "usernameInput", input); UnityEventTools.AddPersistentListener(input.onSubmit, identity.SubmitUsername);
+        var save = ColdUI.Button(naming, "CONFIRM", 48, 304, 724, 104, 42, true, null, true); save.name = "Save Username"; Click(save, identity.SaveUsername); Assign(data, "saveButton", save);
+        Assign(data, "statusText", ColdUI.Text(naming, "Status", "", 48, 420, 724, 56, 28, 500, ColdTheme.Muted, false, TextAlignmentOptions.Midline, true));
+        data.ApplyModifiedPropertiesWithoutUndo(); card.SetActive(false); overlay.SetActive(false);
+        Save(root, IdentityPrefabPath);
     }
 
     [MenuItem("Tools/Lt Ahmed/Install Login UI In Open Scene")]
     public static void InstallInOpenScene()
     {
-        if (SceneManager.GetActiveScene().name != "Login_Screen")
-            throw new System.InvalidOperationException("Open Login_Screen before installing its UI.");
+        var scene = SceneManager.GetActiveScene(); if (scene.path != ScenePath) throw new InvalidOperationException("Open Login_Screen before installing its UI.");
         BuildPrefab();
-        var old = GameObject.Find("LoginScreen");
-        if (old != null) Undo.DestroyObjectImmediate(old);
-        PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
-        ConfigureLegacyGoogle();
-        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        foreach (var item in scene.GetRootGameObjects())
+        {
+            if (item.name == "LoginScreen") Undo.DestroyObjectImmediate(item);
+            // The old set stays in the scene, switched off: the patrolled yard replaces it.
+            else if (Array.IndexOf(OldScenery, item.name) >= 0) { Undo.RecordObject(item, "Install login"); item.SetActive(false); }
+        }
+        PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath), scene);
+        ConfigureLegacyGoogle(); EditorSceneManager.MarkSceneDirty(scene);
     }
 
-    private static void ConfigureLegacyGoogle()
+    /// <summary>Installs the login page in its own scene, beside whatever is already open.</summary>
+    public static void Install()
     {
-        var container = GameObject.Find("LoginContainer");
-        if (container == null) return;
-        container.SetActive(false); // The integrated button uses the scene's existing GoogleLogin service.
-        var google = Object.FindFirstObjectByType<GoogleLogin>();
-        if (google != null)
-        {
-            google.loadingBar = null;
-            google.signInWithGoogleButton = null;
-        }
+        var before = SceneManager.GetActiveScene(); var scene = SceneManager.GetSceneByPath(ScenePath); bool opened = !scene.isLoaded;
+        if (opened) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+        try { SceneManager.SetActiveScene(scene); InstallInOpenScene(); EditorSceneManager.SaveScene(scene); }
+        finally { if (before.IsValid()) SceneManager.SetActiveScene(before); if (opened) EditorSceneManager.CloseScene(scene, true); }
     }
 
-    private static RectTransform Page(string name, Transform parent)
+    static void ConfigureLegacyGoogle()
     {
-        var rect = Rect(name, parent, Vector2.zero, Vector2.zero);
-        Top(rect, 44, 112, 352, 350);
-        return rect;
+        var container = GameObject.Find("LoginContainer"); if (container == null) return;
+        container.SetActive(false); // The new button uses the scene's existing GoogleLogin service.
+        var google = Object.FindFirstObjectByType<GoogleLogin>(); if (google != null) { google.loadingBar = null; google.signInWithGoogleButton = null; }
     }
 
-    private static TMP_InputField Field(string name, Transform parent, string label, string placeholder, float y, bool secret = false, bool email = false, float width = 352)
+    // ---- parts
+
+    static GameObject Screen(string name, int order)
     {
-        Label(name + " Label", parent, label, 0, y, width, 17, 13, Muted);
-        var image = Image(name, parent, new Color(.105f, .11f, .11f));
-        Top(image.rectTransform, 0, y + 20, width, 38);
-        var input = image.gameObject.AddComponent<TMP_InputField>();
-        var viewport = Rect("Text Area", image.transform, Vector2.zero, Vector2.zero);
-        Stretch(viewport); viewport.offsetMin = new Vector2(12, 0); viewport.offsetMax = new Vector2(-12, 0);
-        viewport.gameObject.AddComponent<RectMask2D>();
-        var text = Label("Text", viewport, "", 0, 0, width - 24, 38, 20, TextColor);
-        Stretch(text.rectTransform);
-        var hint = Label("Placeholder", viewport, placeholder, 0, 0, width - 24, 38, 19, Muted);
-        Stretch(hint.rectTransform);
-        input.textViewport = viewport;
-        input.textComponent = text;
-        input.placeholder = hint;
-        var focus = Image("Focus Rule", image.transform, Color.white);
-        Bottom(focus.rectTransform, 0, 0, width, 1);
-        focus.raycastTarget = false;
-        input.targetGraphic = focus;
-        var inputColors = input.colors;
-        inputColors.normalColor = new Color(.35f, .36f, .35f);
-        inputColors.highlightedColor = new Color(.65f, .66f, .65f);
-        inputColors.selectedColor = Accent;
-        inputColors.pressedColor = Accent;
-        inputColors.disabledColor = new Color(.2f, .2f, .2f);
-        input.colors = inputColors;
-        input.lineType = TMP_InputField.LineType.SingleLine;
-        input.contentType = secret ? TMP_InputField.ContentType.Password : TMP_InputField.ContentType.Standard;
-        input.keyboardType = email ? TouchScreenKeyboardType.EmailAddress : TouchScreenKeyboardType.Default;
-        input.characterLimit = secret ? 100 : email ? 254 : 20;
-        input.richText = false;
-        input.asteriskChar = '*';
-        input.customCaretColor = true;
-        input.caretColor = Accent;
-        return input;
+        var root = new GameObject(name, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster)); root.layer = 5;
+        var canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = order;
+        var scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = ColdTheme.Reference; scaler.matchWidthOrHeight = 1; return root;
     }
-    private static Button Button(string name, Transform parent, string label, float x, float y, float w, float h, bool primary, UnityAction clicked)
+    static void Save(GameObject root, string path) { PrefabUtility.SaveAsPrefabAsset(root, path); Object.DestroyImmediate(root); AssetDatabase.SaveAssets(); }
+
+    /// <summary>A dimmed screen with one quiet plate in its middle.</summary>
+    static RectTransform Window(Transform root, string name, float w, float h, out GameObject whole)
     {
-        Graphic graphic;
-        if (primary)
+        var back = ColdUI.Fill(root, name); ColdUI.Shape(back, ColdShape.Kind.Box, 0, new Color(.04f, .04f, .05f, .78f)).raycastTarget = true; whole = back.gameObject;
+        var plate = ColdUI.Plate(ColdUI.Frame(back, true), "Panel", (1688 - w) / 2, (780 - h) / 2, w, h, new Color(.063f, .059f, .055f, .94f)); plate.raycastTarget = true; return plate.rectTransform;
+    }
+    static TMP_Text Identifier(Transform parent, string label, float y, UnityAction copy, out Button button)
+    {
+        var plate = ColdUI.Plate(parent, label, 48, y, 724, 100, ColdTheme.Panel); ColdUI.Text(plate.transform, "Label", label, 28, 12, 460, 32, 26, 500, ColdTheme.Muted);
+        var value = ColdUI.Text(plate.transform, "Value", "", 28, 46, 520, 44, 34, 700, ColdTheme.Text); button = Quiet("Copy " + label, plate.transform, "Copy", 590, 6, 120, copy); return value;
+    }
+    static void Click(Button button, UnityAction action) => UnityEventTools.AddPersistentListener(button.onClick, action);
+    static void Button(string name, Transform parent, string label, float y, float h, bool main, UnityAction action)
+    {
+        var button = ColdUI.Button(parent, label, 88, y, 520, h, 38, main); button.name = name; Click(button, action);
+    }
+    static Button Quiet(string name, Transform parent, string label, float x, float y, float w, UnityAction action)
+    {
+        var hit = ColdUI.Shape(ColdUI.Rect(parent, name, x, y, w, 88), ColdShape.Kind.Box, 0, Color.clear); var text = ColdUI.Text(hit.transform, "Label", label, 12, 24, w - 24, 40, 30, 600, ColdTheme.Text);
+        var button = ColdUI.Control(hit, null); button.targetGraphic = text; Click(button, action); return button;
+    }
+    static TMP_InputField Field(Transform parent, string name, string hint, float x, float y, float w, bool secret = false, bool email = false)
+    {
+        var plate = ColdUI.Plate(parent, name, x, y, w, 88, ColdTheme.Quiet); plate.raycastTarget = true; var area = ColdUI.Fill(plate.transform, "Text Area"); area.offsetMin = new Vector2(32, 0); area.offsetMax = new Vector2(secret ? -116 : -28, 0); area.gameObject.AddComponent<RectMask2D>();
+        TMP_Text Line(string title, string value, Color color)
         {
-            // The same unlabelled gold action plate used by Character Select.
-            var art = Art(name, parent, new Rect(18, 979, 394, 86));
-            Top(art.rectTransform, x, y, w, h);
-            graphic = art;
+            var text = ColdUI.Text(area, title, value, 0, 0, 100, 88, 32, 500, color); var rect = text.rectTransform; rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = rect.offsetMax = Vector2.zero; text.richText = false; return text;
         }
-        else
-        {
-            var image = Image(name, parent, Color.white);
-            image.sprite = secondaryButton;
-            Top(image.rectTransform, x, y, w, h);
-            graphic = image;
-        }
-        var button = graphic.gameObject.AddComponent<Button>();
-        button.targetGraphic = graphic;
-        var colors = button.colors;
-        colors.highlightedColor = new Color(1f, .93f, .65f);
-        colors.selectedColor = colors.highlightedColor;
-        colors.pressedColor = new Color(.78f, .67f, .3f);
-        colors.disabledColor = new Color(.4f, .4f, .4f, .65f);
-        button.colors = colors;
-        var text = Label("Label", graphic.transform, label, 12, 0, w - 24, h, primary ? 22 : 21,
-            primary ? new Color(.07f, .074f, .051f) : TextColor);
-        text.font = actionFont;
-        text.fontStyle = FontStyles.Italic;
-        text.alignment = TextAlignmentOptions.Center;
-        UnityEventTools.AddPersistentListener(button.onClick, clicked);
-        return button;
+        var input = plate.gameObject.AddComponent<TMP_InputField>(); input.textViewport = area; var shown = Line("Text", "", ColdTheme.Text); shown.enableAutoSizing = false; shown.overflowMode = TextOverflowModes.Overflow; input.textComponent = shown; input.placeholder = Line("Placeholder", hint, ColdTheme.Muted);
+        input.fontAsset = shown.font; input.pointSize = 32; input.targetGraphic = plate; ColdUI.Dim(input); var colors = input.colors; colors.pressedColor = Color.white; input.colors = colors;
+        input.lineType = TMP_InputField.LineType.SingleLine; input.contentType = secret ? TMP_InputField.ContentType.Password : TMP_InputField.ContentType.Standard; input.keyboardType = email ? TouchScreenKeyboardType.EmailAddress : TouchScreenKeyboardType.Default;
+        input.characterLimit = secret ? 100 : email ? 254 : 20; input.richText = false; input.asteriskChar = '*'; input.customCaretColor = true; input.caretColor = ColdTheme.Yellow; input.caretWidth = 3; input.selectionColor = new Color(1, .82f, .1f, .3f); return input;
     }
-    private static Button TextButton(string name, Transform parent, string label, float x, float y, float w, float h, UnityAction clicked)
-    {
-        var text = Label(name, parent, label, x, y, w, h, 16, Color.white);
-        text.alignment = TextAlignmentOptions.Center;
-        text.raycastTarget = true;
-        var button = text.gameObject.AddComponent<Button>();
-        button.targetGraphic = text;
-        var colors = button.colors;
-        colors.normalColor = Muted;
-        colors.highlightedColor = colors.selectedColor = Accent;
-        colors.pressedColor = new Color(.78f, .67f, .3f);
-        colors.disabledColor = new Color(.35f, .36f, .35f);
-        button.colors = colors;
-        UnityEventTools.AddPersistentListener(button.onClick, clicked);
-        return button;
-    }
-    private static void Bottom(RectTransform rect, float x, float y, float w, float h)
-    {
-        rect.anchorMin = rect.anchorMax = Vector2.zero;
-        rect.pivot = Vector2.zero;
-        rect.anchoredPosition = new Vector2(x, y);
-        rect.sizeDelta = new Vector2(w, h);
-    }
-    private static TMP_Text Label(string name, Transform parent, string text, float x, float y, float w, float h, float size, Color color)
-    {
-        var rect = Rect(name, parent, Vector2.zero, Vector2.zero);
-        Top(rect, x, y, w, h);
-        var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-        label.font = font;
-        label.text = text;
-        label.fontSize = size;
-        label.color = color;
-        label.alignment = TextAlignmentOptions.MidlineLeft;
-        label.raycastTarget = false;
-        label.richText = false;
-        return label;
-    }
-    private static RawImage Art(string name, Transform parent, Rect crop)
-    {
-        var rect = Rect(name, parent, Vector2.zero, Vector2.zero);
-        var image = rect.gameObject.AddComponent<RawImage>();
-        image.texture = characterAtlas;
-        image.uvRect = new Rect(crop.x / characterAtlas.width, 1f - crop.yMax / characterAtlas.height,
-            crop.width / characterAtlas.width, crop.height / characterAtlas.height);
-        return image;
-    }
-    private static Image Image(string name, Transform parent, Color color)
-    {
-        var rect = Rect(name, parent, Vector2.zero, Vector2.zero);
-        var image = rect.gameObject.AddComponent<Image>();
-        image.color = color;
-        return image;
-    }
-    private static RectTransform Rect(string name, Transform parent, Vector2 position, Vector2 size)
-    {
-        var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-        rect.gameObject.layer = 5;
-        rect.SetParent(parent, false);
-        rect.anchoredPosition = position;
-        rect.sizeDelta = size;
-        return rect;
-    }
-    private static void Top(RectTransform rect, float x, float y, float w, float h)
-    {
-        rect.anchorMin = rect.anchorMax = new Vector2(0, 1);
-        rect.pivot = new Vector2(0, 1);
-        rect.anchoredPosition = new Vector2(x, -y);
-        rect.sizeDelta = new Vector2(w, h);
-    }
-    private static void Stretch(RectTransform rect)
-    {
-        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-    }
-    private static void Assign(SerializedObject obj, string name, Object value) => obj.FindProperty(name).objectReferenceValue = value;
+    static void Assign(SerializedObject data, string name, Object value) => data.FindProperty(name).objectReferenceValue = value;
 }

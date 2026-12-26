@@ -68,6 +68,6 @@ namespace SixPathStudios.ControlsUI
             PlayerPrefs.Save(); dirty = false;
         }
         public static Vector2 DefaultPosition(HudControl control) => control == HudControl.Joystick
-            ? new Vector2(.13f, .23f) : control == HudControl.Zoom ? new Vector2(.87f, .25f) : new Vector2(.74f, .25f);
+            ? new Vector2(.097f, .195f) : control == HudControl.Zoom ? new Vector2(.916f, .382f) : new Vector2(.814f, .141f);
     }
 }

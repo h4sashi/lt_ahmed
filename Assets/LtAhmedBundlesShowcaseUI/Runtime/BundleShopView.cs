@@ -1,124 +1,133 @@
+using System.Collections.Generic;
 using System.Linq;
-using TMPro;
+using SixPathStudios.TakedownsUI;
+using SleepySailor.ColdStateUI;
 using SleepySailor.Economy;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace SixPathStudios.BundlesUI
 {
+    /// <summary>The Bundles tab. Everything in the bundle is listed before its price.</summary>
     public sealed class BundleShopView : MonoBehaviour
     {
         public BundleShopCatalog catalog;
-        public RectTransform design;
         public Button backButton;
-        public RawImage modelOutput;
         public BundleShopPreview preview;
+        public RectTransform design;
+        ColdShopPage page;
+        RectTransform contents;
+        TMP_Text apart, saving;
+        ColdUI.Row[] tiles;
+        readonly List<ColdUI.Row> people = new List<ColdUI.Row>();
         NewMenuManager controller;
-        int selected = 1;
+        int selected = 1, alone = -1;
         string message;
         float nextRefresh;
-        Transform Node(string name) => design.Find(name);
-        TMP_Text Label(string name) => Node(name).GetComponent<TMP_Text>();
-        Image Picture(string name) => Node(name).GetComponent<Image>();
-        Button Control(string name) => Node(name).GetComponent<Button>();
+        public int Selected => selected;
+        public Button BuyButton => page.main;
+        public Button BundleTile(int index) => tiles[index].button;
 
-        void Awake()
+        void Awake() => Build();
+        void Build()
         {
-            SixPathStudios.MainMenuUI.ShopScreenLayout.Install(gameObject, design);
-            backButton.onClick.AddListener(() => controller.BackToOperations());
-            Control("TabWEAPONS").onClick.AddListener(() => controller.OnAction("ShopWeapons"));
-            Control("TabTAKEDOWNS").onClick.AddListener(() => controller.OnAction("Shop"));
-            Control("TabBUNDLES").onClick.AddListener(() => controller.OnAction("ShopBundles"));
-            for (int i = 0; i < 3; i++)
+            if (page != null) return;
+            page = ColdShopPage.Build(transform, () => controller, Buy); design = page.frame; backButton = page.back;
+            if (preview == null) preview = gameObject.AddComponent<BundleShopPreview>(); preview.Initialize(page.lane);
+            contents = ColdUI.Rect(design, "Contents", 1216, 132, 408, 430);
+            apart = ColdUI.Text(design, "Separately", "", 1224, 579, 262, 36, 30, 500, ColdTheme.Text);
+            saving = ColdUI.Text(design, "Saving", "", 1476, 579, 148, 36, 30, 700, ColdTheme.Text, false, TextAlignmentOptions.MidlineRight);
+            tiles = new ColdUI.Row[catalog.bundles.Length];
+            for (int i = 0; i < tiles.Length; i++)
             {
-                int index = i;
-                Control("BundleCard" + i).onClick.AddListener(() => SelectBundle(index));
+                int index = i; tiles[i] = ColdUI.Tile(design, catalog.bundles[i].title, null, 76 + i * 216, 628, false, () => SelectBundle(index));
+                tiles[i].art.Set(Portrait(catalog.bundles[i].characterId));
             }
-            Control("CarouselPrevious").onClick.AddListener(() => SelectBundle((selected + catalog.bundles.Length - 1) % catalog.bundles.Length));
-            Control("CarouselNext").onClick.AddListener(() => SelectBundle((selected + 1) % catalog.bundles.Length));
-            Control("PreviewButton").onClick.AddListener(TogglePreview);
-            Control("BuyButton").onClick.AddListener(Buy);
         }
 
         public void Show(NewMenuManager owner)
         {
-            controller = owner;
-            gameObject.SetActive(true);
+            controller = owner; gameObject.SetActive(true); Build(); page.lane.ReducedMotion = owner != null && owner.ReducedMotion; page.Open(0); page.Tiles(true);
             SelectBundle(Mathf.Clamp(selected, 0, catalog.bundles.Length - 1));
         }
-        public void Hide() { ClearPreview(); gameObject.SetActive(false); }
-        void OnDisable() => ClearPreview();
-        void ClearPreview() => preview.Clear();
+        public void Hide() { if (preview != null) preview.Clear(); gameObject.SetActive(false); }
+
+        PlayableCharacterCatalog.Entry Person(string id) => catalog.characterCatalog?.characters?.FirstOrDefault(entry => entry.id == id);
+        Texture Portrait(string id) => ColdKit.Portrait(Person(id));
+        static string[] People(BundleShopEntry bundle) => new[] { bundle.characterId }.Concat(bundle.additionalCharacterIds ?? System.Array.Empty<string>()).Where(id => !string.IsNullOrEmpty(id)).ToArray();
+
         public void SelectBundle(int index)
         {
             if (catalog == null || index < 0 || index >= catalog.bundles.Length) return;
-            selected = index; message = null;
-            var bundle = catalog.bundles[index];
-            Label("FeatureTitle").text = bundle.title.Replace(" ", "\n");
-            Label("RightTitle").text = bundle.title;
-            Label("Tagline").text = bundle.tagline;
-            ((RectTransform)Node("BundleSelection")).anchoredPosition = ((RectTransform)Node("BundleCard" + index)).anchoredPosition;
-            for (int i = 0; i < 3; i++)
+            selected = index; message = null; alone = -1; var bundle = catalog.bundles[index];
+            for (int i = 0; i < tiles.Length; i++) ColdUI.Paint(tiles[i], i == index);
+            ColdList.Clear(contents); people.Clear(); float y = 0;
+            foreach (string id in People(bundle))
             {
-                bool exists = bundle.items != null && i < bundle.items.Length;
-                foreach (string prefix in new[] { "InclusionRow", "InclusionArt", "InclusionDivider", "InclusionName", "InclusionType" }) Node(prefix + i).gameObject.SetActive(exists);
-                if (!exists) continue;
-                Label("InclusionName" + i).text = bundle.items[i].title;
-                Label("InclusionType" + i).text = bundle.items[i].category;
-                Picture("InclusionArt" + i).sprite = bundle.items[i].artwork;
-                Picture("InclusionArt" + i).preserveAspect = true;
+                int place = people.Count; var person = Person(id);
+                var row = Row(ColdUI.Title(person?.displayName ?? id), Role(person?.alias), ColdKit.Portrait(person), ref y, () => Only(place)); people.Add(row);
             }
-            preview.Show(bundle.previewPrefab, bundle.additionalPreviewPrefabs);
-            int count = 1 + (bundle.additionalCharacterIds == null ? 0 : bundle.additionalCharacterIds.Length);
-            int moves = TakedownLoadout.Moves.Count(move => move.Pack == bundle.takedownPackId && move.Pack != null);
-            Label("BundleBenefit").fontSize = 24;
-            Label("BundleBenefit").text = count + (count == 1 ? " CHARACTER" : " CHARACTERS") +
-                (moves > 0 ? "\n+ " + moves + " TAKEDOWNS" : "") +
-                (bundle.bonusCoins > 0 ? "\n+ " + bundle.bonusCoins.ToString("N0") + " BONUS COINS" : "");
-            Refresh();
+            var pack = Resources.Load<TakedownShopCatalog>("TakedownShopCatalog")?.packs?.FirstOrDefault(item => item.id == bundle.takedownPackId);
+            if (pack != null && pack.moves.Length > 0)
+            {
+                var row = Row(ColdUI.Title(pack.title), pack.moves.Length + (pack.moves.Length == 1 ? " takedown" : " takedowns"), ColdUI.Kit?.Move(pack.moves[0].animatorId), ref y);
+                if (row.art.Picture == null) row.art.Set(pack.moves[0].thumbnail);
+            }
+            if (bundle.bonusCoins > 0) Row(bundle.bonusCoins.ToString("N0") + " coins", "Added to your balance", ColdUI.Kit?.coinStack, ref y, null, true);
+            page.lane.Title(bundle.title, bundle.tagline); ShowPeople(); Refresh();
         }
-        void TogglePreview() => preview.Rotate();
+        /// <summary>The first word of the role, as the design shows it: "Tactical", "Recon".</summary>
+        static string Role(string alias) => string.IsNullOrEmpty(alias) ? "" : ColdUI.Sentence(alias.Replace(" Specialist", "").Replace(" Operative", "").Replace("Field Support", "Support"));
+        ColdUI.Row Row(string title, string detail, Texture picture, ref float y, System.Action click = null, bool whole = false)
+        {
+            var row = ColdUI.Card(contents, title, detail, picture, 0, y, 408, 92, false, click, whole);
+            if (click == null) { row.button.enabled = false; row.plate.raycastTarget = false; }
+            y += 102; return row;
+        }
+        // Tapping an operative shows them alone. Tapping again brings everyone back.
+        void Only(int index)
+        {
+            alone = alone == index ? -1 : index;
+            for (int i = 0; i < people.Count; i++) people[i].plate.color = i == alone ? ColdTheme.PanelOn : ColdTheme.Panel;
+            ShowPeople();
+        }
+        void ShowPeople()
+        {
+            var bundle = catalog.bundles[selected];
+            var all = new List<GameObject> { bundle.previewPrefab }; if (bundle.additionalPreviewPrefabs != null) all.AddRange(bundle.additionalPreviewPrefabs);
+            all.RemoveAll(item => item == null);
+            if (alone >= 0 && alone < all.Count) preview.Show(all[alone]); else if (all.Count > 0) preview.Show(all[0], all.Skip(1).ToArray());
+        }
+
         public void Buy()
         {
             int index = selected;
-            catalog.Purchase(index, (success, result) => {
-                if (this == null) return;
-                if (selected == index) message = success ? null : result;
-                Refresh();
-            });
+            catalog.Purchase(index, (success, result) => { if (this == null) return; if (selected == index) message = success ? null : result; Refresh(); });
             Refresh();
         }
-        void LateUpdate()
-        {
-            if (Time.unscaledTime >= nextRefresh) { nextRefresh = Time.unscaledTime + .2f; Refresh(); }
-        }
+        void LateUpdate() { if (Time.unscaledTime >= nextRefresh) { nextRefresh = Time.unscaledTime + .2f; Refresh(); } }
         void Refresh()
         {
-            if (catalog == null || catalog.bundles.Length == 0) return;
-            int balance = CurrencyManager.Instance != null ? CurrencyManager.Instance.CurrentCurrency : 0;
-            Label("WalletBalance").text = balance.ToString("N0");
-            var bundle = catalog.bundles[selected];
-            bool owned = catalog.IsOwned(selected), pending = catalog.IsPending(selected), available = catalog.CanPurchase(selected);
-            string sku = "bundle:" + bundle.id;
-            Label("Price").text = owned ? "OWNED" : GameShop.Price(sku);
-            Label("BuyLabel").text = pending ? "PROCESSING..." : owned ? "OWNED" : GameShop.ActionLabel(sku);
-            Control("BuyButton").interactable = available && !owned && !pending;
-            Label("BuyLabel").color = Control("BuyButton").interactable ? new Color(.086f, .082f, .07f) : new Color(.96f, .94f, .89f);
-            Label("PreviewLabel").text = preview.Actors.Count > 1 ? "ROTATE CHARACTERS" : "ROTATE CHARACTER";
-            Control("PreviewButton").interactable = preview.Available;
-            Label("BundleStatus").text = !string.IsNullOrEmpty(message) ? message : GameShop.Status(sku);
-            for (int i = 0; i < 3; i++)
+            if (page == null || catalog.bundles.Length == 0) return;
+            page.ShowBalance(); var bundle = catalog.bundles[selected]; string sku = "bundle:" + bundle.id;
+            bool owned = catalog.IsOwned(selected), pending = catalog.IsPending(selected);
+            ColdUI.Main(page.main, pending ? "BUYING" : owned ? "OWNED" : GameShop.ActionLabel(sku), catalog.CanPurchase(selected) && !owned && !pending);
+            page.note.text = !string.IsNullOrEmpty(message) ? message : GameShop.Note(sku);
+            long together = GameShop.Product(sku)?.priceKobo ?? 0, separate = Separately(bundle);
+            bool worthIt = together > 0 && separate > together;
+            apart.text = worthIt ? GameShop.Naira(separate) + " separately" : ""; saving.text = worthIt ? "Save " + GameShop.Naira(separate - together) : "";
+        }
+        /// <summary>What the same things cost one by one, or 0 when any part has no price.</summary>
+        static long Separately(BundleShopEntry bundle)
+        {
+            long total = 0;
+            foreach (string sku in People(bundle).Select(id => "character:" + id).Append("takedown:" + bundle.takedownPackId))
             {
-                bool exists = i < catalog.bundles.Length;
-                foreach (string prefix in new[] { "BundleCard", "BundleArt", "BundleName", "BundlePrice" }) Node(prefix + i).gameObject.SetActive(exists);
-                if (!exists) continue;
-                var entry = catalog.bundles[i];
-                Label("BundleName" + i).text = entry.title;
-                Picture("BundleArt" + i).sprite = entry.thumbnail;
-                Picture("BundleArt" + i).preserveAspect = true;
-                Label("BundlePrice" + i).text = catalog.IsOwned(i) ? "OWNED" : GameShop.Price("bundle:" + entry.id);
+                var part = GameShop.Product(sku); if (part == null || !part.priceKobo.HasValue) return 0; total += part.priceKobo.Value;
             }
-            Node("BundleCoin0").gameObject.SetActive(catalog.bundles.Length > 0 && GameShop.Product("bundle:" + catalog.bundles[0].id)?.coinPrice >= 0 && !catalog.IsOwned(0));
+            var coins = GameShop.Product("credits-100");
+            return coins?.priceKobo != null && coins.coinGrant > 0 ? total + bundle.bonusCoins * coins.priceKobo.Value / coins.coinGrant : total;
         }
     }
 }

@@ -98,7 +98,7 @@ namespace SixPathStudios.SettingsUI.Editor
                 canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = camera; canvas.planeDistance = 1;
                 target = new RenderTexture(1672,941,24); camera.targetTexture = target;
                 pause.Show(); pause.RequestSettings();
-                Canvas.ForceUpdateCanvases(); root.GetComponentInChildren<PauseSafeArea>().SendMessage("OnEnable");
+                Canvas.ForceUpdateCanvases(); foreach (var frame in root.GetComponentsInChildren<SleepySailor.ColdStateUI.ColdFrame>()) frame.Fit();
                 foreach (SettingsAudioView.Section section in Enum.GetValues(typeof(SettingsAudioView.Section)))
                 {
                     pause.settingsView.ShowSection(section);
@@ -153,7 +153,7 @@ namespace SixPathStudios.SettingsUI.Editor
             Check(pause.IsSubmenuOpen && !pause.mainContent.activeSelf && view.audioContent.activeInHierarchy,
                 "Settings opens Audio and hides the pause home");
             view.musicSlider.value = .37f; view.soundEffectsSlider.value = .23f;
-            Check(view.musicPercent.text == "37%" && view.soundEffectsPercent.text == "23%", "Sliders update live percentages");
+            Check(view.musicPercent.text == "37" && view.soundEffectsPercent.text == "23", "Sliders update live percentages");
             Check(settings.mixer.GetFloat(SettingsPreferences.MusicParameter,out float music) &&
                 Mathf.Abs(music - SettingsAudioMixerBridge.ToDecibels(.37f)) < .01f &&
                 settings.mixer.GetFloat(SettingsPreferences.EffectsParameter,out float effects) &&

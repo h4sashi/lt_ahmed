@@ -53,7 +53,7 @@ namespace LtAhmed.Missions
             "Mastery — Ghost: "+Mark(Ghost)+" · No eliminations: "+Mark(Nonlethal)+" · "+optionalIntelLabel+": "+Mark(OptionalIntel)+" · "+routeLabel+": "+Mark(ServiceRoute)+" · "+timeTargetLabel+": "+Mark(TimeTarget)+ChoiceDebrief+ExtraDebrief+EvidenceDebrief;
         public void PresentDebrief(MissionCompleteController view)
         {
-            view.objective.text=completionObjective;
+            if(view.objective!=null)view.objective.text=completionObjective;
             var label=view.status;
             label.rectTransform.sizeDelta=new Vector2(label.rectTransform.sizeDelta.x,allEvidenceIds.Length==0?100:135);
             label.fontSize=label.fontSizeMax=23;label.fontSizeMin=18;

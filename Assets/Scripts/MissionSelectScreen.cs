@@ -48,13 +48,14 @@ public sealed class MissionSelectScreen : MonoBehaviour
             bool available = service.CanLaunch(mission.missionId);
             cards.Add(new MissionSelectData {
                 id = mission.missionId, levelNumber = mission.campaignOrder,
-                title = mission.displayName, objective = available ? mission.description : "Complete the previous mission to unlock.",
+                title = mission.displayName, objective = mission.description,
+                reward = !available ? "Finish mission " + (cards.Count > 0 ? cards[cards.Count - 1].levelNumber : 1) + " first" : state == MissionState.Completed ? "Replay, 15 XP" : "First clear, " + mission.campaignOrder * 50 + " XP",
                 thumbnail = mission.Thumbnail,
                 access = available ? state == MissionState.Completed ? MissionAccess.Completed : MissionAccess.Available : MissionAccess.Locked
             });
         }
         view.SetMissions(cards, service.GetContinueMission()?.missionId);
-        if (!service.Ready) view.NavigationFailed("PROGRESS UNAVAILABLE — Check local storage and relaunch.");
+        if (!service.Ready) view.NavigationFailed("Your saved progress could not be read. Close the game and open it again.");
     }
 
     public void Hide() => gameObject.SetActive(false);
@@ -64,7 +65,7 @@ public sealed class MissionSelectScreen : MonoBehaviour
         var mission = CampaignProgressionManager.Catalog?.Find(id);
         if (menu == null || menu.IsDeparting || menu.IsTransitioning || menu.CurrentPage != "Missions" || mission == null || !CampaignProgressionManager.Current.CanLaunch(id))
         {
-            Controller.NavigationFailed("MISSION LOCKED OR UNAVAILABLE");
+            Controller.NavigationFailed("This mission is locked.");
             return;
         }
         menu.DeploySelectedMission(mission.SceneName);

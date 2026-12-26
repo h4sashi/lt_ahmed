@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using LtAhmed.MissionFailedUI;
-using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.UI;
@@ -110,7 +109,7 @@ namespace LtAhmed.Missions
             saved = s; Saved = true;
         }
 
-        // The existing failure screen keeps its layout; its two buttons move down one step and a third one leads.
+        // The failure screen rearranges itself: Continue leads and the other three share the row below.
         void OfferContinue()
         {
             var view = flow.manager.FailureView;
@@ -118,26 +117,14 @@ namespace LtAhmed.Missions
             // Backing out of the loadout screen brings all three buttons back.
             if (ContinueButton != null) { ContinueButton.interactable = view.retry.interactable; return; }
             var retry = view.retry; var menu = view.mainMenu;
-            var rect = (RectTransform)retry.transform; var step = ((RectTransform)menu.transform).anchoredPosition - rect.anchoredPosition;
-            ContinueButton = Instantiate(retry, retry.transform.parent);
-            ContinueButton.name = "Continue"; ContinueButton.interactable = true;
-            ((RectTransform)ContinueButton.transform).anchoredPosition = rect.anchoredPosition;
-            rect.anchoredPosition += step; ((RectTransform)menu.transform).anchoredPosition += step; view.status.rectTransform.anchoredPosition += step;
-            Label(ContinueButton, continueLabel); Label(retry, restartLabel);
+            var loadout = view.Loadout;
+            ContinueButton = view.AddContinue(continueLabel, restartLabel);
             ContinueButton.onClick.AddListener(() => { if (saved == null) return; resume = leaving = true; ContinueButton.interactable = false; view.Retry(); });
             // Restarting or leaving gives up the save. The scene changes a moment later, so this is always read in time.
             retry.onClick.AddListener(() => resume = leaving = false); menu.onClick.AddListener(() => resume = leaving = false);
-            Link(ContinueButton, null, retry); Link(retry, ContinueButton, menu); Link(menu, retry, null);
+            // New gear, same checkpoint. Restart Mission is the one that gives it up.
+            if (loadout != null) loadout.onClick.AddListener(() => { if (saved != null) resume = leaving = true; });
             var events = UnityEngine.EventSystems.EventSystem.current; if (events != null) events.SetSelectedGameObject(ContinueButton.gameObject);
-        }
-        static void Label(Button button, string words)
-        {
-            var label = button.transform.Find("Label")?.GetComponent<TMP_Text>() ?? button.GetComponentInChildren<TMP_Text>(true);
-            label.text = words; label.textWrappingMode = TextWrappingModes.NoWrap; label.enableAutoSizing = true; label.fontSizeMax = label.fontSize; label.fontSizeMin = 18;
-        }
-        static void Link(Button button, Button up, Button down)
-        {
-            var n = button.navigation; n.mode = Navigation.Mode.Explicit; n.selectOnUp = up; n.selectOnDown = down; button.navigation = n;
         }
         void OnDestroy() { if (!leaving) saved = null; }
     }

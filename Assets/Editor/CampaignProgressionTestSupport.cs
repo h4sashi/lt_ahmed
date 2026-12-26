@@ -22,6 +22,26 @@ public static class CampaignProgressionTestSupport
     }
     public static IEnumerable Complete(GameManager manager)
     {
+        // Rebuilt missions own their stages and exit; the older ones finish through an arrow or the office flow.
+        var plan = UnityEngine.Object.FindObjectsByType<LtAhmed.Missions.MissionFlowController>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            .FirstOrDefault(flow => flow.gameObject.scene == manager.gameObject.scene && flow.manager == manager);
+        if (plan != null)
+        {
+            // Nobody may spot the idle player while the opening plays.
+            foreach (var guard in UnityEngine.Object.FindObjectsByType<NPCController>(FindObjectsSortMode.None)) guard.enabled = false;
+            while (!plan.CanAct)
+            {
+                if (manager.MissionEnded || plan.Error != null) throw new Exception("Mission could not start in " + manager.gameObject.scene.name + ": " + plan.Error);
+                yield return null;
+            }
+            const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var states = (System.Collections.Generic.Dictionary<string, LtAhmed.Missions.ObjectiveState>)typeof(LtAhmed.Missions.MissionFlowController).GetField("state", Private).GetValue(plan);
+            foreach (var stage in plan.stages) states[stage.objectiveId] = LtAhmed.Missions.ObjectiveState.Satisfied;
+            typeof(LtAhmed.Missions.MissionFlowController).GetProperty("ExtractionReached").SetValue(plan, true);
+            manager.CompleteAuthoredMission(plan);
+            if (!manager.MissionSucceeded) throw new Exception("Authored plan did not complete the mission in " + manager.gameObject.scene.name);
+            yield break;
+        }
         // Start each authored stage before injecting its completion, as real gameplay does.
         foreach (var objective in manager.requiredObjectives)
             for (var tr = objective.transform; tr != null; tr = tr.parent) tr.gameObject.SetActive(true);

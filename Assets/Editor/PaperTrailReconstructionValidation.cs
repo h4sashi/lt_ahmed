@@ -115,7 +115,7 @@ public static partial class PaperTrailReconstruction
         ProductionCoordinatorLifecycleCheck(cine.guards[0]);
         Check(cine.IsBlockingGameplay&&!player.CanAcceptGameplayInput&&!flow.CanAct,"Opening locks player input and interactions");float health=player.GetComponent<PlayerHealth>().health;player.GetComponent<PlayerHealth>().TakeDamage(999);Check(health==player.GetComponent<PlayerHealth>().health,"Opening rejects damage");
         manager.FailMission("Validation / interrupted arrival");yield return null;Check(manager.MissionFailed&&!cine.IsBlockingGameplay&&cine.RestoreCount==1,"Failure during intro restores presentation ownership once");
-        ProductionRuntimeCheck("failure during opening",false);manager.Restart();yield return null;var loadout=Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>();Check(loadout!=null,"Retry retains existing character/loadout handoff");loadout.GetComponentsInChildren<Button>().First(b=>b.name=="BACK").onClick.Invoke();yield return null;
+        ProductionRuntimeCheck("failure during opening",false);manager.ChangeLoadout();yield return null;var loadout=Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>();Check(loadout!=null,"Change Loadout opens the gear screen");loadout.GetComponentsInChildren<Button>().First(b=>b.name=="BACK").onClick.Invoke();yield return null;
         yield return Reload();manager=Manager;flow=manager.authoredMission;cine=manager.missionCinematic;player=flow.player;
         Check(cine.IsBlockingGameplay&&cine.opening.state==PlayState.Playing,"Reload starts the new arrival Timeline");
         Check(cine.guards.All(g=>g.GetComponent<NavMeshAgent>().isStopped),"Opening freezes guard navigation as well as perception");

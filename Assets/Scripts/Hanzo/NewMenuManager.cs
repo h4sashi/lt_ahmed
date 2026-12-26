@@ -5,6 +5,7 @@ using TMPro;
 using SixPathStudios.SettingsUI;
 using SixPathStudios.MainMenuUI;
 using SixPathStudios.DailyRewards;
+using SleepySailor.ColdStateUI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -42,6 +43,7 @@ public class NewMenuManager : MonoBehaviour
     [SerializeField, TextArea] string featuredMissionDescription = "Infiltrate the office, gather intel\nand retrieve the documents.";
     [SerializeField, Range(.1f, .6f)] float transitionDuration = .22f;
     [SerializeField] bool reducedMotion;
+    [SerializeField] ColdBackdrop backdrop;
 
     public string CurrentPage { get; private set; } = "Home";
     public bool IsTransitioning { get; private set; }
@@ -56,6 +58,8 @@ public class NewMenuManager : MonoBehaviour
     Button backButton, closeButton, confirmButton;
     GameObject dialog;
     TMP_Text dialogTitle, dialogBody, status, continueStatus;
+    readonly System.Collections.Generic.List<string> trail = new System.Collections.Generic.List<string>();
+    string deployAfterBack;
     TMP_FontAsset font;
     Action confirmation;
     Coroutine flow;
@@ -84,6 +88,8 @@ public class NewMenuManager : MonoBehaviour
             var prefab = Resources.Load<GameObject>(MissionSelectScreen.Resource);
             if (prefab != null) missionScreen = Instantiate(prefab, transform, false).GetComponent<MissionSelectScreen>();
         }
+        if (backdrop == null && ColdKit.Get != null) backdrop = ColdBackdrop.Build(transform, ColdKit.Get.campfire, ColdStage.Campfire);
+        if (backdrop != null) { backdrop.transform.SetAsFirstSibling(); backdrop.ReducedMotion = reducedMotion; }
         BuildFrames();
         BuildChrome();
         if (settingsView != null)
@@ -91,12 +97,14 @@ public class NewMenuManager : MonoBehaviour
             AudioListener.volume = 1f;
             var accountSettings = settingsView.GetComponent<GoogleAccountSettings>();
             if (accountSettings == null) accountSettings = settingsView.gameObject.AddComponent<GoogleAccountSettings>();
-            accountSettings.Initialize(settingsView.sectionHeading, settingsView.tabs[settingsView.tabs.Length - 1].button);
+            accountSettings.Initialize(settingsView.sectionHeading != null ? settingsView.sectionHeading : settingsView.resetLabel, settingsView.tabs[settingsView.tabs.Length - 1].button);
         }
         foreach (Button button in GetComponentsInChildren<Button>(true))
         {
             if (settingsPage != null && button.transform.IsChildOf(settingsPage.transform)) continue;
             if (missionScreen != null && button.transform.IsChildOf(missionScreen.transform)) continue;
+            // The redesigned pages dim when pressed, and never change size or tint.
+            if (button.GetComponentInParent<ColdFrame>(true) != null) continue;
             if (button.GetComponent<TacticalMenuFeedback>() == null)
                 button.gameObject.AddComponent<TacticalMenuFeedback>();
             ColorBlock colors = button.colors;
@@ -121,6 +129,7 @@ public class NewMenuManager : MonoBehaviour
     void Update()
     {
         foreach (var item in feedback) item.ReducedMotion = reducedMotion;
+        if (backdrop != null) backdrop.ReducedMotion = reducedMotion;
         if (Input.GetKeyDown(KeyCode.Escape) && !IsDeparting && !IsTransitioning)
             OnAction(CurrentPage == "Home" ? "Quit" : "Back");
     }
@@ -139,7 +148,9 @@ public class NewMenuManager : MonoBehaviour
         if (IsDeparting || IsTransitioning) return;
         switch (action)
         {
-            case "NewGame": Deploy(MenuCampaignProgress.FirstMission, menu.Play); break;
+            case "NewGame":
+                string first = MenuCampaignProgress.FirstMission;
+                Deploy(first, () => CampaignProgressionManager.LaunchScene(first, RecoverDeparture)); break;
             case "Continue":
                 string resume = MenuCampaignProgress.ResumeMission;
                 if (resume == null && CampaignProgressionManager.Current.CampaignCompleted) Open("Missions");
@@ -171,7 +182,7 @@ public class NewMenuManager : MonoBehaviour
             case "Friends":
                 ShowInformation("FRIENDS", "Friends and squad invites are not available yet."); break;
             case "Quit":
-                ShowInformation("END SESSION", "Leave the operations room?", menu.Quit); break;
+                ShowInformation("QUIT", "Close Cold State?", menu.Quit); break;
             default:
                 if (action != null && action.StartsWith("Character", StringComparison.Ordinal) &&
                     int.TryParse(action.Substring("Character".Length), out int index) &&
@@ -181,9 +192,21 @@ public class NewMenuManager : MonoBehaviour
         }
     }
 
+    static bool IsShop(string page) => page == "Shop" || page == "Weapons" || page == "Bundles";
+
+    /// <summary>Opens the shop or the roster from the Deploy screen. Back then returns to Deploy with that mission.</summary>
+    public void OpenFromDeploy(string action, string scene)
+    {
+        if (IsDeparting || IsTransitioning) return;
+        OnAction(action);
+        if (IsTransitioning) deployAfterBack = scene;
+    }
+
     void Open(string page, int portrait = -1)
     {
         if (page == CurrentPage) return;
+        // The shop's tabs are one place: Back leaves the shop instead of walking through them.
+        if (!(IsShop(page) && IsShop(CurrentPage))) trail.Add(CurrentPage);
         flow = StartCoroutine(ChangePage(page, portrait));
     }
 
@@ -194,6 +217,7 @@ public class NewMenuManager : MonoBehaviour
         yield return Fade(CurrentPage == "Home" ? homeGroup : sectionGroup, 0f);
         ExitLegacy();
         CurrentPage = page;
+        ShowBackdrop();
         SetHomeVisible(false);
         sectionGroup.gameObject.SetActive(true);
         sectionGroup.alpha = 0f;
@@ -216,7 +240,8 @@ public class NewMenuManager : MonoBehaviour
         bool customTakedowns = takedownShop != null && (page == "Shop" || page == "Weapons");
         bool customBundles = bundleShop != null && page == "Bundles";
         bool customShop = customTakedowns || customBundles;
-        bool weaponShop = page == "Weapons" || (page == "Shop" && takedownShop == null);
+        bool showWeapons = page == "Weapons";
+        bool weaponShop = (showWeapons || page == "Shop") && takedownShop == null; // Only when the redesigned shop is missing.
         weapons.enabled = weaponShop;
         bool customMissions = page == "Missions" && missionScreen != null;
         missions.enabled = page == "Missions" && !customMissions;
@@ -242,7 +267,7 @@ public class NewMenuManager : MonoBehaviour
         bool customRewards = page == "Rewards" && rewardsView != null;
         if (takedownShop != null)
         {
-            if (customTakedowns) takedownShop.Show(this, weaponShop); else takedownShop.Hide();
+            if (customTakedowns) takedownShop.Show(this, showWeapons); else takedownShop.Hide();
         }
         if (bundleShop != null)
         {
@@ -288,9 +313,9 @@ public class NewMenuManager : MonoBehaviour
 
     void ApplyHome()
     {
-        if (environmentModel != null) environmentModel.SetActive(true);
-        if (NPCModel != null) NPCModel.SetActive(true);
-        CurrentPage = "Home";
+        SetOldScenery(true);
+        CurrentPage = "Home"; trail.Clear(); deployAfterBack = null;
+        ShowBackdrop();
         characters.enabled = weapons.enabled = missions.enabled = false;
         menu.enabled = false;
         menu.SelectPage(0);
@@ -344,8 +369,12 @@ public class NewMenuManager : MonoBehaviour
         if (featuredBody != null) featuredBody.text = featuredEntry?.description ?? featuredMissionDescription;
         if (revampedHome != null)
         {
-            revampedHome.SetContinueAvailable(resume != null || CampaignProgressionManager.Current.CampaignCompleted);
-            revampedHome.SetContinueLabel(resume == null ? (CampaignProgressionManager.Current.CampaignCompleted ? "CAMPAIGN COMPLETE | REPLAY MISSIONS" : "NO OPERATION AVAILABLE") : resume + " | RESTART MISSION");
+            var campaign = CampaignProgressionManager.Current; bool finished = campaign.CampaignCompleted;
+            bool started = false; foreach (var entry in campaign.ReleaseMissions) started |= campaign.GetMissionState(entry.missionId) == MissionState.Completed;
+            revampedHome.SetContinueAvailable(resume != null || finished);
+            revampedHome.SetContinueTitle(resume != null ? started ? "CONTINUE" : "PLAY" : "MISSIONS");
+            revampedHome.SetContinueLabel(resume != null ? ColdUI.Title(CampaignProgressionManager.Catalog?.ForScene(resume)?.displayName ?? resume) : finished ? "Campaign complete" : "No mission available");
+            revampedHome.SetPortrait(characters.characters != null && selected >= 0 && selected < characters.characters.Length ? SleepySailor.ColdStateUI.ColdKit.Portrait(characters.characters[selected].id, characters.characters[selected].portrait) : null);
             revampedHome.SetFeatured(featuredName, featuredEntry?.description ?? featuredMissionDescription, featuredEntry?.Thumbnail, 0);
         }
     }
@@ -369,13 +398,36 @@ public class NewMenuManager : MonoBehaviour
             return;
         }
         if (CurrentPage == "Home") return;
-        flow = StartCoroutine(ReturnHome());
+        string previous = trail.Count > 0 ? trail[trail.Count - 1] : "Home", mission = deployAfterBack;
+        if (trail.Count > 0) trail.RemoveAt(trail.Count - 1);
+        deployAfterBack = null;
+        flow = StartCoroutine(ReturnTo(previous, mission));
+    }
+
+    IEnumerator ReturnTo(string page, string mission)
+    {
+        yield return page == "Home" ? ReturnHome() : ChangePage(page, -1);
+        if (!string.IsNullOrEmpty(mission)) Deploy(mission, () => CampaignProgressionManager.LaunchScene(mission, RecoverDeparture));
+    }
+
+    // The campfire replaces the old menu scenery, which stays off so the phone draws one scene, not two.
+    void SetOldScenery(bool visible)
+    {
+        visible &= backdrop == null;
+        if (environmentModel != null) environmentModel.SetActive(visible);
+        if (NPCModel != null) NPCModel.SetActive(visible);
+    }
+
+    void ShowBackdrop()
+    {
+        if (backdrop == null) return;
+        bool plain = CurrentPage == "Missions" || CurrentPage == "Settings" || CurrentPage == "Rewards" || CurrentPage == "Credits";
+        backdrop.Show(CurrentPage == "Home" || plain, plain ? .84f : 0);
     }
 
     public void BackToOperations()
     {
-        environmentModel.SetActive(true);
-        NPCModel.SetActive(true);
+        SetOldScenery(true);
         OnAction("Back");
     }
 
@@ -441,12 +493,11 @@ public class NewMenuManager : MonoBehaviour
         if (CurrentPage == "Character" && characterScreen != null) button = characterScreen.Roster.GetComponentInChildren<Button>();
         if ((CurrentPage == "Shop" || CurrentPage == "Weapons") && takedownShop != null)
         {
-            environmentModel.SetActive(false);
-            NPCModel.SetActive(false); button = takedownShop.backButton;
+            SetOldScenery(false); button = takedownShop.backButton;
         }
         if (CurrentPage == "Bundles" && bundleShop != null)
         {
-            environmentModel.SetActive(false); NPCModel.SetActive(false); button = bundleShop.backButton;
+            SetOldScenery(false); button = bundleShop.backButton;
         }
         if (CurrentPage == "Settings" && settingsView != null) button = settingsView.backButton;
         if (CurrentPage == "Rewards" && rewardsView != null) button = rewardsView.backButton;
@@ -463,6 +514,7 @@ public class NewMenuManager : MonoBehaviour
         dialogBody.text = body;
         confirmation = confirm;
         confirmButton.gameObject.SetActive(confirm != null);
+        ((RectTransform)closeButton.transform).anchoredPosition = new Vector2(confirm != null ? 354 : 40, -262);
         dialog.SetActive(true);
         closeButton.Select();
         foreach (var item in dialog.GetComponentsInChildren<TacticalMenuFeedback>()) item.Reveal(0f);
@@ -489,8 +541,8 @@ public class NewMenuManager : MonoBehaviour
     {
         if (!CampaignProgressionManager.CanLaunchScene(mission))
         {
-            if (missionScreen != null) missionScreen.Controller.NavigationFailed("MISSION LOCKED OR UNAVAILABLE");
-            ShowInformation("OPERATION UNAVAILABLE", CampaignProgressionManager.Current.Ready ? "This operation is locked or unavailable. Choose an available operation from Missions." : "Saved campaign progress is unavailable. Check local storage and relaunch.");
+            if (missionScreen != null) missionScreen.Controller.NavigationFailed("This mission is locked.");
+            ShowInformation("MISSION LOCKED", CampaignProgressionManager.Current.Ready ? "Finish the mission before it first." : "Your saved progress could not be read. Close the game and open it again.");
             return;
         }
         IsDeparting = true; // Set before the first yield: repeated presses cannot load twice.
@@ -503,7 +555,7 @@ public class NewMenuManager : MonoBehaviour
         IsDeparting = false;
         veil.alpha = 0f; veil.gameObject.SetActive(false);
         SetInteraction(true);
-        if (missionScreen != null) missionScreen.Controller.NavigationFailed("");
+        if (missionScreen != null) missionScreen.Controller.ResetNavigation();
     }
 
     IEnumerator Departure(Action load)
@@ -516,7 +568,7 @@ public class NewMenuManager : MonoBehaviour
             IsDeparting = false;
             veil.alpha = 0f; veil.gameObject.SetActive(false);
             SetInteraction(true);
-            if (missionScreen != null) missionScreen.Controller.NavigationFailed("UNABLE TO LOAD — TRY AGAIN");
+            if (missionScreen != null) missionScreen.Controller.NavigationFailed("Couldn't load the mission. Try again.");
             status.text = "Unable to load operation. Try again.";
             Debug.LogException(error, this);
         }
@@ -563,14 +615,14 @@ public class NewMenuManager : MonoBehaviour
         {
             takedownShop.transform.SetParent(sections, false);
             Stretch((RectTransform)takedownShop.transform);
-            takedownShop.GetComponentInChildren<MainMenuSafeArea>(true).useScreenSafeArea = false;
+            InsideSafeFrame(takedownShop);
             takedownShop.gameObject.SetActive(false);
         }
         if (bundleShop != null)
         {
             bundleShop.transform.SetParent(sections, false);
             Stretch((RectTransform)bundleShop.transform);
-            bundleShop.GetComponentInChildren<MainMenuSafeArea>(true).useScreenSafeArea = false;
+            InsideSafeFrame(bundleShop);
             bundleShop.gameObject.SetActive(false);
         }
         if (characterScreen != null)
@@ -584,7 +636,7 @@ public class NewMenuManager : MonoBehaviour
             missionScreen.transform.SetParent(sections, false);
             missionScreen.transform.localScale = Vector3.one;
             Stretch((RectTransform)missionScreen.transform);
-            missionScreen.GetComponentInChildren<LtAhmed.MissionSelectUI.MissionSelectSafeFrame>(true).useScreenSafeArea = false;
+            InsideSafeFrame(missionScreen);
             var nestedCanvas = missionScreen.GetComponent<Canvas>();
             if (nestedCanvas != null) nestedCanvas.overrideSorting = false;
             missionScreen.Hide();
@@ -597,12 +649,19 @@ public class NewMenuManager : MonoBehaviour
             revampedHome.transform.localScale = Vector3.one;
             Stretch((RectTransform)revampedHome.transform);
             // The parent safe frame already applies the device cutout insets.
-            revampedHome.GetComponentInChildren<MainMenuSafeArea>(true).useScreenSafeArea = false;
+            InsideSafeFrame(revampedHome);
             var nestedCanvas = revampedHome.GetComponent<Canvas>();
             if (nestedCanvas != null) nestedCanvas.overrideSorting = false;
             homeGroup = revampedHome.visibility;
         }
         header.SetAsLastSibling();
+    }
+
+    // The parent safe frame already keeps clear of the notch.
+    static void InsideSafeFrame(Component page)
+    {
+        foreach (var frame in page.GetComponentsInChildren<ColdFrame>(true)) frame.useScreenSafeArea = false;
+        foreach (var frame in page.GetComponentsInChildren<MainMenuSafeArea>(true)) frame.useScreenSafeArea = false;
     }
 
     void BuildChrome()
@@ -631,23 +690,16 @@ public class NewMenuManager : MonoBehaviour
         continueStatus.color = new Color(.7f, .72f, .67f); continueStatus.raycastTarget = false;
         dialog = NewRect("Operations Brief", safeFrame).gameObject;
         Stretch((RectTransform)dialog.transform);
-        dialog.AddComponent<Image>().color = new Color(0f, 0f, 0f, .82f);
-        var box = NewRect("Brief Panel", dialog.transform);
-        Place(box, new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(900f, 440f));
-        box.gameObject.AddComponent<Image>().color = new Color(.035f, .045f, .04f, 1f);
-        var rail = NewRect("Signal Rail", box);
-        Place(rail, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(900f, 4f));
-        rail.anchorMax = Vector2.one; rail.sizeDelta = new Vector2(0f, 4f);
-        rail.gameObject.AddComponent<Image>().color = new Color(1f, .8f, .13f);
-        dialogTitle = Text("Brief Title", box, "", 38f);
-        Place(dialogTitle.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -34f), new Vector2(820f, 60f));
-        dialogTitle.color = new Color(1f, .8f, .13f);
-        dialogBody = Text("Brief Body", box, "", 31f);
-        Place(dialogBody.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -110f), new Vector2(820f, 200f));
-        closeButton = Control("Close Brief", box, "BACK", () => OnAction("Close"));
-        Place((RectTransform)closeButton.transform, Vector2.zero, Vector2.zero, new Vector2(40f, 32f), new Vector2(270f, 76f));
-        confirmButton = Control("Confirm Brief", box, "CONFIRM", () => { var action = confirmation; dialog.SetActive(false); action?.Invoke(); });
-        Place((RectTransform)confirmButton.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 32f), new Vector2(270f, 76f));
+        // The dark layer reaches past the notch and also blocks the page behind it.
+        var behind = ColdUI.Shape(ColdUI.Fill(dialog.transform, "Shade"), ColdShape.Kind.Box, 0, new Color(.05f, .05f, .05f, .8f));
+        behind.rectTransform.offsetMin = Vector2.one * -400; behind.rectTransform.offsetMax = Vector2.one * 400; behind.raycastTarget = true;
+        var page = ColdUI.Frame(dialog.transform, false);
+        var box = ColdUI.Plate(page, "Brief Panel", 444, 200, 800, 380, new Color(.063f, .059f, .055f, .97f)); box.raycastTarget = true;
+        dialogTitle = ColdUI.Text(box.transform, "Brief Title", "", 44, 34, 712, 62, 52, 800, ColdTheme.Text, true);
+        ColdUI.Bar(box.transform, 46, 104, 125, ColdTheme.Yellow);
+        dialogBody = ColdUI.Text(box.transform, "Brief Body", "", 44, 130, 712, 118, 32, 500, ColdTheme.Text, false, TextAlignmentOptions.TopLeft, true);
+        confirmButton = ColdUI.Button(box.transform, "QUIT", 40, 262, 300, 92, 38, true, () => { var action = confirmation; dialog.SetActive(false); action?.Invoke(); }); confirmButton.name = "Confirm Brief";
+        closeButton = ColdUI.Button(box.transform, "BACK", 354, 262, 260, 92, 38, false, () => OnAction("Close")); closeButton.name = "Close Brief";
         dialog.SetActive(false);
         var blackout = NewRect("Deployment Fade", transform); Stretch(blackout);
         blackout.gameObject.AddComponent<Image>().color = Color.black;
@@ -659,7 +711,7 @@ public class NewMenuManager : MonoBehaviour
     {
         MenuResponsiveLayout.Apply(this, safeFrame, homeScroll, homeContent, leftMenu,
             bottomCards, featuredMission, header, settingsPanel, status.rectTransform, (RectTransform)backButton.transform,
-            dialog.transform.GetChild(0) as RectTransform, ref previousSize, ref previousSafeArea);
+            null, ref previousSize, ref previousSafeArea);
         MenuResponsiveLayout.CoverBackground(menuBackdrop, ((RectTransform)transform).rect.size);
         for (int i = 0; i < 5 && i < legacyTitles.Length; i++)
         {

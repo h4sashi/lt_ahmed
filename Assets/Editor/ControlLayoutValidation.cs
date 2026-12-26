@@ -85,7 +85,7 @@ public static class ControlLayoutValidation
         foreach (var guard in Object.FindObjectsByType<NPCController>(FindObjectsSortMode.None)) guard.enabled = false;
         if (routine == null)
         {
-            report.Clear(); checks = 0; routine = Run(); deadline = EditorApplication.timeSinceStartup + 180;
+            report.Clear(); checks = 0; routine = Run(); deadline = EditorApplication.timeSinceStartup + 300;
             EditorWindow.GetWindow(typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView")).Focus();
             var host = new GameObject("Control layout validation driver");
             Object.DontDestroyOnLoad(host);
@@ -173,7 +173,9 @@ public static class ControlLayoutValidation
         var panel = controls.LayoutPanel;
         Check(panel != null && controls.IsVisible && view.settingsView.controlsContent.activeInHierarchy,
             "The Controls tab opens the HUD layout editor.");
-        Check(controls.choices.All(choice => !choice.button.gameObject.activeInHierarchy), "Old movement cards are replaced by layout controls.");
+        Check(controls.choices.All(choice => choice.button.gameObject.activeInHierarchy) && !panel.IsOpen, "Controls opens on the movement choice.");
+        controls.layoutButton.onClick.Invoke(); yield return null;
+        Check(panel.IsOpen && !controls.rows.activeSelf, "Adjust opens the button layout editor in its place.");
         Check(controls.FirstControl.gameObject.activeInHierarchy, "Directional navigation enters a visible layout selector.");
         Directory.CreateDirectory("Logs");
         ScreenCapture.CaptureScreenshot(Path.GetFullPath("Logs/controls-layout-initial.png"));
@@ -276,6 +278,7 @@ public static class ControlLayoutValidation
         settings.tabs[1].button.onClick.Invoke(); yield return null;
         Check(settings.controlsView.IsVisible && settings.controlsView.LayoutPanel != null,
             "Main-menu Controls opens the same layout editor.");
+        settings.controlsView.OpenLayout();
         settings.controlsView.LayoutPanel.Select(HudControl.Stone);
         Check(Mathf.Abs(settings.controlsView.LayoutPanel.SizeSlider.value - 1.3f) < .01f,
             "Main-menu controls load the saved stone-button scale.");

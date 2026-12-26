@@ -104,9 +104,9 @@ public static class ColdStatePaperTrailValidation
         Check(manager.MissionFailed && !cine.IsBlockingGameplay && cine.RestoreCount==1,"Failure during intro cleans camera, actor and overlay ownership exactly once");
         Check(!player.enabled && !flow.CanAct,"Failure cleanup preserves terminal input lock");
         string failedAttempt=manager.Session.AttemptId;
-        // Exercise Retry's existing loadout handoff, cancel without writing equipment, then reload the same scene.
-        manager.Restart();yield return null;
-        var loadout=Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>();Check(loadout!=null,"Retry routes through existing pre-mission loadout");
+        // Exercise Change Loadout's handoff, cancel without writing equipment, then reload the same scene.
+        manager.ChangeLoadout();yield return null;
+        var loadout=Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>();Check(loadout!=null,"Change Loadout opens the gear screen");
         var back=loadout.GetComponentsInChildren<Button>().First(b=>b.name=="BACK");back.onClick.Invoke();yield return null;
         EditorSceneManager.LoadSceneInPlayMode(ColdStatePaperTrailSetup.ScenePath,new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
         yield return null;yield return null;yield return null;

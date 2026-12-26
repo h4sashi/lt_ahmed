@@ -160,7 +160,7 @@ public static partial class GenesisReconstruction
         yield return ReloadGenesis();manager=All<GameManager>().Single();flow=manager.authoredMission;cine=manager.missionCinematic;player=flow.player;
         string failedAttempt=manager.Session.AttemptId;Check(manager.TryFailMission("Validation: opening interruption"),"Failure during opening commits through existing terminal authority");yield return null;
         Check(manager.MissionFailed&&!cine.IsBlockingGameplay&&cine.RestoreCount==1&&!player.CanAcceptGameplayInput,"Failure during opening restores ownership while retaining terminal lock");
-        manager.Restart();yield return null;var loadout=Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>();Check(loadout!=null,"Retry uses existing loadout flow");loadout.GetComponentsInChildren<Button>().Single(b=>b.name=="BACK").onClick.Invoke();yield return null;
+        manager.ChangeLoadout();yield return null;var loadout=Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>();Check(loadout!=null,"Change Loadout opens the gear screen");loadout.GetComponentsInChildren<Button>().Single(b=>b.name=="BACK").onClick.Invoke();yield return null;
         yield return ReloadGenesis();manager=All<GameManager>().Single();flow=manager.authoredMission;cine=manager.missionCinematic;player=flow.player;cine.Skip();yield return Wait(.4f);
         Check(manager.Session.AttemptId!=failedAttempt&&!manager.MissionEnded&&flow.State("operative-log")==ObjectiveState.Inactive,"Retry creates fresh attempt with reset objectives");
         Check(All<NPCController>().All(g=>g.enabled&&g.GetComponent<FieldOfView>().enabled),"Retry restores active AI sensors");

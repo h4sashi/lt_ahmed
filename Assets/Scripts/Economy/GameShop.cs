@@ -78,6 +78,16 @@ namespace SleepySailor.Economy
             }
             return p.coinPrice >= 0 ? p.coinPrice.Value.ToString("N0") + " COINS" : "PRICE PENDING";
         }
+        /// <summary>The price in the redesigned shop's words, such as "₦2,000" or "300 coins".</summary>
+        public static string Cost(string sku)
+        {
+            var p = Product(sku);
+            if (p == null) return "";
+            if (Owns(sku)) return "Owned";
+            if (p.priceKobo.HasValue) return Naira(p.priceKobo.Value);
+            return p.coinPrice > 0 ? p.coinPrice.Value.ToString("N0", CultureInfo.InvariantCulture) + " coins" : "";
+        }
+        public static string Naira(long kobo) => "\u20A6" + (kobo / 100m).ToString("N0", CultureInfo.InvariantCulture);
         [Serializable] sealed class WebSettings { public bool approvedMobileExternalLinks; }
         // Mobile store eligibility must be reviewed for the actual distribution and storefront.
         public static bool WebsiteLinksAllowed => Application.isEditor || !Application.isMobilePlatform ||
@@ -98,15 +108,29 @@ namespace SleepySailor.Economy
             bool coins = p.coinPrice > 0 && CurrencyManager.Instance != null && CurrencyManager.Instance.CurrentCurrency >= p.coinPrice;
             return coins || (p.priceKobo.HasValue && WebsiteLinksAllowed);
         }
+        /// <summary>The words on the shop's one main button.</summary>
         public static string ActionLabel(string sku)
         {
             var p = Product(sku);
-            if (p == null) return "NOT AVAILABLE YET";
-            if (p.includedInBuild) return "ALREADY PLAYABLE";
+            if (p == null) return "NOT SOLD YET";
+            if (p.includedInBuild) return "ALREADY YOURS";
             if (Owns(sku)) return "OWNED";
-            if (!CatalogueReady) return "SYNCING PRICES";
-            if (p.coinPrice > 0 && CurrencyManager.Instance != null && CurrencyManager.Instance.CurrentCurrency >= p.coinPrice) return "UNLOCK / " + p.coinPrice + " COINS";
-            return p.priceKobo.HasValue && WebsiteLinksAllowed ? "VIEW ON WEBSITE" : "LOCKED";
+            if (!CatalogueReady) return "SYNCING";
+            if (p.coinPrice > 0 && CurrencyManager.Instance != null && CurrencyManager.Instance.CurrentCurrency >= p.coinPrice)
+                return "BUY " + p.coinPrice.Value.ToString("N0", CultureInfo.InvariantCulture) + " COINS";
+            return p.priceKobo.HasValue && WebsiteLinksAllowed ? "BUY " + Naira(p.priceKobo.Value) : "LOCKED";
+        }
+        /// <summary>One short line under the main button, or nothing.</summary>
+        public static string Note(string sku)
+        {
+            if (IsEditorTestItem(sku)) return "Free while testing in the Editor.";
+            var p = Product(sku);
+            if (p == null) return "";
+            if (p.includedInBuild) return "Already playable. Nothing to buy.";
+            if (Owns(sku)) return Status(sku);
+            if (!CatalogueReady) return "Sign in and stay online to see prices.";
+            if (p.priceKobo.HasValue) return WebsiteLinksAllowed ? "You pay on our website, then come back here." : "Items you own appear when you sign in.";
+            return "";
         }
         public static string Status(string sku)
         {
@@ -131,11 +155,11 @@ namespace SleepySailor.Economy
         {
             var p = Product(sku);
             if (Owns(sku)) { completed?.Invoke(true, ""); return; }
-            if (!CanPurchase(sku)) { completed?.Invoke(false, Status(sku) is string status && status.Length > 0 ? status : "Not enough coins or purchase unavailable."); return; }
+            if (!CanPurchase(sku)) { completed?.Invoke(false, Status(sku) is string status && status.Length > 0 ? status : "Not enough coins yet."); return; }
             if (p.coinPrice > 0 && CurrencyManager.Instance != null && CurrencyManager.Instance.CurrentCurrency >= p.coinPrice) { CurrencyManager.Instance.PurchaseItem(sku, p.coinPrice.Value, completed); return; }
             OpenWebsite(sku);
             // Opening a browser is not payment or delivery. Refresh on app resume verifies ownership.
-            completed?.Invoke(false, "Complete checkout on the website, then return to sync your items.");
+            completed?.Invoke(false, "Finish paying on the website, then come back here.");
         }
     }
 }

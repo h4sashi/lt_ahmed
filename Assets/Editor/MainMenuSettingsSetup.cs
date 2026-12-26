@@ -6,6 +6,8 @@ using System.Text;
 using SixPathStudios.ControlsUI;
 using SixPathStudios.PauseUI;
 using SixPathStudios.SettingsUI;
+using SleepySailor.ColdStateUI;
+using SleepySailor.ColdStateUI.EditorTools;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -69,45 +71,35 @@ public static class MainMenuSettingsSetup
         var menu = Object.FindFirstObjectByType<NewMenuManager>();
         if (menu == null) throw new InvalidOperationException("The main menu controller is missing.");
         var data = new SerializedObject(menu);
-        if (data.FindProperty("settingsView").objectReferenceValue != null)
-        {
-            var existing = (SettingsAudioView)data.FindProperty("settingsView").objectReferenceValue;
-            existing.gameObject.SetActive(true);
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-            File.WriteAllText(Folder + "/Install.txt", "PASS: Shared settings already installed.\n");
-            return;
-        }
         var source = AssetDatabase.LoadAssetAtPath<GameObject>(Prefab);
         var sourceView = source.GetComponent<PauseMenuView>().settingsView;
         Undo.IncrementCurrentGroup();
         Undo.SetCurrentGroupName("Replace main menu settings with pause settings");
-        var page = new GameObject("Main Menu Settings", typeof(RectTransform), typeof(SettingsSafeArea));
+        // Re-running replaces the page, so the main menu picks up every change made to the pause settings.
+        var old = data.FindProperty("settingsPage").objectReferenceValue as GameObject;
+        if (old != null) Undo.DestroyObjectImmediate(old);
+        var page = new GameObject("Main Menu Settings", typeof(RectTransform));
         Undo.RegisterCreatedObjectUndo(page, "Create shared settings page");
         page.transform.SetParent(menu.transform, false);
         NewMenuManager.Stretch((RectTransform)page.transform);
+        var shade = ColdPage.Shade(page.transform, "Shade", new Color32(16, 15, 14, 204), true).rectTransform;
+        shade.offsetMin = Vector2.one * -400; shade.offsetMax = Vector2.one * 400; // Past the notch, to the screen edge.
         var panel = Object.Instantiate(sourceView.gameObject, page.transform, false);
         panel.name = "Settings Panels";
         var view = panel.GetComponent<SettingsAudioView>();
         panel.SetActive(true);
-        var design = (RectTransform)panel.transform;
-        design.anchorMin = design.anchorMax = design.pivot = Vector2.one * .5f;
-        design.anchoredPosition = Vector2.zero;
-        var fit = page.GetComponent<SettingsSafeArea>();
-        fit.designRoot = design;
-        fit.useScreenSafeArea = false; // NewMenuManager supplies the outer safe frame.
-        var preferences = Undo.AddComponent<SettingsPreferences>(menu.gameObject);
+        panel.GetComponentInChildren<ColdFrame>(true).useScreenSafeArea = false; // NewMenuManager supplies the outer safe frame.
+        var preferences = menu.GetComponent<SettingsPreferences>(); if (preferences == null) preferences = Undo.AddComponent<SettingsPreferences>(menu.gameObject);
         EditorUtility.CopySerialized(source.GetComponent<SettingsPreferences>(), preferences);
         preferences.view = view;
         view.preferences = preferences;
-        var controls = Undo.AddComponent<ControlsPreferences>(menu.gameObject);
+        var controls = menu.GetComponent<ControlsPreferences>(); if (controls == null) controls = Undo.AddComponent<ControlsPreferences>(menu.gameObject);
         EditorUtility.CopySerialized(source.GetComponent<ControlsPreferences>(), controls);
         controls.view = view.controlsView;
         view.controlsPreferences = controls;
         view.backRequested = new UnityEvent();
         UnityEventTools.AddPersistentListener(view.backRequested, menu.BackToOperations);
         view.backButton.name = "Back to Main Menu";
-        view.backButton.GetComponentInChildren<TMP_Text>().text = "MAIN MENU";
         page.SetActive(false);
         Undo.RecordObject(menu, "Assign shared settings");
         data.Update();
@@ -117,9 +109,9 @@ public static class MainMenuSettingsSetup
         // Retired controllers must not overwrite the shared graphics or mixer preferences.
         foreach (var root in scene.GetRootGameObjects())
         {
-            foreach (var old in root.GetComponentsInChildren<Hanzo.Gfx.GfxSettings>(true)) { Undo.RecordObject(old, "Retire old graphics settings"); old.enabled = false; }
-            foreach (var old in root.GetComponentsInChildren<SoundManager>(true)) { Undo.RecordObject(old, "Retire old sound settings"); old.enabled = false; }
-            foreach (var old in root.GetComponentsInChildren<ApplySavedVolume>(true)) { Undo.RecordObject(old, "Retire old master volume"); old.enabled = false; }
+            foreach (var retired in root.GetComponentsInChildren<Hanzo.Gfx.GfxSettings>(true)) { Undo.RecordObject(retired, "Retire old graphics settings"); retired.enabled = false; }
+            foreach (var retired in root.GetComponentsInChildren<SoundManager>(true)) { Undo.RecordObject(retired, "Retire old sound settings"); retired.enabled = false; }
+            foreach (var retired in root.GetComponentsInChildren<ApplySavedVolume>(true)) { Undo.RecordObject(retired, "Retire old master volume"); retired.enabled = false; }
         }
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
@@ -156,7 +148,7 @@ public static class MainMenuSettingsSetup
             for (int i = 0; menu.IsTransitioning && i < 200; i++) yield return .1f;
             Check(menu.CurrentPage == "Settings" && view.IsVisible && view.audioContent.activeInHierarchy,
                 $"Settings opens the shared Audio page (page={menu.CurrentPage}, visible={view.IsVisible}, active={view.gameObject.activeInHierarchy}, audio={view.audioContent.activeInHierarchy}, transition={menu.IsTransitioning}, paused={EditorApplication.isPaused}, playing={Application.isPlaying}, focus={Application.isFocused})");
-            Check(view.backButton.GetComponentInChildren<TMP_Text>().text == "MAIN MENU", "Back control is labeled for the main menu");
+            Check(view.backButton.name == "Back to Main Menu", "Back control belongs to the main menu");
             Check(view.backRequested.GetPersistentTarget(0) == menu, "Back is bound to the main menu controller");
             Check(UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject == view.backButton.gameObject, "Keyboard focus starts on the visible Back control");
             view.musicSlider.value = .32f; view.soundEffectsSlider.value = .68f;

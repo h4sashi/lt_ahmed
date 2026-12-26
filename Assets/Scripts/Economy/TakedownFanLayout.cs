@@ -2,7 +2,7 @@ using System;
 
 namespace SleepySailor.Economy
 {
-    /// <summary>Keep a constant gap between equipped moves instead of spreading two across a quarter-circle.</summary>
+    /// <summary>Fans the equipped moves out from the takedown button: the first to its left, then 45 degrees further round for each.</summary>
     public static class TakedownFanLayout
     {
         public readonly struct Point
@@ -13,17 +13,14 @@ namespace SleepySailor.Economy
         public static float Radius(int count, float configured, float tileSize)
         {
             if (count < 1 || count > TakedownLoadout.Capacity) throw new ArgumentOutOfRangeException(nameof(count));
-            double size = Math.Max(50, tileSize), spacing = size + 16;
-            if (count == 1) return (float)Math.Min(Math.Max(configured, size), size * 1.3);
-            double minimum = spacing / (2 * Math.Sin(Math.PI / 8));
-            return (float)Math.Max(minimum, count == 2 ? Math.Min(configured, size * 1.75) : configured);
+            // Neighbours never touch, however large the tiles are made.
+            return (float)Math.Max(configured, (Math.Max(50, tileSize) + 16) / (2 * Math.Sin(Math.PI / 8)));
         }
         public static Point Position(int index, int count, float configured, float tileSize)
         {
             if (index < 0 || index >= count) throw new ArgumentOutOfRangeException(nameof(index));
             double radius = Radius(count, configured, tileSize);
-            double step = 2 * Math.Asin((Math.Max(50, tileSize) + 16) / (2 * radius));
-            double angle = Math.PI * .75 + ((count - 1) * .5 - index) * step;
+            double angle = Math.PI - index * Math.PI / 4;
             return new Point(Math.Cos(angle) * radius, Math.Sin(angle) * radius);
         }
     }

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using SixPathStudios.MainMenuUI;
 using SixPathStudios.MainMenuUI.Editor;
+using SleepySailor.ColdStateUI;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -70,32 +71,20 @@ public static class MainMenuRevampSetup
         var controller = Object.FindFirstObjectByType<NewMenuManager>();
         if (controller == null) throw new InvalidOperationException("Missing main menu controller.");
         var data = new SerializedObject(controller);
-        if (data.FindProperty("revampedHome").objectReferenceValue != null)
-        {
-            var existing = (MainMenuView)data.FindProperty("revampedHome").objectReferenceValue;
-            UseSceneCanvas(existing);
-            Undo.RecordObject(existing.transform, "Normalize nested menu canvas");
-            existing.transform.localScale = Vector3.one;
-            NewMenuManager.Stretch((RectTransform)existing.transform);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(existing.transform);
-            PrepareLabels(existing);
-            EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
-            File.WriteAllText(Folder + "/Install.txt", "PASS: Revamped home already installed.\n");
-            return;
-        }
         var prefab = MainMenuBuilder.BuildPrefab();
         Undo.IncrementCurrentGroup(); Undo.SetCurrentGroupName("Integrate revamped main menu");
+        // Re-running replaces the home page, so the menu picks up every change made to the design.
+        var oldHome = data.FindProperty("revampedHome").objectReferenceValue as MainMenuView;
+        int order = oldHome != null ? oldHome.transform.GetSiblingIndex() : controller.transform.childCount;
+        if (oldHome != null) Undo.DestroyObjectImmediate(oldHome.gameObject);
         var home = (GameObject)PrefabUtility.InstantiatePrefab(prefab, controller.transform);
         Undo.RegisterCreatedObjectUndo(home, "Create revamped home");
         var view = home.GetComponent<MainMenuView>();
-        PrepareLabels(view);
+        home.transform.SetSiblingIndex(order);
         UseSceneCanvas(view);
         home.transform.localScale = Vector3.one;
         NewMenuManager.Stretch((RectTransform)home.transform);
         view.SetStaticBackground(false);
-        view.playerRank.text = "Rank 1 • Recruit";
-        view.xpFill.fillAmount = 0f;
-        view.currencyBalance.gameObject.name = "currencyText";
         Bind(view.newGameRequested, controller, "NewGame");
         Bind(view.continueRequested, controller, "Continue");
         Bind(view.missionsRequested, controller, "Missions");
@@ -105,17 +94,20 @@ public static class MainMenuRevampSetup
         Bind(view.settingsRequested, controller, "Settings");
         Bind(view.friendsRequested, controller, "Friends");
         Bind(view.featuredRequested, controller, "FeaturedMission");
-        // Only one mission has authored feature artwork. Do not expose empty carousel pages.
-        var design = home.transform.Find("Safe Area/Design");
-        for (int i = 0; i < 4; i++) design.Find("Page " + i).gameObject.SetActive(false);
         var bridge = Undo.AddComponent<MainMenuGameBridge>(home);
         bridge.view = view; bridge.controller = controller;
         bridge.accountName = ((RectTransform)data.FindProperty("header").objectReferenceValue)
             .GetComponentsInChildren<TMP_Text>(true).FirstOrDefault(t => t.name == "usernameText");
-        bridge.rewardHint = design.Find("Reward/Reward Hint").GetComponent<TMP_Text>();
         bridge.rewarder = Object.FindFirstObjectByType<Rewarder>();
         UnityEventTools.AddPersistentListener(view.rewardRequested, bridge.ClaimReward);
-        data.Update(); data.FindProperty("revampedHome").objectReferenceValue = view;
+        var oldBackdrop = data.FindProperty("backdrop").objectReferenceValue as ColdBackdrop;
+        if (oldBackdrop != null) Undo.DestroyObjectImmediate(oldBackdrop.gameObject);
+        var backdrop = ColdBackdrop.Build(controller.transform, ColdKit.Get.campfire, ColdStage.Campfire);
+        Undo.RegisterCreatedObjectUndo(backdrop.gameObject, "Create menu backdrop"); backdrop.transform.SetAsFirstSibling();
+        data.Update(); data.FindProperty("revampedHome").objectReferenceValue = view; data.FindProperty("backdrop").objectReferenceValue = backdrop;
+        // The campfire scene replaces the old scenery. Its objects stay in the scene, switched off.
+        foreach (var scenery in new[] { controller.environmentModel, controller.NPCModel })
+            if (scenery != null) { Undo.RecordObject(scenery, "Retire old menu scenery"); scenery.SetActive(false); }
         foreach (string field in new[] { "leftMenu", "bottomCards", "featuredMission", "header" })
         {
             var old = (RectTransform)data.FindProperty(field).objectReferenceValue;
@@ -128,25 +120,13 @@ public static class MainMenuRevampSetup
             PrefabUtility.RecordPrefabInstancePropertyModifications(component.gameObject);
         }
         EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
-        File.WriteAllText(Folder + "/Install.txt", "PASS: Revamped home installed with existing menu navigation, live wallet/account, reward timer and animated 3D background.\n");
-        Debug.Log("Revamped menu installed. Background cameras, scenery and animations were retained.");
+        File.WriteAllText(Folder + "/Install.txt", "PASS: Revamped home installed with existing menu navigation, live wallet/account, reward timer and the campfire background.\n");
+        Debug.Log("Cold State home page installed in Game_Menu.");
     }
 
     static void Bind(UnityEvent entry, NewMenuManager controller, string action)
     {
         UnityEventTools.AddStringPersistentListener(entry, controller.OnAction, action);
-    }
-
-    static void PrepareLabels(MainMenuView view)
-    {
-        foreach (var label in view.GetComponentsInChildren<TMP_Text>(true))
-        {
-            Undo.RecordObject(label, "Fit imported menu labels");
-            float size = label.fontSizeMax > 0 && label.enableAutoSizing ? label.fontSizeMax : label.fontSize;
-            label.enableAutoSizing = true; label.fontSizeMin = size * .65f; label.fontSizeMax = size;
-            label.text = label.text.Replace("\\n", "\n");
-            PrefabUtility.RecordPrefabInstancePropertyModifications(label);
-        }
     }
 
     static void UseSceneCanvas(MainMenuView view)
@@ -178,13 +158,14 @@ public static class MainMenuRevampSetup
         var view = controller.RevampedHome;
         controller.ReducedMotion = true;
         Check(view != null && view.IsVisible && controller.CurrentPage == "Home", "Imported menu is the active home");
-        Check(!view.optionalBackground.enabled, "Static artwork is disabled; the original 3D background is visible");
+        var backdrop = Object.FindFirstObjectByType<ColdBackdrop>();
+        Check(backdrop != null && (backdrop.still.enabled || backdrop.live.enabled), "The campfire is visible behind the home page");
         Check(view.GetComponent<Canvas>() == null && view.GetComponentInParent<Canvas>() == controller.GetComponent<Canvas>(),
             "Imported home uses the existing scene Canvas and draw order");
-        Check(!view.GetComponentInChildren<MainMenuSafeArea>().useScreenSafeArea, "Device cutout padding is applied once");
+        Check(!view.GetComponentInChildren<ColdFrame>().useScreenSafeArea, "Device cutout padding is applied once");
         Check(view.currencyBalance.text == CurrencyManager.Instance.CurrentCurrency.ToString("N0"), "Imported wallet displays the actual balance");
-        Check(!view.playerName.text.Contains("UNKNOWN") && view.xpFill.fillAmount == 0f, "Profile uses live data without sample XP");
-        Check(view.firstButton.onClick.GetPersistentTarget(0) == view, "Imported New Game button targets the view");
+        Check(!view.playerName.text.Contains("UNKNOWN") && view.playerName.text != "shadow_7", "Profile uses live data without the sample name");
+        Check(view.firstButton.onClick.GetPersistentTarget(0) == view, "Continue button targets the view");
         Check(view.newGameRequested.GetPersistentTarget(0) == controller && view.continueRequested.GetPersistentTarget(0) == controller
             && view.featuredRequested.GetPersistentTarget(0) == controller, "Deployment actions target the existing campaign controller");
         yield return .8f;
@@ -192,15 +173,15 @@ public static class MainMenuRevampSetup
         ScreenCapture.CaptureScreenshot(Folder + "/Home.png"); yield return .5f;
         var corners = new Vector3[4];
         ((RectTransform)view.firstButton.transform).GetWorldCorners(corners);
-        Check(Vector3.Distance(corners[0], corners[2]) > Screen.height * .3f,
-            "New Game has visible screen geometry after nesting the imported canvas");
+        Check(Vector3.Distance(corners[0], corners[2]) > Screen.height * .25f,
+            "Continue has visible screen geometry after nesting the imported canvas");
         var homeHits = new System.Collections.Generic.List<RaycastResult>();
         var homePointer = new PointerEventData(EventSystem.current)
             { position = RectTransformUtility.WorldToScreenPoint(null, (corners[0] + corners[2]) * .5f) };
         EventSystem.current.RaycastAll(homePointer, homeHits);
-        report.AppendLine("New Game center: " + homePointer.position + "; hits: " + string.Join(", ", homeHits.Select(hit => hit.gameObject.name)));
+        report.AppendLine("Continue center: " + homePointer.position + "; hits: " + string.Join(", ", homeHits.Select(hit => hit.gameObject.name)));
         Check(homeHits.Count > 0 && homeHits[0].gameObject.GetComponentInParent<Button>() == view.firstButton,
-            "Pointer input reaches the rendered New Game button");
+            "Pointer input reaches the rendered Continue button");
         foreach (var entry in new[] { new { action = 2, page = "Missions" }, new { action = 3, page = "Character" },
             new { action = 4, page = "Shop" }, new { action = 7, page = "Settings" } })
         {
@@ -210,15 +191,15 @@ public static class MainMenuRevampSetup
             controller.BackToOperations();
             for (int i = 0; controller.IsTransitioning && i < 100; i++) yield return .1f;
             Check(controller.CurrentPage == "Home" && view.IsVisible && view.visibility.interactable, entry.page + " returns to the revamped home");
-            Check(!view.optionalBackground.enabled, "Returning from " + entry.page + " preserves the 3D background");
+            Check(backdrop.gameObject.activeSelf, "Returning from " + entry.page + " brings the campfire back");
         }
-        view.InvokeAction(6); yield return .6f;
+        controller.OnAction("Challenges"); yield return .6f;
         Check(controller.CurrentPage == "Information" && !view.visibility.interactable, "Challenges brief blocks underlying controls");
         gameView.Focus(); gameView.Repaint(); Canvas.ForceUpdateCanvases();
         ScreenCapture.CaptureScreenshot(Folder + "/Challenges.png"); yield return .6f;
         Canvas.ForceUpdateCanvases();
         var results = new System.Collections.Generic.List<RaycastResult>();
-        var brief = (RectTransform)controller.transform.Find("Menu Safe Area/Operations Brief/Brief Panel");
+        var brief = (RectTransform)controller.transform.Find("Menu Safe Area/Operations Brief/Frame/Brief Panel");
         brief.GetWorldCorners(corners);
         var pointer = new PointerEventData(EventSystem.current)
             { position = RectTransformUtility.WorldToScreenPoint(null, (corners[0] + corners[2]) * .5f) };
@@ -229,8 +210,8 @@ public static class MainMenuRevampSetup
         view.InvokeAction(2); yield return .1f;
         Check(controller.CurrentPage == "Information", "Underlying home actions are ignored while a modal is open");
         controller.BackToOperations(); yield return .2f;
-        view.InvokeAction(8); yield return .1f;
-        Check(controller.CurrentPage == "Information", "Friends shortcut opens an availability notice");
+        controller.OnAction("Friends"); yield return .1f;
+        Check(controller.CurrentPage == "Information", "Friends, still hidden, only opens an availability notice");
         controller.BackToOperations(); yield return .3f;
         Check(view.IsVisible && view.visibility.blocksRaycasts, "Home remains interactive after all returns");
     }

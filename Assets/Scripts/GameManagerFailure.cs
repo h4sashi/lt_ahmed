@@ -67,6 +67,7 @@ public partial class GameManager
         FailureView = view.GetComponent<MissionFailedController>();
         FailureView.useSceneManagerFallback = false;
         FailureView.onRetryRequested.AddListener(Restart);
+        FailureView.AddLoadout(ChangeLoadout);
         FailureView.onMainMenuRequested.AddListener(MainMenu);
         foreach (var health in FindObjectsByType<PlayerHealth>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
@@ -208,7 +209,7 @@ public partial class GameManager
         }
     }
 
-    bool NavigateAfterMission(string scene)
+    bool NavigateAfterMission(string scene, bool skipLoadout = false)
     {
         if (navigationPending) return false;
         float previousScale = Time.timeScale;
@@ -227,7 +228,7 @@ public partial class GameManager
             if (validationRetry) UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene, new LoadSceneParameters(LoadSceneMode.Single));
             else
 #endif
-                if (scene == "Game_Menu") SceneManager.LoadScene(scene);
+                if (skipLoadout || scene == "Game_Menu") SceneManager.LoadScene(scene);
                 else CampaignProgressionManager.LaunchScene(scene, () => {
                     navigationPending = false;
                     Time.timeScale = previousScale;

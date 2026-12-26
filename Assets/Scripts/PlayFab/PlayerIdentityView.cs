@@ -79,11 +79,12 @@ public sealed class PlayerIdentityView : MonoBehaviour
         Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
         IncludeBounds(menu.playerName.rectTransform, parent, ref min, ref max);
         if (menu.avatar != null) IncludeBounds(menu.avatar.rectTransform, parent, ref min, ref max);
+        if (menu.portrait != null) IncludeBounds(menu.portrait.rectTransform, parent, ref min, ref max);
         if (menu.playerRank != null) IncludeBounds(menu.playerRank.rectTransform, parent, ref min, ref max);
         rect.anchorMin = rect.anchorMax = parent.pivot;
         rect.pivot = Vector2.zero;
-        rect.anchoredPosition = min - Vector2.one * 6;
-        rect.sizeDelta = max - min + Vector2.one * 12;
+        rect.anchoredPosition = min - Vector2.one * 8;
+        rect.sizeDelta = max - min + Vector2.one * 16;
     }
 
     private void IncludeBounds(RectTransform source, RectTransform parent, ref Vector2 min, ref Vector2 max)

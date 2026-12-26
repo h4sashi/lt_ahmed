@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using SixPathStudios.ControlsUI;
+using SleepySailor.ColdStateUI;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -17,8 +18,15 @@ namespace SixPathStudios.SettingsUI
             public Image skin;
             public TMP_Text label;
             public Image[] icons;
+            public ColdShape plate;
+            [Tooltip("A side tab stays quiet when open. A choice turns yellow.")] public bool tab;
             public void SetSelected(bool selected, Sprite normal, Sprite active)
             {
+                if (plate != null)
+                {
+                    if (tab) ColdTheme.PaintTab(plate, label, selected); else ColdTheme.PaintChoice(plate, label, selected);
+                    return;
+                }
                 skin.sprite = selected ? active : normal;
                 Color tint = selected ? new Color32(17, 17, 15, 255) : new Color32(244, 242, 235, 255);
                 label.color = tint;
@@ -87,10 +95,10 @@ namespace SixPathStudios.SettingsUI
                 if (section == Section.Controls && movementChoices) controlsView.Show();
                 else controlsView.Hide();
             }
-            sectionHeading.text = section.ToString().ToUpperInvariant();
-            sectionUnderline.sizeDelta = new Vector2(section == Section.Audio ? 176 : 260, 10);
+            if (sectionHeading != null) sectionHeading.text = section.ToString().ToUpperInvariant();
+            if (sectionUnderline != null) sectionUnderline.sizeDelta = new Vector2(section == Section.Audio ? 176 : 260, 10);
             resetButton.gameObject.SetActive(section != Section.Controls);
-            resetLabel.text = section == Section.Audio ? "RESET AUDIO" : "RESET GRAPHICS";
+            resetLabel.text = section == Section.Audio ? "Reset audio" : "Reset graphics";
             for (int i = 0; i < tabs.Length; i++) tabs[i].SetSelected(i == (int)section, normalSkin, selectedSkin);
             if (preferences != null) preferences.RefreshView();
             if (controlsPreferences != null) controlsPreferences.RefreshView();
@@ -146,8 +154,8 @@ namespace SixPathStudios.SettingsUI
         private void OnSoundEffectsChanged(float value) { RefreshLabels(); soundEffectsChanged.Invoke(Sanitize(value)); }
         private void RefreshLabels()
         {
-            if (musicPercent != null) musicPercent.text = Mathf.RoundToInt(MusicVolume * 100) + "%";
-            if (soundEffectsPercent != null) soundEffectsPercent.text = Mathf.RoundToInt(SoundEffectsVolume * 100) + "%";
+            if (musicPercent != null) musicPercent.text = Mathf.RoundToInt(MusicVolume * 100).ToString();
+            if (soundEffectsPercent != null) soundEffectsPercent.text = Mathf.RoundToInt(SoundEffectsVolume * 100).ToString();
         }
         private static float Sanitize(float value) => float.IsNaN(value) || float.IsInfinity(value) ? 0 : Mathf.Clamp01(value);
     }

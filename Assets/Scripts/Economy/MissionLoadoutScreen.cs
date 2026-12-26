@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using LtAhmed.Progression;
 using SixPathStudios.TakedownsUI;
+using SleepySailor.ColdStateUI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,35 +13,34 @@ using UnityEngine.UI;
 
 namespace SleepySailor.Economy
 {
-    /// <summary>Shared Shop presentation, with draft equipment committed only when deploying.</summary>
+    /// <summary>Opens on the mission and the last gear used. Every change is saved as it is made.</summary>
     public sealed class MissionLoadoutScreen : MonoBehaviour
     {
-        enum Page { Operatives, Weapons, Takedowns }
+        enum Page { Overview, Operatives, Weapons, Takedowns }
+        const float RowStep = 98, ListTop = 132, ListHeight = 480, SyncWait = 3;
         static MissionLoadoutScreen current;
-        static readonly Color Accent = new Color(1, .824f, .102f), Cream = new Color(.96f, .94f, .89f), Muted = new Color(.64f, .64f, .59f);
-        readonly List<GameObject> rows = new List<GameObject>();
-        readonly List<Button> tabs = new List<Button>();
         List<int> selected;
-        int primary;
-        string scene, account, characterId, weaponId, previewKey;
+        int primary, watched = -1;
+        string scene, account, characterId, weaponId;
         Action cancelled;
-        float previousScale, refreshAt, openedAt;
-        bool loading, editedMoves, editedEquipment, portrait;
-        Page page = Page.Takedowns;
+        float previousScale, refreshAt;
+        bool loading;
+        Page page = Page.Overview;
         DeploymentCatalog catalog;
         TakedownShopCatalog takedowns;
-        RectTransform safe, hero, panel, cards, slots;
-        GridLayoutGroup grid;
-        CanvasScaler scaler;
-        TMP_Text status, insight, section, heroName, heroDetail, missionName;
-        Button deploy, back;
         EconomyClient economy;
+        ColdLane lane;
         DeploymentPreview preview;
-        static readonly string[] Tips = {
-            "Default Stab and Sleeper Choke are included. Paid moves are optional.",
-            "Tap an equipped takedown to make it your starting move.",
-            "Choose an owned operative and weapon before each operation."
-        };
+        TakedownShopPreview moves;
+        CanvasGroup controls;
+        RectTransform frame, overview, cards, tiles;
+        ScrollRect list;
+        TMP_Text heading, status, operativeName, weaponName;
+        ColdArt operativeArt, weaponArt;
+        RectTransform takedownCard;
+        Button deploy, back;
+        GameObject startWith;
+
         public static void Show(string scenePath, Action onCancelled = null)
         {
             if (current != null) return;
@@ -48,278 +48,332 @@ namespace SleepySailor.Economy
             current = go.AddComponent<MissionLoadoutScreen>();
             current.scene = scenePath; current.cancelled = onCancelled;
             current.previousScale = Time.timeScale; Time.timeScale = 0;
-            current.account = TakedownLoadout.Scope; current.openedAt = Time.unscaledTime;
+            current.account = TakedownLoadout.Scope;
             current.catalog = Resources.Load<DeploymentCatalog>(DeploymentCatalog.ResourcePath);
             current.takedowns = Resources.Load<TakedownShopCatalog>("TakedownShopCatalog");
             if (EconomyClient.Enabled) current.economy = EconomyClient.Ensure();
             current.Build(); current.Refresh();
             if (current.economy != null) { current.economy.Changed += current.Refresh; current.economy.Refresh(); }
-            EventSystem.current?.SetSelectedGameObject(current.tabs[(int)current.page].gameObject);
+            EventSystem.current?.SetSelectedGameObject(current.deploy.gameObject);
         }
+
         void Build()
         {
             var canvas = gameObject.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 32000;
-            scaler = gameObject.AddComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.matchWidthOrHeight = .5f;
-            gameObject.AddComponent<GraphicRaycaster>();
-            Image("Backdrop", transform, Vector2.zero, Vector2.one, null, new Color(.035f, .034f, .031f)).raycastTarget = true;
-            var cinema = Rect("Outpost Preview", transform, Vector2.zero, Vector2.one).gameObject.AddComponent<RawImage>(); cinema.raycastTarget = true;
-            Image("Environment Shade", transform, Vector2.zero, Vector2.one, null, new Color(.025f, .035f, .04f, .12f));
-            Image("Header Shade", transform, new Vector2(0, .92f), Vector2.one, null, new Color(.025f, .03f, .035f, .30f));
-            Image("Footer Shade", transform, Vector2.zero, new Vector2(1, .10f), null, new Color(.025f, .03f, .035f, .35f));
-            Image("Top Rule", transform, new Vector2(0, .996f), Vector2.one, null, Accent);
-            safe = Rect("Safe Area", transform, Vector2.zero, Vector2.one);
+            UICanvasScaling.Configure(gameObject.AddComponent<CanvasScaler>()); gameObject.AddComponent<GraphicRaycaster>();
             if (EventSystem.current == null) new GameObject("Loadout Events", typeof(EventSystem), typeof(StandaloneInputModule)).transform.SetParent(transform);
-            back = Button("BACK", safe, new Vector2(.03f, .93f), new Vector2(.19f, .985f), Cancel);
-            missionName = Text("", safe, new Vector2(.23f, .93f), new Vector2(.97f, .985f), 34, Cream);
-            hero = Rect("Equipment Preview", safe, Vector2.zero, Vector2.one);
-            if (catalog != null)
+            lane = ColdLane.Build(transform); lane.ReducedMotion = CalmMotion; lane.room = new Vector2(76, 496);
+            preview = gameObject.AddComponent<DeploymentPreview>(); preview.Initialize(catalog, lane);
+            lane.output.gameObject.AddComponent<DeploymentPreviewGesture>().Initialize(lane.Rotate);
+            var shop = Resources.Load<GameObject>("LtAhmedTakedownShop")?.GetComponent<TakedownShopPreview>();
+            if (shop != null)
             {
-                preview = gameObject.AddComponent<DeploymentPreview>(); preview.Initialize(catalog, cinema, hero);
-                cinema.gameObject.AddComponent<DeploymentPreviewGesture>().Initialize(preview, hero);
+                moves = gameObject.AddComponent<TakedownShopPreview>(); moves.attackerPrefab = shop.attackerPrefab; moves.victimPrefab = shop.victimPrefab; moves.Initialize(lane);
             }
-            Text("SWIPE TO ROTATE", hero, new Vector2(.03f, .94f), new Vector2(.65f, 1), 20, Muted);
-            heroName = Text("", safe, new Vector2(.055f, .08f), new Vector2(.95f, .18f), 40, Cream);
-            heroDetail = Text("", safe, new Vector2(.055f, .015f), new Vector2(.95f, .08f), 25, Muted);
-            panel = Rect("Loadout Panel", safe, Vector2.zero, Vector2.one);
-            Image("Equipment Shade", panel, new Vector2(-.015f, -.02f), new Vector2(1.015f, 1.02f), null, new Color(.025f, .03f, .035f, .55f));
-            string[] names = { "OPERATIVE", "WEAPON", "TAKEDOWNS" };
-            for (int i = 0; i < names.Length; i++)
-            {
-                Page target = (Page)i;
-                var tab = Button(names[i], panel, new Vector2(.025f + i * .32f, .88f), new Vector2(.335f + i * .32f, .975f), () => { page = target; Refresh(); });
-                tabs.Add(tab);
-            }
-            section = Text("", panel, new Vector2(.035f, .81f), new Vector2(.965f, .87f), 23, Muted);
-            var scrollRoot = Rect("Owned Equipment", panel, new Vector2(.025f, .34f), new Vector2(.975f, .80f));
-            var scroll = scrollRoot.gameObject.AddComponent<ScrollRect>(); scroll.horizontal = false; scroll.scrollSensitivity = 35; scroll.movementType = ScrollRect.MovementType.Clamped;
-            var viewport = Rect("Viewport", scrollRoot, Vector2.zero, Vector2.one); viewport.gameObject.AddComponent<RectMask2D>();
-            Image("Drag Surface", viewport, Vector2.zero, Vector2.one, null, new Color(0, 0, 0, .005f)).raycastTarget = true;
-            cards = Rect("Equipment Cards", viewport, Vector2.zero, Vector2.one); cards.pivot = new Vector2(.5f, 1); cards.anchorMin = new Vector2(0, 1); cards.anchorMax = Vector2.one;
-            grid = cards.gameObject.AddComponent<GridLayoutGroup>(); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount; grid.constraintCount = 2; grid.spacing = new Vector2(10, 10); grid.padding = new RectOffset(2, 2, 2, 2);
-            cards.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            scroll.viewport = viewport; scroll.content = cards;
-            Image("Slot Rule", panel, new Vector2(.005f, .19f), new Vector2(.995f, .192f), null, new Color(.46f, .44f, .38f));
-            Text("STARTING MOVE / TAP TO CHANGE", panel, new Vector2(.005f, .125f), new Vector2(.995f, .18f), 20, Muted);
-            slots = Rect("Equipped Slots", panel, new Vector2(0, 0), new Vector2(1, .115f));
-            status = Text("", safe, new Vector2(.41f, .235f), new Vector2(.92f, .275f), 20, Muted);
-            insight = Text(Tips[0], safe, new Vector2(.08f, .15f), new Vector2(.72f, .21f), 20, Muted);
-            deploy = Button("DEPLOY  >", safe, new Vector2(.77f, .15f), new Vector2(.92f, .21f), BeginLoading, true);
-            Layout();
+            frame = ColdUI.Frame(transform, true); controls = frame.gameObject.AddComponent<CanvasGroup>();
+            var kit = ColdUI.Kit;
+            back = ColdUI.Icon(frame, "BACK", kit?.back, 40, 24, Cancel);
+            heading = ColdUI.Text(frame, "Heading", "DEPLOY", 136, 37, 500, 62, 52, 800, ColdTheme.Text, true);
+
+            overview = ColdUI.Rect(frame, "Overview", 1216, 0, 408, 780);
+            Gear("OPERATIVE", "Operative", 164, Page.Operatives, false, out operativeName, out operativeArt);
+            Gear("WEAPON", "Weapon", 286, Page.Weapons, true, out weaponName, out weaponArt);
+            var plate = ColdUI.Plate(overview, "TAKEDOWNS", 0, 408, 408, 190, ColdTheme.Panel); takedownCard = plate.rectTransform;
+            ColdUI.Text(plate.transform, "Kind", "Takedowns", 20, 21, 260, 34, 28, 500, ColdTheme.Muted);
+            ColdUI.Art(plate.transform, "Open", kit?.chevron, 358, 23, 30, 30, true).color = ColdTheme.Muted;
+            ColdUI.Control(plate, () => Open(Page.Takedowns));
+
+            cards = ColdList.Build(frame, "Owned Equipment", 1216, ListTop, 408, ListHeight, out list);
+            tiles = ColdUI.Rect(frame, "Equipped Slots", 76, 628, 640, 104);
+            var hint = ColdUI.Text(frame, "Start With", "Tap the one to start with", 76, 584, 420, 34, 28, 500, ColdTheme.Text); startWith = hint.gameObject;
+            status = ColdUI.Text(frame, "Status", "", 76, 740, 1080, 34, 28, 500, ColdTheme.Text);
+            deploy = ColdUI.Button(frame, "DEPLOY", 1216, 628, 408, 104, 48, true, BeginLoading);
         }
+
+        static bool CalmMotion { get { var menu = FindFirstObjectByType<NewMenuManager>(); return menu != null && menu.ReducedMotion; } }
+
+        void Gear(string name, string kind, float y, Page target, bool whole, out TMP_Text label, out ColdArt art)
+        {
+            var plate = ColdUI.Plate(overview, name, 0, y, 408, 108, ColdTheme.Panel);
+            art = ColdUI.Art(plate.transform, "Picture", null, 8, 0, 104, 108, whole);
+            ColdUI.Text(plate.transform, "Kind", kind, 128, 18, 220, 34, 28, 500, ColdTheme.Muted);
+            label = ColdUI.Text(plate.transform, "Name", "", 128, 51, 226, 38, 32, 700, ColdTheme.Text);
+            ColdUI.Art(plate.transform, "Open", ColdUI.Kit?.chevron, 358, 39, 30, 30, true).color = ColdTheme.Muted;
+            ColdUI.Control(plate, () => Open(target));
+        }
+
         void Refresh()
         {
             if (loading || cards == null) return;
-            if (account != TakedownLoadout.Scope) { account = TakedownLoadout.Scope; editedMoves = editedEquipment = false; }
-            if (!editedMoves) { selected = TakedownLoadout.Equipped.ToList(); primary = TakedownLoadout.Primary; }
-            if (!editedEquipment) { characterId = EquipmentLoadout.CharacterId; weaponId = EquipmentLoadout.WeaponId; }
-            selected = TakedownLoadout.Normalize(selected, TakedownLoadout.Owns).ToList();
+            account = TakedownLoadout.Scope;
+            selected = TakedownLoadout.Equipped.ToList(); primary = TakedownLoadout.Primary;
+            characterId = EquipmentLoadout.CharacterId; weaponId = EquipmentLoadout.WeaponId;
             if (!selected.Contains(primary)) primary = 0;
             if (!EquipmentLoadout.CanEquip("character", characterId)) characterId = EquipmentLoadout.DefaultCharacter;
             if (!EquipmentLoadout.CanEquip("weapon", weaponId)) weaponId = EquipmentLoadout.DefaultWeapon;
-            foreach (var row in rows) { row.SetActive(false); Destroy(row); } rows.Clear();
-            for (int i = 0; i < tabs.Count; i++)
-            {
-                bool active = i == (int)page;
-                tabs[i].GetComponent<Image>().sprite = active ? catalog?.tabActive : catalog?.tabInactive;
-                tabs[i].GetComponent<Image>().color = Color.white;
-                tabs[i].GetComponentInChildren<TMP_Text>().color = active ? new Color(.08f, .08f, .07f) : Cream;
-            }
-            if (page == Page.Operatives) DrawCharacters();
+            ColdList.Clear(cards); ColdList.Clear(tiles);
+            heading.text = page == Page.Overview ? "DEPLOY" : page == Page.Operatives ? "OPERATIVE" : page == Page.Weapons ? "WEAPON" : "TAKEDOWNS";
+            overview.gameObject.SetActive(page == Page.Overview); list.gameObject.SetActive(page != Page.Overview);
+            tiles.gameObject.SetActive(page == Page.Takedowns); startWith.SetActive(page == Page.Takedowns);
+            var character = catalog?.characters?.characters?.FirstOrDefault(entry => entry.id == characterId);
+            var weapon = catalog?.weapons?.FirstOrDefault(entry => entry.id == weaponId);
+            status.text = economy != null && !economy.IsReady && TakedownLoadout.Scope == "guest" ? "Playing as a guest. Sign in to use gear you bought." : "";
+            if (page == Page.Overview) DrawOverview(character, weapon);
+            else if (page == Page.Operatives) DrawCharacters();
             else if (page == Page.Weapons) DrawWeapons();
             else DrawTakedowns();
-            for (int i = 0; i < TakedownLoadout.Capacity; i++)
-            {
-                int id = i < selected.Count ? selected[i] : -1;
-                string label = id < 0 ? "+ EMPTY" : (id == primary ? "• " : "") + TakedownLoadout.Find(id).Name;
-                var button = Button(label, slots, new Vector2(i / 3f + .004f, 0), new Vector2((i + 1) / 3f - .004f, 1), () => { if (id >= 0) { editedMoves = true; primary = id; Refresh(); } });
-                var labelText = button.GetComponentInChildren<TMP_Text>();
-                labelText.fontSizeMax = portrait ? 23 : 20; labelText.fontSizeMin = labelText.fontSizeMax * .8f;
-                button.GetComponent<Image>().sprite = catalog?.card;
-                button.GetComponent<Image>().color = id == primary ? new Color(.9f, .82f, .5f) : new Color(.55f, .55f, .52f);
-                button.GetComponentInChildren<TMP_Text>().color = id == primary ? Accent : Muted;
-                button.interactable = id >= 0; rows.Add(button.gameObject);
-            }
-            var mission = CampaignProgressionManager.Catalog?.ForScene(scene);
-            missionName.text = "DEPLOY / " + (mission?.displayName ?? System.IO.Path.GetFileNameWithoutExtension(scene)).ToUpperInvariant();
-            status.text = economy != null && !economy.IsReady ? "Sign in to sync purchases. Included gear is ready." : "Ready / Changes saved on deploy";
-            if (catalog == null) { status.text = "Equipment presentation is unavailable. Go back and try again."; deploy.interactable = false; }
-            UpdatePreview();
+            if (catalog == null) { status.text = "Your gear could not be loaded. Go back and try again."; deploy.interactable = false; }
+            DrawStage(character, weapon);
         }
+
+        void DrawOverview(PlayableCharacterCatalog.Entry character, WeaponDetails weapon)
+        {
+            operativeName.text = PersonName(character); operativeArt.Set(ColdKit.Portrait(character));
+            weaponName.text = weapon?.name ?? "Weapon"; weaponArt.Set(ColdUI.Kit?.Weapon(weaponId));
+            for (int i = takedownCard.childCount - 1; i >= 0; i--) if (takedownCard.GetChild(i).name == "Move") Destroy(takedownCard.GetChild(i).gameObject);
+            for (int i = 0; i < selected.Count; i++)
+            {
+                var cell = ColdUI.Rect(takedownCard, "Move", 20 + i * 126, 62, 122, 118);
+                Picture(ColdUI.Art(cell, "Picture", null, 0, 0, 116, 76, true), selected[i]);
+                ColdUI.Text(cell, "Name", ShortName(selected[i]), 0, 82, 116, 31, 26, 500, ColdTheme.Text);
+            }
+        }
+
+        /// <summary>The move's drawn icon where the pack has one, or its shop thumbnail.</summary>
+        void Picture(ColdArt art, int id)
+        {
+            var drawn = ColdUI.Kit?.Move(id);
+            if (drawn != null) { art.Set(drawn); return; }
+            art.Set(FindMove(id)?.thumbnail ?? (id == 0 ? catalog?.defaultStabArt : id == 7 ? catalog?.chokeArt : null));
+        }
+        TakedownShopMove FindMove(int id) => takedowns?.packs?.Where(pack => pack.moves != null).SelectMany(pack => pack.moves).FirstOrDefault(item => item.animatorId == id);
+        static string PersonName(PlayableCharacterCatalog.Entry entry) => entry == null ? "Operative" : ColdUI.Title(entry.displayName.Replace("LT. ", ""));
+        static string MoveName(int id) => ColdUI.Title(TakedownLoadout.Find(id)?.Name);
+        static string ShortName(int id) => id == 0 ? "Stab" : id == 7 ? "Choke" : id == 6 ? "Karate Chop" : id == 1 ? "Flip Stab" : MoveName(id);
+        /// <summary>How the move is done and how long it takes, read from its own animation.</summary>
+        public static string MoveDetail(TakedownShopMove move, int id) => id == 0 ? "Always equipped" :
+            (id == 1 || id == 4 || id == 8 ? "Blade" : "Bare hands") + (move?.attackerClip != null ? ", " + move.attackerClip.length.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " s" : "");
+
+        void Open(Page target)
+        {
+            if (loading) return;
+            page = target; watched = -1; list.content.anchoredPosition = Vector2.zero; Refresh();
+        }
+        // Saves one choice at a time, so an item that has not synced yet is never written over.
+        void Change(Action save)
+        {
+            if (loading) return;
+            if (account != TakedownLoadout.Scope) { Refresh(); status.text = "You are signed in to a different account now. Check your gear."; return; }
+            save(); Refresh();
+        }
+        void SaveMoves(Action edit)
+        {
+            if (economy != null && !economy.IsReady && TakedownLoadout.Scope != "guest") { status.text = "Still syncing your takedowns. Try again in a moment."; return; }
+            Change(() => { edit(); TakedownLoadout.Save(selected, primary); });
+        }
+
         void DrawCharacters()
         {
             var entries = catalog?.characters?.characters ?? Array.Empty<PlayableCharacterCatalog.Entry>();
-            int count = 0;
+            float y = 0;
             foreach (var entry in entries)
             {
                 if (!EquipmentLoadout.CanEquip("character", entry.id)) continue;
-                count++;
-                Card(entry.displayName, entry.id == characterId ? "EQUIPPED" : "SELECT OPERATIVE", entry.id == characterId,
-                    entry.portrait, null, "C" + count.ToString("00"), () => { editedEquipment = true; characterId = entry.id; Refresh(); });
+                ColdUI.Card(cards, PersonName(entry), ColdUI.Sentence(entry.alias), ColdKit.Portrait(entry), 0, y, 408, 90, entry.id == characterId,
+                    () => Change(() => EquipmentLoadout.SelectCharacter(entry.id, Array.IndexOf(entries, entry)))).button.name = entry.displayName;
+                y += RowStep;
             }
-            section.text = "OPERATIVES / " + count + " OWNED";
+            Finish(y, "See all operatives", "Character");
         }
         void DrawWeapons()
         {
-            int count = 0;
+            float y = 0;
             foreach (var entry in catalog?.weapons ?? Array.Empty<WeaponDetails>())
             {
                 if (!EquipmentLoadout.CanEquip("weapon", entry.id)) continue;
-                count++;
-                Card(entry.name, entry.id == weaponId ? "EQUIPPED" : "SELECT WEAPON", entry.id == weaponId,
-                    null, null, "W" + count.ToString("00"), () => { editedEquipment = true; weaponId = entry.id; Refresh(); });
+                ColdUI.Card(cards, entry.name, entry.alias, ColdUI.Kit?.Weapon(entry.id), 0, y, 408, 90, entry.id == weaponId,
+                    () => Change(() => EquipmentLoadout.SelectWeapon(entry.id, Array.IndexOf(catalog.weapons, entry))), true);
+                y += RowStep;
             }
-            section.text = "ARMORY / " + count + " OWNED";
+            Finish(y, "More in the shop", "ShopWeapons");
         }
         void DrawTakedowns()
         {
+            if (watched < 0) watched = primary != 0 ? primary : selected.LastOrDefault(id => id != 0);
+            float y = 0;
             foreach (var move in TakedownLoadout.Moves)
             {
-                bool owned = TakedownLoadout.Owns(move.Id), equipped = selected.Contains(move.Id);
-                var art = move.Id == 0 ? catalog?.defaultStabArt : move.Id == 7 ? catalog?.chokeArt : takedowns?.packs?.Where(pack => pack.moves != null).SelectMany(pack => pack.moves).FirstOrDefault(item => item.animatorId == move.Id)?.thumbnail;
-                string action = equipped ? (move.Id == 0 ? "INCLUDED / EQUIPPED" : "EQUIPPED / REMOVE") : owned ? "EQUIP" : GameShop.Price("takedown:" + move.Pack);
-                var button = Card(move.Name, action, equipped, null, art, move.Id.ToString("00"), () => Choose(move.Id));
-                button.interactable = move.Id != 0 && (owned || GameShop.WebsiteLinksAllowed);
-                if (!owned && catalog?.lockIcon != null) Image("Locked", button.transform, new Vector2(.88f, .73f), new Vector2(.96f, .94f), catalog.lockIcon, Muted).preserveAspect = true;
+                if (!TakedownLoadout.Owns(move.Id)) continue;
+                var row = ColdUI.Card(cards, MoveName(move.Id), MoveDetail(FindMove(move.Id), move.Id), null, 0, y, 408, 90, selected.Contains(move.Id), () => Choose(move.Id), true);
+                Picture(row.art, move.Id); y += RowStep;
             }
-            section.text = "TAKEDOWNS / " + selected.Count + " OF 3 EQUIPPED";
-        }
-        Button Card(string name, string action, bool equipped, Texture portraitTexture, Sprite sprite, string number, Action click)
-        {
-            var rect = Rect(name, cards, Vector2.zero, Vector2.one);
-            var art = rect.gameObject.AddComponent<Image>(); art.sprite = catalog?.card; art.type = UnityEngine.UI.Image.Type.Sliced; art.color = new Color(.65f, .65f, .62f);
-            var button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = art; button.onClick.AddListener(() => click());
-            if (equipped) Image("Selection", rect, new Vector2(0, .12f), new Vector2(.008f, .88f), null, Accent);
-            var thumb = Rect("Thumbnail", rect, new Vector2(.025f, .16f), new Vector2(.20f, .84f));
-            if (portraitTexture != null)
+            Finish(y, "More in the shop", "Shop");
+            for (int i = 0; i < selected.Count; i++)
             {
-                thumb.gameObject.AddComponent<RectMask2D>();
-                var raw = Rect("Portrait", thumb, Vector2.zero, Vector2.one).gameObject.AddComponent<RawImage>(); raw.texture = portraitTexture; raw.raycastTarget = false;
-                var fit = raw.gameObject.AddComponent<AspectRatioFitter>(); fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent; fit.aspectRatio = portraitTexture.width / (float)portraitTexture.height;
+                int id = selected[i];
+                var tile = ColdUI.Tile(tiles, id == 0 ? "STAB" : MoveName(id).ToUpperInvariant(), null, i * 216, 0, id == primary, () => { watched = id; SaveMoves(() => primary = id); }, true);
+                Picture(tile.art, id);
             }
-            else if (sprite != null) Image("Move Art", thumb, Vector2.zero, Vector2.one, sprite, Cream).preserveAspect = true;
-            else Text(number, thumb, Vector2.zero, Vector2.one, 42, equipped ? Accent : Muted).alignment = TextAlignmentOptions.Center;
-            Text(name.ToUpperInvariant(), rect, new Vector2(.24f, .52f), new Vector2(.88f, .93f), portrait ? 25 : 24, Cream);
-            Text(action, rect, new Vector2(.24f, .10f), new Vector2(.97f, .50f), 21, equipped ? Accent : Muted);
-            rows.Add(rect.gameObject); return button;
+        }
+        void Finish(float height, string link, string action)
+        {
+            // From a mission there is no menu to open, so the link only shows when it can work.
+            if (FindFirstObjectByType<NewMenuManager>() != null) { ColdUI.Link(cards, link, 0, height - 8, 408, () => Leave(action)); height += 80; }
+            ColdList.Fit(list, height);
         }
         void Choose(int id)
         {
-            var move = TakedownLoadout.Find(id);
-            if (!TakedownLoadout.Owns(id))
+            watched = id;
+            if (id == 0) { Refresh(); status.text = "The stab is always with you."; return; }
+            string note = null;
+            SaveMoves(() =>
             {
-                if (GameShop.OpenWebsite("takedown:" + move.Pack)) status.text = "Finish checkout on the website. Return here to sync ownership.";
-                return;
-            }
-            editedMoves = true;
-            if (selected.Contains(id)) selected.Remove(id);
-            else if (selected.Count < TakedownLoadout.Capacity) selected.Add(id);
-            else { status.text = "Three moves equipped. Remove an optional takedown first."; return; }
-            Refresh();
+                if (selected.Remove(id)) return;
+                if (selected.Count >= TakedownLoadout.Capacity)
+                {
+                    // Full: swap out the move that is neither the free stab nor the starting one.
+                    int swapped = selected.Last(other => other != 0 && other != primary);
+                    selected.Remove(swapped); note = MoveName(id) + " replaced " + MoveName(swapped) + ".";
+                }
+                selected.Add(id);
+            });
+            if (note != null) status.text = note;
         }
-        void UpdatePreview()
+
+        void DrawStage(PlayableCharacterCatalog.Entry character, WeaponDetails weapon)
         {
-            var character = catalog?.characters?.characters?.FirstOrDefault(entry => entry.id == characterId);
-            var weapon = catalog?.weapons?.FirstOrDefault(entry => entry.id == weaponId);
-            bool showWeapon = page == Page.Weapons;
-            heroName.text = showWeapon ? (weapon?.name ?? "WEAPON").ToUpperInvariant() : character?.displayName ?? "OPERATIVE";
-            heroDetail.text = showWeapon ? "OPERATIVE / " + (character?.displayName ?? "") : "WEAPON / " + (weapon?.name ?? "").ToUpperInvariant();
-            string key = (showWeapon ? "weapon/" + weaponId : "character/" + characterId);
-            if (previewKey == key) return;
-            previewKey = key; preview?.Show(showWeapon ? weapon?.weapon : character?.model, showWeapon);
+            if (catalog == null) return;
+            lane.most = page == Page.Takedowns ? .86f : 1; lane.floor = page == Page.Takedowns ? 575 : 0;
+            var mission = CampaignProgressionManager.Catalog?.ForScene(scene);
+            if (page == Page.Overview) lane.Title(mission?.displayName ?? System.IO.Path.GetFileNameWithoutExtension(scene), mission?.description);
+            else if (page == Page.Operatives) lane.Title(PersonName(character), ColdUI.Sentence(character?.alias));
+            else if (page == Page.Weapons) lane.Title(weapon?.name, weapon?.alias);
+            else lane.Title(MoveName(watched), "");
+            var move = page == Page.Takedowns ? FindMove(watched) : null;
+            if (move != null && moves != null && moves.Available) { if (showing != watched) { showing = watched; moves.Show(move); } return; }
+            showing = -1; if (moves != null) moves.Stop();
+            // The stab and any move without a paired clip show the operative instead.
+            preview.Show(page == Page.Weapons ? weapon?.weapon : character?.model, page == Page.Weapons);
+            var stage = lane.Stage; if (stage != null) stage.SetShot(new Vector3(0, 1.35f, 6.9f), Vector3.up, 22, stage.centre);
         }
+        int showing = -1;
+
         void Update()
         {
-            if (safe == null || Screen.width <= 0 || Screen.height <= 0) return;
-            var area = Screen.safeArea; safe.anchorMin = new Vector2(area.xMin / Screen.width, area.yMin / Screen.height); safe.anchorMax = new Vector2(area.xMax / Screen.width, area.yMax / Screen.height);
-            bool changed = portrait != (Screen.width < Screen.height);
-            if (changed) { Layout(); Refresh(); }
-            grid.cellSize = new Vector2(Mathf.Max(100, (cards.rect.width - 4 - grid.spacing.x * (grid.constraintCount - 1)) / grid.constraintCount), portrait ? 104 : 82);
-            if (loading) return;
+            if (loading || cards == null) return;
             if (Input.GetKeyDown(KeyCode.Escape)) { Cancel(); return; }
-            if (Time.unscaledTime >= refreshAt)
-            {
-                refreshAt = Time.unscaledTime + 1;
-                if (account != TakedownLoadout.Scope) Refresh();
-                insight.text = Tips[(int)((Time.unscaledTime - openedAt) / 10) % Tips.Length];
-            }
+            if (Time.unscaledTime < refreshAt) return;
+            refreshAt = Time.unscaledTime + 1;
+            if (account != TakedownLoadout.Scope) Refresh();
         }
-        void Layout()
-        {
-            portrait = Screen.width < Screen.height;
-            scaler.referenceResolution = portrait ? new Vector2(900, 1600) : new Vector2(1600, 900);
-            Place(hero, portrait ? new Vector2(.03f, .49f) : new Vector2(.12f, .18f), portrait ? new Vector2(.97f, .92f) : new Vector2(.66f, .91f));
-            Place(panel, portrait ? new Vector2(.03f, .15f) : new Vector2(.69f, .24f), portrait ? new Vector2(.97f, .39f) : new Vector2(.97f, .89f));
-            grid.constraintCount = portrait ? 2 : 1;
-            foreach (var tab in tabs) { var label = tab.GetComponentInChildren<TMP_Text>(); label.fontSizeMax = portrait ? 27 : 24; label.fontSizeMin = label.fontSizeMax * .8f; }
-            heroName.alignment = heroDetail.alignment = TextAlignmentOptions.Center;
-            Place(heroName.rectTransform, portrait ? new Vector2(.15f, .44f) : new Vector2(.19f, .115f), portrait ? new Vector2(.85f, .48f) : new Vector2(.59f, .17f));
-            Place(heroDetail.rectTransform, portrait ? new Vector2(.10f, .41f) : new Vector2(.13f, .08f), portrait ? new Vector2(.90f, .44f) : new Vector2(.65f, .115f));
-            for (int i = 0; i < tabs.Count; i++)
-                Place((RectTransform)tabs[i].transform, new Vector2(i / 3f + .004f, .90f), new Vector2((i + 1) / 3f - .004f, 1));
-            Place(section.rectTransform, new Vector2(.005f, .82f), new Vector2(.995f, .88f));
-            Place((RectTransform)panel.Find("Owned Equipment"), new Vector2(0, .22f), new Vector2(1, .80f));
-            Place(status.rectTransform, portrait ? new Vector2(.03f, .105f) : new Vector2(.69f, .15f), portrait ? new Vector2(.97f, .14f) : new Vector2(.97f, .225f));
-            Place(insight.rectTransform, new Vector2(.03f, .02f), new Vector2(.65f, .07f));
-            Place((RectTransform)deploy.transform, new Vector2(portrait ? .69f : .78f, .025f), new Vector2(.97f, portrait ? .095f : .115f));
-        }
+
         void Cancel()
         {
             if (loading) return;
+            if (page != Page.Overview) { Open(Page.Overview); return; }
+            Close();
+        }
+        // The shop and the roster come back here, to the same mission.
+        void Leave(string action)
+        {
+            if (loading) return;
+            var menu = FindFirstObjectByType<NewMenuManager>(); string mission = System.IO.Path.GetFileNameWithoutExtension(scene);
+            Close(); if (menu != null) menu.OpenFromDeploy(action, mission);
+        }
+        void Close()
+        {
             Time.timeScale = previousScale;
             var callback = cancelled; cancelled = null; Destroy(gameObject); callback?.Invoke();
         }
+
         void BeginLoading()
         {
             if (loading || catalog == null) return;
-            if (account != TakedownLoadout.Scope) { Refresh(); status.text = "Account changed. Review your loadout before deploying."; return; }
-            if (!CampaignProgressionManager.CanLaunchScene(scene)) { status.text = "This mission is locked or unavailable."; return; }
-            int character = Array.FindIndex(catalog.characters.characters, entry => entry.id == characterId);
-            int weapon = Array.FindIndex(catalog.weapons, entry => entry.id == weaponId);
-            if (character < 0 || weapon < 0 || !EquipmentLoadout.Save(characterId, weaponId, character, weapon)) { Refresh(); status.text = "Ownership changed. Choose available equipment before deploying."; return; }
-            TakedownLoadout.Save(selected, primary);
-            loading = true;
-            foreach (var button in GetComponentsInChildren<Button>()) button.interactable = false;
-            StartCoroutine(Load());
+            if (account != TakedownLoadout.Scope) { Refresh(); status.text = "You are signed in to a different account now. Check your gear."; return; }
+            if (!CampaignProgressionManager.CanLaunchScene(scene)) { status.text = "This mission is locked."; return; }
+            loading = true; controls.interactable = false; StartCoroutine(Load());
         }
+
         IEnumerator Load()
         {
-            status.text = "LOADING OPERATION..."; yield return null;
+            // Purchases may still be on their way. Wait a moment for them, then go: the saved choice is never replaced
+            // by a free one just because the shop was slow.
+            bool Syncing() => economy != null && !economy.IsReady && TakedownLoadout.Scope != "guest";
+            if (Syncing())
+            {
+                status.text = "Getting your gear";
+                float until = Time.unscaledTime + SyncWait; while (Syncing() && Time.unscaledTime < until) yield return null;
+            }
+            if (!Syncing())
+            {
+                string operative = EquipmentLoadout.CharacterId, blade = EquipmentLoadout.WeaponId;
+                EquipmentLoadout.Save(operative, blade, Array.FindIndex(catalog.characters.characters, entry => entry.id == operative), Array.FindIndex(catalog.weapons, entry => entry.id == blade));
+            }
+            var screen = LoadingScreen(out var bar, out var soft); yield return null;
             AsyncOperation operation = null;
             try { operation = SceneManager.LoadSceneAsync(scene); } catch (Exception error) { Debug.LogException(error); }
             if (operation == null)
             {
-                loading = false; back.interactable = deploy.interactable = true; foreach (var tab in tabs) tab.interactable = true;
-                Refresh(); status.text = "Unable to load. Go back or try again."; yield break;
+                Destroy(screen); loading = false; controls.alpha = 1; controls.interactable = true; Refresh();
+                status.text = "Couldn't load the mission. Try again."; yield break;
             }
-            while (!operation.isDone) { status.text = "LOADING OPERATION / " + Mathf.RoundToInt(Mathf.Clamp01(operation.progress / .9f) * 100) + "%"; yield return null; }
+            // One picture is kept in memory while loading, not two scenes.
+            if (moves != null) moves.Stop(); lane.Clear();
+            float shown = 0;
+            while (!operation.isDone)
+            {
+                shown = Mathf.Max(shown, Mathf.Clamp01(operation.progress / .9f));
+                bar.localScale = new Vector3(Mathf.Max(.001f, shown), 1, 1); soft.color = new Color(1, 1, 1, 1 - shown); yield return null;
+            }
             Time.timeScale = 1; Destroy(gameObject);
         }
-        void OnDestroy() { if (economy != null) economy.Changed -= Refresh; if (current == this) current = null; }
-        static void Place(RectTransform rect, Vector2 min, Vector2 max) { rect.anchorMin = min; rect.anchorMax = max; rect.offsetMin = rect.offsetMax = Vector2.zero; }
-        static RectTransform Rect(string name, Transform parent, Vector2 min, Vector2 max)
+
+        GameObject LoadingScreen(out RectTransform bar, out RawImage soft)
         {
-            var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); rect.SetParent(parent, false); Place(rect, min, max); return rect;
+            controls.alpha = 0;
+            var mission = CampaignProgressionManager.Catalog?.ForScene(scene);
+            var root = ColdUI.Fill(transform, "Loading"); root.gameObject.AddComponent<ColdBleed>();
+            ColdUI.Shape(ColdUI.Fill(root, "Black"), ColdShape.Kind.Box, 0, Color.black).raycastTarget = true;
+            Texture picture = mission?.Thumbnail != null ? mission.Thumbnail.texture : ColdUI.Kit?.loading;
+            var sharp = ColdUI.Fill(root, "Picture").gameObject.AddComponent<RawImage>(); sharp.texture = picture; sharp.raycastTarget = false; sharp.gameObject.AddComponent<ColdCover>();
+            // Shrunk once to a tiny copy: stretched back up it looks blurred, and costs nothing while loading.
+            soft = ColdUI.Fill(root, "Soft Picture").gameObject.AddComponent<RawImage>(); soft.raycastTarget = false;
+            if (picture != null) { small = Shrink(picture); soft.texture = small; } soft.gameObject.AddComponent<ColdCover>();
+            ColdUI.Shape(ColdUI.Fill(root, "Shade"), ColdShape.Kind.Box, 0, new Color(.03f, .03f, .04f, .5f));
+            var words = ColdUI.Frame(root, true);
+            if (mission != null) ColdUI.Text(words, "Number", "Mission " + mission.campaignOrder, 96, 414, 500, 43, 36, 500, ColdTheme.Muted);
+            Wide(ColdUI.Text(words, "Mission", (mission?.displayName ?? System.IO.Path.GetFileNameWithoutExtension(scene)).ToUpperInvariant(), 96, 453, 1300, 110, 92, 800, ColdTheme.Text, true));
+            Wide(ColdUI.Text(words, "Objective", mission?.description, 96, 572, 1300, 43, 36, 500, ColdTheme.Text));
+            var track = ColdUI.Bar(words, 98, 660, 1497, new Color(ColdTheme.Text.r, ColdTheme.Text.g, ColdTheme.Text.b, .24f)).rectTransform;
+            track.anchorMin = new Vector2(0, 1); track.anchorMax = Vector2.one; track.offsetMin = new Vector2(98, -668); track.offsetMax = new Vector2(-93, -660);
+            var fill = ColdUI.Fill(track, "Progress"); fill.pivot = new Vector2(0, .5f); ColdUI.Shape(fill, ColdShape.Kind.Slant, 5, ColdTheme.Yellow);
+            fill.localScale = new Vector3(.001f, 1, 1); bar = fill;
+            ColdUI.Text(words, "Loading Label", "Loading", 96, 689, 300, 38, 32, 500, ColdTheme.Text); return root.gameObject;
         }
-        static Image Image(string name, Transform parent, Vector2 min, Vector2 max, Sprite sprite, Color color)
+        // Runs from the left margin to the right one, whatever the screen shape.
+        static void Wide(TMP_Text label)
         {
-            var image = Rect(name, parent, min, max).gameObject.AddComponent<Image>(); image.sprite = sprite; image.color = color; image.raycastTarget = false;
-            if (sprite != null && sprite.border != Vector4.zero) image.type = UnityEngine.UI.Image.Type.Sliced;
-            return image;
+            var rect = label.rectTransform; float top = rect.offsetMax.y, bottom = rect.offsetMin.y;
+            rect.anchorMin = new Vector2(0, 1); rect.anchorMax = Vector2.one; rect.offsetMin = new Vector2(96, bottom); rect.offsetMax = new Vector2(-93, top);
         }
-        static TMP_Text Text(string value, Transform parent, Vector2 min, Vector2 max, float size, Color color)
+        RenderTexture small;
+        static RenderTexture Shrink(Texture picture)
         {
-            var label = Rect("Label", parent, min, max).gameObject.AddComponent<TextMeshProUGUI>();
-            label.text = value; label.fontSize = size; label.enableAutoSizing = true; label.fontSizeMin = size * .75f; label.fontSizeMax = size;
-            label.color = color; label.raycastTarget = false; label.font = Resources.Load<TMP_FontAsset>("BarlowCondensed-Bold SDF") ?? TMP_Settings.defaultFontAsset;
-            label.alignment = TextAlignmentOptions.MidlineLeft; return label;
+            var steps = new List<RenderTexture>(); Texture from = picture;
+            for (int width = 384; width >= 48; width /= 2)
+            {
+                var step = RenderTexture.GetTemporary(width, Mathf.Max(8, width * picture.height / picture.width), 0); step.filterMode = FilterMode.Bilinear;
+                Graphics.Blit(from, step); steps.Add(step); from = step;
+            }
+            var result = new RenderTexture(from.width, from.height, 0) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp }; Graphics.Blit(from, result);
+            foreach (var step in steps) RenderTexture.ReleaseTemporary(step); return result;
         }
-        Button Button(string label, Transform parent, Vector2 min, Vector2 max, Action action, bool primaryButton = false)
+
+        void OnDestroy()
         {
-            var rect = Rect(label, parent, min, max); var art = rect.gameObject.AddComponent<Image>(); art.sprite = primaryButton ? catalog?.primaryButton : catalog?.secondaryButton;
-            art.type = UnityEngine.UI.Image.Type.Sliced; art.color = art.sprite != null ? Color.white : primaryButton ? Accent : Cream;
-            var button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = art; button.onClick.AddListener(() => action());
-            var text = Text(label, rect, new Vector2(.045f, .06f), new Vector2(.955f, .94f), 34, primaryButton ? new Color(.08f, .08f, .07f) : Cream); text.alignment = TextAlignmentOptions.Center;
-            return button;
+            if (economy != null) economy.Changed -= Refresh;
+            if (small != null) { small.Release(); Destroy(small); }
+            if (current == this) current = null;
         }
     }
 }

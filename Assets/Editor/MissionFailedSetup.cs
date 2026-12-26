@@ -33,24 +33,7 @@ public static class MissionFailedSetup
     public static void Install()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Install outside Play mode.");
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) == null)
-        {
-            var source = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/LtAhmedMissionFailedUI/Prefabs/MissionFailedCanvas.prefab");
-            if (source == null) source = MissionFailedPrefabBuilder.BuildPrefab();
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(source);
-            try
-            {
-                var view = instance.GetComponent<MissionFailedController>();
-                view.useSceneManagerFallback = false;
-                view.thumbnail.sprite = null; view.thumbnail.enabled = false;
-                view.missionName.text = "CURRENT OPERATION";
-                view.reason.text = "";
-                foreach (var line in view.reportLines) line.transform.parent.gameObject.SetActive(false);
-                Directory.CreateDirectory(Path.GetDirectoryName(PrefabPath));
-                PrefabUtility.SaveAsPrefabAsset(instance, PrefabPath);
-            }
-            finally { Object.DestroyImmediate(instance); }
-        }
+        MissionFailedPrefabBuilder.BuildPrefab();
 
         // Keep IDs and old callbacks intact while retiring the shared legacy visuals.
         const string legacyPath = "Assets/Prefabs/GamOverCanvas.prefab";

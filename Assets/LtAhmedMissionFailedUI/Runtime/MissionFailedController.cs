@@ -6,6 +6,7 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using SleepySailor.ColdStateUI;
 
 namespace LtAhmed.MissionFailedUI {
     public sealed class MissionFailedController : MonoBehaviour {
@@ -17,6 +18,7 @@ namespace LtAhmed.MissionFailedUI {
         }
         public CanvasGroup overlay;
         public RectTransform safeArea;
+        [Tooltip("The four below are optional: the current design shows only the reason.")]
         public TMP_Text missionName, reason, status;
         public TMP_Text[] reportLines;
         public Image thumbnail;
@@ -34,20 +36,42 @@ namespace LtAhmed.MissionFailedUI {
         public bool reducedMotion;
         private bool shown, pending, blurWasActive, hudWasActive;
         private Coroutine fade;
-        private Rect lastSafe;
-        private Vector2Int lastSize;
         public bool IsShown => shown;
+        public Button loadout;
+        public Button Loadout => loadout;
+        UnityAction loadoutRequested;
+        public void AddLoadout(UnityAction request) {
+            loadoutRequested = request;
+            Link(retry, null, loadout, null, null); Link(loadout, retry, null, null, mainMenu); Link(mainMenu, retry, null, loadout, null);
+        }
+        void ChangeLoadout() => Request(false, loadoutRequested ?? (() => NavigationFailed("Loadout unavailable. Try again.")));
+        /// <summary>A checkpoint is saved: Continue leads, and Retry steps down beside the other two.</summary>
+        public Button AddContinue(string continueLabel, string restartLabel) {
+            var lead = Instantiate(retry, retry.transform.parent); lead.name = "Continue"; lead.interactable = true;
+            Restyle(lead, continueLabel, 88, 450, 620, 108, 48, true);
+            Restyle(retry, restartLabel, 88, 572, 370, 92, 38, false);
+            Restyle(loadout, null, 472, 572, 370, 92, 38, false); Restyle(mainMenu, null, 856, 572, 290, 92, 38, false);
+            Link(lead, null, retry, null, null); Link(retry, lead, null, null, loadout);
+            Link(loadout, lead, null, retry, mainMenu); Link(mainMenu, lead, null, loadout, null);
+            return lead;
+        }
+        static void Restyle(Button button, string words, float x, float y, float width, float height, float size, bool main) {
+            ColdTheme.Place((RectTransform)button.transform, x, y, width, height);
+            var label = button.transform.Find("Label").GetComponent<TMP_Text>();
+            ColdTheme.PaintButton(button.GetComponent<ColdShape>(), label, main);
+            if (words != null) label.text = words;
+            label.fontSize = size;
+            // The text sits 44 units in and centred, whatever plate it is on.
+            ColdTheme.Place(label.rectTransform, 44, 0, width - 68, height);
+        }
+        static void Link(Button button, Button up, Button down, Button left, Button right) {
+            button.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = up, selectOnDown = down, selectOnLeft = left, selectOnRight = right };
+        }
+        void SetButtons(bool on) { retry.interactable = mainMenu.interactable = on; if (loadout != null) loadout.interactable = on; }
         void Awake() {
             retry.onClick.AddListener(Retry); mainMenu.onClick.AddListener(MainMenu);
-            SetVisible(false); ApplySafeArea();
-        }
-        void Update() { if (lastSafe != Screen.safeArea || lastSize.x != Screen.width || lastSize.y != Screen.height) ApplySafeArea(); }
-        void ApplySafeArea() {
-            if (!safeArea || Screen.width == 0 || Screen.height == 0) return;
-            lastSafe = Screen.safeArea; lastSize = new Vector2Int(Screen.width, Screen.height);
-            safeArea.anchorMin = new Vector2(lastSafe.xMin / Screen.width, lastSafe.yMin / Screen.height);
-            safeArea.anchorMax = new Vector2(lastSafe.xMax / Screen.width, lastSafe.yMax / Screen.height);
-            safeArea.offsetMin = safeArea.offsetMax = Vector2.zero;
+            if (loadout) loadout.onClick.AddListener(ChangeLoadout);
+            SetVisible(false);
         }
         void SetVisible(bool visible) {
             overlay.alpha = visible ? 1 : 0; overlay.interactable = visible; overlay.blocksRaycasts = visible;
@@ -56,15 +80,15 @@ namespace LtAhmed.MissionFailedUI {
         public bool Show(FailureData data) {
             if (shown || data == null) return false;
             shown = true; pending = false;
-            missionName.text = string.IsNullOrWhiteSpace(data.missionName) ? "CURRENT OPERATION" : data.missionName;
+            if (missionName) missionName.text = string.IsNullOrWhiteSpace(data.missionName) ? "CURRENT OPERATION" : data.missionName;
             reason.text = string.IsNullOrWhiteSpace(data.reason) ? "Operation failed." : data.reason;
-            thumbnail.sprite = data.thumbnail; thumbnail.enabled = data.thumbnail != null;
-            for (int i=0; i<reportLines.Length; i++) {
+            if (thumbnail) { thumbnail.sprite = data.thumbnail; thumbnail.enabled = data.thumbnail != null; }
+            for (int i=0; reportLines != null && i<reportLines.Length; i++) {
                 bool has = data.report != null && i < data.report.Length && !string.IsNullOrWhiteSpace(data.report[i]);
                 reportLines[i].transform.parent.gameObject.SetActive(has);
                 if (has) reportLines[i].text = data.report[i];
             }
-            status.text = ""; retry.interactable = mainMenu.interactable = true;
+            status.text = ""; SetButtons(true);
             if (gameplayHud) { hudWasActive = gameplayHud.activeSelf; gameplayHud.SetActive(false); }
             if (failureBlur) { blurWasActive = failureBlur.activeSelf; failureBlur.SetActive(true); }
             overlay.blocksRaycasts = true; overlay.interactable = false;
@@ -81,11 +105,12 @@ namespace LtAhmed.MissionFailedUI {
         void FinishShow() { SetVisible(true); if (EventSystem.current) EventSystem.current.SetSelectedGameObject(retry.gameObject); }
         public void Retry() => Request(true);
         public void MainMenu() => Request(false);
-        void Request(bool isRetry) {
+        void Request(bool isRetry, UnityAction other = null) {
             if (!shown || pending || !overlay.interactable) return;
-            pending=true; retry.interactable=mainMenu.interactable=false; status.text="LOADING...";
+            pending=true; SetButtons(false); status.text="Loading";
             try {
-                if (useSceneManagerFallback) {
+                if (other != null) other();
+                else if (useSceneManagerFallback) {
                     string path=isRetry ? gameObject.scene.path : mainMenuScene;
                     if (string.IsNullOrEmpty(path) || !Application.CanStreamedLevelBeLoaded(path)) { NavigationFailed("Scene unavailable. Try again."); return; }
                     Time.timeScale=1; if (SceneManager.LoadSceneAsync(path,LoadSceneMode.Single)==null) NavigationFailed("Unable to load scene.");
@@ -96,7 +121,7 @@ namespace LtAhmed.MissionFailedUI {
             } catch (Exception ex) { Debug.LogException(ex,this); NavigationFailed("Unable to continue. Try again."); }
         }
         public void NavigationFailed(string message) {
-            if (!shown) return; pending=false; retry.interactable=mainMenu.interactable=true; status.text=message;
+            if (!shown) return; pending=false; SetButtons(true); status.text=message;
         }
         // Only call when abandoning/resetting the terminal mission state, never to resume a dead player.
         public void ResetOverlay() {
@@ -104,6 +129,6 @@ namespace LtAhmed.MissionFailedUI {
             if (shown) { if (gameplayHud) gameplayHud.SetActive(hudWasActive); if (failureBlur) failureBlur.SetActive(blurWasActive); }
             shown=pending=false; SetVisible(false);
         }
-        void OnDestroy() { if (retry) retry.onClick.RemoveListener(Retry); if (mainMenu) mainMenu.onClick.RemoveListener(MainMenu); }
+        void OnDestroy() { if (retry) retry.onClick.RemoveListener(Retry); if (mainMenu) mainMenu.onClick.RemoveListener(MainMenu); if (loadout) loadout.onClick.RemoveListener(ChangeLoadout); }
     }
 }

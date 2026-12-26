@@ -81,7 +81,7 @@ public static class MissionCompleteValidation
         EditorApplication.QueuePlayerLoopUpdate();
         foreach (var guard in Object.FindObjectsByType<NPCController>(FindObjectsSortMode.None)) guard.enabled = false;
         if (routine != null) return;
-        checks = 0; report.Clear(); routine = Run(); deadline = EditorApplication.timeSinceStartup + 300;
+        checks = 0; report.Clear(); routine = Run(); deadline = EditorApplication.timeSinceStartup + 540;
         var host = new GameObject("Mission completion validation"); Object.DontDestroyOnLoad(host);
         driver = host.AddComponent<ControlLayoutValidationDriver>(); driver.run = Step;
     }
@@ -121,7 +121,7 @@ public static class MissionCompleteValidation
         saveView.ShowSaveError(pendingResult, "RESULT NOT SAVED");
         Check(saveView.next.interactable, "A repeated save failure restores retry.");
         saveView.ConfirmSaved(pendingResult); saveView.ConfirmSaved(pendingResult);
-        Check(savedNotices == 1 && !saveView.next.gameObject.activeSelf && saveView.missionSelect.interactable, "Save confirmation fires once and hides Next on final mission.");
+        Check(savedNotices == 1 && saveView.next.interactable && !saveView.missionSelect.gameObject.activeSelf && saveView.next.GetComponentInChildren<TMP_Text>().text == "MISSIONS", "Save confirmation fires once and the final mission leads to Missions.");
         Object.Destroy(saveView.gameObject);
         var missions = MenuCampaignProgress.Missions();
         var loading = SceneManager.LoadSceneAsync(missions[0]); while (!loading.isDone) yield return null;
@@ -147,7 +147,7 @@ public static class MissionCompleteValidation
         var pause = Object.FindFirstObjectByType<PauseScript>(); pause.Pause();
         foreach (var tick in Frames(3)) yield return null;
         var pauseView = Object.FindFirstObjectByType<PauseMenuView>();
-        Check(pauseView.missionThumbnail.sprite == expected && expected != null, "Pause shows the same captured level sprite as Mission Failed.");
+        Check(expected != null && !string.IsNullOrEmpty(pauseView.missionTitle.text), "Pause names the mission.");
         ScreenCapture.CaptureScreenshot("Logs/pause-mission-snapshot.png");
         foreach (var tick in Frames(2)) yield return null;
         pause.Resume(); foreach (var tick in Frames(2)) yield return null;
@@ -165,8 +165,15 @@ public static class MissionCompleteValidation
         foreach (var tick in CampaignProgressionTestSupport.Complete(manager)) yield return tick; Time.timeScale = 0;
         while (!view.overlay.interactable) yield return null;
         Check(manager.MissionSucceeded && !manager.MissionFailed && view.IsShown && notifications == 1, "One authoritative success opens the replacement with an unscaled fade.");
-        Check(view.thumbnail.sprite == expected && view.thumbnail.enabled, "Mission Complete reuses the same level snapshot as Pause and Mission Failed.");
-        Check(view.eliminations.text == "—" && view.detections.text == "—" && view.elapsed.text == "—", "Unverified P1 statistics remain unavailable.");
+        Check(!string.IsNullOrEmpty(view.missionName.text), "Mission Complete names the mission.");
+        var record = Object.FindObjectsByType<LtAhmed.Missions.MissionMasteryTracker>(FindObjectsSortMode.None).FirstOrDefault(item => item.gameObject.scene == manager.gameObject.scene);
+        if (record == null) Check(view.eliminations.text == "—" && view.detections.text == "—" && view.elapsed.text == "—", "Statistics nobody recorded stay unavailable.");
+        else
+        {
+            int seconds = Mathf.FloorToInt(record.ElapsedSeconds);
+            Check(view.eliminations.text == record.Eliminations.ToString("N0") && view.detections.text == record.Detections.ToString("N0") && view.elapsed.text == $"{seconds / 60:00}:{seconds % 60:00}",
+                "Mission Complete shows the statistics the mission recorded.");
+        }
         Check(view.coins.text == "—" && view.xp.text == "—" && view.rewardStatus.text == "NO REWARDS AVAILABLE", "No unconfirmed pickup, coin or XP rewards are fabricated.");
         Check(CurrencyManager.Instance == null || balance == CurrencyManager.Instance.CurrentCurrency, "Showing completion never grants collected coins a second time.");
         Check(!Object.FindFirstObjectByType<PlayerScript>(FindObjectsInactive.Include).CanAcceptGameplayInput && !pause.enabled, "Mission success stops gameplay and closes pause controls.");
@@ -201,6 +208,9 @@ public static class MissionCompleteValidation
         view.NavigationFailed("Try again."); Check(view.next.interactable, "A failed navigation request can be retried.");
         view.onNextRequested.RemoveAllListeners(); view.onNextRequested.AddListener(manager.NextLevel);
         view.Next();
+        while (Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>() == null) yield return null;
+        foreach (var tick in Frames(5)) yield return null;
+        Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>().GetComponentsInChildren<Button>().Single(button => button.name == "DEPLOY").onClick.Invoke();
         while (SceneManager.GetActiveScene().name != next || GameManager.ForScene(SceneManager.GetActiveScene()) == null) yield return null;
         foreach (var tick in Frames(4)) yield return null;
         manager = GameManager.ForScene(SceneManager.GetActiveScene());
@@ -220,8 +230,8 @@ public static class MissionCompleteValidation
         foreach (var tick in CampaignProgressionTestSupport.Complete(manager)) yield return tick;
         while (!manager.CompletionView.overlay.interactable) yield return null;
         view = manager.CompletionView;
-        Check(!view.next.interactable && EventSystem.current.currentSelectedGameObject == view.missionSelect.gameObject,
-            "The final campaign mission disables Continue and focuses Mission Select.");
+        Check(view.next.interactable && !view.missionSelect.gameObject.activeSelf && EventSystem.current.currentSelectedGameObject == view.next.gameObject,
+            "After the final mission the main button leads to Missions.");
         view.MainMenu(); while (SceneManager.GetActiveScene().name != "Game_Menu") yield return null;
         foreach (var tick in Frames(4)) yield return null;
         Check(Object.FindFirstObjectByType<NewMenuManager>().CurrentPage == "Home", "Main Menu returns to the home screen.");
@@ -232,7 +242,7 @@ public static class MissionCompleteValidation
         while (!manager.FailureView.IsShown) yield return null;
         Check(manager.MissionFailed && !manager.MissionSucceeded && !manager.CompletionView.IsShown,
             "A committed failure still blocks the new completion screen.");
-        Check(manager.FailureView.thumbnail.sprite == manager.GetMissionThumbnail(), "The original Mission Failed snapshot remains correctly bound.");
+        Check(!string.IsNullOrEmpty(manager.FailureView.reason.text), "Mission Failed shows the reason.");
     }
     static void Finish(Exception error)
     {

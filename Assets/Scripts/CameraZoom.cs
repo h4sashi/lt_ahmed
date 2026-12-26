@@ -19,6 +19,7 @@ public class CameraZoom : MonoBehaviour
     private PlayerScript player;
     private bool isSecondZoom;
     private bool initialized;
+    public bool IsZoomedIn => isSecondZoom;
 
     private void Start()
     {

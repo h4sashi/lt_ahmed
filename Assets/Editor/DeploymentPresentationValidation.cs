@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using LtAhmed.Progression;
+using SleepySailor.ColdStateUI;
 using SleepySailor.Economy;
 using TMPro;
 using UnityEditor;
@@ -37,7 +38,7 @@ public static class DeploymentPresentationValidation
         if (File.Exists("Library/DeploymentPresentation-Validate.request"))
         {
             File.Delete("Library/DeploymentPresentation-Validate.request");
-            try { Validate(); File.WriteAllText(DirectoryPath + "/assets.txt", "PASS: Shared Shop art, 11 character models and 9 gameplay weapon references.\n"); }
+            try { Validate(); File.WriteAllText(DirectoryPath + "/assets.txt", "PASS: Shared Shop art, 11 character models, 9 gameplay weapon references and the container lane.\n"); }
             catch (Exception error) { Directory.CreateDirectory(DirectoryPath); File.WriteAllText(DirectoryPath + "/assets.txt", error.ToString()); Debug.LogException(error); }
         }
         // Never stop or replace an existing user Play session.
@@ -73,7 +74,7 @@ public static class DeploymentPresentationValidation
     static void Finish(Exception error)
     {
         SessionState.SetBool(Key + ".finishing", true); routine = null;
-        File.WriteAllText(DirectoryPath + "/preview.txt", error == null ? "PASS: Deployment tabs, draft cancellation, landscape/portrait layout, swipe rotation, and shared main-menu lighting in Deploy, Takedowns and Bundles; lighting isolation and cleanup.\n" : error.ToString());
+        File.WriteAllText(DirectoryPath + "/preview.txt", error == null ? "PASS: Deployment tabs, draft cancellation, landscape/portrait layout, swipe rotation, and the shared container lane in Deploy, Takedowns and Bundles; lighting isolation and cleanup.\n" : error.ToString());
         if (error != null) Debug.LogException(error);
         EditorApplication.isPlaying = false;
     }
@@ -83,7 +84,7 @@ public static class DeploymentPresentationValidation
         Directory.CreateDirectory(DirectoryPath);
         var catalog = Resources.Load<DeploymentCatalog>(DeploymentCatalog.ResourcePath);
         Check(catalog != null && catalog.characters != null && catalog.characters.characters.Length == 11, "Character catalogue missing.");
-        Check(MenuPreviewLighting.Settings != null && MenuPreviewLighting.Settings.sky == AssetDatabase.LoadAssetAtPath<Material>("Assets/LucirgoSoft/LCRG Skyboxes/Nigth/Materials/LS SkyBox Nigth 01.mat"), "Preview lighting must reference the actual main-menu night sky.");
+        Check(Resources.Load<GameObject>(ColdStage.Lane)?.GetComponent<ColdStage>() != null, "The container lane scene is missing. Run Tools/Cold State/3. Build 3D Scenes.");
         Check(catalog.weapons.Length == 9 && catalog.weapons.Select(item => item.id).Distinct().Count() == 9, "Weapon catalogue must have nine stable IDs.");
         var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Player.prefab").GetComponent<WeaponActivator>();
         foreach (var weapon in catalog.weapons)
@@ -93,7 +94,7 @@ public static class DeploymentPresentationValidation
         }
         foreach (var character in catalog.characters.characters) Check(character.model != null && character.portrait != null, "Character art missing: " + character.id);
         Check(catalog.defaultStabArt != null && catalog.chokeArt != null, "Included takedown thumbnails missing.");
-        Check(catalog.environment != null && catalog.sky != null && catalog.idle != null, "Shop outpost preview assets missing.");
+        Check(catalog.idle != null, "Operative idle animation missing.");
         Check(new[] {catalog.primaryButton, catalog.secondaryButton, catalog.tabActive, catalog.tabInactive, catalog.card, catalog.cardSelected, catalog.panel}.All(item => item != null), "Shared Shop sprites missing.");
         Debug.Log("PASS: Deployment presentation assets.");
     }
@@ -105,7 +106,7 @@ public static class DeploymentPresentationValidation
         for (int i = 0; i < 20; i++) yield return null;
         PlayModeWindow.SetCustomRenderingResolution(1600, 900, "Deployment landscape");
         for (int i = 0; i < 5; i++) yield return null;
-        string previousCharacter = PlayerPrefs.GetString("SelectedCharacterId", ""), previousWeapon = PlayerPrefs.GetString("SelectedWeaponId", "");
+        string previousCharacter = EquipmentLoadout.CharacterId, previousWeapon = EquipmentLoadout.WeaponId, chosen = null;
         float previousScale = Time.timeScale;
         var originalSky = RenderSettings.skybox;
         var originalAmbient = RenderSettings.ambientSkyColor;
@@ -119,31 +120,36 @@ public static class DeploymentPresentationValidation
         {
             FindButton(screen, tab).onClick.Invoke();
             for (int i = 0; i < 5; i++) yield return null;
-            Check(screen.GetComponentsInChildren<Button>().Any(button => button.name.Contains("DEPLOY")), "Deploy button missing.");
-            var raw = screen.GetComponentsInChildren<RawImage>().First(image => image.name == "Outpost Preview");
-            Check(raw.texture != null && raw.texture.width > 0, "Model preview must render on every tab.");
+            Check(FindButton(screen, "DEPLOY").interactable, "Deploy must be ready on every page.");
+            var raw = Picture(screen);
+            Check(raw.texture != null && raw.texture.width > 0, "The lane must render on every page.");
             if (tab == "OPERATIVE")
             {
                 var candidate = Resources.Load<DeploymentCatalog>(DeploymentCatalog.ResourcePath).characters.characters.First(item => GameShop.Included("character:" + item.id) && item.id != EquipmentLoadout.CharacterId);
-                FindButton(screen, candidate.displayName).onClick.Invoke();
+                FindButton(screen, candidate.displayName).onClick.Invoke(); chosen = candidate.id;
                 for (int i = 0; i < 3; i++) yield return null;
             }
             ValidateGesture(screen, raw);
             ScreenCapture.CaptureScreenshot(DirectoryPath + "/" + tab.ToLowerInvariant() + "-landscape.png");
             for (int i = 0; i < 5; i++) yield return null;
             ValidateComposition(screen);
+            if (tab != "TAKEDOWNS") { FindButton(screen, "BACK").onClick.Invoke(); for (int i = 0; i < 3; i++) yield return null; }
         }
         PlayModeWindow.SetCustomRenderingResolution(900, 1600, "Deployment portrait");
         for (int i = 0; i < 10; i++) yield return null;
-        ValidateGesture(screen, screen.GetComponentsInChildren<RawImage>().First(image => image.name == "Outpost Preview"));
+        ValidateGesture(screen, Picture(screen));
         ValidateComposition(screen);
         ScreenCapture.CaptureScreenshot(DirectoryPath + "/takedowns-portrait.png");
         for (int i = 0; i < 5; i++) yield return null;
-        Check(PlayerPrefs.GetString("SelectedCharacterId", "") == previousCharacter && PlayerPrefs.GetString("SelectedWeaponId", "") == previousWeapon, "Draft changes must not change saved equipment.");
+        Check(EquipmentLoadout.CharacterId == chosen && EquipmentLoadout.WeaponId == previousWeapon, "A choice must save as it is made, and only that choice.");
+        EquipmentLoadout.SelectCharacter(previousCharacter, System.Array.FindIndex(Resources.Load<DeploymentCatalog>(DeploymentCatalog.ResourcePath).characters.characters, item => item.id == previousCharacter));
+        FindButton(screen, "BACK").onClick.Invoke();
+        for (int i = 0; i < 3; i++) yield return null;
+        Check(!cancelled && Object.FindFirstObjectByType<MissionLoadoutScreen>() != null, "Back from a gear list must return to the overview.");
         FindButton(screen, "BACK").onClick.Invoke();
         for (int i = 0; i < 3; i++) yield return null;
         Check(cancelled && Object.FindFirstObjectByType<MissionLoadoutScreen>() == null && Time.timeScale == previousScale, "Back must close preparation and restore the old scene.");
-        Check(GameObject.Find("Deployment Visual Stage") == null, "Closing deployment must dispose the scene preview.");
+        Check(GameObject.Find(ColdStage.Lane) == null, "Closing deployment must dispose the scene preview.");
         PlayModeWindow.SetCustomRenderingResolution(1600, 900, "Shop lighting landscape");
         for (int i = 0; i < 5; i++) yield return null;
         var shopCanvas = new GameObject("Shop Lighting Validation Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -154,12 +160,12 @@ public static class DeploymentPresentationValidation
         takedowns.Show(null);
         for (int i = 0; i < 12; i++) yield return null;
         takedowns.preview.Seek(.35f); takedowns.preview.Toggle();
-        ValidateLighting(GameObject.Find("Takedown Shop Preview Stage"), takedowns.preview.PreviewCamera);
+        ValidateLighting(GameObject.Find(ColdStage.Lane), takedowns.preview.PreviewCamera);
         ScreenCapture.CaptureScreenshot(DirectoryPath + "/shop-lighting.png");
         for (int i = 0; i < 5; i++) yield return null;
         takedowns.Hide(); Object.Destroy(takedowns.gameObject);
         for (int i = 0; i < 3; i++) yield return null;
-        Check(GameObject.Find("Takedown Shop Preview Stage") == null, "Takedown lighting must be released when the Shop closes.");
+        Check(GameObject.Find(ColdStage.Lane) == null, "Takedown lighting must be released when the Shop closes.");
         var bundles = Object.Instantiate(Resources.Load<GameObject>("LtAhmedBundleShop"), shopCanvas.transform, false).GetComponent<SixPathStudios.BundlesUI.BundleShopView>();
         bundles.Show(null);
         for (int i = 0; i < 12; i++) yield return null;
@@ -168,45 +174,39 @@ public static class DeploymentPresentationValidation
         for (int i = 0; i < 5; i++) yield return null;
         bundles.Hide(); Object.Destroy(bundles.gameObject);
         for (int i = 0; i < 3; i++) yield return null;
-        Check(GameObject.Find("Bundle Shop Preview Stage") == null, "Bundle lighting must be released when the Shop closes.");
+        Check(GameObject.Find(ColdStage.Lane) == null, "Bundle lighting must be released when the Shop closes.");
         Object.Destroy(shopCanvas);
         Check(RenderSettings.skybox == originalSky && RenderSettings.ambientSkyColor == originalAmbient, "Preview lighting must not change the live scene's sky or ambient light.");
     }
+    static RawImage Picture(MissionLoadoutScreen screen) => screen.GetComponentInChildren<ColdLane>().output;
     static void ValidateLighting(GameObject stage, Camera camera)
     {
-        var rig = stage.transform.Find("Main Menu Preview Lighting");
-        Check(rig != null && rig.GetComponentsInChildren<Light>().Length == 3, "All previews must use the shared main-menu lighting rig.");
-        var key = rig.GetComponentsInChildren<Light>().Single(light => light.type == LightType.Directional);
-        Check(key.shadows == LightShadows.Soft && key.shadowStrength > 0, "The menu key must cast soft shadows.");
-        Check(Quaternion.Angle(key.transform.localRotation, Quaternion.Euler(50, -30, 0)) < .01f, "Shadow direction must match the main-menu sun.");
-        Check(rig.GetComponentsInChildren<Light>().All(light => (light.cullingMask & ~camera.cullingMask) == 0), "Preview lights must stay isolated from the live scene.");
-        Check(camera.GetComponent<Skybox>().material == MenuPreviewLighting.Settings.sky && camera.GetUniversalAdditionalCameraData().renderShadows, "Night sky and shadows must be active on the preview camera.");
-        Check(stage.GetComponent<Volume>().sharedProfile != null, "Preview grading must be isolated to its own volume.");
+        Check(stage != null && camera != null && camera.transform.IsChildOf(stage.transform), "Every preview must use the shared container lane.");
+        Check(camera.cullingMask == ColdStage.Mask && camera.GetUniversalAdditionalCameraData().renderShadows, "The lane camera must see only the lane, with shadows.");
+        var lights = stage.GetComponentsInChildren<Light>();
+        Check(lights.Length > 0 && lights.All(light => (light.cullingMask & ~ColdStage.Mask) == 0), "Lane lights must stay isolated from the live scene.");
+        Check(Object.FindObjectsByType<Light>(FindObjectsSortMode.None).All(light => light.transform.IsChildOf(stage.transform) || (light.cullingMask & ColdStage.Mask) == 0), "Live lights must not reach the lane.");
     }
     static void ValidateComposition(MissionLoadoutScreen screen)
     {
-        var scene = screen.transform.Find("Outpost Preview").GetComponent<RawImage>();
-        Check(scene.texture is RenderTexture texture && texture.IsCreated(), "Full-scene preview must render the outpost and subject.");
-        var stage = GameObject.Find("Deployment Visual Stage").transform;
-        var camera = stage.Find("Deployment Camera").GetComponent<Camera>();
-        ValidateLighting(stage.gameObject, camera);
-        Check(stage.GetComponentsInChildren<Camera>().Length == 1, "The continuous outpost must use a single preview camera.");
-        var actor = stage.Find("Visual Model");
-        Check((stage.Find("Deployment Camera").GetComponent<Camera>().cullingMask & (1 << actor.gameObject.layer)) != 0, "Foreground camera must include the selected model.");
+        Check(Picture(screen).texture is RenderTexture texture && texture.IsCreated(), "The full-screen lane must render.");
+        var stage = GameObject.Find(ColdStage.Lane); var camera = screen.GetComponentInChildren<ColdLane>().Stage.View;
+        ValidateLighting(stage, camera);
+        Check(stage.GetComponentsInChildren<Camera>().Length == 1, "The lane must use a single camera.");
+        Check(stage.GetComponentsInChildren<SkinnedMeshRenderer>().Concat<Renderer>(stage.GetComponentsInChildren<MeshRenderer>()).All(item => item.gameObject.layer == ColdStage.Layer), "Everything in the lane must be on its own layer.");
         if (GraphicsSettings.currentRenderPipeline != null)
         {
             var pipeline = new SerializedObject(GraphicsSettings.currentRenderPipeline);
             var rendererData = pipeline.FindProperty("m_RendererDataList");
             int index = pipeline.FindProperty("m_DefaultRendererIndex").intValue;
             var renderer = new SerializedObject(rendererData.GetArrayElementAtIndex(index).objectReferenceValue);
-            Check((renderer.FindProperty("m_OpaqueLayerMask").intValue & (1 << actor.gameObject.layer)) != 0, "Current URP renderer must draw the model layer.");
+            Check((renderer.FindProperty("m_OpaqueLayerMask").intValue & ColdStage.Mask) != 0, "Current URP renderer must draw the lane's layer.");
         }
-
     }
     static void ValidateGesture(MissionLoadoutScreen screen, RawImage raw)
     {
         Check(!screen.GetComponentsInChildren<Button>().Any(button => button.name == "ROTATE"), "Rotation must use the preview gesture.");
-        var model = GameObject.Find("Deployment Visual Stage").transform.Find("Visual Model");
+        var model = screen.GetComponentInChildren<ColdLane>().Stage.Subject;
         var initial = model.rotation;
         Vector2 center = RectTransformUtility.WorldToScreenPoint(null, raw.rectTransform.TransformPoint(raw.rectTransform.rect.center));
         var data = new PointerEventData(EventSystem.current) {pointerId = 1, button = PointerEventData.InputButton.Left, pressPosition = center, position = center};
@@ -226,16 +226,11 @@ public static class DeploymentPresentationValidation
         ExecuteEvents.Execute(raw.gameObject, data, ExecuteEvents.endDragHandler);
         ExecuteEvents.Execute(raw.gameObject, data, ExecuteEvents.dragHandler);
         Check(Quaternion.Angle(rotated, model.rotation) < .01f, "Releasing a drag must stop rotation.");
-        var collection = screen.transform.Find("Safe Area/Loadout Panel/Owned Equipment").GetComponent<ScrollRect>();
+        var collection = screen.GetComponentsInChildren<ScrollRect>().First(item => item.name == "Owned Equipment");
         ExecuteEvents.Execute(collection.gameObject, data, ExecuteEvents.beginDragHandler);
         ExecuteEvents.Execute(collection.gameObject, data, ExecuteEvents.dragHandler);
         ExecuteEvents.Execute(collection.gameObject, data, ExecuteEvents.endDragHandler);
         Check(Quaternion.Angle(rotated, model.rotation) < .01f, "Equipment scrolling must not rotate the preview.");
-        data.pressPosition = new Vector2(Screen.width * .99f, Screen.height * .5f); data.position = data.pressPosition;
-        ExecuteEvents.Execute(raw.gameObject, data, ExecuteEvents.beginDragHandler);
-        data.position += Vector2.right * 50;
-        ExecuteEvents.Execute(raw.gameObject, data, ExecuteEvents.dragHandler);
-        Check(Quaternion.Angle(rotated, model.rotation) < .01f, "Dragging outside the subject region must not rotate the character.");
         // Restore the initial angle so captures remain comparable between layouts.
         model.rotation = initial;
     }

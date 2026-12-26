@@ -12,6 +12,11 @@ namespace SixPathStudios.MainMenuUI
     {
         [Serializable] public sealed class IntEvent : UnityEvent<int> { }
         public CanvasGroup visibility, continueVisuals;
+        [Header("Cold State design")]
+        public TMP_Text continueLabel, rewardHint;
+        public RawImage portrait;
+        public SleepySailor.ColdStateUI.ColdArt featuredPicture;
+        [Header("Shared")]
         public Button firstButton, continueButton;
         public TMP_Text playerName, playerRank, currencyBalance, continueHint, featuredTitle, featuredDescription;
         public Image avatar, xpFill, featuredArt, optionalBackground;
@@ -61,6 +66,8 @@ namespace SixPathStudios.MainMenuUI
         }
         public void SetCurrency(string formattedBalance){if(currencyBalance!=null)currencyBalance.text=formattedBalance??string.Empty;}
         public void SetContinueAvailable(bool value){hasContinue=value;if(continueButton!=null)continueButton.interactable=value;if(continueVisuals!=null)continueVisuals.alpha=value?1f:.45f;}
+        public void SetContinueTitle(string value){if(continueLabel!=null)continueLabel.text=value??string.Empty;}
+        public void SetPortrait(Texture value){if(portrait==null)return;portrait.texture=value;portrait.enabled=value!=null;}
         public void SetContinueLabel(string value){if(continueHint!=null)continueHint.text=value??string.Empty;}
         public void SetRewardAvailable(bool value){rewardAvailable=value;if(rewardBadge!=null)rewardBadge.SetActive(value);}
         public void SetStaticBackground(bool value){if(optionalBackground!=null)optionalBackground.enabled=value;}
@@ -69,6 +76,7 @@ namespace SixPathStudios.MainMenuUI
             if(featuredTitle!=null)featuredTitle.text=title??string.Empty;
             if(featuredDescription!=null)featuredDescription.text=description??string.Empty;
             if(featuredArt!=null && artwork!=null)featuredArt.sprite=artwork;
+            if(featuredPicture!=null){featuredPicture.Set(artwork);featuredPicture.enabled=artwork!=null;}
             if(pageIndicators==null)return;
             for(int i=0;i<pageIndicators.Length;i++)if(pageIndicators[i]!=null)pageIndicators[i].color=i==page?new Color32(255,224,0,255):new Color32(102,102,102,255);
         }

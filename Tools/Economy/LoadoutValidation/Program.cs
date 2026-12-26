@@ -81,13 +81,13 @@ foreach(int count in new[]{1,2,3})
 {
  for(int i=0;i<count;i++)
  {
-  var point=TakedownFanLayout.Position(i,count,245,108);
-  Check(point.X<0 && point.Y>0,"Moves must stay in the upper-left fan.");
+  var point=TakedownFanLayout.Position(i,count,232,136);
+  Check(point.X<.01 && point.Y>-.01,"Moves must stay left of and above the button.");
   if(i==0)continue;
-  var previous=TakedownFanLayout.Position(i-1,count,245,108);
+  var previous=TakedownFanLayout.Position(i-1,count,232,136);
   double distance=Math.Sqrt(Math.Pow(point.X-previous.X,2)+Math.Pow(point.Y-previous.Y,2));
-  Check(Math.Abs(distance-124)<.01,"Equipped tiles must retain a readable 16-unit gap.");
+  Check(distance>=152 && Math.Abs(Math.Sqrt(point.X*point.X+point.Y*point.Y)-232)<.01,"Every move sits 232 units away with a clear gap to the next.");
  }
 }
-Check(TakedownFanLayout.Radius(2,245,108)<TakedownFanLayout.Radius(3,245,108),"A two-move fan must sit closer to the attack button.");
-Console.WriteLine("PASS: Equipment ownership, stable IDs, atomic draft commit, legacy migration, account isolation, revocation/resync, and compact fan spacing for one/two/three moves.");
+Check(TakedownFanLayout.Radius(1,232,136)==TakedownFanLayout.Radius(3,232,136),"The starting move stays in the same place however many are equipped.");
+Console.WriteLine("PASS: Equipment ownership, stable IDs, atomic draft commit, legacy migration, account isolation, revocation/resync, and fan spacing for one/two/three moves.");

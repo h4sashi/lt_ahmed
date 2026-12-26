@@ -1,8 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using SixPathStudios.DailyRewards;
-using SixPathStudios.MainMenuUI;
+using SleepySailor.ColdStateUI;
+using SleepySailor.ColdStateUI.EditorTools;
 using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
@@ -17,13 +17,6 @@ public static class DailyRewardsSetup
     const string Root = "Assets/LtAhmedDailyRewardsUI";
     const string Requests = "Library/DailyRewards";
     public const string PrefabPath = Root + "/Generated/LtAhmedDailyRewards.prefab";
-    [Serializable] sealed class Layout { public int referenceWidth, referenceHeight; public Element[] elements; }
-    [Serializable] sealed class Element
-    {
-        public string name, kind, sprite, text, color, font;
-        public float x, y, w, h, size;
-        public bool sliced;
-    }
     static DailyRewardsSetup() { EditorApplication.update += Tick; }
     static void Tick()
     {
@@ -66,87 +59,39 @@ public static class DailyRewardsSetup
     public static GameObject BuildPrefab()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play mode first.");
-        Directory.CreateDirectory(Root + "/Generated"); AssetDatabase.Refresh();
-        var layout = JsonUtility.FromJson<Layout>(File.ReadAllText(Root + "/Data/LayoutReference.json"));
-        var bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/LtAhmedPauseUI/Generated/BarlowCondensed-ExtraBold SDF.asset");
-        var regular = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/LtAhmedPauseUI/Generated/BarlowCondensed-Medium SDF.asset");
-        if (bold == null || regular == null) throw new InvalidOperationException("Missing shared Barlow fonts.");
-        var root = new GameObject("Daily Rewards", typeof(RectTransform));
-        root.SetActive(false);
+        Directory.CreateDirectory(Root + "/Generated"); ColdKitBuilder.Ensure();
+        var root = new GameObject("Daily Rewards", typeof(RectTransform)); root.SetActive(false);
         try
         {
-            var background = root.AddComponent<Image>(); background.color = new Color32(17, 21, 19, 255);
-            var safe = Rect("Fit", root.transform, 0, 0, 1, 1); NewMenuManager.Stretch(safe);
-            var fit = safe.gameObject.AddComponent<MainMenuSafeArea>(); fit.useScreenSafeArea = false;
-            fit.referenceSize = new Vector2(layout.referenceWidth, layout.referenceHeight);
-            var design = Rect("Design", safe, 0, 0, layout.referenceWidth, layout.referenceHeight);
-            design.anchorMin = design.anchorMax = design.pivot = new Vector2(.5f, .5f); design.anchoredPosition = Vector2.zero;
-            fit.designRoot = design;
-            var nodes = new Dictionary<string, RectTransform>();
-            foreach (var item in layout.elements)
-            {
-                var rect = Rect(item.name, design, item.x, item.y, item.w, item.h); nodes.Add(item.name, rect);
-                ColorUtility.TryParseHtmlString(item.color, out var color);
-                if (item.kind == "text")
-                {
-                    var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
-                    label.text = item.text; label.font = item.font.Contains("Medium") ? regular : bold;
-                    label.fontSize = item.size; label.enableAutoSizing = true;
-                    label.fontSizeMin = item.size * .45f; label.fontSizeMax = item.size;
-                    label.color = color; label.raycastTarget = false; label.alignment = TextAlignmentOptions.MidlineLeft;
-                    label.textWrappingMode = TextWrappingModes.NoWrap; label.overflowMode = TextOverflowModes.Ellipsis;
-                }
-                else
-                {
-                    var image = rect.gameObject.AddComponent<Image>(); image.sprite = Sprite(item.sprite);
-                    image.color = color; image.type = item.sliced ? Image.Type.Sliced : Image.Type.Simple;
-                    image.preserveAspect = item.sprite.StartsWith("coin_") || item.sprite.StartsWith("icon_");
-                    image.raycastTarget = item.name == "ClaimButton" || item.name == "BackButton";
-                    if (image.raycastTarget)
-                    {
-                        var button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = image;
-                        var colors = button.colors; colors.disabledColor = new Color(.45f, .45f, .45f, 1); button.colors = colors;
-                    }
-                }
-            }
-            var view = root.AddComponent<DailyRewardsView>();
-            view.backButton = nodes["BackButton"].GetComponent<Button>(); view.claimButton = nodes["ClaimButton"].GetComponent<Button>();
-            view.balance = Label(nodes, "Balance"); view.heading = Label(nodes, "CurrentHeading");
-            view.currentDay = Label(nodes, "CurrentDay"); view.currentAmount = Label(nodes, "CurrentAmount");
-            view.claimLabel = Label(nodes, "ClaimLabel"); view.progress = Label(nodes, "Progress");
-            view.message = Label(nodes, "MissedDayHint");
-            view.message.textWrappingMode = TextWrappingModes.Normal;
-            view.message.rectTransform.sizeDelta = new Vector2(850, 54);
-            view.amounts = new TMP_Text[7]; view.states = new TMP_Text[7]; view.dayLabels = new TMP_Text[7]; view.frames = new Image[7];
-            view.headers = new Image[7]; view.bands = new Image[7]; view.checks = new GameObject[7];
+            NewMenuManager.Stretch((RectTransform)root.transform);
+            var view = root.AddComponent<DailyRewardsView>(); const string Screen = "22-daily-rewards";
+            var frame = ColdPage.Frame(root.transform, 1688, false); // Seven days side by side need the full width.
+            var top = ColdPage.Add(Screen, frame, ColdPage.Side.Auto, 0, 1); view.backButton = top.Button("Back");
+            // Challenges and Mail have no server yet, so Daily stands alone with a plain heading.
+            var heading = ColdUI.Text(frame, "Heading", "DAILY REWARDS", 136, 45, 600, 62, 52, 800, ColdTheme.Text, true); heading.raycastTarget = false;
+            var wallet = ColdPage.Add(Screen, frame, ColdPage.Side.Auto, 9, 10);
+            view.balance = ColdPage.Room(wallet.Text("475"), 160, 0, 24); view.balance.alignment = TextAlignmentOptions.MidlineRight; view.balance.rectTransform.anchoredPosition -= new Vector2(117, 0);
+            wallet.Rect("Coins", "image").gameObject.AddComponent<ColdBeside>().label = view.balance;
+            view.amounts = new TMP_Text[7]; view.states = new TMP_Text[7]; view.dayLabels = new TMP_Text[7]; view.plates = new ColdShape[7]; view.pictures = new Graphic[7];
+            var kit = ColdKit.Get;
             for (int i = 0; i < 7; i++)
             {
-                string prefix = i == 6 ? "Bonus" : "Day" + (i + 1);
-                view.amounts[i] = Label(nodes, prefix + "Amount"); view.states[i] = Label(nodes, prefix + "State");
-                view.dayLabels[i] = Label(nodes, prefix + "Label");
-                view.frames[i] = nodes[prefix + "Frame"].GetComponent<Image>();
-                view.headers[i] = nodes[prefix + "Header"].GetComponent<Image>();
-                view.bands[i] = nodes[prefix + "StatusBand"].GetComponent<Image>();
-                if (nodes.TryGetValue(prefix + "Check", out var check)) { view.checks[i] = check.gameObject; check.gameObject.SetActive(false); }
+                var place = ColdUI.Rect(frame, "Day " + (i + 1), 88 + i * 217.7f, 158, 206, 300);
+                place.anchorMin = place.anchorMax = new Vector2(.5f, 1); place.anchoredPosition = new Vector2(88 + i * 217.7f - 844, -158);
+                var plate = view.plates[i] = ColdUI.Shape(place, ColdShape.Kind.CutCorner, 24, ColdTheme.Panel);
+                view.dayLabels[i] = ColdUI.Text(plate.transform, "Day", "Day " + (i + 1), 20, 22, 160, 36, 30, 700, ColdTheme.Text);
+                view.pictures[i] = i == 6 ? ColdUI.Art(plate.transform, "Coins", kit.coinStack, 28, 91, 150, 104, true) : ColdUI.Art(plate.transform, "Coin", kit.coin, 61, 91, 84, 104, true);
+                view.amounts[i] = ColdUI.Text(plate.transform, "Amount", "", 20, 224, 90, 58, 48, 700, ColdTheme.Text);
+                view.states[i] = ColdUI.Text(plate.transform, "State", "", 86, 244, 102, 34, 28, 500, ColdTheme.Muted, false, TextAlignmentOptions.MidlineRight);
             }
-            view.defaultFrame = Sprite("card_default"); view.availableFrame = Sprite("card_available"); view.bonusFrame = Sprite("card_bonus");
-            view.defaultHeader = Sprite("header_day_default"); view.availableHeader = Sprite("header_day_available"); view.bonusHeader = Sprite("header_day_bonus");
-            view.defaultBand = Sprite("status_default"); view.availableBand = Sprite("status_available");
+            var claim = ColdPage.Add(Screen, frame, ColdPage.Side.Left, 43, 45); view.claimButton = claim.Button("CLAIM 35 COINS");
+            view.claimLabel = ColdPage.Label(view.claimButton); var words = view.claimLabel.rectTransform; ColdTheme.Place(words, 40, 24, 320, 56); view.claimLabel.alignment = TextAlignmentOptions.Midline;
+            view.claimLabel.enableAutoSizing = true; view.claimLabel.fontSizeMax = 42; view.claimLabel.fontSizeMin = 28;
+            view.message = ColdPage.Room(claim.Text("Miss a day and you keep your place."), 1080, 0, 24);
             // Remove every example value before shipping the prefab.
-            view.Render();
-            root.SetActive(true);
+            view.Render(); root.SetActive(true);
             return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         }
         finally { Object.DestroyImmediate(root); }
-    }
-
-    static TMP_Text Label(Dictionary<string, RectTransform> nodes, string name) => nodes[name].GetComponent<TMP_Text>();
-    static Sprite Sprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/Sprites/" + name + ".png")
-        ?? throw new InvalidOperationException("Missing reward sprite: " + name);
-    static RectTransform Rect(string name, Transform parent, float x, float y, float width, float height)
-    {
-        var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-        rect.SetParent(parent, false); rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
-        rect.anchoredPosition = new Vector2(x, -y); rect.sizeDelta = new Vector2(width, height); return rect;
     }
 }

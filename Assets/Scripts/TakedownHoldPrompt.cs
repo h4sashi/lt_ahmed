@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SleepySailor.ColdStateUI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -31,10 +32,9 @@ public sealed class TakedownHoldPrompt : MonoBehaviour
         void OnApplicationFocus(bool focus) { if (!focus) pointer = int.MinValue; }
     }
 
-    static readonly Color Gold = new Color(1f, 0.79f, 0.22f), Danger = new Color(1f, 0.32f, 0.22f);
-    const float Size = 230f, OptionSize = 132f, OptionDistance = 212f, PushDistance = 45f;
+    const float Size = 184f, OptionSize = 124f, OptionDistance = 210f, PushDistance = 40f;
 
-    sealed class Option { public SecondaryTakedowns.Move move; public Vector2 way; public RectTransform rect; public Image plate, icon; public TMP_Text name; }
+    sealed class Option { public SecondaryTakedowns.Move move; public Vector2 way; public RectTransform rect; public ColdShape plate; public ColdArt icon; public TMP_Text name; }
     readonly List<Option> options = new List<Option>();
     // The move the player is pushing toward, kept until they push elsewhere or let go. Null leaves it to chance.
     public SecondaryTakedowns.Move Choice { get; private set; }
@@ -42,15 +42,14 @@ public sealed class TakedownHoldPrompt : MonoBehaviour
     public RectTransform OptionRect(int index) => options[index].rect;
     public SecondaryTakedowns.Move OptionMove(int index) => options[index].move;
     Pad pad;
-    Image ring, timer;
+    ColdShape ring, timer;
     RectTransform button;
     CanvasGroup group;
-    float pulseTime;
 
     // Space gives keyboard players the same hold.
     public bool Held => isActiveAndEnabled && (pad.Pressed || Input.GetKey(KeyCode.Space));
     public RectTransform Button => button;
-    public float Progress => ring.fillAmount;
+    public float Progress => ring.Amount;
 
     public static TakedownHoldPrompt Create(SecondaryTakedowns settings, IReadOnlyList<SecondaryTakedowns.Move> moves)
     {
@@ -60,7 +59,7 @@ public sealed class TakedownHoldPrompt : MonoBehaviour
         canvas.sortingOrder = 400;
         var scaler = root.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.referenceResolution = ColdTheme.Reference;
         scaler.matchWidthOrHeight = 1f;
         var prompt = root.AddComponent<TakedownHoldPrompt>();
         prompt.Build(settings, moves);
@@ -78,55 +77,37 @@ public sealed class TakedownHoldPrompt : MonoBehaviour
         safe.anchorMax = new Vector2(area.xMax / Mathf.Max(1, Screen.width), area.yMax / Mathf.Max(1, Screen.height));
         safe.offsetMin = safe.offsetMax = Vector2.zero;
 
-        button = Rect("Hold Button", safe, new Vector2(-300f, 300f), Vector2.one * Size);
+        // The right side darkens so the names read over any floor.
+        var shade = Rect("Dark Edge", transform, Vector2.zero, Vector2.zero); shade.SetAsFirstSibling(); shade.anchorMin = new Vector2(.4f, 0); shade.anchorMax = Vector2.one; shade.offsetMin = shade.offsetMax = Vector2.zero;
+        var edge = shade.gameObject.AddComponent<ColdFade>(); edge.Set(ColdFade.From.Right); edge.color = new Color(.04f, .04f, .05f, .8f); edge.raycastTarget = false;
+
+        button = Rect("Hold Button", safe, new Vector2(-358f, 296f), Vector2.one * Size);
         button.anchorMin = button.anchorMax = new Vector2(1f, 0f);
-        Image plate = button.gameObject.AddComponent<Image>();
-        plate.sprite = settings.buttonPlate;
-        plate.preserveAspect = true;
-        plate.color = settings.buttonPlate != null ? Color.white : new Color(0.05f, 0.05f, 0.06f, 0.85f);
+        ColdUI.Shape(button, ColdShape.Kind.Circle, 0, Dark(.94f)).raycastTarget = true;
         pad = button.gameObject.AddComponent<Pad>();
-        timer = Ring("Time Left", settings.buttonRing, Size + 46f);
-        timer.color = new Color(1f, 1f, 1f, 0.5f);
-        ring = Ring("Hold Progress", settings.buttonRing, Size + 14f);
-        ring.color = Gold;
-        ring.fillAmount = 0f;
-        Label("HOLD", button, settings.font, Vector2.zero, 54f, Color.white);
-        bool above = false;
+        // Outside: the time left. Inside: how long the button has been held.
+        timer = Ring("Time Left", 246f, 5f, ColdTheme.Text);
+        var track = ColdTheme.Text; track.a = .16f; Ring("Hold Track", 222f, 14f, track);
+        ring = Ring("Hold Progress", 222f, 14f, ColdTheme.Yellow); ring.Amount = 0f;
+        Label("HOLD", button, Vector2.zero, new Vector2(170, 66), 52f, 800, true, ColdTheme.Text, TextAlignmentOptions.Midline);
         foreach (var move in moves)
         {
             if (move.choose == Vector2.zero || options.Exists(o => o.way == move.choose.normalized)) continue;
             Vector2 way = move.choose.normalized;
-            above |= way.y > 0.5f;
             var rect = Rect(move.pair.displayName, button, way * OptionDistance, Vector2.one * OptionSize);
-            var option = new Option { move = move, way = way, rect = rect, plate = rect.gameObject.AddComponent<Image>() };
-            option.plate.sprite = settings.buttonPlate;
-            option.plate.preserveAspect = true;
-            option.icon = Rect("Icon", rect, Vector2.zero, Vector2.one * OptionSize * 0.78f).gameObject.AddComponent<Image>();
-            option.icon.sprite = move.icon;
-            option.icon.enabled = move.icon != null;
-            option.icon.preserveAspect = true;
-            option.icon.raycastTarget = false;
-            // Names go where no thumb or other button is: beside an upper or lower icon, above the rest.
-            bool top = Mathf.Abs(way.y) > 0.5f;
-            option.name = Label(move.pair.displayName.ToUpperInvariant(), rect, settings.font,
-                top ? new Vector2(-OptionSize * 0.5f - 114f, 0f) : new Vector2(0f, OptionSize * 0.5f + 24f), 30f, Color.white);
-            option.name.rectTransform.sizeDelta = new Vector2(200f, 45f);
-            if (top) option.name.alignment = TextAlignmentOptions.Right;
-            // The right icon is close to the screen edge: one word per line, resting on the icon.
-            if (way.x > 0.5f)
-            {
-                option.name.text = option.name.text.Replace(' ', '\n');
-                option.name.lineSpacing = -20f;
-                option.name.alignment = TextAlignmentOptions.Bottom;
-                option.name.rectTransform.sizeDelta = new Vector2(150f, 80f);
-                option.name.rectTransform.anchoredPosition = new Vector2(0f, OptionSize * 0.5f + 46f);
-            }
-            Shade(option.name);
+            var option = new Option { move = move, way = way, rect = rect, plate = ColdUI.Shape(rect, ColdShape.Kind.Circle, 0, Dark(.94f)) }; option.plate.raycastTarget = true;
+            option.icon = ColdHud.Centre(rect, "Icon", null, 104, 104); if (move.icon != null) option.icon.Set(move.icon); option.icon.enabled = move.icon != null;
+            // Names go where no thumb or other button is: left of an icon, or under the one by the screen edge.
+            bool edgeSide = way.x > 0.5f; string words = ColdUI.Title(move.pair.displayName);
+            option.name = edgeSide ? Label(words, rect, new Vector2(0, -OptionSize * .5f - 44), new Vector2(150, 76), 32, 700, false, ColdTheme.Text, TextAlignmentOptions.Top)
+                : Label(words, rect, new Vector2(-OptionSize * .5f - 16 - 130, 0), new Vector2(260, 42), 32, 700, false, ColdTheme.Text, TextAlignmentOptions.MidlineRight);
+            if (edgeSide) option.name.textWrappingMode = TextWrappingModes.Normal;
             options.Add(option);
         }
-        Shade(Label("BREAK THROUGH", button, settings.font, new Vector2(0f, above ? OptionDistance + OptionSize * 0.5f + 34f : Size * 0.5f + 52f), 34f, Gold));
+        Label("BREAK THROUGH", button, new Vector2(0f, 394f), new Vector2(520, 80), 64f, 800, true, ColdTheme.Yellow, TextAlignmentOptions.Midline);
         PaintOptions(1f);
     }
+    static Color Dark(float alpha) { var color = ColdTheme.Ink; color.a = alpha; return color; }
 
     void Update()
     {
@@ -154,64 +135,32 @@ public sealed class TakedownHoldPrompt : MonoBehaviour
             // With one move on offer, that is the move the hold will play.
             bool chosen = option.move == Choice || options.Count == 1;
             bool passed = Choice != null && !chosen;
-            option.plate.color = passed ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
-            option.icon.color = chosen ? Gold : passed ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
-            option.name.color = option.icon.color;
-            option.rect.localScale = Vector3.Lerp(option.rect.localScale, Vector3.one * (option.move == Choice ? 1.18f : 1f), ease);
+            option.plate.color = chosen ? ColdTheme.Yellow : Dark(passed ? .5f : .94f);
+            var pale = ColdTheme.Text; pale.a = passed ? .45f : 1f; option.icon.color = chosen ? ColdTheme.Ink : pale; option.name.color = chosen ? ColdTheme.Yellow : pale;
+            option.rect.localScale = Vector3.Lerp(option.rect.localScale, Vector3.one * (option.move == Choice ? 1.12f : 1f), ease);
         }
     }
 
     public void Show(float progress, float timeLeft)
     {
         if (!gameObject.activeSelf) gameObject.SetActive(true);
-        ring.fillAmount = Mathf.Clamp01(progress);
-        timer.fillAmount = Mathf.Clamp01(timeLeft);
-        timer.color = Color.Lerp(Danger, new Color(1f, 1f, 1f, 0.55f), Mathf.Clamp01(timeLeft * 2f));
+        ring.Amount = Mathf.Clamp01(progress);
+        timer.Amount = Mathf.Clamp01(timeLeft);
+        timer.color = Color.Lerp(ColdTheme.Alert, ColdTheme.Text, Mathf.Clamp01(timeLeft * 2f));
         group.alpha = Mathf.MoveTowards(group.alpha, 1f, TakedownClock.DeltaTime * 8f);
-        float pulse = Held ? 0.93f : 1f + 0.04f * Mathf.Sin((pulseTime += TakedownClock.DeltaTime) * 10f);
+        float pulse = Held ? 0.95f : 1f;
         PaintOptions(1f - Mathf.Exp(-20f * TakedownClock.DeltaTime));
         button.localScale = Vector3.Lerp(button.localScale, Vector3.one * pulse, 1f - Mathf.Exp(-20f * TakedownClock.DeltaTime));
     }
 
     public void Hide() { if (gameObject.activeSelf) gameObject.SetActive(false); }
 
-    Image Ring(string name, Sprite sprite, float size)
-    {
-        var image = Rect(name, button, Vector2.zero, Vector2.one * size).gameObject.AddComponent<Image>();
-        image.sprite = sprite;
-        image.enabled = sprite != null;
-        image.preserveAspect = true;
-        image.raycastTarget = false;
-        image.type = Image.Type.Filled;
-        image.fillMethod = Image.FillMethod.Radial360;
-        image.fillOrigin = (int)Image.Origin360.Top;
-        return image;
-    }
+    ColdShape Ring(string name, float size, float thick, Color color) => ColdUI.Shape(Rect(name, button, Vector2.zero, Vector2.one * size), ColdShape.Kind.Ring, thick, color);
 
-    // Dark copies behind the letters keep them readable over a pale floor.
-    static void Shade(TMP_Text label)
+    static TMP_Text Label(string words, Transform parent, Vector2 position, Vector2 area, float size, int weight, bool italic, Color color, TextAlignmentOptions align)
     {
-        foreach (float side in new[] { 1f, -1f })
-        {
-            TMP_Text copy = Instantiate(label, label.transform.parent);
-            copy.name = label.name + " Shade";
-            copy.color = new Color(0f, 0f, 0f, 0.85f);
-            copy.rectTransform.anchoredPosition += new Vector2(2.5f, -2.5f) * side;
-            copy.transform.SetSiblingIndex(label.transform.GetSiblingIndex());
-        }
-    }
-
-    static TMP_Text Label(string text, Transform parent, TMP_FontAsset font, Vector2 position, float size, Color color)
-    {
-        var label = Rect(text, parent, position, new Vector2(420f, size * 1.5f)).gameObject.AddComponent<TextMeshProUGUI>();
-        if (font != null) label.font = font;
-        label.text = text;
-        label.fontSize = size;
-        label.color = color;
-        label.alignment = TextAlignmentOptions.Center;
-        label.raycastTarget = false;
-        label.textWrappingMode = TextWrappingModes.NoWrap;
-        return label;
+        var label = ColdUI.Text(parent, words, words, 0, 0, area.x, area.y, size, weight, color, italic, align);
+        var rect = label.rectTransform; rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * 0.5f; rect.anchoredPosition = position; return label;
     }
 
     static RectTransform Rect(string name, Transform parent, Vector2 position, Vector2 size)

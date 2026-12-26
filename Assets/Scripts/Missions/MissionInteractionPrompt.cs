@@ -1,5 +1,6 @@
 using System.Linq;
 using SixPathStudios.ControlsUI;
+using SleepySailor.ColdStateUI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,6 +20,7 @@ namespace LtAhmed.Missions
         float nextCheck;
         void Start()
         {
+            ColdHud.For(gameObject.scene);
             var roots = gameObject.scene.GetRootGameObjects();
             var source = roots.SelectMany(r => r.GetComponentsInChildren<Button>(true)).FirstOrDefault(b =>
                 Enumerable.Range(0, b.onClick.GetPersistentEventCount()).Any(i => b.onClick.GetPersistentTarget(i) is CameraZoom && b.onClick.GetPersistentMethodName(i) == "ExecuteZoom"));
@@ -26,18 +28,10 @@ namespace LtAhmed.Missions
             zoom = (RectTransform)source.transform;
             var go = new GameObject("Mission action", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
             go.SetActive(false); rect = (RectTransform)go.transform; rect.SetParent(zoom.parent, false);
-            rect.sizeDelta = new Vector2(110, 80); rect.anchorMin = rect.anchorMax = zoom.anchorMin; rect.pivot = new Vector2(.5f,.5f);
-            var image = go.GetComponent<Image>(); var original = source.GetComponent<Image>();
-            if (original != null) { image.sprite = original.sprite; image.type = original.type; }
-            image.color = new Color(.12f,.15f,.16f,.96f);
-            PromptButton = go.GetComponent<Button>(); PromptButton.targetGraphic = image;
+            rect.sizeDelta = new Vector2(270, 88); rect.anchorMin = rect.anchorMax = zoom.anchorMin; rect.pivot = new Vector2(.5f,.5f);
+            PromptButton = go.GetComponent<Button>(); ColdHud.Plate(rect, ColdShape.Kind.Slant, 24, ColdTheme.Quiet);
             PromptButton.navigation = new Navigation { mode = Navigation.Mode.None }; PromptButton.onClick.AddListener(Interact);
-            var text = new GameObject("Action", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI)); text.transform.SetParent(rect, false);
-            label = text.GetComponent<TMP_Text>(); var style = source.GetComponentInChildren<TMP_Text>(true); if (style != null) label.font = style.font;
-            label.fontSize = 20; label.fontSizeMin = 12; label.fontSizeMax = 20; label.enableAutoSizing = true;
-            label.alignment = TextAlignmentOptions.Center; label.color = new Color(.95f,.8f,.4f); label.raycastTarget = false;
-            label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = Vector2.one*5; label.rectTransform.offsetMax = Vector2.one*-5;
+            label = ColdUI.Text(rect, "Action", "", 32, 8, 206, 72, 34, 700, ColdTheme.Text, false, TextAlignmentOptions.Midline, true);
         }
         void LateUpdate()
         {
@@ -48,10 +42,9 @@ namespace LtAhmed.Missions
                 candidate = flow.stages.Where(flow.CanInteract).OrderBy(s => Vector3.SqrMagnitude(flow.player.transform.position-s.destination.position)).FirstOrDefault();
                 string order = null; escorting = candidate == null && escort != null && escort.Offer(out order);
                 PromptButton.gameObject.SetActive(candidate != null || escorting);
-                if (candidate != null) label.text = candidate.actionLabel; else if (escorting) label.text = order;
+                if (candidate != null) label.text = ColdUI.Sentence(candidate.actionLabel); else if (escorting) label.text = ColdUI.Sentence(order);
             }
             if (PromptButton.gameObject.activeSelf) {
-                rect.localScale = zoom.localScale;
                 var sourceBounds = HudControlLayout.ScreenBounds(zoom);
                 HudControlLayout.MoveCenter(rect, sourceBounds.center + Vector2.up * (sourceBounds.height + 24));
                 HudControlLayout.ClampToSafeArea(rect);

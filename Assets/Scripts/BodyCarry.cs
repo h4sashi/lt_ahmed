@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using SleepySailor.ColdStateUI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
@@ -505,8 +506,8 @@ public sealed class BodyCarry : MonoBehaviour
         bool visible = CanUse && (IsActive || available) && zoomRect != null && zoomRect.gameObject.activeInHierarchy;
         button.gameObject.SetActive(visible);
         button.interactable = available;
-        label.text = Phase == CarryPhase.PickingUp ? "LIFTING" : Phase == CarryPhase.Dropping ? "DROPPING" :
-            Phase == CarryPhase.Carrying ? "DROP" : "CARRY";
+        // Beside a body the hand is enough; while carrying it needs a word.
+        label.text = Phase == CarryPhase.Carrying ? "Drop" : "";
         if (hidingButton == null) return;
         var spot = FindNearbyHidingSpot();
         bool occupied = spot != null && spot.StoredBody != null;
@@ -522,17 +523,18 @@ public sealed class BodyCarry : MonoBehaviour
             zoomRect != null && zoomRect.gameObject.activeInHierarchy);
         hidingButton.interactable = CanUse && hidingActionReachable &&
             (IsActive ? Phase == CarryPhase.Carrying && spot != null && spot.CanStore(this) : occupied);
-        hidingLabel.text = pendingHidingSpot != null ? "HIDING" : occupied ? (IsActive ? "FULL" : "REMOVE") :
-            spot != null && !spot.HasPlacement ? "UNAVAILABLE" :
-            Phase == CarryPhase.PickingUp ? "LIFTING" : Phase == CarryPhase.Dropping ? "DROPPING" :
-            !hidingActionReachable ? "BLOCKED" : "HIDE";
-        hidingLabel.color = hidingButton.interactable ? label.color : new Color(.6f, .6f, .6f, .65f);
+        hidingLabel.text = pendingHidingSpot != null ? "Hiding" : occupied ? (IsActive ? "Full" : "Take out") :
+            spot != null && !spot.HasPlacement ? "No room" :
+            Phase == CarryPhase.PickingUp ? "Lifting" : Phase == CarryPhase.Dropping ? "Dropping" :
+            !hidingActionReachable ? "Blocked" : "Hide";
+        hidingLabel.color = hidingButton.interactable ? ColdTheme.Text : ColdTheme.Muted;
     }
 
     void BuildButton()
     {
         CameraZoom zoom = GetComponent<CameraZoom>();
         if (zoom == null) return;
+        ColdHud.For(gameObject.scene);
         Button zoomButton = FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None)
             .Where(candidate => Enumerable.Range(0, candidate.onClick.GetPersistentEventCount()).Any(index =>
                 candidate.onClick.GetPersistentTarget(index) == zoom && candidate.onClick.GetPersistentMethodName(index) == "ExecuteZoom"))
@@ -542,50 +544,19 @@ public sealed class BodyCarry : MonoBehaviour
         zoomRect = (RectTransform)zoomButton.transform;
         var go = new GameObject("Carry Body Button", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
         go.SetActive(false);
-        var rect = (RectTransform)go.transform;
-        rect.SetParent(zoomRect.parent, false);
-        rect.anchorMin = zoomRect.anchorMin;
-        rect.anchorMax = zoomRect.anchorMax;
-        rect.pivot = zoomRect.pivot;
-        rect.localScale = zoomRect.localScale;
-        float size = Mathf.Max(80, Mathf.Min(zoomRect.rect.width, zoomRect.rect.height));
-        rect.sizeDelta = new Vector2(size, size);
-        rect.anchoredPosition = zoomRect.anchoredPosition + Vector2.left * (zoomRect.rect.width + 14);
-        var plate = go.GetComponent<Image>();
-        var original = zoomButton.GetComponent<Image>();
-        if (original != null) { plate.sprite = original.sprite; plate.type = original.type; }
-        plate.color = new Color(.12f, .15f, .16f, .96f);
-        button = go.GetComponent<Button>();
-        button.targetGraphic = plate;
-        ColorBlock colors = zoomButton.colors;
-        colors.disabledColor = new Color(.55f, .55f, .55f, .45f);
-        button.colors = colors;
+        var page = zoomRect.GetComponentInParent<ColdFrame>(true); var rect = (RectTransform)go.transform; rect.SetParent(zoomRect.parent, false);
+        void Set(RectTransform item, float x, float y) { if (page != null) ColdHud.Put(item, (RectTransform)page.transform, x, y, 116, 116); else item.sizeDelta = Vector2.one * 116; }
+        Set(rect, 1340, 470); button = go.GetComponent<Button>(); ColdHud.Plate(rect, ColdShape.Kind.Circle, 0, new Color(ColdTheme.Ink.r, ColdTheme.Ink.g, ColdTheme.Ink.b, .72f));
         button.navigation = new Navigation { mode = Navigation.Mode.None };
         button.onClick.AddListener(ExecuteCarry);
-        var text = new GameObject("Action Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-        text.transform.SetParent(rect, false);
-        label = text.GetComponent<TextMeshProUGUI>();
-        TMP_Text zoomLabel = zoomButton.GetComponentInChildren<TMP_Text>(true);
-        if (zoomLabel != null) label.font = zoomLabel.font;
-        label.alignment = TextAlignmentOptions.Center;
-        label.fontSize = 22;
-        label.enableAutoSizing = true;
-        label.fontSizeMin = 12;
-        label.fontSizeMax = 22;
-        label.fontStyle = FontStyles.Bold;
-        label.color = new Color(.95f, .8f, .4f);
-        label.raycastTarget = false;
-        label.rectTransform.anchorMin = Vector2.zero;
-        label.rectTransform.anchorMax = Vector2.one;
-        label.rectTransform.offsetMin = Vector2.one * 5;
-        label.rectTransform.offsetMax = Vector2.one * -5;
-        // Reuse the established action styling, leaving DROP available beside HIDE.
-        hidingButton = Instantiate(button, button.transform.parent);
-        hidingButton.name = "Hide Body Button";
-        ((RectTransform)hidingButton.transform).anchoredPosition = rect.anchoredPosition + Vector2.left * (size + 14);
-        hidingButton.onClick = new Button.ButtonClickedEvent();
+        ColdHud.Centre(rect, "Hand", ColdUI.Kit?.hand, 58, 58);
+        label = ColdUI.Text(rect, "Action Label", "", -20, 84, 156, 32, 26, 700, ColdTheme.Text, false, TextAlignmentOptions.Midline);
+        // DROP stays available beside HIDE.
+        var other = new GameObject("Hide Body Button", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button)); other.SetActive(false);
+        other.transform.SetParent(rect.parent, false); Set((RectTransform)other.transform, 1210, 470); hidingButton = other.GetComponent<Button>(); ColdHud.Plate((RectTransform)other.transform, ColdShape.Kind.Circle, 0, new Color(ColdTheme.Ink.r, ColdTheme.Ink.g, ColdTheme.Ink.b, .72f));
+        hidingButton.navigation = new Navigation { mode = Navigation.Mode.None };
         hidingButton.onClick.AddListener(ExecuteHidingAction);
-        hidingLabel = hidingButton.GetComponentInChildren<TMP_Text>(true);
+        hidingLabel = ColdUI.Text(other.transform, "Action Label", "", 8, 38, 100, 40, 32, 700, ColdTheme.Text, false, TextAlignmentOptions.Midline);
         hidingButton.gameObject.SetActive(false);
     }
 

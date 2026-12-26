@@ -1,39 +1,70 @@
 using System.IO;
+using LtAhmed.MissionSelectUI;
+using SleepySailor.ColdStateUI;
+using SleepySailor.ColdStateUI.EditorTools;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
-using LtAhmed.MissionSelectUI;
-namespace LtAhmed.MissionSelectUI.Editor {
- public static class MissionSelectPrefabBuilder {
-  const string Root="Assets/LtAhmedMissionSelectUI/";
-  static Color C(string s){ColorUtility.TryParseHtmlString(s,out var c);return c;}
-  static Sprite S(string n)=>AssetDatabase.LoadAssetAtPath<Sprite>(Root+"Sprites/"+n+".png");
-  static TMP_FontAsset Font(string n){string path=Root+"Fonts/"+n+" SDF.asset";var a=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(path);if(a)return a;
-   foreach(string shared in new[]{"Assets/LtAhmedTakedownsUI/Resources/", "Assets/LtAhmedPauseUI/Generated/"}){a=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(shared+"BarlowCondensed-"+n+" SDF.asset");if(a)return a;}
-   var f=AssetDatabase.LoadAssetAtPath<Font>("Assets/LtAhmedBundlesShowcaseUI/Fonts/BarlowCondensed-"+n+".ttf");if(!f)f=AssetDatabase.LoadAssetAtPath<Font>(Root+"Fonts/BarlowCondensed-"+n+".ttf");if(!f)throw new System.InvalidOperationException("Missing existing Barlow Condensed "+n);a=TMP_FontAsset.CreateFontAsset(f);a.name=n+" SDF";AssetDatabase.CreateAsset(a,path);if(a.material&&!AssetDatabase.Contains(a.material))AssetDatabase.AddObjectToAsset(a.material,a);foreach(var t in a.atlasTextures)if(t&&!AssetDatabase.Contains(t))AssetDatabase.AddObjectToAsset(t,a);EditorUtility.SetDirty(a);return a;}
-  static RectTransform R(Transform p,string n,float x,float y,float w,float h){var r=new GameObject(n,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(p,false);r.anchorMin=r.anchorMax=new Vector2(0,1);r.pivot=new Vector2(0,1);r.anchoredPosition=new Vector2(x,-y);r.sizeDelta=new Vector2(w,h);return r;}
-  static RectTransform Fill(Transform p,string n){var r=R(p,n,0,0,0,0);r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;return r;}
-  static Image I(RectTransform r,Sprite s,Color c,bool ray=false){var i=r.gameObject.AddComponent<Image>();i.sprite=s;i.color=c;i.raycastTarget=ray;return i;}
-  static TMP_Text T(Transform p,string n,string value,float x,float y,float w,float h,float size,TMP_FontAsset f,Color c){var t=R(p,n,x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();t.font=f;t.text=value;t.color=c;t.fontSize=size;t.enableAutoSizing=true;t.fontSizeMin=size*.72f;t.fontSizeMax=size;t.overflowMode=TextOverflowModes.Ellipsis;t.alignment=TextAlignmentOptions.MidlineLeft;t.raycastTarget=false;return t;}
-  static Button B(Image i){var b=i.gameObject.AddComponent<Button>();b.targetGraphic=i;var nav=b.navigation;nav.mode=Navigation.Mode.None;b.navigation=nav;return b;}
-  [MenuItem("Tools/Lt. Ahmed/Build Mission Select Prefab")]
-  public static void Build()=>BuildPrefab();
-  public static GameObject BuildPrefab(){var title=Font("ExtraBoldItalic");var body=Font("MediumItalic");var white=C("#F5F0E4");var gold=C("#FFD21A");var dark=C("#161512");var go=new GameObject("MissionSelectCanvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));go.SetActive(false);
-   try{var cv=go.GetComponent<Canvas>();cv.renderMode=RenderMode.ScreenSpaceOverlay;cv.sortingOrder=200;var sc=go.GetComponent<CanvasScaler>();UICanvasScaling.Configure(sc);
-    var ctl=go.AddComponent<MissionSelectController>();ctl.background=I(Fill(go.transform,"OptionalBackground"),null,Color.clear);I(Fill(go.transform,"Dimmer"),null,new Color(0,0,0,.48f),true);var safe=Fill(go.transform,"SafeArea");var stage=R(safe,"Stage",0,0,1920,1080);stage.anchorMin=stage.anchorMax=stage.pivot=new Vector2(.5f,.5f);stage.anchoredPosition=Vector2.zero;var fit=stage.gameObject.AddComponent<MissionSelectSafeFrame>();fit.safe=safe;
-    ctl.back=B(I(R(stage,"Back",72,85,84,84),S("icon_back"),white,true));T(stage,"Heading","MISSION SELECT",215,75,1000,94,82,title,white);I(R(stage,"Underline",215,176,157,10),S("accent_underline"),gold);
-    var wallet=R(stage,"Wallet",1580,84,270,82);I(wallet,null,new Color(.08f,.08f,.08f,.86f));I(R(wallet,"Coins",12,12,72,58),S("coins_stack"),Color.white).preserveAspect=true;ctl.balance=T(wallet,"Balance","—",95,0,165,82,48,title,white);
-    var scrollR=R(stage,"Carousel",0,258,1920,655);ctl.scroll=scrollR.gameObject.AddComponent<MissionSwipeScroll>();ctl.scroll.horizontal=true;ctl.scroll.vertical=false;ctl.scroll.inertia=false;ctl.scroll.movementType=ScrollRect.MovementType.Clamped;ctl.scroll.scrollSensitivity=90;
-    ctl.viewport=Fill(scrollR,"Viewport");I(ctl.viewport,null,new Color(1,1,1,0),true);ctl.viewport.gameObject.AddComponent<RectMask2D>();ctl.content=Fill(ctl.viewport,"Content");ctl.content.anchorMin=new Vector2(0,0);ctl.content.anchorMax=new Vector2(0,1);ctl.content.pivot=new Vector2(0,.5f);ctl.content.anchoredPosition=Vector2.zero;ctl.content.sizeDelta=new Vector2(1920,0);ctl.scroll.viewport=ctl.viewport;ctl.scroll.content=ctl.content;
-    var card=R(ctl.content,"CardTemplate",0,0,640,520);card.anchorMin=card.anchorMax=new Vector2(0,.5f);card.pivot=new Vector2(.5f,.5f);card.anchoredPosition=Vector2.zero;var view=card.gameObject.AddComponent<MissionCardView>();ctl.cardTemplate=view;view.normal=S("card_normal");view.selected=S("card_selected");view.locked=S("card_locked");
-    var mask=Fill(card,"Shape");var maskImage=I(mask,S("card_mask"),Color.white,true);mask.gameObject.AddComponent<Mask>().showMaskGraphic=false;view.select=B(maskImage);I(Fill(mask,"Base"),null,dark);view.art=I(R(mask,"MissionArt",0,0,640,340),null,Color.white);view.art.preserveAspect=false;I(R(mask,"Gradient",0,175,640,345),S("gradient"),Color.white);
-    view.number=T(mask,"Number","",91,23,135,67,61,title,white);view.title=T(mask,"Title","",73,293,505,59,43,title,white);view.objective=T(mask,"Objective","",68,352,486,78,30,body,white);view.state=T(mask,"State","",335,447,220,54,30,title,gold);
-    view.lockIcon=I(R(mask,"Lock",278,125,84,84),S("icon_lock"),white);var a=R(mask,"Deploy",57,441,255,61);var ai=I(a,S("button_primary"),Color.white,true);view.deploy=B(ai);view.deploy.transition=Selectable.Transition.SpriteSwap;view.deploy.spriteState=new SpriteState{pressedSprite=S("button_primary_pressed"),disabledSprite=S("button_disabled"),highlightedSprite=ai.sprite,selectedSprite=ai.sprite};I(R(a,"Play",30,13,34,34),S("icon_play"),dark);view.actionLabel=T(a,"Label","DEPLOY",80,0,154,61,36,title,dark);view.border=I(Fill(card,"Border"),view.normal,Color.white);card.gameObject.SetActive(false);
-    ctl.message=T(stage,"Message","",250,950,1420,70,33,body,white);ctl.message.alignment=TextAlignmentOptions.Center;
-    go.AddComponent<MissionSelectScreen>();go.SetActive(true);
-    Directory.CreateDirectory(Root+"Resources");AssetDatabase.Refresh();string path=Root+"Resources/LtAhmedMissionSelect.prefab";var prefab=PrefabUtility.SaveAsPrefabAsset(go,path);AssetDatabase.SaveAssets();Debug.Log("Mission Select prefab: "+path);return prefab;
-   }finally{Object.DestroyImmediate(go);}
-  }
- }
+
+namespace LtAhmed.MissionSelectUI.Editor
+{
+    /// <summary>Builds the Cold State mission carousel from the measurements in layout.json.</summary>
+    public static class MissionSelectPrefabBuilder
+    {
+        const string Objective = "Find out who the food in D-17 is for, th"; // Named by its first 40 letters in layout.json.
+        const string Root = "Assets/LtAhmedMissionSelectUI/";
+
+        [MenuItem("Tools/Lt. Ahmed/Build Mission Select Prefab")]
+        public static void Build() => BuildPrefab();
+
+        public static GameObject BuildPrefab()
+        {
+            ColdKitBuilder.Ensure();
+            var root = new GameObject("MissionSelectCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            root.SetActive(false);
+            try
+            {
+                var canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 200;
+                UICanvasScaling.Configure(root.GetComponent<CanvasScaler>());
+                var view = root.AddComponent<MissionSelectController>();
+
+                // The pictures run past the page, to both edges of the screen.
+                var carousel = ColdPage.Fill(root.transform, "Carousel"); carousel.offsetMin = new Vector2(-400, 0); carousel.offsetMax = new Vector2(400, 0);
+                var frame = ColdPage.Frame(root.transform);
+                var band = ColdUI.Rect(frame, "Band", 0, 136, 1688, 380); band.gameObject.AddComponent<ColdBand>().follow = carousel;
+                view.scroll = carousel.gameObject.AddComponent<MissionSwipeScroll>(); view.scroll.vertical = false; view.scroll.inertia = false;
+                view.scroll.movementType = ScrollRect.MovementType.Clamped; view.scroll.scrollSensitivity = 90;
+                view.viewport = ColdPage.Fill(carousel, "Viewport"); var touch = view.viewport.gameObject.AddComponent<ColdShape>(); touch.Set(ColdShape.Kind.Box, 0); touch.color = Color.clear;
+                view.content = ColdPage.Fill(view.viewport, "Content"); view.content.anchorMax = new Vector2(0, 1); view.content.pivot = new Vector2(0, .5f);
+                view.scroll.viewport = view.viewport; view.scroll.content = view.content;
+                view.stride = 914; view.cardWidth = 940; view.sideScale = .851f;
+
+                var card = ColdUI.Rect(view.content, "Mission Picture", 0, 0, 940, 380);
+                card.anchorMin = card.anchorMax = new Vector2(0, .5f); card.pivot = Vector2.one * .5f; card.anchoredPosition = Vector2.zero;
+                view.cardTemplate = card.gameObject.AddComponent<MissionCardView>();
+                var picture = card.gameObject.AddComponent<ColdArt>(); picture.Shape(ColdShape.Kind.Slant, 56); view.cardTemplate.picture = picture;
+                view.cardTemplate.select = ColdUI.Control(picture, null); view.cardTemplate.select.navigation = new Navigation { mode = Navigation.Mode.None };
+                card.gameObject.SetActive(false);
+
+                var page = ColdPage.Add("03-missions", frame, ColdPage.Side.Auto, 6, 9);
+                var heading = ColdPage.Add("03-missions", frame, ColdPage.Side.Auto, 0, 2); heading.Text("MISSIONS").name = "Heading";
+                view.back = heading.Button("Back"); view.previous = page.Button("Previous mission"); view.next = page.Button("Next mission");
+                var words = ColdPage.Fill(frame, "Selected Mission"); view.detail = words.gameObject.AddComponent<MissionCardView>();
+                var detail = ColdPage.Add("03-missions", words, ColdPage.Side.Centre, 10, 15);
+                view.detail.number = detail.Text("04"); view.detail.title = ColdPage.Room(detail.Text("LARYNX LABYRINTH"), 550, 0, 40);
+                view.detail.objective = ColdPage.Room(detail.Text(Objective), 588, 84, 26);
+                view.detail.objective.alignment = TextAlignmentOptions.TopLeft;
+                view.detail.state = ColdPage.Room(detail.Text("First clear, 200 XP"), 274, 0, 26); view.detail.state.alignment = TextAlignmentOptions.Midline;
+                view.detail.state.rectTransform.anchoredPosition = new Vector2(1010 - 844, view.detail.state.rectTransform.anchoredPosition.y);
+                view.detail.deploy = detail.Button("DEPLOY"); view.detail.actionLabel = ColdPage.Label(view.detail.deploy);
+                view.message = ColdPage.NewText(frame, "Message", "", 380, 722, 930, 36, 28, 500, ColdTheme.Hex("#FF5A3C"));
+                var notice = view.message.rectTransform; notice.anchorMin = notice.anchorMax = new Vector2(.5f, 1); notice.anchoredPosition -= new Vector2(844, 0);
+                root.AddComponent<MissionSelectScreen>(); root.SetActive(true);
+                Directory.CreateDirectory(Root + "Resources"); string path = Root + "Resources/LtAhmedMissionSelect.prefab";
+                var prefab = PrefabUtility.SaveAsPrefabAsset(root, path); AssetDatabase.SaveAssets(); return prefab;
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+    }
 }

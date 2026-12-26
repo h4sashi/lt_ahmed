@@ -226,7 +226,7 @@ public static class NewCharacterRosterSetup
                 roster[i]=new Character{id=entry.id,name=entry.displayName,alias=entry.alias,price=entry.price,portrait=entry.portrait,character=model,extraItems=Array.Empty<GameObject>(),legacyPurchaseIndex=i<3?i:-1};
             }
             Undo.RecordObject(selector,"Use new character catalog");selector.catalog=catalog;selector.characters=roster;EditorUtility.SetDirty(selector);
-            foreach(var screen in scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<CharacterSelectionScreen>(true)))ConfigureScreen(screen,roster);
+            // CharacterSelectionScreen draws its list from this roster when it opens, so it needs no set-up here.
             if(selector.nameText!=null)selector.nameText.text=roster[0].name;if(selector.aliasText!=null)selector.aliasText.text=roster[0].alias;
         }
         // Replace the home card portraits as well as the character-screen roster.
@@ -288,44 +288,5 @@ public static class NewCharacterRosterSetup
             }
             so.ApplyModifiedProperties();EditorUtility.SetDirty(manager);
         }
-    }
-    static void ConfigureScreen(CharacterSelectionScreen screen,Character[] roster)
-    {
-        Undo.RegisterFullObjectHierarchyUndo(screen.gameObject,"Update new character dossiers");
-        var dossiers=CharacterSelectionScreen.CreateDossiers(roster);
-        if(screen.dossiers!=null)Array.Copy(screen.dossiers,dossiers,Math.Min(screen.dossiers.Length,dossiers.Length));
-        screen.dossiers=dossiers;
-        var so=new SerializedObject(screen);var rows=so.FindProperty("rows");
-        for(int i=rows.arraySize-1;i>=roster.Length;i--){var root=(RectTransform)rows.GetArrayElementAtIndex(i).FindPropertyRelative("root").objectReferenceValue;if(root!=null)Object.DestroyImmediate(root.gameObject);}
-        int oldCount=rows.arraySize;
-        rows.arraySize=roster.Length;
-        for(int i=oldCount;i<rows.arraySize;i++)
-        {
-            var template=(RectTransform)rows.GetArrayElementAtIndex(0).FindPropertyRelative("root").objectReferenceValue;
-            var clone=Object.Instantiate(template,template.parent);clone.anchoredPosition=new Vector2(0,-i*121);
-            var row=rows.GetArrayElementAtIndex(i);
-            row.FindPropertyRelative("root").objectReferenceValue=clone;
-            row.FindPropertyRelative("button").objectReferenceValue=clone.GetComponent<Button>();
-            foreach(string field in new[]{"background","portrait","name","role","level","state"})
-            {
-                string child=field=="background"?"Row Surface":field=="state"?"Ownership":char.ToUpperInvariant(field[0])+field.Substring(1);
-                row.FindPropertyRelative(field).objectReferenceValue=field=="background"||field=="portrait"?(Object)clone.Find(child).GetComponent<RawImage>():clone.Find(child).GetComponent<TMP_Text>();
-            }
-        }
-        for(int i=0;i<roster.Length;i++)
-        {
-            var row=rows.GetArrayElementAtIndex(i);var root=(RectTransform)row.FindPropertyRelative("root").objectReferenceValue;root.name="Operative "+i+" - "+roster[i].name;
-            ((TMP_Text)row.FindPropertyRelative("name").objectReferenceValue).text=roster[i].name;
-            ((TMP_Text)row.FindPropertyRelative("role").objectReferenceValue).text=screen.dossiers[i].role;
-            ((TMP_Text)row.FindPropertyRelative("level").objectReferenceValue).text="LV. "+screen.dossiers[i].level;
-            var image=(RawImage)row.FindPropertyRelative("portrait").objectReferenceValue;image.texture=roster[i].portrait;image.uvRect=new Rect(0,0,1,1);
-        }
-        so.ApplyModifiedProperties();
-        screen.Roster.content.sizeDelta=new Vector2(548,Mathf.Max(474,roster.Length*121-11));
-        var tabs=so.FindProperty("tabs");var tab=(UnityEngine.UI.Button)tabs.GetArrayElementAtIndex(0).objectReferenceValue;tab.GetComponentInChildren<TMP_Text>().text="ALL "+roster.Length;
-        ((TMP_Text)so.FindProperty("count").objectReferenceValue).text=roster.Length+" / "+roster.Length+"   C H A R A C T E R S";
-        ((TMP_Text)so.FindProperty("title").objectReferenceValue).text=roster[0].name;
-        ((TMP_Text)so.FindProperty("description").objectReferenceValue).text=screen.dossiers[0].description;
-        EditorUtility.SetDirty(screen);
     }
 }

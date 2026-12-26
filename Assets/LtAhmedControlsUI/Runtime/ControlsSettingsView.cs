@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using SleepySailor.ColdStateUI;
 
 namespace SixPathStudios.ControlsUI
 {
@@ -18,11 +19,16 @@ namespace SixPathStudios.ControlsUI
             public Button button;
             public Image skin, header, indicator;
             public TMP_Text label;
+            public ColdShape plate;
         }
         public CanvasGroup visibility;
         public Button backButton, resetButton;
         public Sprite selectedSkin, unselectedSkin, checkedIcon, emptyIcon;
         public Choice[] choices;
+        [Tooltip("The movement and button layout rows, hidden while the layout editor is open.")]
+        public GameObject rows;
+        public Button layoutButton;
+        public TMP_Text movementHint;
         public bool startVisible;
         [Tooltip("Initial preview only. Initialize from your save/settings service before Show.")]
         [SerializeField] private MovementType movement = MovementType.Joystick;
@@ -37,7 +43,7 @@ namespace SixPathStudios.ControlsUI
         public bool IsVisible { get; private set; }
         private bool initialized;
         public ControlLayoutPanel LayoutPanel { get; private set; }
-        public Selectable FirstControl => LayoutPanel != null ? LayoutPanel.FirstSelectable : choices[0].button;
+        public Selectable FirstControl => LayoutPanel != null && LayoutPanel.IsOpen ? LayoutPanel.FirstSelectable : choices[0].button;
 
         private void Awake() { EnsureInitialized(); }
         private void EnsureInitialized()
@@ -53,7 +59,16 @@ namespace SixPathStudios.ControlsUI
             SetVisible(startVisible);RefreshVisuals();
         }
         public void Show() { EnsureInitialized();SetVisible(true);RefreshVisuals(); if (LayoutPanel != null) LayoutPanel.Refresh(); }
-        public void Hide() { EnsureInitialized();SetVisible(false); }
+        public void Hide() { EnsureInitialized();CloseLayout();SetVisible(false); }
+        public void OpenLayout() { SetLayoutOpen(true); }
+        public void CloseLayout() { SetLayoutOpen(false); }
+        private void SetLayoutOpen(bool open)
+        {
+            EnsureInitialized();
+            if(LayoutPanel==null || LayoutPanel.IsOpen==open)return;
+            LayoutPanel.SetOpen(open);if(rows!=null)rows.SetActive(!open);
+            if(IsVisible)(open?FirstControl:layoutButton!=null?layoutButton:FirstControl).Select();
+        }
         public void FocusBack() { if(IsVisible && backButton!=null)backButton.Select(); }
         private void SetVisible(bool visible)
         {
@@ -89,11 +104,13 @@ namespace SixPathStudios.ControlsUI
         public void RequestGraphics() { graphicsRequested.Invoke(); }
         private void RefreshVisuals()
         {
+            if(movementHint!=null)movementHint.text=movement==MovementType.Joystick?"Drag the joystick to move.":"Tap a place to walk there.";
             if(choices==null)return;
             foreach(Choice choice in choices)
             {
                 if(choice==null)continue;
                 bool active=choice.value==(int)movement;
+                if(choice.plate!=null){ColdTheme.PaintChoice(choice.plate,choice.label,active);continue;}
                 Color tint=active?new Color32(17,17,15,255):new Color32(244,242,235,255);
                 if(choice.skin!=null)choice.skin.sprite=active?selectedSkin:unselectedSkin;
                 if(choice.header!=null)choice.header.enabled=active;

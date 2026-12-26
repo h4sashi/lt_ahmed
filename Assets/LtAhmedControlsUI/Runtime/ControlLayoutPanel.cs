@@ -17,6 +17,8 @@ namespace SixPathStudios.ControlsUI
         ControlsSettingsView view;
         TMP_FontAsset font;
         RectTransform preview;
+        GameObject editor;
+        public bool IsOpen => editor != null && editor.activeSelf;
         Slider size, horizontal, vertical;
         TMP_Text sizeLabel, horizontalLabel, verticalLabel;
         HudControl selected;
@@ -31,9 +33,10 @@ namespace SixPathStudios.ControlsUI
         {
             view = owner;
             font = owner.choices[0].label.font;
-            foreach (Transform child in transform)
-                if (child != view.resetButton.transform) child.gameObject.SetActive(false);
-            var root = Rect("HUD Layout Editor", transform, 0, 0, 1672, 941);
+            // Opened from the "Button layout" row. Its own measurements are 941 tall; the settings page is 780.
+            var root = Rect("HUD Layout Editor", transform, 60, -60, 1672, 941);
+            root.localScale = new Vector3(780f / 941f, 780f / 941f, 1);
+            editor = root.gameObject;
             Text(root, "Layout Hint", "DRAG TO POSITION  /  ADJUST SIZE", 557, 308, 1020, 35, 27, Paper);
             for (int i = 0; i < selectors.Length; i++)
             {
@@ -79,9 +82,10 @@ namespace SixPathStudios.ControlsUI
             horizontal = Slider(root, "Horizontal Position", 1210, 585, 385, 0, 1);
             verticalLabel = Text(root, "Vertical Label", "VERTICAL", 1210, 647, 380, 38, 30, Paper);
             vertical = Slider(root, "Vertical Position", 1210, 694, 385, 0, 1);
-            Text(root, "Auto Apply Hint", "Changes save automatically", 1045, 815, 550, 36, 25, Paper);
+            Text(root, "Auto Apply Hint", "Changes save automatically", 554, 777, 630, 36, 25, Paper);
             Text(root, "Drag Hint", "Drag controls to move them. Layout applies to every mission.",
                 554, 743, 630, 32, 20, Paper);
+            Button(root, "DONE", 1210, 762, 385, 107, view.CloseLayout);
             size.onValueChanged.AddListener(value => ChangeScale(value));
             horizontal.onValueChanged.AddListener(value => ChangePosition(new Vector2(value, Position(selected).y)));
             vertical.onValueChanged.AddListener(value => ChangePosition(new Vector2(Position(selected).x, value)));
@@ -89,7 +93,9 @@ namespace SixPathStudios.ControlsUI
             resetNavigation.mode = Navigation.Mode.Explicit; resetNavigation.selectOnUp = size;
             resetNavigation.selectOnRight = size; view.resetButton.navigation = resetNavigation;
             Select(HudControl.Joystick);
+            editor.SetActive(false);
         }
+        public void SetOpen(bool open) { if (editor != null) editor.SetActive(open); if (open) Refresh(); }
         void OnEnable() { HudControlSettings.Changed += Refresh; }
         void OnDisable() { HudControlSettings.Changed -= Refresh; HudControlSettings.Flush(true); }
         void OnApplicationPause(bool paused) { if (paused) HudControlSettings.Flush(true); }
@@ -161,6 +167,7 @@ namespace SixPathStudios.ControlsUI
             var image = rect.gameObject.AddComponent<Image>();
             var button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = image;
             button.onClick.AddListener(click);
+            image.color = new Color(.23f, .25f, .25f);
             var label = Text(rect, "Label", name, 10, 8, width - 20, height - 16, 29, Paper);
             label.alignment = TextAlignmentOptions.Center;
             return button;
