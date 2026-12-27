@@ -13,6 +13,11 @@ public class FieldOfView : MonoBehaviour
     public float viewAngle = 90f;
     [Tooltip("World-space height above both actor roots for sight rays. Zero preserves legacy scene setup.")]
     [Min(0f)] public float sightHeight;
+    [Tooltip("Seconds of clear sight before this guard recognises the player. Zero recognises at once, as in every earlier mission.")]
+    [Min(0f)] public float recognitionDelay;
+    float clearSight;
+    // 0 to 1 while the guard is still working out what he sees.
+    public float Suspicion => recognitionDelay > 0f && !detectPlayer ? Mathf.Clamp01(clearSight / recognitionDelay) : 0f;
 
     [Header("Mesh Settings")]
     [Range(0.1f, 20f)]
@@ -238,6 +243,16 @@ public class FieldOfView : MonoBehaviour
                     float dstToTarget = Vector3.Distance(transform.position, target.transform.position);
                     if (!Physics.Raycast(transform.position + Vector3.up * sightHeight, dirToTarget, dstToTarget, obstacleMask, QueryTriggerInteraction.Ignore))
                     {
+                        if (recognitionDelay > 0f && !detectPlayer)
+                        {
+                            clearSight += .2f;
+                            if (clearSight < recognitionDelay)
+                            {
+                                ChangeFovMeshColor(new Color(1f, 0.75f, 0.2f));
+                                npc.DetectedPlayer(false);
+                                return;
+                            }
+                        }
                         detectPlayer = true;
                         ChangeFovMeshColor(new Color(1f, 0.12f, 0.04f));
                         npc.DetectedPlayer(detectPlayer);
@@ -248,6 +263,7 @@ public class FieldOfView : MonoBehaviour
         }
 
         detectPlayer = false;
+        clearSight = Mathf.Max(0f, clearSight - .1f);
         ChangeFovMeshColor(new Color(0.35f, 0.9f, 1f));
         npc.DetectedPlayer(detectPlayer);
     }

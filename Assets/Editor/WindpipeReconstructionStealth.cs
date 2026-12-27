@@ -77,7 +77,7 @@ public static partial class WindpipeReconstruction
             else if(l.name=="Truck loading lamp"){l.intensity=18;l.range=11;}
             else if(l.name=="Cool exterior pool"){l.intensity=7;l.range=14;}
         }
-        RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.17f,.22f,.32f);RenderSettings.ambientEquatorColor=new Color(.105f,.14f,.21f);RenderSettings.ambientGroundColor=new Color(.045f,.06f,.085f);RenderSettings.fogColor=new Color(.08f,.12f,.2f);RenderSettings.fogDensity=.0035f;
+        RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.17f,.22f,.32f);RenderSettings.ambientEquatorColor=new Color(.105f,.14f,.21f);RenderSettings.ambientGroundColor=new Color(.045f,.06f,.085f);RenderSettings.fogColor=new Color32(0x4B,0x4E,0x55,255);RenderSettings.fogDensity=.0035f;
         Bake();
         foreach(var g in All<NPCController>()){
             foreach(var w in g.waypoints)w.transform.position=Floor(w.transform.position);

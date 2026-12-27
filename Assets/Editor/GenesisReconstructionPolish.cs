@@ -105,7 +105,7 @@ public static partial class GenesisReconstruction
         // Furniture arrangements reinforce each existing room's role without modifying objectives or cover collision.
         foreach(var p in new[]{new Vector3(-26,0,-5),new Vector3(-25,0,-35),new Vector3(12,0,-32),new Vector3(24,0,-68)})Prop("SM_Prop_CardboardBox_01",dress,p,20,.9f,false);
         Prop("SM_Prop_Pallet_01",dress,new Vector3(28,0,-30),0,1.1f,false);Prop("SM_Prop_Cable_01",dress,new Vector3(26,.03f,-29),50,1.0f,false);
-        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Linear;RenderSettings.fogColor=new Color(.12f,.17f,.22f);RenderSettings.fogStartDistance=100;RenderSettings.fogEndDistance=360;
+        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Linear;RenderSettings.fogColor=new Color32(0x4B,0x4E,0x55,255);RenderSettings.fogStartDistance=100;RenderSettings.fogEndDistance=360;
         RenderSettings.ambientLight=new Color(.34f,.38f,.44f);
         foreach(var l in All<Light>().Where(l=>l.type==LightType.Directional&&l.isActiveAndEnabled)){l.intensity=.55f;l.color=new Color(.65f,.74f,.86f);l.transform.rotation=Quaternion.Euler(38,-38,0);l.shadows=LightShadows.Soft;l.shadowStrength=.7f;l.shadowBias=.06f;}
         // Chunk batching retains frustum culling at room/yard scale and shares the original asset materials.

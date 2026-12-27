@@ -347,7 +347,7 @@ public static partial class MemoReconstruction
     static void Look()
     {
         const string shared="Assets/CampaignRedesign/LarynxLabyrinth/";
-        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=new Color(.30f,.325f,.36f);RenderSettings.fogDensity=.008f;
+        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=new Color32(0x4B,0x4E,0x55,255);RenderSettings.fogDensity=.008f;
         var sky=AssetDatabase.LoadAssetAtPath<Material>(Folder+"/Memo cloud sky.mat");var source=AssetDatabase.LoadAssetAtPath<Material>(shared+"Larynx cloud sky.mat");Require(source!=null,"Campaign cloud sky");if(sky==null){sky=new Material(source);AssetDatabase.CreateAsset(sky,Folder+"/Memo cloud sky.mat");}else sky.CopyPropertiesFromMaterial(source);EditorUtility.SetDirty(sky);RenderSettings.skybox=sky;
         var sun=RenderSettings.sun;sun.color=new Color(.61f,.71f,.89f);sun.intensity=1.3f;sun.shadowStrength=.75f;var data=sun.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>();if(data==null)data=sun.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalLightData>();sun.cookie=AssetDatabase.LoadAssetAtPath<Texture2D>(shared+"Larynx cloud shadow.png");data.lightCookieSize=new Vector2(130,130);if(sun.GetComponent<CloudShadowDrift>()==null)sun.gameObject.AddComponent<CloudShadowDrift>();
         RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.40f,.45f,.54f);RenderSettings.ambientEquatorColor=new Color(.28f,.315f,.38f);RenderSettings.ambientGroundColor=new Color(.065f,.08f,.105f);

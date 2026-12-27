@@ -28,6 +28,17 @@ namespace LtAhmed.Missions
         [Tooltip("Saved once, when control returns after this objective and its cutscene.")]
         public string saveAfterObjectiveId;
         public MissionClosingSequence saveAfterSequence;
+        [System.Serializable] public sealed class LaterSave { public string objectiveId; public MissionClosingSequence sequence; }
+        [Tooltip("Optional further saves, in order. The newest one replaces the one before it. Empty keeps the single save.")]
+        public LaterSave[] laterSaves = System.Array.Empty<LaterSave>();
+        // 0 is the first save, 1 the first later save.
+        public int SavesTaken { get; private set; }
+        public bool IsSaved(string objectiveId)
+        {
+            if (objectiveId == saveAfterObjectiveId) return SavesTaken > 0;
+            for (int i = 0; i < laterSaves.Length; i++) if (laterSaves[i].objectiveId == objectiveId) return SavesTaken > i + 1;
+            return false;
+        }
         public NPCController[] guards = System.Array.Empty<NPCController>();
         public BodyHidingSpot[] hidingSpots = System.Array.Empty<BodyHidingSpot>();
         [Tooltip("Doors, pickups and other objects whose on/off state belongs to the save.")]
@@ -87,7 +98,16 @@ namespace LtAhmed.Missions
             if (flow == null || flow.manager == null) return;
             if (flow.manager.MissionSucceeded) { saved = null; return; }
             if (flow.manager.MissionEnded) { OfferContinue(); return; }
-            if (Resumed && placed && !Saved && flow.CanAct) { Saved = true; Restoring = false; }
+            if (Resumed && placed && !Saved && flow.CanAct)
+            {
+                Saved = true; Restoring = false; SavesTaken = 1;
+                for (int i = 0; i < laterSaves.Length; i++) if (saved.objectives.TryGetValue(laterSaves[i].objectiveId, out var had) && had == ObjectiveState.Satisfied) SavesTaken = i + 2;
+            }
+            if (Saved && SavesTaken > 0 && flow.CanAct && SavesTaken <= laterSaves.Length)
+            {
+                var next = laterSaves[SavesTaken - 1];
+                if (flow.State(next.objectiveId) == ObjectiveState.Satisfied && (next.sequence == null || next.sequence.ReadyToComplete)) { Save(); SavesTaken++; }
+            }
             if (Saved || !flow.CanAct || flow.State(saveAfterObjectiveId) != ObjectiveState.Satisfied || (saveAfterSequence != null && !saveAfterSequence.ReadyToComplete)) return;
             Save();
         }
@@ -106,7 +126,7 @@ namespace LtAhmed.Missions
             s.guards = System.Array.ConvertAll(guards, g => g == null ? new GuardState() : new GuardState {
                 position = g.transform.position, rotation = g.transform.rotation, dead = g.isDead, detections = g.PlayerDetectionCount,
                 hiddenIn = g.IsBodyHidden ? System.Array.IndexOf(hidingSpots, g.HidingSpot) : -1 });
-            saved = s; Saved = true;
+            saved = s; Saved = true; if (SavesTaken == 0) SavesTaken = 1;
         }
 
         // The failure screen rearranges itself: Continue leads and the other three share the row below.

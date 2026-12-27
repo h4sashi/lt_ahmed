@@ -109,7 +109,7 @@ public static partial class WindpipeReconstruction
     static void Lighting()
     {
         foreach(var l in All<Light>().Where(l=>!l.transform.IsChildOf(world)))l.enabled=false;
-        RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.24f,.31f,.44f);RenderSettings.ambientEquatorColor=new Color(.2f,.25f,.33f);RenderSettings.ambientGroundColor=new Color(.09f,.11f,.14f);RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=new Color(.12f,.19f,.31f);RenderSettings.fogDensity=.0025f;
+        RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.24f,.31f,.44f);RenderSettings.ambientEquatorColor=new Color(.2f,.25f,.33f);RenderSettings.ambientGroundColor=new Color(.09f,.11f,.14f);RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=new Color32(0x4B,0x4E,0x55,255);RenderSettings.fogDensity=.0025f;
         var moon=Group("Cool moonlight",world).gameObject.AddComponent<Light>();moon.type=LightType.Directional;moon.color=new Color(.55f,.69f,1);moon.intensity=.65f;moon.transform.rotation=Quaternion.Euler(48,-35,0);moon.shadows=LightShadows.Soft;RenderSettings.sun=moon;
         foreach(var p in new[]{new Vector3(0,5,-4),new Vector3(-42,6,5),new Vector3(41,5,-9),new Vector3(43,5,-32),new Vector3(45,11,27),new Vector3(-52,11,-22),new Vector3(-30,9,-22),new Vector3(8,6,-22),new Vector3(0,5,48)})Light(p,true,15);
         foreach(var p in new[]{new Vector3(-49,9,-10),new Vector3(32,9,8),new Vector3(17,11,-34)}){Prop("SM_Prop_Street_Light_01",dressing,p-Vector3.up*9,180,1.2f,false);Light(p,false,22);}

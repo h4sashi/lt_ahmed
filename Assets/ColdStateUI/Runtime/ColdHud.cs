@@ -23,7 +23,36 @@ namespace SleepySailor.ColdStateUI
         public readonly List<GameObject> Others = new List<GameObject>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Forget() => made.Clear();
+        static void Forget() { made.Clear(); SceneManager.sceneLoaded -= Loaded; SceneManager.sceneLoaded += Loaded; }
+        /// <summary>Every mission gets the new HUD, whichever controls its scene happens to hold.</summary>
+        static void Loaded(Scene scene, LoadSceneMode mode) { if (scene.GetRootGameObjects().Any(root => root.GetComponentInChildren<PlayerScript>(true) != null)) For(scene); }
+
+        // The mission's own message screens. Pause, results and the wheel have their own new pages and are left alone.
+        static readonly string[] Messages = { "subtitles", "evidence", "clue notes", "messages", "readout", "clock", "warnings", "network state", "tutorial", "dialogue", "recovered", "overheard", "watching", "alert" };
+        /// <summary>Runs after every script of the mission has made its screens.</summary>
+        void Start()
+        {
+            if (ColdUI.Kit == null) return;
+            foreach (var canvas in gameObject.scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Canvas>(true)))
+                if (canvas.renderMode != RenderMode.WorldSpace && Messages.Any(word => canvas.name.ToLowerInvariant().Contains(word))) Redress(canvas);
+        }
+        static void Redress(Canvas canvas)
+        {
+            var kit = ColdUI.Kit;
+            foreach (var label in canvas.GetComponentsInChildren<TMP_Text>(true))
+            {
+                bool button = label.GetComponentInParent<Button>(true) != null; label.font = button ? kit.Font(800, true) : kit.Font(600); label.fontStyle &= ~(FontStyles.Bold | FontStyles.Italic);
+                if (label.color.maxColorComponent > .8f && label.color.r - label.color.b < .1f) { var pale = ColdTheme.Text; pale.a = label.color.a; label.color = pale; }
+            }
+            foreach (var button in canvas.GetComponentsInChildren<Button>(true))
+            {
+                if (button.GetComponentInChildren<ColdShape>(true) != null || !button.TryGetComponent(out Image face) || face.color.a < .05f) continue;
+                Plate((RectTransform)button.transform, ColdShape.Kind.Slant, 14, Dark(.78f));
+            }
+            // Plain boxes behind words take the shared dark panel; the film bars and pictures stay as they are.
+            foreach (var image in canvas.GetComponentsInChildren<Image>(true))
+                if (image.sprite == null && image.color.a > .05f && image.color.maxColorComponent < .45f && image.GetComponent<Button>() == null && image.GetComponentInChildren<TMP_Text>(true) != null) image.color = Dark(Mathf.Max(.72f, image.color.a));
+        }
 
         /// <summary>The mission's HUD, dressed on first use. Safe to call from several scripts in any order.</summary>
         public static ColdHud For(Scene scene)
@@ -66,10 +95,20 @@ namespace SleepySailor.ColdStateUI
         static void Hide(Transform parent, params string[] names) { foreach (Transform child in parent) if (names.Contains(child.name)) child.gameObject.SetActive(false); }
         static Transform Group(Transform control) { for (var item = control.parent; item != null; item = item.parent) if (item.name == "TopContainer" || item.name == "BottomContainer") return item; return control.parent; }
 
+        GameObject[] previewed;
+        /// <summary>Editor only: dresses copies of the HUD canvases, so an open level shows the new look before Play.</summary>
+        public static void Preview(GameObject[] copies, int guardCount)
+        {
+            var made = new GameObject("Preview dresser") { hideFlags = HideFlags.HideAndDontSave }; var hud = made.AddComponent<ColdHud>(); hud.previewed = copies; hud.previewGuards = guardCount;
+            try { hud.Dress(); if (hud.kills != null) hud.kills.text = "0 / " + guardCount; foreach (var copy in copies) foreach (var canvas in copy.GetComponentsInChildren<Canvas>(true)) if (Messages.Any(word => canvas.name.ToLowerInvariant().Contains(word))) Redress(canvas); }
+            finally { DestroyImmediate(made); }
+        }
+        int previewGuards;
+
         void Dress()
         {
             if (ColdUI.Kit == null) return; // The shared pictures were never built: leave the old HUD alone.
-            var roots = gameObject.scene.GetRootGameObjects(); IEnumerable<T> All<T>() where T : Component => roots.SelectMany(root => root.GetComponentsInChildren<T>(true));
+            var roots = previewed ?? gameObject.scene.GetRootGameObjects(); IEnumerable<T> All<T>() where T : Component => roots.SelectMany(root => root.GetComponentsInChildren<T>(true));
             var buttons = All<Button>().ToArray(); var kit = ColdUI.Kit;
             Button Calls<T>(string method) => buttons.FirstOrDefault(button => Enumerable.Range(0, button.onClick.GetPersistentEventCount()).Any(i => button.onClick.GetPersistentTarget(i) is T && button.onClick.GetPersistentMethodName(i) == method));
             foreach (var item in All<RectTransform>().Where(item => item.name == "BottomContainer")) if (item.TryGetComponent(out Image shade)) shade.enabled = false;
@@ -112,7 +151,7 @@ namespace SleepySailor.ColdStateUI
                 bool calm = guard.minimapIcon != null && guard.minimapIcon.color == guard.aliveColor; guard.aliveColor = ColdTheme.Text; guard.alertColor = ColdTheme.Alert; if (calm) guard.minimapIcon.color = ColdTheme.Text;
             }
             var count = All<RectTransform>().FirstOrDefault(item => item.name == "KillContainer");
-            if (count != null && guards.Count > 0)
+            if (count != null && guards.Count + previewGuards > 0)
             {
                 foreach (Transform child in count) child.gameObject.SetActive(false);
                 Put(count, PageIn(Group(count)), 1362, 44, 174, 72); Plate(count, ColdShape.Kind.Slant, 24, Dark(.72f)); count.gameObject.SetActive(true); Others.Add(count.gameObject);

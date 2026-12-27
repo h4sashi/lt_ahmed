@@ -28,6 +28,10 @@ namespace LtAhmed.Missions
         public bool fogDuringOpening;
         [Tooltip("Let guards continue their existing patrol routes during this opening. Perception and weapons remain paused.")]
         public bool allowOpeningPatrols;
+        [Tooltip("Seconds the camera takes to travel from the last shot to the gameplay view.")]
+        public float handoverSeconds=.65f;
+        [Tooltip("The camera swings around the player during that time, keeping them in the frame.")]
+        public bool handoverAroundPlayer;
         public Canvas overlay;
         public TMP_Text subtitle;
         public CinemachineVirtualCamera[] shots;
@@ -181,7 +185,7 @@ namespace LtAhmed.Missions
             if(player!=null){player.enabled=playerEnabled;player.SetCombatPaused(false);}
             if(agent!=null && agent.enabled && agent.isOnNavMesh)agent.isStopped=agentStopped;
             if(brain!=null)brain.enabled=brainEnabled;
-            if(orbit!=null)orbit.ResumeFromCinematic(this,.65f);
+            if(orbit!=null)orbit.ResumeFromCinematic(this,handoverSeconds,handoverAroundPlayer);
             else if(Camera.main!=null){Camera.main.transform.SetPositionAndRotation(cameraPosition,cameraRotation);Camera.main.fieldOfView=cameraFov;}
         }
         void OnDisable()

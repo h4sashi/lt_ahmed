@@ -109,7 +109,7 @@ public static partial class WindpipeReconstruction
             else if(l.name=="Warm worklight"){l.intensity=l.transform.position.z>-10&&Mathf.Abs(l.transform.position.x)<10?42:26;l.range=Mathf.Abs(l.transform.position.x)<10?21:17;}
         }
         Light(new Vector3(1,3.2f,1),true,17);var fill=world.GetComponentsInChildren<Light>().Last();fill.intensity=45;fill.name="Exchange fill";fill.transform.SetParent(root,true);Light(new Vector3(-8,4,0),true,15);var truckFill=world.GetComponentsInChildren<Light>().Last();truckFill.intensity=24;truckFill.name="Truck loading lamp";truckFill.transform.SetParent(root,true);
-        RenderSettings.ambientSkyColor=new Color(.32f,.38f,.5f);RenderSettings.ambientEquatorColor=new Color(.26f,.29f,.35f);RenderSettings.ambientGroundColor=new Color(.14f,.16f,.19f);RenderSettings.fogColor=new Color(.18f,.245f,.36f);RenderSettings.fogDensity=.0018f;
+        RenderSettings.ambientSkyColor=new Color(.32f,.38f,.5f);RenderSettings.ambientEquatorColor=new Color(.26f,.29f,.35f);RenderSettings.ambientGroundColor=new Color(.14f,.16f,.19f);RenderSettings.fogColor=new Color32(0x4B,0x4E,0x55,255);RenderSettings.fogDensity=.0018f;
         foreach(var g in All<NPCController>())if(g.minimapIcon!=null)g.minimapIcon.gameObject.layer=9;
         var cine=All<MissionCinematicController>().Single();cine.shots[0].transform.SetPositionAndRotation(new Vector3(66,77,112),Quaternion.LookRotation(new Vector3(0,3,-10)-new Vector3(66,77,112)));cine.shots[0].m_Lens.FieldOfView=57;
         // The exchange shot sees faces and the case below the shelter's crossbeam.

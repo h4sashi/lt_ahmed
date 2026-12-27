@@ -14,6 +14,8 @@ namespace LtAhmed.Missions
         public NPCController[] guards = System.Array.Empty<NPCController>();
         public Look[] looks = System.Array.Empty<Look>();
         public float turnSpeed = 130f;
+        // Guards whose hands are full: something else turns them.
+        public readonly System.Collections.Generic.HashSet<NPCController> Busy = new System.Collections.Generic.HashSet<NPCController>();
         public float Grace { get; private set; }
         float[] still, arrived, lookTime; int[] lookStep; bool blind;
 
@@ -43,7 +45,7 @@ namespace LtAhmed.Missions
         void LookAround(int i, bool playing)
         {
             var g = guards[i];
-            if (!playing || g == null || g.isDead || !g.gameObject.activeInHierarchy || g.enemyState != EnemyState.Patrol || g.IsBeingExecuted) { arrived[i] = 0; return; }
+            if (!playing || g == null || g.isDead || !g.gameObject.activeInHierarchy || g.enemyState != EnemyState.Patrol || g.IsBeingExecuted || Busy.Contains(g)) { arrived[i] = 0; return; }
             var a = g.GetComponent<NavMeshAgent>();
             if (!a.enabled || !a.isOnNavMesh || !a.isStopped) { arrived[i] = 0; return; }
             if (arrived[i] == 0) { still[i] = g.transform.eulerAngles.y; lookStep[i] = 0; lookTime[i] = 0; }

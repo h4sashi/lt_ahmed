@@ -258,7 +258,7 @@ public static partial class LarynxReconstruction
     // Grey fog halfway between GENESIS and WINDPIPE, at the density the user chose here; the cloud sky fades into it.
     static void Look()
     {
-        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=new Color(.377f,.377f,.377f);RenderSettings.fogDensity=.008f;Atmosphere();
+        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=new Color32(0x4B,0x4E,0x55,255);RenderSettings.fogDensity=.008f;Atmosphere();
         foreach(var c in All<Camera>().Where(c=>c.CompareTag("MainCamera"))){c.clearFlags=CameraClearFlags.Skybox;c.backgroundColor=RenderSettings.fogColor;}
     }
     static void Lighting()

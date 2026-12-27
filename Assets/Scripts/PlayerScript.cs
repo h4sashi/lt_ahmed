@@ -40,8 +40,10 @@ public class PlayerScript : MonoBehaviour
     public bool enableClickToMove = true;
     [SerializeField] PlayerJoystick joystick;
     [SerializeField] Transform movementCamera;
+    /// <summary>The joystick moves the player no faster than this, whatever a scene has saved.</summary>
+    public const float TopSpeed = 5.2f;
     [Tooltip("Maximum joystick movement speed in world units per second, regardless of input strength or NavMeshAgent Speed. Can be adjusted during Play mode.")]
-    [SerializeField, Min(0f)] float joystickMaxSpeed = 7f;
+    [SerializeField, Min(0f)] float joystickMaxSpeed = TopSpeed;
     [SerializeField, Min(1f)] float joystickAcceleration = 30f;
     Vector3 joystickVelocity;
     Quaternion joystickViewRotation;
@@ -362,7 +364,7 @@ public class PlayerScript : MonoBehaviour
             return;
         }
         agent.updateRotation = false;
-        float maxSpeed = Mathf.Max(0f, joystickMaxSpeed);
+        float maxSpeed = Mathf.Clamp(joystickMaxSpeed, 0f, TopSpeed);
         if (IsCarryingBody) maxSpeed = Mathf.Min(maxSpeed, Carry.MoveSpeed);
         agent.speed = maxSpeed;
         // Move directly on the existing NavMesh; no click path or automatic enemy chase is involved.

@@ -331,7 +331,7 @@ public static partial class VocalReconstruction
         foreach(var l in All<Light>().Where(l=>!l.transform.IsChildOf(world)))l.enabled=false;
         var sun=Group("Low sun",world).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.transform.rotation=Quaternion.Euler(31,38,0);sun.color=new Color(1,.79f,.62f);sun.intensity=2.2f;sun.shadows=LightShadows.Soft;sun.shadowStrength=.66f;RenderSettings.sun=sun;
         foreach(var l in world.GetComponentsInChildren<Light>(true).Where(l=>l!=sun))l.shadows=LightShadows.None;
-        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=new Color(.475f,.385f,.365f);RenderSettings.fogDensity=.005f;
+        RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;RenderSettings.fogColor=new Color32(0x4B,0x4E,0x55,255);RenderSettings.fogDensity=.005f;
         var sky=AssetDatabase.LoadAssetAtPath<Material>(Folder+"/Vocal storm sky.mat");if(sky==null){sky=new Material(SharedMaterial("Larynx cloud sky"));AssetDatabase.CreateAsset(sky,Folder+"/Vocal storm sky.mat");}
         sky.SetColor("_Zenith",new Color(.24f,.215f,.25f));sky.SetColor("_Shade",new Color(.32f,.265f,.285f));sky.SetColor("_Lit",new Color(.62f,.43f,.37f));sky.SetColor("_Glow",new Color(.95f,.52f,.32f));sky.SetFloat("_Cover",.62f);sky.SetFloat("_Scale",.12f);EditorUtility.SetDirty(sky);RenderSettings.skybox=sky;
         RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.56f,.52f,.60f);RenderSettings.ambientEquatorColor=new Color(.50f,.42f,.42f);RenderSettings.ambientGroundColor=new Color(.28f,.19f,.16f);

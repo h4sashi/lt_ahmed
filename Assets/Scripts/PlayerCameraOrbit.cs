@@ -35,6 +35,7 @@ public class PlayerCameraOrbit : MonoBehaviour
     Vector3 blendPosition;
     Quaternion blendRotation;
     float blendFieldOfView, blendElapsed, blendDuration;
+    bool blendAround;
 
     public bool UsesDirectControl => isActiveAndEnabled && player != null && !player.enableClickToMove;
     public bool IsControlling => ownsCamera;
@@ -102,6 +103,7 @@ public class PlayerCameraOrbit : MonoBehaviour
         blendFieldOfView = output.fieldOfView;
         blendElapsed = 0f;
         blendDuration = duration;
+        blendAround = false;
         foreach (Behaviour driver in cameraDriversToSuspend)
         {
             if (driver == null || driver == this || driver == output || suspendedDrivers.ContainsKey(driver)) continue;
@@ -129,11 +131,16 @@ public class PlayerCameraOrbit : MonoBehaviour
         return true;
     }
 
-    public void ResumeFromCinematic(Object owner, float duration)
+    public void ResumeFromCinematic(Object owner, float duration, bool aroundPlayer = false)
     {
         if (cinematicOwner != owner) return;
         cinematicOwner = null;
-        if (ShouldControl) Claim(Mathf.Max(0f, duration));
+        if (ShouldControl) 
+        {
+            // A skipped opening can end far away: then cut to the player instead of flying across the map.
+            bool far = aroundPlayer && Vector3.Distance(transform.position, player.transform.position) > 30f;
+            Claim(far ? 0f : Mathf.Max(0f, duration)); blendAround = aroundPlayer && !far;
+        }
     }
 
     bool CanLook() => ownsCamera && ShouldControl && player.CanAcceptGameplayInput;
@@ -239,6 +246,20 @@ public class PlayerCameraOrbit : MonoBehaviour
         Vector3 position = focus + rotation * Vector3.back * distance;
         blendElapsed += deltaTime;
         float t = blendDuration <= 0f ? 1f : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(blendElapsed / blendDuration));
+        if (blendAround && t < 1f)
+        {
+            // Swing around the player instead of cutting through them, so they stay in the frame.
+            Vector3 from = blendPosition - focus, to = position - focus;
+            Vector3 flatFrom = new Vector3(from.x, 0f, from.z), flatTo = new Vector3(to.x, 0f, to.z);
+            float a = Mathf.Atan2(from.x, from.z) * Mathf.Rad2Deg, b = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            Vector3 offset = Quaternion.Euler(0f, a + Mathf.DeltaAngle(a, b) * t, 0f) * Vector3.forward *
+                Mathf.Lerp(flatFrom.magnitude, flatTo.magnitude, t) + Vector3.up * Mathf.Lerp(from.y, to.y, t);
+            Quaternion lens = Quaternion.Slerp(Quaternion.Inverse(Quaternion.LookRotation(-from)) * blendRotation,
+                Quaternion.Inverse(Quaternion.LookRotation(-to)) * rotation, t);
+            transform.SetPositionAndRotation(focus + offset, Quaternion.LookRotation(-offset) * lens);
+            output.fieldOfView = Mathf.Lerp(blendFieldOfView, gameplayFieldOfView, t);
+            return;
+        }
         // The gameplay destination obeys the look limits. A cinematic can start
         // outside them: blend from its actual pose instead of snapping it onto
         // the gameplay yaw/pitch limits on the first return frame.
