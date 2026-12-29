@@ -26,7 +26,7 @@ public static partial class CampaignSeeThroughSetup
         Open(scene);playing=scene;command=name;results.Clear();gameErrors.Clear();passed=0;ended=false;File.Delete(Evidence+"/"+command+".result");
         CampaignProgressionManager.UseValidationProfile(Path.Combine(Path.GetTempPath(),"seethrough-"+Guid.NewGuid().ToString("N")),"SeeThrough");
         optionsOn=EditorSettings.enterPlayModeOptionsEnabled;options=EditorSettings.enterPlayModeOptions;EditorSettings.enterPlayModeOptionsEnabled=true;EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.DisableDomainReload;
-        steps.Clear();steps.Push(Scenario());limit=EditorApplication.timeSinceStartup+150;EditorApplication.playModeStateChanged+=Changed;EditorApplication.update+=Pump;Application.logMessageReceived+=Log;EditorApplication.isPlaying=true;
+        steps.Clear();steps.Push(name.StartsWith("bases-")?BasesScenario():Scenario());limit=EditorApplication.timeSinceStartup+150;EditorApplication.playModeStateChanged+=Changed;EditorApplication.update+=Pump;Application.logMessageReceived+=Log;EditorApplication.isPlaying=true;
     }
     static void Changed(PlayModeStateChange s)
     {

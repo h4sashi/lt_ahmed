@@ -27,6 +27,11 @@ namespace LtAhmed.Missions
         [Tooltip("Intermediate investigation scenes can play before every required objective is complete.")]
         public bool requiresAllObjectives = true;
         public bool showGameplayPlayer;
+        [Tooltip("Guards on patrol keep walking, unseeing, while the scene plays. Anyone else stands still.")]
+        public bool allowPatrols;
+        [Tooltip("Guards inside this box when the scene starts are hidden and held until it ends. For vehicles. Zero size: off.")]
+        public Bounds keepClear;
+        readonly List<PatrolStride> strides=new List<PatrolStride>();
         public GameObject[] hideDuringSequence = System.Array.Empty<GameObject>();
         public bool PlaysOnRecovery => !string.IsNullOrEmpty(playAfterObjectiveId);
         public bool IsPlaying { get; private set; }
@@ -55,8 +60,13 @@ namespace LtAhmed.Missions
                 foreach(var canvas in root.GetComponentsInChildren<Canvas>(true))if(canvas!=overlay){hud[canvas]=canvas.enabled;canvas.enabled=false;}
                 foreach(var pause in root.GetComponentsInChildren<PauseScript>(true)){drivers[pause]=pause.enabled;pause.enabled=false;}
             }
-            foreach(var guard in guards)if(guard!=null){drivers[guard]=guard.enabled;guard.SetInvestigationPaused(true);guard.enabled=false;var weapon=guard.GetComponent<Weapon>();if(weapon!=null)weapon.StopShooting();
-                var navigation=guard.GetComponent<NavMeshAgent>();if(navigation!=null&&navigation.enabled&&navigation.isOnNavMesh){navigationStates[navigation]=navigation.isStopped;navigation.isStopped=true;}
+            foreach(var guard in guards)if(guard!=null){drivers[guard]=guard.enabled;guard.SetInvestigationPaused(true);
+                bool inTheWay=keepClear.size!=Vector3.zero&&keepClear.Contains(new Vector3(guard.transform.position.x,keepClear.center.y,guard.transform.position.z));
+                if(inTheWay)foreach(var r in guard.GetComponentsInChildren<Renderer>(true)){visuals[r]=r.enabled;r.enabled=false;}
+                bool walks=allowPatrols&&!inTheWay&&guard.enabled&&!guard.isDead&&guard.enemyState==EnemyState.Patrol;guard.enabled=walks;
+                if(allowPatrols&&!guard.isDead&&guard.gameObject.activeInHierarchy&&guard.GetComponent<PatrolStride>()==null){var stride=guard.gameObject.AddComponent<PatrolStride>();stride.still=!walks;strides.Add(stride);}
+                var weapon=guard.GetComponent<Weapon>();if(weapon!=null)weapon.StopShooting();
+                var navigation=guard.GetComponent<NavMeshAgent>();if(!walks&&navigation!=null&&navigation.enabled&&navigation.isOnNavMesh){navigationStates[navigation]=navigation.isStopped;navigation.isStopped=true;}
                 foreach(var sensor in guard.GetComponentsInChildren<Behaviour>(true))if(sensor is FieldOfView||sensor is TriggerSound||sensor is Weapon){drivers[sensor]=sensor.enabled;sensor.enabled=false;}}
             GuardAlertCoordinator.SetScenePaused(gameObject.scene,true);
             foreach(var scenery in hideDuringSequence)if(scenery!=null){sceneryStates[scenery]=scenery.activeSelf;scenery.SetActive(false);}
@@ -83,6 +93,7 @@ namespace LtAhmed.Missions
         void Restore(bool complete)
         {
             if(!IsPlaying)return;IsPlaying=false;RestoreCount++;
+            foreach(var stride in strides)if(stride!=null){stride.enabled=false;Destroy(stride);}strides.Clear();
             director.stopped-=Stopped;director.Stop();actors.SetActive(false);foreach(var c in cameras)c.gameObject.SetActive(false);overlay.gameObject.SetActive(false);
             foreach(var r in visuals)if(r.Key!=null)r.Key.enabled=r.Value;visuals.Clear();
             foreach(var scenery in sceneryStates)if(scenery.Key!=null)scenery.Key.SetActive(scenery.Value);sceneryStates.Clear();

@@ -37,6 +37,7 @@ public static partial class CampaignSeeThroughSetup
     }
     static void Dispatch(string command)
     {
+        if(BasesCommand(command))return;
         if(command.StartsWith("author-"))Author(SeeThrough.Single(s=>Slug(s)==command.Substring(7)));
         else if(command.StartsWith("bar-"))PlaceBar(Bars.Single(s=>Slug(s)==command.Substring(4)));
         else if(command.EndsWith("-playtest"))Begin(SeeThrough.Union(Bars).Single(s=>Slug(s)==command.Substring(0,command.Length-9)),command);

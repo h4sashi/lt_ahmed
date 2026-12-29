@@ -99,6 +99,10 @@ public class NPCController : MonoBehaviour, IHear
     private bool hasAlertedNearbyGuard;
     private bool respondingToPlayerAlert;
     private float nextNearbyAlertAttempt;
+    /// <summary>He has noticed the player and is making up his mind. Progress runs from 0 to 1, then he acts.</summary>
+    public bool IsBecomingSure => enemyState == EnemyState.Alert && !isDead && !IsBeingExecuted && isActiveAndEnabled;
+    public float AlertProgress => Mathf.Clamp01(alertTimer / Mathf.Max(.001f, alertDuration));
+    public bool SeesPlayer => detectPlayer;
     public bool IsRespondingToPlayerAlert => respondingToPlayerAlert;
 
     [Header("Investigation")]
@@ -318,7 +322,8 @@ public class NPCController : MonoBehaviour, IHear
         if (!IsInCombat)
         {
             bodyScanTimer -= Time.deltaTime;
-            if (bodyScanTimer <= 0f)
+            // During a cutscene patrols may walk, but nothing is discovered.
+            if (bodyScanTimer <= 0f && !investigationPaused)
             {
                 bodyScanTimer = Mathf.Max(.1f, bodyScanInterval);
                 ScanBodies();
@@ -369,13 +374,6 @@ public class NPCController : MonoBehaviour, IHear
             case EnemyState.Alert:
                 navMeshAgent.isStopped = true;
                 alertTimer += Time.deltaTime;
-                float remainingTime = Mathf.Max(0f, alertDuration - alertTimer);
-                if (alertDurationText != null)
-                {
-                    alertDurationText.text = remainingTime.ToString("F2") + "s";
-                    alertDurationText.fontSize = Mathf.Lerp(.1f, defaultFontSize,
-                        remainingTime / Mathf.Max(.001f, alertDuration));
-                }
                 if (alertTimer >= alertDuration)
                 {
                     if (detectPlayer) SwitchToShooting();
@@ -452,7 +450,9 @@ public class NPCController : MonoBehaviour, IHear
             PatrolToDestination(); // Rebuild a discarded path after the existing pause flow.
             return;
         }
-        if (!HasArrived())
+        // A guard who is already standing here stays arrived when someone brushes him aside;
+        // otherwise he is stopped, never arrives, and never walks on.
+        if (!(isIdling && navMeshAgent.isStopped) && !HasArrived())
         {
             YieldWhenBlocked();
             return;
@@ -700,6 +700,8 @@ public class NPCController : MonoBehaviour, IHear
         animator.SetFloat(BLENDSTATE, 0f);
         navMeshAgent.isStopped = true;
         alertIcon.SetActive(true);
+        // The bar over his head fills until he acts; it replaced the bare seconds.
+        GuardAlertBar.Show(this, cachedHead);
         // Debug.Log("Alerting");
     }
 

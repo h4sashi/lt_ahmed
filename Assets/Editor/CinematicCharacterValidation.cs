@@ -127,7 +127,7 @@ public static class CinematicCharacterValidation
         float bottom=float.PositiveInfinity;
         foreach(var skin in actor.GetComponentsInChildren<SkinnedMeshRenderer>())if(skin.enabled)
         {
-            skin.BakeMesh(mesh,false);
+            skin.BakeMesh(mesh,true);
             foreach(var vertex in mesh.vertices)bottom=Mathf.Min(bottom,skin.transform.TransformPoint(vertex).y);
         }
         Check(!float.IsInfinity(bottom),"Character has no rendered skin.");return bottom;

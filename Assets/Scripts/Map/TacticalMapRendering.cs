@@ -12,8 +12,25 @@ public static class TacticalMapRendering
         Camera.onPreCull += Configure;
         RenderPipelineManager.beginCameraRendering -= BeforeRender;
         RenderPipelineManager.beginCameraRendering += BeforeRender;
+        RenderPipelineManager.endCameraRendering -= AfterRender;
+        RenderPipelineManager.endCameraRendering += AfterRender;
+        fogHeld = false;
     }
-    static void BeforeRender(ScriptableRenderContext context, Camera camera) => Configure(camera);
+    static bool fogHeld;
+    static void BeforeRender(ScriptableRenderContext context, Camera camera)
+    {
+        Configure(camera);
+        // The map is drawn from high above: a level's fog would wash its colours out.
+        if (!RenderSettings.fog || !Application.isPlaying || camera.GetComponent<MinimapFollow>() == null) return;
+        fogHeld = true;
+        RenderSettings.fog = false;
+    }
+    static void AfterRender(ScriptableRenderContext context, Camera camera)
+    {
+        if (!fogHeld) return;
+        fogHeld = false;
+        RenderSettings.fog = true;
+    }
     public static void Configure(Camera camera)
     {
         if (camera == null || !Application.isPlaying) return;

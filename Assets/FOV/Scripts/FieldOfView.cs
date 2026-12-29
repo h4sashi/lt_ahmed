@@ -246,6 +246,7 @@ public class FieldOfView : MonoBehaviour
                         if (recognitionDelay > 0f && !detectPlayer)
                         {
                             clearSight += .2f;
+                            GuardAlertBar.Warn(npc, this);
                             if (clearSight < recognitionDelay)
                             {
                                 ChangeFovMeshColor(new Color(1f, 0.75f, 0.2f));

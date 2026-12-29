@@ -24,7 +24,7 @@ namespace SleepySailor.Economy
         string scene, account, characterId, weaponId;
         Action cancelled;
         float previousScale, refreshAt;
-        bool loading;
+        bool loading, editorAttempt;
         Page page = Page.Overview;
         DeploymentCatalog catalog;
         TakedownShopCatalog takedowns;
@@ -41,12 +41,13 @@ namespace SleepySailor.Economy
         Button deploy, back;
         GameObject startWith;
 
-        public static void Show(string scenePath, Action onCancelled = null)
+        /// <param name="editorAttempt">The level is being tried out in the editor, so it may be locked or not in the build list.</param>
+        public static void Show(string scenePath, Action onCancelled = null, bool editorAttempt = false)
         {
             if (current != null) return;
             var go = new GameObject("Pre-Mission Loadout"); DontDestroyOnLoad(go);
             current = go.AddComponent<MissionLoadoutScreen>();
-            current.scene = scenePath; current.cancelled = onCancelled;
+            current.scene = scenePath; current.cancelled = onCancelled; current.editorAttempt = editorAttempt && Application.isEditor;
             current.previousScale = Time.timeScale; Time.timeScale = 0;
             current.account = TakedownLoadout.Scope;
             current.catalog = Resources.Load<DeploymentCatalog>(DeploymentCatalog.ResourcePath);
@@ -290,7 +291,7 @@ namespace SleepySailor.Economy
         {
             if (loading || catalog == null) return;
             if (account != TakedownLoadout.Scope) { Refresh(); status.text = "You are signed in to a different account now. Check your gear."; return; }
-            if (!CampaignProgressionManager.CanLaunchScene(scene)) { status.text = "This mission is locked."; return; }
+            if (!editorAttempt && !CampaignProgressionManager.CanLaunchScene(scene)) { status.text = "This mission is locked."; return; }
             loading = true; controls.interactable = false; StartCoroutine(Load());
         }
 
@@ -311,7 +312,14 @@ namespace SleepySailor.Economy
             }
             var screen = LoadingScreen(out var bar, out var soft); yield return null;
             AsyncOperation operation = null;
-            try { operation = SceneManager.LoadSceneAsync(scene); } catch (Exception error) { Debug.LogException(error); }
+            try
+            {
+#if UNITY_EDITOR
+                if (editorAttempt) operation = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(scene, new LoadSceneParameters(LoadSceneMode.Single));
+                else
+#endif
+                    operation = SceneManager.LoadSceneAsync(scene);
+            } catch (Exception error) { Debug.LogException(error); }
             if (operation == null)
             {
                 Destroy(screen); loading = false; controls.alpha = 1; controls.interactable = true; Refresh();

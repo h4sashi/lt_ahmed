@@ -1,5 +1,5 @@
 # COLD STATE — Campaign Redesign Master
-Sleepy Sailor Interactive | Codex execution specification | 15 December 2026 | Dramatic campaign revision (20 December 2026) | LARYNX LABYRINTH story revision (22 December 2026) | MEMO MELTDOWN 15-minute revision (23 December 2026) | SINUS SECRETS level design (23 December 2026) | 17-minute standard for missions 06–21 (23 December 2026) | Voicebox Vale level design (23 December 2026) | VOCAL CORD VORTEX level design (24 December 2026)
+Sleepy Sailor Interactive | Codex execution specification | 15 December 2026 | Dramatic campaign revision (20 December 2026) | LARYNX LABYRINTH story revision (22 December 2026) | MEMO MELTDOWN 15-minute revision (23 December 2026) | SINUS SECRETS level design (23 December 2026) | 17-minute standard for missions 06–21 (23 December 2026) | Voicebox Vale level design (23 December 2026) | VOCAL CORD VORTEX level design (24 December 2026) | SILENT WHIRLWIND level design (24 December 2026)
 
 ## 1. Invocation contract
 
@@ -82,6 +82,14 @@ Mission 04 changes the campaign question from “where did the supplies go?” t
 4. Implement narrative props and objectives with existing interaction interfaces. Add only missing reusable components, such as MissionNarrativeDefinition, MissionCinematicController, MissionObjectiveDirector, EnvironmentalIntel, NarrativeTrigger and MissionMasteryTracker; inspect existing equivalents first. Existing GameManager remains completion authority. Required objectives gate success; optional objectives never block it. Keep objective state idempotent and resettable.
 5. Author actual Timeline/PlayableDirector assets, Cinemachine virtual cameras, animation tracks, subtitle cues and scene bindings. Use Unity Editor APIs, not blind YAML replacement. Opening: 20–40 seconds, generally 3–5 shots; ending: 5–15 seconds if useful. Use existing humanoid locomotion, gestures, turns and crouch clips; retarget verified Mixamo clips if available. If missing, use available compatible clips or procedural staging and report substitutions. Do not claim voice acting: use timed subtitles and existing licensed audio, with voice slots for later recordings. No synthetic voice cloning. Avoid static player-idle plus typing text as the main briefing.
 6. Camera direction: establishing wide, character medium/over-shoulder, clue insert, reaction and gameplay blend as appropriate. Check framing at landscape mobile aspect ratios, clipping, occlusion, animation foot sliding and character scale. Keep dialogue concise, readable and speaker-labelled. No new cinematic package upgrades. Skip and retry paths must restore input, gameplay camera, HUD, AI and timing exactly once; do not allow damage during intro. Start gameplay timer after control returns. Preserve pause/failure behavior.
+   **Cutscenes play live in the game** (decided 24 December 2026). Never use pre-rendered video, so that every playable character can take the player's role without a separate version of the cutscene. The redesign branch already does this; use it and do not write a second system.
+   - Opening: `MissionCinematicController`. Later cutscenes: `MissionClosingSequence`, with `playAfterObjectiveId` set and `requiresAllObjectives` off for one in the middle of a mission.
+   - Set `playerActor` to the staged player in each one. `MissionCinematicCharacter` then swaps in the character the player chose, moves the Timeline tracks and cameras to that model, and scales it to the same height.
+   - Write each of the player's subtitles with the prefix `AHMED:`, in capitals. It is replaced with the chosen character's name. Do not say “Ahmed” inside any line that must work for every character.
+   - Where this document says “Ahmed” in a shot, read it as the player's character. Use only humanoid clips and aim cameras at bones, not at fixed heights.
+   - Missions 01 to 03 stay locked.
+   - If the chosen character also has a part in the scene as someone else, that part goes to a stand-in, so that nobody meets himself.
+   - Test every cutscene with Ahmed and at least two other characters of different build.
 7. Bake target scene NavMesh using existing agent types and surfaces. Revalidate paths to every required objective, alternate route, extraction, patrol waypoint and body-hiding approach/storage/removal anchor. Check dynamic obstacles, links, colliders and FOV occlusion. Reuse existing body-hiding validator; do not run a scene-mutating all-campaign tool. Avoid changes to global navigation settings.
 8. Implement mission mastery using existing XP/reward authority: ghost, nonlethal where feasible, optional intel, route challenge and time target. Record results without duplicate rewards; retries/replays cannot regrant first-clear rewards. No new economy schema or live service calls. Cinematics do not count toward time targets.
 9. Run compile, available EditMode/PlayMode tests and target-scene smoke tests. Exercise normal clear, failure/retry, skip, optional objective ignored/completed, replay and progression save. Capture before/after screenshots, shot previews and actual gameplay timing if possible. Profile on available hardware; do not label desktop results as mobile validation. Fix regressions or mark blocked. Human artistic and device QA remain outstanding unless performed.
@@ -104,7 +112,7 @@ Every mission from 06 to 21 targets **17:00 of gameplay for a normal first clear
 
 **One checkpoint per mission**
 
-Restarting a 17-minute mission from the beginning is too harsh on mobile, and the project has no checkpoints today. Add one small shared component for missions 06 to 21 that saves once, at the stage marked **Saves here**.
+Restarting a 17-minute mission from the beginning is too harsh on mobile, and the project has no checkpoints today. Add one small shared component for missions 06 to 21 that saves at the stage marked **Saves here**. One save per mission is the rule. Mission 09 is the exception and has three, so the component must accept more than one save point; the latest one wins.
 
 - **Save:** player position, completed objectives, collected evidence, objective replacements already applied, open and shut doors, hidden bodies, elapsed gameplay time and mastery counts.
 - **Failing after it:** offer “Continue from checkpoint” and “Restart mission”. Guards return to the posts they had at the checkpoint, and none may see the player for the first 10 seconds.
@@ -781,27 +789,184 @@ Ten. The scene already contains 24 guard objects; reuse those and leave the rest
 
 **Invocation:** `Redesign SILENT WHIRLWIND following the Campaign Redesign Master Document.`
 
-**Target:** 17 minutes of gameplay, plus about 1 minute of cutscenes. | Reconnaissance.
+**Target:** 17 minutes of gameplay for a normal first clear, plus 1:16 of cutscenes. Three saves, one after each clearing (section 6.0). | Reconnaissance.
 
-- **World redesign:** Trees and sheltered edges; observation pockets and readable sightlines.
-- **Gameplay sequence:** Observe three marked events without compulsory combat; optional additional observation.
+**Story in one paragraph:** The relay record was copied to a watch team at WHIRLWIND. Ahmed drives out to an autumn forest at midnight, finds them there and does nothing but watch, through binoculars. In the first clearing, files marked D-17 are loaded onto a truck. In the second, six field packs are laid out in a line, and the sixth is empty. He follows the truck on foot to a third clearing, where soldiers are burning six folded beds. He knows those beds: they were on LARYNX. Kenji, a stranger who was watching from the same trees, tells him where the truck came from: an old storage site that is supposed to be closed.
+
+- **World redesign:** An autumn forest at midnight (decided 24 December 2026): red, gold and orange trees under a full moon, with dark blue mist between the trunks. Three clearings work like three small stages, joined by one dirt road. The player stays in the trees around them, on narrow footpaths. It should feel quiet, open and exposed, not like another base.
+- **Light:** cool moonlight everywhere, just bright enough that the footpaths, Ahmed and the guards can always be read on a phone in daylight. Warm light only where people are: camp lamps, a glow inside the tents, the truck's headlights and the fire. Warm light always means danger, so the player can plan a route from the light alone.
+- **Light is a look, not a rule.** Guards see the same distance in light and in shadow, because the project has no light-based detection. Keep every hide and footpath out of the warm pools, so that what the player sees and how guards behave agree.
+- **Leaf drifts at night:** keep them bright enough to notice. Add a faint moonlit edge to the drift material if they are hard to see.
+- **Performance:** one shadow-casting moonlight. Use baked or shadowless lights for the camp lamps and the fire, and glowing materials for the headlights, with one real headlight cone on the moving truck. Ahmed's car needs its own only during cutscene 1.
+- **Night levels nearby:** 04 and 05 are also set at night. This one is told apart by its autumn colours, the moon and the fire.
+- **Assets:** the project's Synty generic trees, bushes, ferns, stumps, rocks, tents, trucks, crates and camouflage nets. Tint copies of the generic tree material to autumn colours; do not change the shared material. Folded beds, field packs, logs and leaves are simple low-poly shapes.
+- **Trees and the camera:** beside every footpath, use tall trees whose crowns start above the gameplay camera (about 11 units up). Low, full crowns hide the player, as the VOICEBOX VALE tests showed. Keep those for the background.
+- **What is in the scene now:** a town layout, two inactive objectives, 13 guards and five body hiding spots. There is no `MissionFlowController`; add the one used in VOICEBOX VALE. Replace the town with the forest and switch off its civilians (approved 24 December 2026). Keep the scene and its GUID.
+- **Images:** overview, gameplay view, layout map, cutscene sheet, the three watched events through the binoculars, Ahmed with the binoculars, the arrival, and Kenji in the shadows (`Silent_Whirlwind_01` to `08`). Copy them to `Docs/CampaignRedesign/Evidence/silent-whirlwind/` before starting.
 
 **17-minute plan**
 
-| # | Stage | What the player does | Budget | Notes |
+| # | Objective | What the player does | Budget | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Reach the edge | Enter under the trees | 1:30 |  |
-| 2 | First event | Find a position and observe | 3:30 |  |
-| 3 | Second event | Reach a new position and observe | 3:30 |  |
-| 4 | Follow the truck | Keep a moving truck in sight on foot, from cover | 3:00 | New. Saves here |
-| 5 | Third event | Watch the six folded beds being unloaded and burned | 3:00 |  |
-| 6 | Withdraw | Leave past a new patrol | 2:30 |  |
-|  | **Total** |  | **17:00** |  |
+| 1 | Reach the edge | Follow the footpath to either hide at the records camp | 1:30 |  |
+| 2 | Watch the records camp | Pick one of two hides and watch | 3:30 |  |
+| 3 | Watch the six packs | Move round the second clearing and watch | 3:30 | Saves here, when the records are done |
+| 4 | Follow the truck | Keep it in sight on foot, through three stops | 3:00 | New. Saves here, when the packs are done and the truck sets off |
+| 5 | Watch the burn pit | Pick one of two hides and watch | 3:00 |  |
+| 6 | Withdraw | Leave by the south or north path, past a new patrol | 2:30 | Saves here, when the beds are done |
+|  | **Gameplay total** |  | **17:00** |  |
+|  | **With the optional logbook** | At the look-out in the north | **18:15** |  |
+|  | **Seven cutscenes, counted separately** |  | **1:16** |  |
 
-- **Cinematic and dialogue:** Wide quiet perimeter; slow pan toward activity. Ahmed: “No contact. I need to see what they’re doing.” Kenji appears briefly at an existing observation pocket, then withdraws; Kenji: “Watch the records they’re moving.” The player still observes the same three events. **From 04:** in the required observation about the earlier field team, guards unload six folded beds and burn the bedding. Ahmed recognises them from LARYNX.
-- **Replay requirements:** No eliminations; all observations; unseen clear.
-- **Narrative handoff:** Activity points to abandoned compound. One required observation establishes that the covert activity concerns the earlier field team; Kenji identifies the abandoned site in the existing debrief.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; preserve original scene identity; commit and stop.
+**How watching works**
+
+The project has nothing for this yet. Add one small component, used six times (two hides for each clearing).
+
+- **Binoculars** (decided 24 December 2026): Ahmed watches through binoculars. Use the project's own model, `SM_Item_Binoculars_01` in PolygonMilitary. They are ordinary binoculars, not night vision, so the moonlight and autumn colours stay.
+- **Start:** in a hide, press “Watch”. Ahmed crouches and raises the binoculars, about half a second seen from outside. Then the view changes to what he sees: zoomed in, inside two round lenses with a dark edge. Use `SuspendForCinematic` and `ResumeFromCinematic` on the existing `PlayerCameraOrbit`.
+- **Look around:** drag to move the view, up to about 25 degrees left or right and 10 degrees up or down. Start with a field of view of about 27 degrees; the normal game view is 60. Fade out any tree or bush of the hide itself while the lenses are up.
+- **Fill the ring:** the ring fills only while the clearing's event is inside the lenses, so the player has to find it and follow it. It keeps its progress when the player looks away or stops, so watching can be done in pieces. The fill times below count only time spent on the event.
+- **Stop:** press again, or press any movement control. The binoculars drop at once and control returns within a quarter of a second.
+- **Watching is not safe:** Ahmed can be seen while he watches. A patrol passes every hide about every 20 seconds. The lenses hide everything to the sides, so the warning must work through them: rustling leaves on the side he comes from, and a red arrow on the dark edge of the screen, both 4 seconds before he can see the hide.
+- **The detail:** when the ring is three-quarters full, the important thing happens in the scene and the player taps it. A wrong tap does nothing. After 6 seconds without a tap, the detail is outlined, and an arrow points to it if it is outside the lenses. Tapping it completes the watch and opens an evidence card.
+- **New pieces to build:** the lens overlay (one full-screen image, no post-processing), the drag-to-look camera with its limits, and a pose for raising the binoculars. The project has no such pose: use the crouch with both hands moved to the eyes. Hide his rifle while they are up.
+- **Two hides for each clearing:** a near one that fills quickly and a far one that is safer.
+
+| Clearing | Near hide | Time to fill | Far hide | Time to fill |
+| --- | --- | --- | --- | --- |
+| Records camp | South log, (44, 48.6) | 14 s | West trees, (17, 66) | 26 s |
+| Six packs | East path, (93, 28) | 14 s | West log, (52.5, 21) | 26 s |
+| Burn pit | South log, (128, 19.4) | 14 s | North log, (133, 58.5) | 26 s |
+
+**The three events**
+
+| Event | What happens | What to tap | Evidence card |
+| --- | --- | --- | --- |
+| 1. The records | Two soldiers load file boxes onto a truck | The label D-17 on a box | “They are moving the D-17 files.” |
+| 2. The six packs | An officer walks along six field packs, ticking a list. He stops at the last one | The sixth pack, which is empty | “Six packs. One has been emptied.” |
+| 3. The burn pit | Six folded beds come off the truck. One is already burning | Any of the beds | “Six folded beds, the same as on LARYNX. They are burning them.” |
+
+- **Do not explain the empty pack.** It quietly fits 04, where six people became five. Ahmed only notes it. Whether that person is alive stays open until 18.
+- **Event 3 is the required link to the earlier field team.** The packs and the beds together show that this watch team is cleaning up after them.
+- If a guard hears something and goes to look, the scene in the clearing pauses, and it continues when he is back at his post. An event can never be missed.
+
+**Wind and leaves: what makes this level different**
+
+- **Drifts of dry leaves** lie across the footpaths. Walking or running through one is loud. Crouching through it is quieter but still heard by a guard close by.
+- **The wind** blows for 6 seconds about every 25 seconds. Leaves fly across the screen and nothing the player does can be heard. That is the moment to cross.
+- **Going round:** every drift can be avoided, but the way round is closer to a guard.
+- **Code needed:** one small script on each drift that calls the existing `Sounds.MakeSound` while the player moves through it, and one wind timer that switches those scripts off during a gust. Guards already react to sounds, so nothing changes in the guard AI. Do not use `TriggerSound` for this: it is written for sounds such as a guard's death.
+- **Suggested ranges:** running 12 units, walking 8, crouching 3. Tune by playing.
+- **Teach it once:** the first drift is on the main path before any guard can hear it, and the first gust blows as the player reaches it.
+- **Mobile performance:** use one pooled particle system for the gust, and none between gusts.
+
+**Following the truck**
+
+- The truck drives from the records camp to the burn pit at about 3 units per second and stops three times: at the fallen tree, at the road gate and at the edge of the third clearing. Each stop lasts 15 to 20 seconds.
+- The player keeps to the footpath south of the road, which stays within sight of it.
+- **Losing it is not a failure.** If the truck is out of sight for 10 seconds, the HUD shows “You're losing it”, and it waits at its next stop until the player has caught up.
+- It is the same truck as in events 1 and 3. The images show it in both places at once.
+
+**No contact**
+
+- Nothing in this mission needs a takedown. Takedowns still work, but one eliminated guard loses the “no eliminations” mastery.
+- **Being seen fails the mission** (decided 24 December 2026). The moment a guard recognises Ahmed, call the existing `GameManager.TryFailMission` with the reason “You were seen.” This applies from the start of play to the exit car, including while watching from a hide.
+- **What counts as seen:** a guard raising `IncidentConfirmed` with the evidence `IdentifiedPlayer`. Listen for it on every guard in this scene. Do not change `NPCController` or how any other mission treats being seen.
+- **What does not fail the mission:** a guard hearing a noise, coming to look, or finding a body. Those are warnings, and the player can still slip away.
+- **Make it fair:** a guard needs about 1 second of clear sight before he recognises Ahmed, with a warning icon over his head during that second. The current sight check in `FieldOfView` runs every 0.2 seconds and has no build-up, so this delay must be added. Add it as a setting that is off by default and switched on in this scene only. Never let a guard recognise Ahmed from off screen without a warning.
+- **Tell the player first:** the first objective reads “Reach the edge. Don't be seen.” Show the rule once more when the first guard comes into view.
+- **After failing:** the player continues from the last clearing he finished watching. Before the first one is finished, the mission restarts from the beginning. The three saves (decided 24 December 2026):
+
+| Save | When | Player returns to | World at that moment |
+| --- | --- | --- | --- |
+| 1 | The D-17 label is tapped | The hide he watched from | The truck is loaded and stands at the records camp |
+| 2 | The empty pack is tapped | The hide he watched from | The truck is about to set off |
+| 3 | A bed is tapped, after cutscene 6 | The hide he watched from | The truck stands at the burn pit, the beds are burning, G12 has not arrived yet |
+
+- The player comes back standing in the hide with the binoculars down. A finished clearing never has to be watched again.
+
+**Cutscenes (1:16 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. The arrival | Mission start | 14 s | **The drive (6 s):** the camera follows Ahmed's car from behind and above as it comes down a grass track, headlights on the trees, a fire far ahead. **Lights off (4 s):** seen from the side, Ahmed at the wheel; the headlights go out and the car rolls on in moonlight. **On foot (4 s):** the car parked under the trees, Ahmed crouched beside it, looking towards the fire | None |
+| 2. The forest | Follows 1 | 10 s | Slow move between the crowns, down to the records camp | Ahmed: “No contact. I need to see what they're doing.” |
+| 3. The wind | Follows 2 | 8 s | A loaded truck waits at the fallen tree as leaves blow across the road | None |
+| 4. The path | Follows 3 | 8 s | Ahmed on the footpath; blend to gameplay | None |
+| 5. Kenji | “Reach the edge” is completed, on entering either hide at the records camp | 12 s | Ahmed crouches into the hide and sees a man in the shadows between the trees, about 9 units away. The man points towards the camp, says one line, turns and slips off into the dark | Kenji: “Watch the records they're moving.” |
+| 6. The beds | Finish watching the burn pit | 14 s | Five beds in a row and one in the fire; close on the frames | Ahmed: “Those beds were on LARYNX.” |
+| 7. The old site | Reach the car | 10 s | Ahmed looks back through the falling leaves | Kenji (radio): “That truck came from the old storage site. It's supposed to be closed.” |
+
+- **Playing as someone else:** all seven cutscenes play live with the character the player chose (section 5, step 6). Three places need care:
+  - **At the wheel:** use `seatedHeadHeight` on the staged driver, so that every character sits at window height with hands on the wheel.
+  - **Binoculars:** place the hands by the character's own bones, at eye level, so the pose works for everyone.
+  - **Playing as Kenji:** he is a playable character. If he is chosen, the man in the trees and the voice on the radio become a stand-in: another existing model, kept in the dark, with the name `STRANGER` in the subtitles.
+- **One small addition needed:** `MissionCinematicController` always plays the opening when the scene loads. After a retry in the same mission it must hand over control at once.
+- **Kenji** is never beside Ahmed. Keep his face in shadow, with moonlight only on his edge, and more than 8 units between them (decided 24 December 2026). He says one line and leaves before Ahmed can answer. He does not explain who he is. After he has gone, the hide is free to use.
+- **The arrival** (added 24 December 2026)
+  - **The car:** `SM_Veh_SUV_01`, the same car that already stands at the exit. He parks at the exit position and leaves in his own car, so the player has seen the goal before play begins.
+  - **From the car to the start:** he parks at the east end and play starts at the west end. The cut to cutscene 2 covers his walk round the forest. No distance or route changes.
+  - **Why nobody hears him:** he switches off the lights, and a gust of wind covers the engine. It also shows the player the wind for the first time.
+  - **Not driveable:** move the car along a path in Timeline, turn the wheels, and stop. No driving controls or vehicle physics.
+  - **Driver:** seat Ahmed with a sitting pose and hands on the wheel; make the car's glass see-through in this shot.
+  - **What must not be seen yet:** the truck and the folded beds are not at the burn pit at this point. Only the fire is burning.
+  - **On retry:** skip it. Play it only on the first start of the mission, and always allow a skip.
+- **Interludes:** cutscenes 1 to 4 are the opening (40 s, the limit in section 5) and 7 is the ending. Cutscenes 5 and 6 are allowed in addition to section 5.
+- **Optional logbook:** at the look-out. “Day 20. Nobody in. Nobody out. One still not found. Keep watching.” It never blocks progress. It continues the count of nineteen days from 04.
+- **Skip and evidence:** all three details, and Kenji's line about the old storage site, must appear on readable evidence cards, so that skipping a cutscene hides nothing.
+- **Voice:** timed subtitles with voice slots until recordings are supplied.
+
+**Reference layout (local X, Z)**
+
+Choose where the origin sits in the scene, then add it to every position below. X runs east and Z north. These come from an illustration, not from Unity: correct them against real colliders and the baked NavMesh.
+
+| Area | Centre | Size | Purpose |
+| --- | --- | --- | --- |
+| Whole forest | (83, 44) | 182 by 92 | Thick undergrowth closes the edges |
+| Records camp | (42, 66) | 37 by 29 | Event 1 |
+| Six packs | (74, 24) | 32 by 25 | Event 2 |
+| Burn pit | (136, 40) | 38 by 30 | Event 3 |
+
+| Objective or prop | Position |
+| --- | --- |
+| Player start | (-9, 27.6) |
+| File boxes | (37, 59) |
+| Sixth pack | (82, 23.4) |
+| Truck stops | (92, 56.4), (103, 44.8), (115, 39) |
+| Folded beds | X 129 to 140, Z 33.3 to 34.6 |
+| Fire | (139, 38.6) |
+| Look-out and logbook | (106, 77) |
+| Exit car, also where Ahmed parks | (173.4, 38) |
+| Track he drives in on | (262, 22), (238, 25), (220, 30), (205, 32.4), (192, 30.6), (181, 33.4), (173, 37.4) |
+| Leaf drifts | (30, 41), (26, 58), (55, 49), (58, 31), (66, 43.5), (85, 44), (100, 30), (112, 24), (118, 51), (145, 24), (149, 58), (162, 32) |
+
+**Guards**
+
+Eleven from the start and one who arrives for the way out, twelve in total. The scene has 13 guard objects; reuse twelve and leave one inactive. Do not create a new enemy type.
+
+| Guard | Start post | Patrol |
+| --- | --- | --- |
+| G1 | (40.4, 63.4) | Loads the truck; stays in the clearing |
+| G2 | (42, 54) | South side of the records camp, X 30 to 56. Passes the south hide |
+| G3 | (23.4, 72) | West side of the records camp, Z 56 to 78. Passes the west hide |
+| G4 | (70, 26.4) | Beside the packs; stays in the clearing |
+| G5 | (58.6, 26) | West side of the packs, Z 13 to 37. Passes the west hide |
+| G6 | (88, 20) | East side of the packs, Z 12 to 25. Passes the east hide |
+| G7 | (104.6, 46.4) | Stands at the road gate |
+| G8 | (87, 59) | On the road, between (84, 60.6) and (99, 50) |
+| G9 | (136.4, 42.8) | Tends the fire; stays in the clearing |
+| G10 | (138, 54.6) | North side of the burn pit, X 126 to 150. Passes the north hide |
+| G11 | (140, 25) | South side of the burn pit, X 124 to 150. Passes the south hide |
+| G12 | (158, 44) | Arrives after event 3; walks Z 30 to 57, across both ways out |
+
+- **Slower loops:** each walking patrol pauses 6 to 10 seconds at each end and turns to look before moving on. Leave at least 12 clear seconds at every hide between two passes.
+- **Arrival:** G12 walks in from the road, not from thin air, and may not see the player for the first 10 seconds.
+- **Body hiding:** five proposed spots, at (28, 48.6), (63, 36.5), (84, 12), (121, 29.6) and (148, 50.6). The scene has five `BodyHidingSpot` objects to move and reuse. Validate every one.
+- **Pacing check:** the required route is only about 240 units, roughly 35 seconds at the player's speed of 7 units per second. Almost all the time comes from waiting, watching and moving with the wind. If a normal first clear is under 16 minutes, make the rings fill more slowly first. If it passes 18 without the logbook, shorten the truck's stops first. Record measured times; the budgets above are estimates.
+- **Is it boring?** This is the quietest mission in the campaign, so test it early with someone who has not seen it. If they stop paying attention, bring patrols past the hides more often before adding anything new.
+- **Replay requirements:** No eliminations; all three events from the near hides; optional logbook; cleared without failing once; gameplay under 14:00.
+- **Narrative handoff:** Kenji names the old storage site, which sends Ahmed to mission 10. It is part of the required ending. **From 04:** the six beds are the ones from the holding unit.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and the three saves; confirm that ring progress is kept after stopping, that an event can never be missed, that the camera always returns to the player after watching, that drifts are silent during a gust and loud outside one, that losing the truck never blocks progress, that each of the three saves restores the right truck, beds, guards and evidence, that all cutscenes work with Ahmed, Kenji and one other character, with the right name in the subtitles, that the mission can be finished without any takedown, that being recognised by any guard fails it with the right message, that a noise or a found body alone does not, that being seen in every other mission works as before, that all seven cutscenes restore control, that the arrival is skipped on a retry, that the binocular view always closes and returns control, that the patrol warning can be seen and heard while the lenses are up, and that the measured time is reported; preserve original scene identity; commit and stop.
 
 ### 10. ARCANE BREEZE
 

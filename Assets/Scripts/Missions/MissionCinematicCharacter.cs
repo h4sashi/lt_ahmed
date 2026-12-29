@@ -40,11 +40,16 @@ namespace LtAhmed.Missions
             CharacterVisualScale.FitStanding(visual.transform,animator,renderers,
                 CharacterVisualScale.GameplayHeight,template.transform.position.y);
             EnemyModelReplacement.SetNeutralPose(animator);
+            // Staging moves the animator, not the prefab root. Hair must watch the part that moves,
+            // or every new shot flings it across the stage.
+            foreach(var hair in visual.GetComponentsInChildren<LtAhmed.SecondaryMotion.SpringBoneRig>(true)){hair.motionRoot=animator.transform;hair.Rebuild();}
             if(actors!=null)foreach(var actor in actors)if(actor.animator==template)
             {
                 actor.animator=animator;
                 // Authored height curves are specific to the original skeleton and footwear.
-                if(template.avatar!=animator.avatar && actor.groundFeet)
+                // Without a curve the default character's boots are measured too: an ankle height sinks a crouching man.
+                bool authored=actor.groundedRootHeight!=null && actor.groundedRootHeight.length>0;
+                if((template.avatar!=animator.avatar || !authored) && actor.groundFeet)
                 {
                     var grounding=visual.GetComponent<MissionCinematicGrounding>();
                     if(grounding==null)grounding=visual.AddComponent<MissionCinematicGrounding>();

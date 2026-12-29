@@ -73,7 +73,10 @@ public class PlayerScript : MonoBehaviour
     public Vector3 JoystickMoveDirection { get; private set; }
     // The control heading stays fixed while looking at rest; body turns never steer the camera.
     public float CameraReferenceYaw => joystickViewInitialized && !enableClickToMove
-        ? joystickViewRotation.eulerAngles.y : transform.eulerAngles.y;
+        ? joystickViewRotation.eulerAngles.y : StartingView;
+    [Tooltip("World heading of the camera when play begins, 0 to 360. Below zero, the camera starts behind the player.")]
+    public float startingCameraHeading = -1f;
+    float StartingView => startingCameraHeading >= 0f ? startingCameraHeading : transform.eulerAngles.y;
     Coroutine followRoutine;
     Coroutine attackRoutine;
     TakedownSilhouettes takedownSilhouettes;
@@ -383,7 +386,7 @@ public class PlayerScript : MonoBehaviour
         float turnBlend = 1f - Mathf.Exp(-lookRotationSpeed * Time.deltaTime);
         if (!joystickViewInitialized)
         {
-            joystickViewRotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            joystickViewRotation = Quaternion.Euler(0f, StartingView, 0f);
             joystickFacingRotation = transform.rotation;
             joystickViewInitialized = true;
         }

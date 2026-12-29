@@ -225,16 +225,22 @@ public partial class GameManager
             Time.timeScale = 1f;
             GuardAlertCoordinator.SetScenePaused(gameObject.scene, false);
 #if UNITY_EDITOR
-            if (validationRetry) UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene, new LoadSceneParameters(LoadSceneMode.Single));
+            if (validationRetry && skipLoadout) UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene, new LoadSceneParameters(LoadSceneMode.Single));
             else
 #endif
                 if (skipLoadout || scene == "Game_Menu") SceneManager.LoadScene(scene);
-                else CampaignProgressionManager.LaunchScene(scene, () => {
-                    navigationPending = false;
-                    Time.timeScale = previousScale;
-                    if (MissionEnded) GuardAlertCoordinator.SetScenePaused(gameObject.scene, true);
-                    FailureView?.NavigationFailed(""); CompletionView?.NavigationFailed("");
-                });
+                else
+                {
+                    Action cancelled = () => {
+                        navigationPending = false;
+                        Time.timeScale = previousScale;
+                        if (MissionEnded) GuardAlertCoordinator.SetScenePaused(gameObject.scene, true);
+                        FailureView?.NavigationFailed(""); CompletionView?.NavigationFailed("");
+                    };
+                    // A level opened directly in the editor may be locked or missing from the build list. Its gear screen still works.
+                    if (validationRetry) SleepySailor.Economy.MissionLoadoutScreen.Show(scene, cancelled, true);
+                    else CampaignProgressionManager.LaunchScene(scene, cancelled);
+                }
             return true;
         }
         catch (Exception error)

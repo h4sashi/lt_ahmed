@@ -39,7 +39,7 @@ The town of the old level is kept in the scene, switched off, under "Legacy Sile
 - The mission can be finished from start to car without a takedown. Drivers moved the player between the hides and set most of the ring; nobody has played it through by hand.
 - All six hides see their event and the detail to tap. Ring progress is kept after stopping.
 - Three saves are taken. Continue was tested from the third one only: truck, beds and position come back, and the opening is skipped.
-- Half a second in sight is a warning; about a second fails the mission with "You were seen."
+- Half a second in sight is a warning; about a second fails the mission with "You were seen." The bar over the guard fills during that second.
 - Ten guards keep walking and never meet. A patrol comes by each hide every 13 to 22 seconds.
 
 - The opening walk: 1.56 units a second, the planted foot still, soles within 0.03 of the ground, camera 45 degrees off the front.

@@ -13,6 +13,8 @@ namespace LtAhmed.Missions
             public Transform space;
             [Tooltip("Solid volume in the local space of the object above.")]
             public Bounds volume;
+            [Tooltip("Optional tighter boxes inside the volume, for shapes that do not fill it. Empty: the whole volume counts.")]
+            public Bounds[] parts = System.Array.Empty<Bounds>();
             public Renderer[] shell = System.Array.Empty<Renderer>();
             public GameObject outline;
             [System.NonSerialized] public ShadowCastingMode[] shadows;
@@ -51,9 +53,16 @@ namespace LtAhmed.Missions
         public static bool Blocks(Entry e, Vector3 from, Vector3 to)
         {
             Vector3 a = e.space.InverseTransformPoint(from), b = e.space.InverseTransformPoint(to);
-            if (e.volume.Contains(b)) return true;
+            if (!Meets(e.volume, a, b)) return false;
+            if (e.parts == null || e.parts.Length == 0) return true;
+            foreach (var part in e.parts) if (Meets(part, a, b)) return true;
+            return false;
+        }
+        static bool Meets(Bounds box, Vector3 a, Vector3 b)
+        {
+            if (box.Contains(b)) return true;
             Vector3 d = b - a;
-            return e.volume.IntersectRay(new Ray(a, d), out float hit) && hit < d.magnitude;
+            return box.IntersectRay(new Ray(a, d), out float hit) && hit < d.magnitude;
         }
         static void Present(Entry e, bool open)
         {

@@ -1,0 +1,476 @@
+Alveoli Abyss baseline before scene edits.
+SM_Bld_Window_Bars_01 (off) p(-46.0, -5.2, -83.7) ry90 s10.00 B[-46.4..-45.7 | -11.0..0.5 | -87.4..-79.9] {MeshRenderer,MeshCollider} @SM_Bld_Window_Bars_01.prefab
+SM_Veh_Boat_01 (off) p(-55.6, -8.0, -82.0) ry0 s3.50 B[-61.6..-49.6 | -10.7..0.6 | -95.7..-66.5] {MeshRenderer,MeshCollider} @SM_Veh_Boat_01.prefab
+Character_ToplessMale_01 (off) p(-55.4, -7.3, -87.7) ry0 s3.00 B[-58.5..-52.3 | -7.6..-1.7 | -88.8..-86.8] {Animator} @Character_ToplessMale_01.prefab
+Player p(-124.6, -0.5, -28.9) ry270 s1.80 B[-128.3..-120.9 | -0.7..3.0 | -32.6..-25.2] {Animator,NavMeshAgent,PlayerScript-,CapsuleCollider,PlayerHealth-,StealthAbility-,RampageAbility-,CameraZoom,CharacterActivator,WeaponActivator,AudioListener,TakedownCamera} @Player.prefab
+CANVASES p(11.4, -33.6, -63.1) ry0 s1.00 {}
+ PauseCanvas p(960.0, 540.0, 0.0) ry0 s1.50 {Canvas,CanvasScaler,GraphicRaycaster} @PauseCanvas.prefab
+ MissionCompleteCanvas p(11.4, -33.6, -63.1) ry0 s0.00 {Canvas-,CanvasScaler,GraphicRaycaster-} @MissionCompleteCanvas.prefab
+ GamOverCanvas p(11.4, -33.6, -63.1) ry0 s0.00 {Canvas-,CanvasScaler,GraphicRaycaster-} @GamOverCanvas.prefab
+ Canvas p(960.0, 540.0, 0.0) ry0 s1.50 {Canvas,CanvasScaler,GraphicRaycaster}
+ MinimapSystem (off) p(0.0, 0.0, 0.0) ry0 s1.00 {}
+  minimapCam p(-1.9, 63.4, -28.9) ry180 s1.00 {Camera,UniversalAdditionalCameraData,MinimapFollow}
+  MinimapCanvas p(0.0, 0.0, 0.0) ry0 s0.00 {Canvas,CanvasScaler,GraphicRaycaster}
+CAMERA SYSTEM p(11.4, -33.6, -63.1) ry0 s1.00 B[-111.2..30.0 | -14.4..22.7 | -144.2..37.9] {}
+ CameraTriggerParent p(-7.7, 0.5, -45.4) ry0 s1.00 B[-111.2..30.0 | -14.4..22.7 | -144.2..37.9] {}
+  Cube p(-31.6, 10.9, -63.6) ry317 s6.45 B[-55.0..-8.2 | -0.8..22.7 | -88.1..-39.0] {MeshRenderer-,BoxCollider,TriggerEvent,Rigidbody}
+  Cube (1) p(-62.5, 10.9, -92.8) ry317 s6.45 B[-111.2..-13.7 | -0.8..22.7 | -144.2..-41.4] {MeshRenderer-,BoxCollider,TriggerEvent,Rigidbody}
+  Cube (2) p(-16.0, 10.9, -48.9) ry317 s7.32 B[-39.7..7.8 | -0.8..22.7 | -73.7..-24.1] {MeshRenderer-,BoxCollider,TriggerEvent,Rigidbody}
+  Cube (3) p(-0.7, 10.9, -34.4) ry284 s7.32 B[-31.3..30.0 | -0.8..22.7 | -45.5..-23.3] {MeshRenderer-,BoxCollider,TriggerEvent,Rigidbody}
+  Cube (4) p(-25.4, -2.7, 0.0) ry60 s7.32 B[-53.8..3.0 | -14.4..9.0 | -18.5..18.5] {MeshRenderer-,BoxCollider,TriggerEvent,Rigidbody}
+  Cube (6) p(-13.4, -2.7, -6.0) ry60 s7.32 B[-41.8..15.0 | -14.4..9.0 | -24.5..12.5] {MeshRenderer-,BoxCollider,TriggerEvent,Rigidbody}
+  Cube (5) p(-51.1, -2.7, 19.4) ry60 s7.32 B[-79.5..-22.7 | -14.4..9.0 | 0.9..37.9] {MeshRenderer-,BoxCollider,TriggerEvent,Rigidbody}
+ Cameras p(-4.7, 3.4, -14.1) ry0 s1.00 {}
+  PrologueCam2 p(-60.9, 8.1, -29.7) ry84 s1.00 {CinemachineVirtualCamera,CameraTrigger}
+   cm p(-68.7, 11.9, -27.6) ry108 s1.00 {CinemachinePipeline,CinemachineComposer,Cinemachine3rdPersonFollow}
+  PrologueCam1 (off) p(9.9, 21.2, -77.3) ry179 s1.00 {CinemachineVirtualCamera,CameraTrigger-}
+   cm p(9.9, 20.8, -76.8) ry179 s1.00 {CinemachinePipeline,CinemachineTransposer,CinemachineComposer}
+  PlayerCamera (off) p(9.9, 21.2, -77.3) ry179 s1.00 {CinemachineVirtualCamera}
+   cm p(9.9, 20.8, -76.8) ry179 s1.00 {CinemachinePipeline,CinemachineTransposer,CinemachineComposer}
+  PlayerCamera2 (off) p(27.5, 14.6, -97.0) ry280 s1.00 {CinemachineVirtualCamera,CinemachineCollider}
+   cm p(27.9, 14.1, -97.1) ry280 s1.00 {CinemachinePipeline,CinemachineTransposer,CinemachineComposer}
+  HouseCam1 (off) p(-27.1, 24.3, 5.9) ry158 s1.00 {CinemachineVirtualCamera}
+   cm p(-32.0, -4.1, 30.8) ry340 s1.00 {CinemachinePipeline,CinemachineComposer}
+  HouseCam1 (1) (off) p(2.4, 26.6, 0.7) ry160 s1.00 {CinemachineVirtualCamera}
+   cm p(-1.9, 18.0, 37.5) ry347 s1.00 {CinemachinePipeline,CinemachineComposer}
+  UncompleteBuildingCam (off) p(-2.9, 16.1, -47.2) ry174 s1.00 {CinemachineVirtualCamera}
+   cm p(-24.3, 0.2, -23.4) ry314 s1.00 {CinemachinePipeline,CinemachineComposer}
+  BatchaCam (off) p(17.4, 14.2, -45.9) ry123 s1.00 {CinemachineVirtualCamera}
+   cm p(-11.0, -6.8, -51.4) ry259 s1.00 {CinemachinePipeline,CinemachineComposer}
+  BatchaCam (1) (off) p(37.6, 34.0, -55.6) ry83 s1.00 {CinemachineVirtualCamera}
+   cm p(10.8, 31.3, -79.2) ry221 s1.00 {CinemachinePipeline,CinemachineComposer}
+  BatchaCam (2) (off) p(-5.1, 20.8, -6.2) ry175 s1.00 {CinemachineVirtualCamera}
+   cm p(-25.0, 16.9, 23.2) ry318 s1.00 {CinemachinePipeline,CinemachineComposer}
+  HouseCam1 (2) (off) p(8.2, 17.1, -24.0) ry224 s1.00 {CinemachineVirtualCamera}
+   cm p(34.2, -2.4, -4.2) ry46 s1.00 {CinemachinePipeline,CinemachineComposer}
+  VCamera (1) (off) p(-2.2, 21.2, 24.8) ry179 s1.00 {CinemachineVirtualCamera}
+   cm p(-2.2, 20.8, 25.3) ry179 s1.00 {CinemachinePipeline,CinemachineTransposer,CinemachineComposer}
+  HouseCam1 (3) (off) p(5.1, 19.6, -23.5) ry100 s1.00 {CinemachineVirtualCamera}
+   cm p(-31.1, 15.8, -12.3) ry281 s1.00 {CinemachinePipeline,CinemachineComposer}
+  BatchaCam (3) (off) p(88.3, 23.5, -34.6) ry185 s1.00 {CinemachineVirtualCamera}
+   cm p(69.9, 9.3, -7.5) ry323 s1.00 {CinemachinePipeline,CinemachineComposer}
+  BatchaCam (4) (off) p(94.0, 21.8, -70.0) ry38 s1.00 {CinemachineVirtualCamera}
+   cm p(96.2, 2.0, -99.6) ry175 s1.00 {CinemachinePipeline,CinemachineComposer}
+  BatchaCam (5) (off) p(105.6, 26.4, -25.2) ry147 s1.00 {CinemachineVirtualCamera}
+   cm p(76.2, 8.2, -16.3) ry285 s1.00 {CinemachinePipeline,CinemachineComposer}
+  BatchaCam (6) (off) p(127.8, 25.6, -75.4) ry22 s1.00 {CinemachineVirtualCamera}
+   cm p(139.0, 9.9, -105.4) ry157 s1.00 {CinemachinePipeline,CinemachineComposer}
+  BatchaCam (7) (off) p(149.3, 22.7, -76.7) ry22 s1.00 {CinemachineVirtualCamera}
+   cm p(160.5, 7.0, -106.7) ry157 s1.00 {CinemachinePipeline,CinemachineComposer}
+ Main Camera p(-60.9, 8.1, -29.7) ry84 s1.00 {Camera,AudioListener-,UniversalAdditionalCameraData,CinemachineBrain,AudioSource,PlayerCameraOrbit}
+MANAGERS p(827.5, 640.0, 11.3) ry0 s1.00 {}
+ GameManager p(0.0, 0.0, 0.0) ry0 s1.00 {GameManager,PauseScript}
+ SkyboxManager p(0.0, 0.0, 0.0) ry0 s1.00 {SkyboxManager-}
+ DialogueManager p(360.0, 640.0, 0.0) ry0 s1.00 {DialogueManager}
+  DialogueCanvas (off) p(360.0, 640.0, 0.0) ry0 s0.00 {Canvas,CanvasScaler,GraphicRaycaster}
+  Dialogue - Commander p(360.0, 640.0, 0.0) ry0 s1.00 {DialogueTrigger}
+Choppers p(827.5, 640.0, 11.3) ry0 s1.00 B[-74.7..6.3 | 1.8..10.4 | -97.4..-40.0] {}
+ Chopper (off) p(-4.8, 1.8, -93.0) ry270 s1.30 B[-10.4..6.3 | 1.8..7.9 | -97.4..-88.5] {MeshRenderer,ChopperController-,Animator}
+ Chopper_Exfil (off) p(-63.7, 4.3, -44.4) ry90 s1.30 B[-74.7..-58.0 | 4.3..10.4 | -48.9..-40.0] {MeshRenderer,Animator-}
+Collectibles (off) p(11.4, -33.6, -63.1) ry0 s1.00 B[35.7..252.2 | 1.4..2.3 | -78.2..-65.3] {}
+ FirstAid (1) p(151.2, 1.9, -65.7) ry0 s1.00 B[150.7..151.8 | 1.4..2.3 | -66.1..-65.3] {BoxCollider,Collectible,Rigidbody} @FirstAid.prefab
+ FirstAid (2) p(251.7, 1.9, -77.8) ry0 s1.00 B[251.1..252.2 | 1.4..2.3 | -78.2..-77.4] {BoxCollider,Collectible,Rigidbody} @FirstAid.prefab
+ FirstAid p(36.3, 1.9, -75.2) ry0 s1.00 B[35.7..36.8 | 1.4..2.3 | -75.6..-74.8] {BoxCollider,Collectible,Rigidbody} @FirstAid.prefab
+CustomScore (off) p(259.7, 2.6, -85.3) ry0 s1.00 B[-74.7..24.8 | 1.7..2.6 | -126.5..40.9] {CustomScore}
+ Valebox (2) p(-69.6, 2.1, -121.4) ry0 s4.00 B[-74.7..-64.5 | 1.7..2.6 | -126.5..-116.3] {MeshRenderer,MeshCollider-,BoxCollider,RotateObject,Rigidbody,ArrowTrigger,NavMeshAgent} @SM_Prop_BriefcaseBomb_01.prefab
+ Valebox p(19.7, 2.1, -18.3) ry0 s4.00 B[14.6..24.8 | 1.7..2.6 | -23.4..-13.2] {MeshRenderer,MeshCollider-,BoxCollider,RotateObject,Rigidbody,ArrowTrigger,NavMeshAgent} @SM_Prop_BriefcaseBomb_01.prefab
+ Valebox (1) p(-49.8, 2.1, 35.8) ry0 s4.00 B[-54.9..-44.7 | 1.7..2.6 | 30.7..40.9] {MeshRenderer,MeshCollider-,BoxCollider,RotateObject,Rigidbody,ArrowTrigger,NavMeshAgent} @SM_Prop_BriefcaseBomb_01.prefab
+Directional Light p(0.0, 3.0, 0.0) ry330 s1.00 {Light,UniversalAdditionalLightData}
+Enemy p(6.4, 0.3, -63.4) ry0 s1.00 B[-97.7..218.2 | 0.1..4.8 | -102.7..36.3] {}
+ Insurgent (21) p(48.7, 0.3, -27.7) ry0 s1.80 B[44.1..53.3 | 0.1..4.8 | -32.3..-23.1] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (1) p(16.2, 0.3, -29.4) ry0 s1.80 B[11.6..20.8 | 0.1..4.8 | -34.0..-24.8] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent p(5.2, 0.3, -39.9) ry0 s1.80 B[0.6..9.8 | 0.1..4.8 | -44.5..-35.3] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (18) p(-7.6, 0.3, -36.5) ry0 s1.80 B[-12.2..-3.0 | 0.1..4.8 | -41.1..-31.9] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (9) p(0.0, 0.3, -17.3) ry0 s1.80 B[-4.6..4.6 | 0.1..4.8 | -21.9..-12.7] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (20) p(16.3, 0.3, -19.2) ry0 s1.80 B[11.7..20.9 | 0.1..4.8 | -23.8..-14.6] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (2) p(-32.6, 0.3, -26.7) ry0 s1.80 B[-37.2..-28.0 | 0.1..4.8 | -31.3..-22.1] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (3) p(-49.2, 0.3, -27.4) ry0 s1.80 B[-53.8..-44.6 | 0.1..4.8 | -32.0..-22.8] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (4) p(-58.8, 0.3, -22.6) ry0 s1.80 B[-63.4..-54.2 | 0.1..4.8 | -27.2..-18.0] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (5) p(-78.9, 0.3, -32.0) ry0 s1.80 B[-83.5..-74.3 | 0.1..4.8 | -36.6..-27.4] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (6) p(-93.1, 0.3, -37.0) ry0 s1.80 B[-97.7..-88.5 | 0.1..4.8 | -41.6..-32.4] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (8) p(-92.1, 0.3, -18.6) ry0 s1.80 B[-96.7..-87.5 | 0.1..4.8 | -23.2..-14.0] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (13) p(64.9, 0.3, -24.9) ry0 s1.80 B[60.3..69.5 | 0.1..4.8 | -29.5..-20.3] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (17) p(89.5, 0.3, -26.1) ry0 s1.80 B[84.9..94.1 | 0.1..4.8 | -30.7..-21.5] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (15) p(62.4, 0.3, -49.9) ry0 s1.80 B[57.8..67.0 | 0.1..4.8 | -54.5..-45.3] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (7) p(79.1, 0.3, -72.1) ry0 s1.80 B[74.4..83.7 | 0.1..4.8 | -76.7..-67.5] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (14) p(87.2, 0.3, -75.7) ry0 s1.80 B[82.6..91.8 | 0.1..4.8 | -80.3..-71.1] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (10) p(117.7, 0.3, -82.7) ry0 s1.80 B[113.1..122.3 | 0.1..4.8 | -87.3..-78.1] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (11) (off) p(111.3, 0.3, 31.7) ry0 s1.80 B[106.7..115.9 | 0.1..4.8 | 27.1..36.3] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (19) (off) p(213.6, 0.3, -98.1) ry0 s1.80 B[209.0..218.2 | 0.1..4.8 | -102.7..-93.5] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (16) (off) p(195.8, 0.3, -73.4) ry0 s1.80 B[191.2..200.4 | 0.1..4.8 | -78.0..-68.8] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+ Insurgent (12) (off) p(151.7, 0.3, -84.7) ry0 s1.80 B[147.1..156.3 | 0.1..4.8 | -89.3..-80.1] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+Environments p(-79.9, -0.7, -84.1) ry0 s1.00 B[-129.6..133.7 | -5.8..12.2 | -104.7..-2.6] {NavMeshSurface}
+ SM_Env_Grass_Square_01 (17) p(112.8, -0.7, -79.6) ry0 s2.02 B[82.8..133.7 | -1.9..12.1 | -104.1..-56.8] {MeshRenderer,MeshCollider} @SM_Env_Grass_Square_01 (13).prefab
+ SM_Env_Grass_Square_01 (18) p(75.9, -0.7, -79.6) ry0 s2.02 B[54.9..99.7 | -1.9..12.2 | -104.7..-56.8] {MeshRenderer,MeshCollider} @SM_Env_Grass_Square_01 (13).prefab
+ SM_Env_Grass_Square_01 (19) p(75.9, -0.7, -36.8) ry0 s2.02 B[54.9..96.8 | -1.8..12.0 | -65.2..-13.2] {MeshRenderer,MeshCollider} @SM_Env_Grass_Square_01 (13).prefab
+ Cube p(41.4, -2.5, -27.1) ry90 s18.00 B[23.5..59.3 | -4.5..-0.5 | -36.1..-18.1] {MeshRenderer-,BoxCollider}
+ Cube (1) p(-30.4, -2.5, -25.1) ry90 s18.00 B[-48.3..-12.5 | -4.5..-0.5 | -34.1..-16.1] {MeshRenderer-,BoxCollider}
+ SM_Env_Dock_01 Variant p(41.5, -1.9, -27.5) ry90 s6.28 B[22.4..59.7 | -5.8..-0.5 | -38.0..-16.9] {MeshRenderer,MeshCollider-} @SM_Env_Dock_01 Variant.prefab
+ SM_Env_Dock_01 Variant (1) p(-29.1, -1.9, -26.0) ry90 s6.28 B[-48.2..-10.9 | -5.8..-0.5 | -36.5..-15.4] {MeshRenderer,MeshCollider-} @SM_Env_Dock_01 Variant.prefab
+ SM_Env_Grass_Square_01 (20) p(5.3, -0.7, -29.3) ry0 s2.02 B[-15.7..26.3 | -1.9..11.4 | -52.1..-6.5] {MeshRenderer,MeshCollider} @SM_Env_Grass_Square_01 (13).prefab
+ SM_Env_Grass_Square_01 (21) p(-106.7, -0.7, -23.5) ry90 s2.02 B[-129.6..-72.0 | -1.9..11.4 | -44.5..-2.6] {MeshRenderer,MeshCollider} @SM_Env_Grass_Square_01 (13).prefab
+ SM_Env_Grass_Square_01 (22) p(-67.6, -0.7, -23.5) ry90 s2.02 B[-100.4..-41.9 | -3.4..11.9 | -44.5..-2.6] {MeshRenderer,MeshCollider} @SM_Env_Grass_Square_01 (13).prefab
+EventSystem p(0.0, 0.0, 0.0) ry0 s1.00 {EventSystem,StandaloneInputModule}
+Ground_Object (off) p(0.0, 0.0, 0.0) ry0 s1.00 B[-8.8..84.0 | -0.2..3.2 | -119.0..-78.5] {}
+ SM_Prop_Propane_Tall_01 p(83.8, 0.0, -118.7) ry0 s2.20 B[83.5..84.0 | 0.0..3.2 | -119.0..-118.5] {MeshRenderer,MeshCollider} @SM_Prop_Propane_Tall_01.prefab
+ SM_Generic_Grass_Patch_01 (4) p(19.1, -0.1, -83.9) ry0 s1.00 B[17.7..20.5 | -0.1..0.8 | -85.0..-82.8] {MeshRenderer} @SM_Generic_Grass_Patch_01.prefab
+ SM_Prop_Rubbish_Can_02 p(52.0, 0.0, -106.6) ry0 s2.20 B[51.8..52.3 | 0.0..0.1 | -106.9..-106.3] {MeshRenderer} @SM_Prop_Rubbish_Can_02.prefab
+ SM_Prop_Rubbish_Papers_03 (3) p(55.6, 0.0, -103.9) ry0 s2.20 B[55.0..56.2 | 0.0..0.1 | -104.5..-103.3] {MeshRenderer} @SM_Prop_Rubbish_Papers_03.prefab
+ SM_Prop_Rubbish_Bottle_01 p(83.0, 0.0, -114.5) ry0 s2.20 B[82.8..83.2 | 0.0..0.2 | -114.9..-114.1] {MeshRenderer} @SM_Prop_Rubbish_Bottle_01.prefab
+ SM_Generic_Grass_Patch_01 p(-7.4, -0.2, -79.5) ry0 s1.00 B[-8.8..-6.0 | -0.2..0.7 | -80.6..-78.5] {MeshRenderer} @SM_Generic_Grass_Patch_01.prefab
+ SM_Generic_Grass_Patch_01 (1) p(6.9, -0.2, -81.9) ry0 s1.00 B[5.5..8.3 | -0.2..0.7 | -83.0..-80.8] {MeshRenderer} @SM_Generic_Grass_Patch_01.prefab
+ SM_Prop_Rubbish_Papers_03 (1) p(69.6, 0.0, -112.4) ry0 s2.20 B[69.0..70.1 | 0.0..0.1 | -113.1..-111.8] {MeshRenderer} @SM_Prop_Rubbish_Papers_03.prefab
+ SM_Generic_Grass_Patch_01 (3) p(-5.4, -0.2, -89.0) ry0 s1.00 B[-6.8..-4.0 | -0.2..0.7 | -90.1..-88.0] {MeshRenderer} @SM_Generic_Grass_Patch_01.prefab
+ SM_Prop_Rubbish_Papers_03 (2) p(55.6, 0.0, -112.4) ry0 s2.20 B[55.0..56.2 | 0.0..0.1 | -113.1..-111.8] {MeshRenderer} @SM_Prop_Rubbish_Papers_03.prefab
+ SM_Generic_Grass_Patch_01 (2) p(10.0, 0.0, -100.0) ry0 s1.00 B[8.6..11.4 | 0.0..0.9 | -101.0..-98.9] {MeshRenderer} @SM_Generic_Grass_Patch_01.prefab
+ SM_Generic_Grass_Patch_02 p(0.8, -0.1, -95.4) ry0 s1.00 B[0.3..1.4 | -0.1..1.0 | -96.1..-94.8] {MeshRenderer} @SM_Generic_Grass_Patch_02.prefab
+ SM_Prop_Rubbish_Papers_03 p(79.7, 0.0, -112.4) ry0 s2.20 B[79.1..80.3 | 0.0..0.1 | -113.1..-111.8] {MeshRenderer} @SM_Prop_Rubbish_Papers_03.prefab
+ SM_Generic_Grass_Patch_02 (1) p(-3.0, -0.2, -99.3) ry0 s1.00 B[-3.5..-2.4 | -0.2..1.0 | -100.0..-98.7] {MeshRenderer} @SM_Generic_Grass_Patch_02.prefab
+ SM_Generic_Grass_Patch_01 (5) p(20.7, 0.0, -96.5) ry0 s1.00 B[19.3..22.1 | 0.0..0.9 | -97.6..-95.5] {MeshRenderer} @SM_Generic_Grass_Patch_01.prefab
+LIGHTS p(252.2, 7.6, -110.3) ry0 s1.00 {}
+ Point Light p(-30.1, 13.8, -24.0) ry0 s1.00 {Light,UniversalAdditionalLightData,FlickerLight}
+ Point Light (14) p(-10.5, 12.6, -13.7) ry0 s1.00 {Light,UniversalAdditionalLightData}
+ Point Light (3) p(36.3, 9.2, -28.3) ry0 s1.00 {Light,UniversalAdditionalLightData}
+ Lights p(254.5, 17.7, -29.7) ry0 s1.00 {}
+  Point Light (1) p(99.8, 8.0, -22.2) ry0 s1.00 {Light,UniversalAdditionalLightData,FlickerLight}
+  Point Light (4) p(69.3, 8.2, -35.8) ry0 s1.00 {Light,UniversalAdditionalLightData,FlickerLight}
+  Point Light (2) p(65.3, 9.7, -62.3) ry0 s1.00 {Light,UniversalAdditionalLightData}
+  Point Light (5) p(65.3, 9.5, -92.1) ry0 s1.00 {Light,UniversalAdditionalLightData}
+  Point Light (6) p(100.1, 11.1, -69.5) ry0 s1.00 {Light,UniversalAdditionalLightData,FlickerLight}
+  Point Light (7) p(117.7, 8.4, -93.1) ry0 s1.00 {Light,UniversalAdditionalLightData}
+  Point Light (8) p(122.7, 8.4, -56.2) ry0 s1.00 {Light,UniversalAdditionalLightData}
+ Lights_2 p(188.8, 11.4, -109.8) ry0 s1.00 {}
+  Point Light (5) p(-2.8, 8.6, -29.0) ry0 s1.00 {Light,UniversalAdditionalLightData}
+  Point Light (6) p(9.9, 5.0, -45.2) ry0 s1.00 {Light,UniversalAdditionalLightData}
+  Point Light (7) p(18.3, 9.8, -21.9) ry0 s1.00 {Light,UniversalAdditionalLightData}
+  Point Light (8) (off) p(-1.5, 9.5, -21.9) ry0 s1.00 {Light,UniversalAdditionalLightData}
+  Point Light (9) (off) p(18.3, 9.8, -21.9) ry0 s1.00 {Light,UniversalAdditionalLightData}
+  Point Light (10) (off) p(18.3, 9.8, -21.9) ry0 s1.00 {Light,UniversalAdditionalLightData}
+  Point Light (11) (off) p(18.3, 9.8, -21.9) ry0 s1.00 {Light,UniversalAdditionalLightData}
+ Lights_3 p(-237.7, 7.6, -322.3) ry90 s1.00 {}
+  Point Light (12) p(-95.7, 7.6, -34.3) ry90 s1.00 {Light,UniversalAdditionalLightData,FlickerLight}
+  Point Light (14) p(-120.5, 10.7, -27.0) ry90 s1.00 {Light,UniversalAdditionalLightData,FlickerLight}
+  Point Light (13) p(-108.2, 7.6, -9.8) ry90 s1.00 {Light,UniversalAdditionalLightData}
+  Point Light (15) p(-85.4, 7.6, -10.5) ry90 s1.00 {Light,UniversalAdditionalLightData,FlickerLight}
+  Point Light (16) p(-68.6, 9.7, -39.8) ry90 s1.00 {Light,UniversalAdditionalLightData}
+  Point Light (17) p(-59.8, 9.7, -21.0) ry90 s1.00 {Light,UniversalAdditionalLightData}
+MissionObjective p(0.0, 0.0, 0.0) ry0 s1.00 B[-73.1..-47.5 | 0.0..3.0 | -53.6..-28.0] {}
+ M (1) (off) p(0.0, 0.0, 0.0) ry0 s1.00 {MissionObjective}
+ M (2) (off) p(0.0, 0.0, 0.0) ry0 s1.00 {MissionObjective}
+ 3D RightArrow (off) p(-64.4, 1.8, -41.1) ry0 s100.00 B[-73.1..-47.5 | 0.0..3.0 | -53.6..-28.0] {MeshRenderer,Animator,ArrowTrigger,SphereCollider,Rigidbody}
+Plane p(1.3, -8.7, -71.0) ry0 s90.00 B[-448.7..451.3 | -8.7..-8.7 | -521.0..379.0] {MeshRenderer,MeshCollider}
+Rain FX (off) p(-12.9, -0.1, -62.0) ry0 s1.00 {}
+ FX_Rain (2) p(-22.1, 13.0, -53.9) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain.prefab
+ FX_Rain (3) p(10.0, 13.0, -30.5) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain.prefab
+ FX_Rain (4) p(-31.3, 13.0, 0.5) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain.prefab
+ FX_Rain (5) p(-45.2, 13.0, 31.0) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain.prefab
+ FX_Rain (6) p(-51.4, 13.0, 69.4) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain.prefab
+ FX_Rain (7) p(-43.9, 13.0, -82.0) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain.prefab
+ FX_Rain (8) p(-43.9, 13.0, -142.1) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain.prefab
+ FX_Rain (9) p(-81.5, 13.0, -142.1) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain.prefab
+ FX_Rain (10) p(-81.5, 13.0, -85.7) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain.prefab
+ FX_Rain_SplashLayer (3) p(-21.7, -0.1, -58.6) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ FX_Rain_SplashLayer (4) p(-33.1, -0.1, -74.2) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ FX_Rain_SplashLayer (5) p(-57.5, -0.1, -97.0) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ FX_Rain_SplashLayer (6) p(-68.0, -0.1, -72.3) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ FX_Rain_SplashLayer (7) p(-49.0, -0.1, -115.7) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ FX_Rain_SplashLayer (8) p(-92.2, -0.1, -97.8) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ FX_Rain_SplashLayer (9) p(-92.2, -0.1, -124.5) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ FX_Rain_SplashLayer (10) p(-23.0, -0.1, -2.6) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ FX_Rain_SplashLayer (11) p(-50.1, -0.1, 10.1) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ FX_Rain_SplashLayer (12) p(-46.8, -0.1, 27.2) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ FX_Rain_SplashLayer (13) p(-35.8, -0.1, 38.7) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ FX_Rain_SplashLayer (14) p(-55.9, -0.1, 38.7) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ FX_Rain_SplashLayer (15) p(-47.7, -0.1, 59.0) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Rain_SplashLayer.prefab
+ScoreSystem p(671.5, 1112.3, -1.0) ry0 s1.00 {ScoreSystem-}
+Sounds (off) p(-0.3, 0.4, -0.4) ry0 s1.00 {}
+ Chopper Sound p(-0.3, 0.4, -0.4) ry0 s1.00 {AudioSource}
+ Military Radio Chatter p(-0.3, 0.4, -0.4) ry0 s1.00 {AudioSource}
+Sounds (1) (off) p(-4.9, 0.4, -94.8) ry0 s1.00 {}
+ Chopper Sound (off) p(-4.9, 0.4, -94.8) ry0 s1.00 {AudioSource}
+ Military Radio Chatter p(-4.9, 0.4, -94.8) ry0 s1.00 {AudioSource}
+LevelManager p(0.0, 0.0, 0.0) ry0 s1.00 {LevelManager}
+Sound_Instance p(0.0, 0.0, 0.0) ry0 s1.00 {ApplySavedVolume}
+LevelDesigner p(0.0, 0.0, 0.0) ry0 s1.00 {}
+Insurgent (off) p(-42.3, 0.0, -87.3) ry0 s1.80 B[-46.9..-37.7 | -0.2..4.5 | -91.9..-82.7] {Animator,NavMeshAgent,NPCController,FieldOfView,SphereCollider,AudioSource,TriggerSound,Weapon,Die-,LODGroup,EnemyModelReplacement} @Terrorist.prefab
+NPC_Waypoint (off) p(-48.0, 26.2, -84.4) ry0 s1.00 {WaypointManager}
+ Waypoint 25 p(-77.8, -0.1, -82.0) ry0 s1.00 {Waypoint}
+ Waypoint 26 p(-67.8, -0.1, -99.3) ry0 s1.00 {Waypoint}
+ Waypoint 27 p(-49.1, -0.2, -100.1) ry0 s1.00 {Waypoint}
+ Waypoint 28 p(-40.5, -0.1, -80.4) ry0 s1.00 {Waypoint}
+ Waypoint 29 p(-44.8, -0.2, -115.9) ry0 s1.00 {Waypoint}
+ Waypoint 30 p(-50.2, -0.1, -128.9) ry0 s1.00 {Waypoint}
+ Waypoint 31 p(-76.4, -0.1, -124.2) ry0 s1.00 {Waypoint}
+ Waypoint 32 p(-95.2, -0.2, -118.9) ry0 s1.00 {Waypoint}
+ Waypoint 33 p(-37.9, 0.0, -139.7) ry0 s1.00 {Waypoint}
+ Waypoint 67 p(-45.1, -0.2, -67.0) ry0 s1.00 {Waypoint}
+ Waypoint 68 p(-17.9, -0.5, -53.0) ry0 s1.00 {Waypoint}
+ Waypoint 69 p(-0.1, -0.2, -47.9) ry0 s1.00 {Waypoint}
+ Waypoint 70 p(9.9, -0.1, -27.7) ry0 s1.00 {Waypoint}
+ Waypoint 71 p(-4.9, -0.3, -11.7) ry0 s1.00 {Waypoint}
+ Waypoint 72 p(-23.8, -0.5, 9.3) ry0 s1.00 {Waypoint}
+ Waypoint 73 p(-49.4, -0.1, 4.4) ry0 s1.00 {Waypoint}
+ Waypoint 74 p(-50.2, -0.2, 31.3) ry0 s1.00 {Waypoint}
+ Waypoint 75 p(-30.8, -0.1, 51.6) ry0 s1.00 {Waypoint}
+ Waypoint 76 p(-30.6, -0.1, 64.0) ry0 s1.00 {Waypoint}
+FireFX (off) p(109.6, -2.8, -51.3) ry0 s1.00 {}
+ FX_Smoke_Large_01 (off) p(3.6, -0.1, -50.5) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Smoke_Large_01.prefab
+ FX_Fire_Small_01 p(-62.5, 3.6, -111.3) ry0 s1.00 {} @FX_Fire_Small_01.prefab
+  FX_Fire_Embers_01 p(-62.5, 3.6, -111.3) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer}
+ FX_Smoke_01 p(-64.1, 1.8, -105.8) ry0 s1.00 {UnscaledParticleSystem-} @FX_Smoke_01.prefab
+  FX_Fire_01 p(-64.1, 1.8, -105.8) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer,UnscaledParticleSystem} @FX_Fire_01.prefab
+   FX_Fire_Embers_01 p(-64.1, 1.8, -105.8) ry180 s1.00 {ParticleSystem,ParticleSystemRenderer}
+ FX_Fire_Small_01 (1) p(-27.5, 1.6, -91.2) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Fire_Small_01.prefab
+  FX_Fire_Embers_01 p(-27.5, 1.6, -91.2) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer}
+ FX_Smoke_01 (1) p(-48.9, 0.6, -92.6) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Smoke_01.prefab
+ FX_Smoke_01 (2) p(-46.6, 4.2, -70.6) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Smoke_01.prefab
+  FX_Fire_01 p(-46.6, 4.2, -70.6) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Fire_01.prefab
+   FX_Fire_Embers_01 p(-46.6, 4.2, -70.6) ry180 s1.00 {ParticleSystem,ParticleSystemRenderer}
+ FX_Smoke_01 (3) p(-88.4, -1.5, -79.8) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Smoke_01.prefab
+  FX_Fire_01 p(-87.0, 2.3, -79.6) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Fire_01.prefab
+   FX_Fire_Embers_01 p(-87.0, 2.3, -79.6) ry180 s1.00 {ParticleSystem,ParticleSystemRenderer}
+ FX_Smoke_01 (4) p(-93.6, 3.6, -108.4) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Smoke_01.prefab
+  FX_Fire_01 p(-93.6, 3.6, -108.2) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Fire_01.prefab
+   FX_Fire_Embers_01 p(-93.6, 3.6, -108.2) ry180 s1.00 {ParticleSystem,ParticleSystemRenderer}
+ FX_Smoke_01 (5) p(-2.6, -2.8, -37.3) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Smoke_01.prefab
+  FX_Fire_01 p(-1.1, 1.0, -37.1) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Fire_01.prefab
+   FX_Fire_Embers_01 p(-1.1, 1.0, -37.1) ry180 s1.00 {ParticleSystem,ParticleSystemRenderer}
+ FX_Smoke_01 (8) p(3.0, -2.8, -21.5) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Smoke_01.prefab
+  FX_Fire_01 p(4.4, 1.0, -21.3) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Fire_01.prefab
+   FX_Fire_Embers_01 p(4.4, 1.0, -21.3) ry180 s1.00 {ParticleSystem,ParticleSystemRenderer}
+ FX_Smoke_01 (9) p(-32.6, -2.8, 6.9) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Smoke_01.prefab
+  FX_Fire_01 p(-31.2, 1.0, 7.1) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Fire_01.prefab
+   FX_Fire_Embers_01 p(-31.2, 1.0, 7.1) ry180 s1.00 {ParticleSystem,ParticleSystemRenderer}
+ FX_Smoke_01 (10) p(-41.6, -2.0, 16.7) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Smoke_01.prefab
+  FX_Fire_01 p(-40.2, 1.8, 16.9) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Fire_01.prefab
+   FX_Fire_Embers_01 p(-40.2, 1.8, 16.9) ry180 s1.00 {ParticleSystem,ParticleSystemRenderer}
+ FX_Smoke_01 (11) p(-31.6, -2.0, 43.1) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Smoke_01.prefab
+  FX_Fire_01 p(-30.2, 1.8, 43.3) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Fire_01.prefab
+   FX_Fire_Embers_01 p(-30.2, 1.8, 43.3) ry180 s1.00 {ParticleSystem,ParticleSystemRenderer}
+ FX_Smoke_01 (6) (off) p(150.6, -2.8, -69.4) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Smoke_01.prefab
+  FX_Fire_01 p(152.0, 1.0, -69.2) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Fire_01.prefab
+   FX_Fire_Embers_01 p(152.0, 1.0, -69.2) ry180 s1.00 {ParticleSystem,ParticleSystemRenderer}
+ FX_Smoke_01 (7) (off) p(109.6, -2.8, -51.3) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Smoke_01.prefab
+  FX_Fire_01 p(111.0, 1.0, -51.1) ry0 s1.00 {ParticleSystem,ParticleSystemRenderer} @FX_Fire_01.prefab
+   FX_Fire_Embers_01 p(111.0, 1.0, -51.1) ry180 s1.00 {ParticleSystem,ParticleSystemRenderer}
+Cube p(-42.4, 10.3, 22.6) ry0 s1.00 B[-42.9..-41.9 | 9.8..10.8 | 22.1..23.1] {MeshRenderer-,BoxCollider-}
+Bar System Manager p(0.0, 0.0, 0.0) ry0 s1.00 {BarSystemManager}
+TextDamageManager_WORLDSPACE p(-110.6, 0.0, 0.0) ry0 s0.01 {Canvas,CanvasScaler,UltimateTextDamageManager} @TextDamageManager_WORLDSPACE.prefab
+Waypoint Manager p(0.0, 0.0, 0.0) ry0 s1.00 {WaypointManager}
+ Waypoint 54 p(54.6, -0.5, -33.8) ry0 s1.00 {Waypoint}
+ Waypoint 55 p(43.2, -0.5, -20.8) ry0 s1.00 {Waypoint}
+ Waypoint 56 p(32.9, -0.5, -33.4) ry0 s1.00 {Waypoint}
+ Waypoint 57 p(26.3, -0.5, -21.0) ry0 s1.00 {Waypoint}
+ Waypoint 58 p(23.0, -0.2, -33.4) ry0 s1.00 {Waypoint}
+ Waypoint 59 p(12.0, 0.4, -33.8) ry0 s1.00 {Waypoint}
+ Waypoint 60 p(6.7, 0.4, -41.7) ry0 s1.00 {Waypoint}
+ Waypoint 61 p(-8.4, 0.4, -47.8) ry0 s1.00 {Waypoint}
+ Waypoint 62 p(-6.4, -0.2, -26.5) ry0 s1.00 {Waypoint}
+ Waypoint 63 p(5.0, -0.2, -12.9) ry0 s1.00 {Waypoint}
+ Waypoint 64 p(20.2, -0.2, -11.2) ry0 s1.00 {Waypoint}
+ Waypoint 65 p(0.9, -0.1, -28.8) ry0 s1.00 {Waypoint}
+ Waypoint 66 p(-3.5, -0.2, -17.8) ry0 s1.00 {Waypoint}
+ Waypoint 67 p(-2.3, -0.3, -10.5) ry0 s1.00 {Waypoint}
+ Waypoint 68 p(-13.1, 0.4, -12.1) ry0 s1.00 {Waypoint}
+ Waypoint 69 p(-12.6, -0.3, -26.9) ry0 s1.00 {Waypoint}
+ Waypoint 70 p(-21.8, 9.0, -14.0) ry0 s1.00 {Waypoint}
+ Waypoint 71 p(-27.0, 6.3, -23.9) ry0 s1.00 {Waypoint}
+ Waypoint 72 p(-35.1, 8.3, -14.3) ry0 s1.00 {Waypoint}
+ Waypoint 73 p(-46.8, -0.4, -25.6) ry0 s1.00 {Waypoint}
+ Waypoint 74 p(-55.0, -0.2, -35.1) ry0 s1.00 {Waypoint}
+ Waypoint 75 p(-66.5, -0.2, -40.7) ry0 s1.00 {Waypoint}
+ Waypoint 76 p(-64.3, -0.1, -25.9) ry0 s1.00 {Waypoint}
+ Waypoint 77 p(-61.1, -0.1, -17.4) ry0 s1.00 {Waypoint}
+ Waypoint 78 p(-56.0, -0.2, -12.0) ry0 s1.00 {Waypoint}
+ Waypoint 79 p(-76.4, 0.0, -28.8) ry0 s1.00 {Waypoint}
+ Waypoint 80 p(-78.3, -0.1, -39.6) ry0 s1.00 {Waypoint}
+ Waypoint 81 p(-77.2, -0.1, -17.1) ry0 s1.00 {Waypoint}
+ Waypoint 82 p(-83.9, -0.2, -11.3) ry0 s1.00 {Waypoint}
+ Waypoint 83 p(-93.6, -0.2, -18.6) ry0 s1.00 {Waypoint}
+ Waypoint 84 p(-91.8, -0.2, -29.6) ry0 s1.00 {Waypoint}
+ Waypoint 85 p(-92.3, -0.2, -39.6) ry0 s1.00 {Waypoint}
+ Waypoint 86 p(-104.8, -0.1, -20.0) ry0 s1.00 {Waypoint}
+ Waypoint 90 p(63.4, -0.2, -20.7) ry0 s1.00 {Waypoint}
+ Waypoint 91 p(63.1, -0.2, -30.0) ry0 s1.00 {Waypoint}
+ Waypoint 92 p(79.1, 0.0, -36.5) ry0 s1.00 {Waypoint}
+ Waypoint 93 p(89.4, -0.2, -26.0) ry0 s1.00 {Waypoint}
+ Waypoint 94 p(91.1, -0.1, -48.2) ry0 s1.00 {Waypoint}
+ Waypoint 95 p(70.9, -0.1, -51.6) ry0 s1.00 {Waypoint}
+ Waypoint 96 p(60.8, -0.3, -53.3) ry0 s1.00 {Waypoint}
+ Waypoint 97 p(58.8, -0.3, -69.6) ry0 s1.00 {Waypoint}
+ Waypoint 98 p(66.7, -0.2, -69.8) ry0 s1.00 {Waypoint}
+ Waypoint 99 p(71.8, -0.1, -75.5) ry0 s1.00 {Waypoint}
+ Waypoint 100 p(84.6, -0.1, -72.6) ry0 s1.00 {Waypoint}
+ Waypoint 101 p(91.5, -0.3, -60.8) ry0 s1.00 {Waypoint}
+ Waypoint 102 p(77.2, 0.0, -86.4) ry0 s1.00 {Waypoint}
+ Waypoint 103 p(93.0, -0.2, -76.5) ry0 s1.00 {Waypoint}
+ Waypoint 104 p(105.3, -0.2, -70.3) ry0 s1.00 {Waypoint}
+ Waypoint 105 p(103.6, -0.2, -86.9) ry0 s1.00 {Waypoint}
+ Waypoint 106 p(116.7, 0.0, -88.9) ry0 s1.00 {Waypoint}
+ Waypoint 107 p(122.9, -0.1, -77.5) ry0 s1.00 {Waypoint}
+ Waypoint 108 p(113.2, -0.2, -69.4) ry0 s1.00 {Waypoint}
+ Waypoint 109 p(114.3, -0.3, -60.1) ry0 s1.00 {Waypoint}
+BodyHide - 01 p(4.0, -0.1, -30.7) ry180 s1.00 {BodyHidingSpot,BoxCollider} @BodyHidingSpot.prefab
+ Storage Anchor p(4.0, -0.1, -30.7) ry180 s1.00 {}
+ Removal Anchor p(4.0, -0.3, -29.1) ry180 s1.00 {}
+ BodyHideAura (off) p(4.4, 5.0, -30.9) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer} @Water aura.prefab
+  Glow p(4.4, 5.0, -30.9) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Aura p(4.4, 5.0, -30.9) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Bubbles (off) p(4.4, 5.0, -30.9) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Sparks (off) p(4.4, 5.0, -30.9) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  SparksNoise (off) p(4.4, 5.0, -30.9) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+BodyHide - 02 p(-75.2, 0.0, -34.8) ry158 s1.00 {BodyHidingSpot,BoxCollider} @BodyHidingSpot.prefab
+ Storage Anchor p(-75.2, 0.0, -34.8) ry158 s1.00 {}
+ Removal Anchor p(-75.8, -0.2, -33.3) ry158 s1.00 {}
+ BodyHideAura (off) p(-74.8, 5.1, -34.8) ry158 s2.00 {ParticleSystem,ParticleSystemRenderer} @Water aura.prefab
+  Glow p(-74.8, 5.1, -34.8) ry158 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Aura p(-74.8, 5.1, -34.8) ry158 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Bubbles (off) p(-74.8, 5.1, -34.8) ry158 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Sparks (off) p(-74.8, 5.1, -34.8) ry158 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  SparksNoise (off) p(-74.8, 5.1, -34.8) ry158 s2.00 {ParticleSystem,ParticleSystemRenderer}
+BodyHide - 03 p(90.0, -0.2, -66.8) ry0 s1.00 {BodyHidingSpot,BoxCollider} @BodyHidingSpot.prefab
+ Storage Anchor p(90.0, -0.2, -66.8) ry0 s1.00 {}
+ Removal Anchor p(90.0, -0.3, -68.4) ry0 s1.00 {}
+ BodyHideAura (off) p(89.6, 4.9, -66.6) ry0 s2.00 {ParticleSystem,ParticleSystemRenderer} @Water aura.prefab
+  Glow p(89.6, 4.9, -66.6) ry0 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Aura p(89.6, 4.9, -66.6) ry0 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Bubbles (off) p(89.6, 4.9, -66.6) ry0 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Sparks (off) p(89.6, 4.9, -66.6) ry0 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  SparksNoise (off) p(89.6, 4.9, -66.6) ry0 s2.00 {ParticleSystem,ParticleSystemRenderer}
+BodyHide - 04 p(61.2, -0.2, -39.7) ry180 s1.00 {BodyHidingSpot,BoxCollider} @BodyHidingSpot.prefab
+ Storage Anchor p(61.2, -0.2, -39.7) ry180 s1.00 {}
+ Removal Anchor p(61.2, -0.3, -38.1) ry180 s1.00 {}
+ BodyHideAura (off) p(61.5, 4.9, -40.0) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer} @Water aura.prefab
+  Glow p(61.5, 4.9, -40.0) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Aura p(61.5, 4.9, -40.0) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Bubbles (off) p(61.5, 4.9, -40.0) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Sparks (off) p(61.5, 4.9, -40.0) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  SparksNoise (off) p(61.5, 4.9, -40.0) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+BodyHide - 05 p(-32.6, -0.5, -16.2) ry0 s1.00 {BodyHidingSpot,BoxCollider} @BodyHidingSpot.prefab
+ Storage Anchor p(-32.6, -0.5, -16.2) ry0 s1.00 {}
+ Removal Anchor p(-32.6, -0.4, -17.8) ry0 s1.00 {}
+ BodyHideAura (off) p(-33.0, 4.6, -15.9) ry0 s2.00 {ParticleSystem,ParticleSystemRenderer} @Water aura.prefab
+  Glow p(-33.0, 4.6, -15.9) ry0 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Aura p(-33.0, 4.6, -15.9) ry0 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Bubbles (off) p(-33.0, 4.6, -15.9) ry0 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Sparks (off) p(-33.0, 4.6, -15.9) ry0 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  SparksNoise (off) p(-33.0, 4.6, -15.9) ry0 s2.00 {ParticleSystem,ParticleSystemRenderer}
+BodyHide - 06 p(122.9, 0.0, -80.1) ry129 s1.00 {BodyHidingSpot,BoxCollider} @BodyHidingSpot.prefab
+ Storage Anchor p(122.9, 0.0, -80.1) ry129 s1.00 {}
+ Removal Anchor p(121.3, -0.3, -80.7) ry129 s1.00 {}
+ BodyHideAura (off) p(123.3, 5.1, -79.9) ry129 s2.00 {ParticleSystem,ParticleSystemRenderer} @Water aura.prefab
+  Glow p(123.3, 5.1, -79.9) ry129 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Aura p(123.3, 5.1, -79.9) ry129 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Bubbles (off) p(123.3, 5.1, -79.9) ry129 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Sparks (off) p(123.3, 5.1, -79.9) ry129 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  SparksNoise (off) p(123.3, 5.1, -79.9) ry129 s2.00 {ParticleSystem,ParticleSystemRenderer}
+BodyHide - 07 p(19.9, -0.2, -13.9) ry270 s1.00 {BodyHidingSpot,BoxCollider} @BodyHidingSpot.prefab
+ Storage Anchor p(19.9, -0.2, -13.9) ry270 s1.00 {}
+ Removal Anchor p(21.6, -0.3, -13.9) ry270 s1.00 {}
+ BodyHideAura (off) p(19.7, 4.9, -14.3) ry270 s2.00 {ParticleSystem,ParticleSystemRenderer} @Water aura.prefab
+  Glow p(19.7, 4.9, -14.3) ry270 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Aura p(19.7, 4.9, -14.3) ry270 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Bubbles (off) p(19.7, 4.9, -14.3) ry270 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Sparks (off) p(19.7, 4.9, -14.3) ry270 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  SparksNoise (off) p(19.7, 4.9, -14.3) ry270 s2.00 {ParticleSystem,ParticleSystemRenderer}
+BodyHide - 08 p(84.5, -0.1, -35.0) ry180 s1.00 {BodyHidingSpot,BoxCollider} @BodyHidingSpot.prefab
+ Storage Anchor p(84.5, -0.1, -35.0) ry180 s1.00 {}
+ Removal Anchor p(84.5, -0.3, -33.4) ry180 s1.00 {}
+ BodyHideAura (off) p(84.8, 5.0, -35.2) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer} @Water aura.prefab
+  Glow p(84.8, 5.0, -35.2) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Aura p(84.8, 5.0, -35.2) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Bubbles (off) p(84.8, 5.0, -35.2) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  Sparks (off) p(84.8, 5.0, -35.2) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+  SparksNoise (off) p(84.8, 5.0, -35.2) ry180 s2.00 {ParticleSystem,ParticleSystemRenderer}
+Concealment for BodyHide - 01 p(4.0, -0.1, -30.7) ry0 s1.00 B[2.6..5.4 | -0.1..1.6 | -31.5..-30.0] {BoxCollider,NavMeshObstacle} @BodyHideSupplyCrate.prefab
+Concealment for BodyHide - 02 p(-75.2, 0.0, -34.8) ry338 s1.00 B[-76.8..-73.6 | 0.0..1.7 | -36.0..-33.6] {BoxCollider,NavMeshObstacle} @BodyHideSupplyCrate.prefab
+Concealment for BodyHide - 03 p(90.0, -0.2, -66.8) ry180 s1.00 B[88.6..91.4 | -0.2..1.5 | -67.5..-66.0] {BoxCollider,NavMeshObstacle} @BodyHideSupplyCrate.prefab
+Concealment for BodyHide - 04 p(61.2, -0.2, -39.7) ry0 s1.00 B[59.8..62.6 | -0.2..1.4 | -40.5..-39.0] {BoxCollider,NavMeshObstacle} @BodyHideSupplyCrate.prefab
+Concealment for BodyHide - 05 p(-32.6, -0.5, -16.2) ry180 s1.00 B[-34.0..-31.2 | -0.5..1.1 | -16.9..-15.4] {BoxCollider,NavMeshObstacle} @BodyHideSupplyCrate.prefab
+Concealment for BodyHide - 06 p(122.9, 0.0, -80.1) ry249 s1.00 B[121.7..124.1 | 0.0..1.6 | -81.7..-78.5] {BoxCollider,NavMeshObstacle} @BodyHideSupplyCrate.prefab
+Concealment for BodyHide - 07 p(19.9, -0.2, -13.9) ry90 s1.00 B[19.2..20.7 | -0.2..1.4 | -15.3..-12.5] {BoxCollider,NavMeshObstacle} @BodyHideSupplyCrate.prefab
+Concealment for BodyHide - 08 p(84.5, -0.1, -35.0) ry0 s1.00 B[83.1..85.9 | -0.1..1.6 | -35.8..-34.3] {BoxCollider,NavMeshObstacle} @BodyHideSupplyCrate.prefab
+== lighting ambient Skybox RGBA(0.491, 0.474, 0.474, 1.000) RGBA(0.491, 0.474, 0.474, 1.000) fog True ExponentialSquared RGBA(0.294, 0.306, 0.333, 1.000) 0.01 0..300 sky LS SkyBox Nigth 04
+LIGHT Choppers/Chopper/Point Light Point (-1.8, 6.8, -98.9) (0, 0, 0) RGBA(1.000, 1.000, 1.000, 1.000) i48.95 r10 on=False None
+LIGHT Choppers/Chopper_Exfil/Point Light Point (-66.6, 9.3, -38.5) (0, 180, 0) RGBA(1.000, 1.000, 1.000, 1.000) i48.95 r10 on=False None
+LIGHT Directional Light Directional (0.0, 3.0, 0.0) (50, 330, 0) RGBA(0.374, 0.409, 0.425, 1.000) i1.16 r10 on=True Soft
+LIGHT LIGHTS/Point Light Point (-30.1, 13.8, -24.0) (0, 0, 0) RGBA(1.000, 0.684, 0.412, 1.000) i170.1 r37.5 on=True Hard
+LIGHT LIGHTS/Point Light (14) Point (-10.5, 12.6, -13.7) (0, 0, 0) RGBA(0.000, 0.830, 0.331, 1.000) i80 r25 on=True None
+LIGHT LIGHTS/Point Light (3) Point (36.3, 9.2, -28.3) (0, 0, 0) RGBA(1.000, 0.857, 0.476, 1.000) i50 r38.4 on=True Hard
+LIGHT LIGHTS/Lights/Point Light (1) Point (99.8, 8.0, -22.2) (0, 0, 0) RGBA(1.000, 0.852, 0.514, 1.000) i65 r40.8 on=True Hard
+LIGHT LIGHTS/Lights/Point Light (4) Point (69.3, 8.2, -35.8) (0, 0, 0) RGBA(1.000, 0.852, 0.514, 1.000) i68.8 r50.2 on=True Hard
+LIGHT LIGHTS/Lights/Point Light (2) Point (65.3, 9.7, -62.3) (0, 0, 0) RGBA(0.443, 0.775, 0.792, 1.000) i65 r36.5 on=True Hard
+LIGHT LIGHTS/Lights/Point Light (5) Point (65.3, 9.5, -92.1) (0, 0, 0) RGBA(0.934, 0.822, 0.524, 1.000) i55 r41 on=True Hard
+LIGHT LIGHTS/Lights/Point Light (6) Point (100.1, 11.1, -69.5) (0, 0, 0) RGBA(1.000, 0.783, 0.382, 1.000) i70 r40 on=True Hard
+LIGHT LIGHTS/Lights/Point Light (7) Point (117.7, 8.4, -93.1) (0, 0, 0) RGBA(0.506, 0.796, 0.858, 1.000) i41 r31.1 on=True Hard
+LIGHT LIGHTS/Lights/Point Light (8) Point (122.7, 8.4, -56.2) (0, 0, 0) RGBA(0.915, 0.701, 0.410, 1.000) i36.9 r28.2 on=True Hard
+LIGHT LIGHTS/Lights_2/Point Light (5) Point (-2.8, 8.6, -29.0) (0, 0, 0) RGBA(1.000, 0.756, 0.400, 1.000) i60 r60.6 on=True None
+LIGHT LIGHTS/Lights_2/Point Light (6) Point (9.9, 5.0, -45.2) (0, 0, 0) RGBA(0.150, 0.618, 0.623, 1.000) i55 r43 on=True None
+LIGHT LIGHTS/Lights_2/Point Light (7) Point (18.3, 9.8, -21.9) (0, 0, 0) RGBA(0.341, 0.779, 0.851, 1.000) i55 r43 on=True None
+LIGHT LIGHTS/Lights_2/Point Light (8) Point (-1.5, 9.5, -21.9) (0, 0, 0) RGBA(0.749, 1.000, 0.404, 1.000) i49 r19.4 on=False None
+LIGHT LIGHTS/Lights_2/Point Light (9) Point (18.3, 9.8, -21.9) (0, 0, 0) RGBA(0.749, 1.000, 0.404, 1.000) i49 r11.6 on=False None
+LIGHT LIGHTS/Lights_2/Point Light (10) Point (18.3, 9.8, -21.9) (0, 0, 0) RGBA(0.749, 1.000, 0.404, 1.000) i49 r16.2 on=False None
+LIGHT LIGHTS/Lights_2/Point Light (11) Point (18.3, 9.8, -21.9) (0, 0, 0) RGBA(0.749, 1.000, 0.404, 1.000) i49 r19.4 on=False None
+LIGHT LIGHTS/Lights_3/Point Light (12) Point (-95.7, 7.6, -34.3) (0, 90, 0) RGBA(0.849, 0.486, 0.000, 1.000) i45 r15 on=True None
+LIGHT LIGHTS/Lights_3/Point Light (14) Point (-120.5, 10.7, -27.0) (0, 90, 0) RGBA(0.849, 0.486, 0.000, 1.000) i116.2 r45 on=True None
+LIGHT LIGHTS/Lights_3/Point Light (13) Point (-108.2, 7.6, -9.8) (0, 90, 0) RGBA(0.000, 0.830, 0.331, 1.000) i45 r18.58 on=True None
+LIGHT LIGHTS/Lights_3/Point Light (15) Point (-85.4, 7.6, -10.5) (0, 90, 0) RGBA(0.849, 0.486, 0.000, 1.000) i45 r40.8 on=True None
+LIGHT LIGHTS/Lights_3/Point Light (16) Point (-68.6, 9.7, -39.8) (0, 90, 0) RGBA(0.849, 0.486, 0.000, 1.000) i45 r18.58 on=True None
+LIGHT LIGHTS/Lights_3/Point Light (17) Point (-59.8, 9.7, -21.0) (0, 90, 0) RGBA(0.000, 0.830, 0.331, 1.000) i67.46 r18.58 on=True None
+GUARD Enemy/Insurgent (21) (48.7, 0.3, -27.7) s1.8 active=True wps (55, -1, -34) (43, -1, -21) (33, -1, -33)
+GUARD Enemy/Insurgent (1) (16.2, 0.3, -29.4) s1.8 active=True wps (26, -1, -21) (23, 0, -33) (12, 0, -34)
+GUARD Enemy/Insurgent (5.2, 0.3, -39.9) s1.8 active=True wps (7, 0, -42) (-8, 0, -48) (-6, 0, -26)
+GUARD Enemy/Insurgent (18) (-7.6, 0.3, -36.5) s1.8 active=True wps (5, 0, -13) (20, 0, -11)
+GUARD Enemy/Insurgent (9) (0.0, 0.3, -17.3) s1.8 active=True wps (1, 0, -29) (-4, 0, -18) (-2, 0, -11)
+GUARD Enemy/Insurgent (20) (16.3, 0.3, -19.2) s1.8 active=True wps (-13, 0, -12) (-13, 0, -27)
+GUARD Enemy/Insurgent (2) (-32.6, 0.3, -26.7) s1.8 active=True wps (-22, 9, -14) (-27, 6, -24) (-35, 8, -14)
+GUARD Enemy/Insurgent (3) (-49.2, 0.3, -27.4) s1.8 active=True wps (-47, 0, -26) (-55, 0, -35) (-67, 0, -41)
+GUARD Enemy/Insurgent (4) (-58.8, 0.3, -22.6) s1.8 active=True wps (-64, 0, -26) (-61, 0, -17) (-56, 0, -12)
+GUARD Enemy/Insurgent (5) (-78.9, 0.3, -32.0) s1.8 active=True wps (-76, 0, -29) (-78, 0, -40) (-77, 0, -17)
+GUARD Enemy/Insurgent (6) (-93.1, 0.3, -37.0) s1.8 active=True wps (-84, 0, -11) (-94, 0, -19) (-92, 0, -30)
+GUARD Enemy/Insurgent (8) (-92.1, 0.3, -18.6) s1.8 active=True wps (-92, 0, -40) (-105, 0, -20)
+GUARD Enemy/Insurgent (13) (64.9, 0.3, -24.9) s1.8 active=True wps (63, 0, -21) (63, 0, -30) (79, 0, -36)
+GUARD Enemy/Insurgent (17) (89.5, 0.3, -26.1) s1.8 active=True wps (89, 0, -26) (91, 0, -48) (71, 0, -52)
+GUARD Enemy/Insurgent (15) (62.4, 0.3, -49.9) s1.8 active=True wps (61, 0, -53) (59, 0, -70) (67, 0, -70)
+GUARD Enemy/Insurgent (7) (79.1, 0.3, -72.1) s1.8 active=True wps (72, 0, -76) (85, 0, -73) (91, 0, -61)
+GUARD Enemy/Insurgent (14) (87.2, 0.3, -75.7) s1.8 active=True wps (77, 0, -86) (93, 0, -77) (105, 0, -70)
+GUARD Enemy/Insurgent (10) (117.7, 0.3, -82.7) s1.8 active=True wps (104, 0, -87) (117, 0, -89) (123, 0, -78) (113, 0, -69) (114, 0, -60)
+GUARD Enemy/Insurgent (11) (111.3, 0.3, 31.7) s1.8 active=False wps 
+GUARD Enemy/Insurgent (19) (213.6, 0.3, -98.1) s1.8 active=False wps 
+GUARD Enemy/Insurgent (16) (195.8, 0.3, -73.4) s1.8 active=False wps 
+GUARD Enemy/Insurgent (12) (151.7, 0.3, -84.7) s1.8 active=False wps 
+GUARD Insurgent (-42.3, 0.0, -87.3) s1.8 active=False wps 
+NAV Environments All RenderMeshes mask -1 data Assets/Scenes/ALVEOLI ABYSS/NavMesh-Environments.asset on=True
+AUDIO Player/HeartbeatSound Assets/Sound/HeartBeat.mp3 loop=True awake=False
+AUDIO Player/Stab Sound Assets/Sound/Knife Stab Sound.mp3 loop=False awake=False
+AUDIO CAMERA SYSTEM/Main Camera Assets/Sound/cinematic-sport-action-trailer-infinite-echoes-185198.mp3 loop=True awake=True
+AUDIO Enemy/Insurgent (21) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (1) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (18) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (9) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (20) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (2) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (3) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (4) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (5) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (6) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (8) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (13) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (17) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (15) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (7) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (14) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (10) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (11) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (19) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (16) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Enemy/Insurgent (12) Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+AUDIO Sounds/Chopper Sound Assets/Sound/Helicopter Sound Effect.mp3 loop=True awake=True
+AUDIO Sounds/Military Radio Chatter Assets/Sound/Helicopter With Military Chatter Sound Effect-[AudioTrimmer.com].mp3 loop=True awake=True
+AUDIO Sounds (1)/Chopper Sound Assets/Sound/Helicopter Sound Effect.mp3 loop=True awake=True
+AUDIO Sounds (1)/Military Radio Chatter Assets/Sound/Helicopter With Military Chatter Sound Effect-[AudioTrimmer.com].mp3 loop=True awake=True
+AUDIO Insurgent Assets/Sound/gruntsound-91784.mp3 loop=False awake=False
+LORE {"name":"COMMANDER","sentences":["Take out all enemy extremists."]}
+CAM (-60.90, 8.07, -29.74)SkyboxRGBA(0.000, 0.000, 0.000, 1.000)
+MID (63.35, 0.00, -42.84)

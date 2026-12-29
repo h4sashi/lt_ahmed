@@ -1,0 +1,248 @@
+diff --git a/Assets/Editor/DeploymentPresentationValidation.cs b/Assets/Editor/DeploymentPresentationValidation.cs
+index 1a7d7b761c697ae503a7a1b43509c4f2ca5d34a8..be6604aebcfc00fd9b4bee02b74501832082109a 100644
+--- a/Assets/Editor/DeploymentPresentationValidation.cs
++++ b/Assets/Editor/DeploymentPresentationValidation.cs
+@@ -105,7 +105,7 @@ public static class DeploymentPresentationValidation
+         for (int i = 0; i < 20; i++) yield return null;
+         PlayModeWindow.SetCustomRenderingResolution(1600, 900, "Deployment landscape");
+         for (int i = 0; i < 5; i++) yield return null;
+-        string previousCharacter = PlayerPrefs.GetString("SelectedCharacterId", ""), previousWeapon = PlayerPrefs.GetString("SelectedWeaponId", "");
++        string previousCharacter = EquipmentLoadout.CharacterId, previousWeapon = EquipmentLoadout.WeaponId, chosen = null;
+         float previousScale = Time.timeScale;
+         var originalSky = RenderSettings.skybox;
+         var originalAmbient = RenderSettings.ambientSkyColor;
+@@ -125,7 +125,7 @@ public static class DeploymentPresentationValidation
+             if (tab == "OPERATIVE")
+             {
+                 var candidate = Resources.Load<DeploymentCatalog>(DeploymentCatalog.ResourcePath).characters.characters.First(item => GameShop.Included("character:" + item.id) && item.id != EquipmentLoadout.CharacterId);
+-                FindButton(screen, candidate.displayName).onClick.Invoke();
++                FindButton(screen, candidate.displayName).onClick.Invoke(); chosen = candidate.id;
+                 for (int i = 0; i < 3; i++) yield return null;
+             }
+             ValidateGesture(screen, raw);
+@@ -139,7 +139,11 @@ public static class DeploymentPresentationValidation
+         ValidateComposition(screen);
+         ScreenCapture.CaptureScreenshot(DirectoryPath + "/takedowns-portrait.png");
+         for (int i = 0; i < 5; i++) yield return null;
+-        Check(PlayerPrefs.GetString("SelectedCharacterId", "") == previousCharacter && PlayerPrefs.GetString("SelectedWeaponId", "") == previousWeapon, "Draft changes must not change saved equipment.");
++        Check(EquipmentLoadout.CharacterId == chosen && EquipmentLoadout.WeaponId == previousWeapon, "A choice must save as it is made, and only that choice.");
++        EquipmentLoadout.SelectCharacter(previousCharacter, System.Array.FindIndex(Resources.Load<DeploymentCatalog>(DeploymentCatalog.ResourcePath).characters.characters, item => item.id == previousCharacter));
++        FindButton(screen, "BACK").onClick.Invoke();
++        for (int i = 0; i < 3; i++) yield return null;
++        Check(!cancelled && Object.FindFirstObjectByType<MissionLoadoutScreen>() != null, "Back from a gear list must return to the overview.");
+         FindButton(screen, "BACK").onClick.Invoke();
+         for (int i = 0; i < 3; i++) yield return null;
+         Check(cancelled && Object.FindFirstObjectByType<MissionLoadoutScreen>() == null && Time.timeScale == previousScale, "Back must close preparation and restore the old scene.");
+diff --git a/Assets/Scripts/Economy/MissionLoadoutScreen.cs b/Assets/Scripts/Economy/MissionLoadoutScreen.cs
+index 89cb3b2b79c6a88968174df461913434dc67066b..b0c6f6ff3a3d639bd2f9aef164d940c0ebef7dac 100644
+--- a/Assets/Scripts/Economy/MissionLoadoutScreen.cs
++++ b/Assets/Scripts/Economy/MissionLoadoutScreen.cs
+@@ -12,10 +12,10 @@ using UnityEngine.UI;
+ 
+ namespace SleepySailor.Economy
+ {
+-    /// <summary>Shared Shop presentation, with draft equipment committed only when deploying.</summary>
++    /// <summary>Opens on the mission and the last gear used. Every change is saved as it is made.</summary>
+     public sealed class MissionLoadoutScreen : MonoBehaviour
+     {
+-        enum Page { Operatives, Weapons, Takedowns }
++        enum Page { Operatives, Weapons, Takedowns, Overview }
+         static MissionLoadoutScreen current;
+         static readonly Color Accent = new Color(1, .824f, .102f), Cream = new Color(.96f, .94f, .89f), Muted = new Color(.64f, .64f, .59f);
+         readonly List<GameObject> rows = new List<GameObject>();
+@@ -25,8 +25,8 @@ namespace SleepySailor.Economy
+         string scene, account, characterId, weaponId, previewKey;
+         Action cancelled;
+         float previousScale, refreshAt, openedAt;
+-        bool loading, editedMoves, editedEquipment, portrait;
+-        Page page = Page.Takedowns;
++        bool loading, portrait;
++        Page page = Page.Overview;
+         DeploymentCatalog catalog;
+         TakedownShopCatalog takedowns;
+         RectTransform safe, hero, panel, cards, slots;
+@@ -54,7 +54,7 @@ namespace SleepySailor.Economy
+             if (EconomyClient.Enabled) current.economy = EconomyClient.Ensure();
+             current.Build(); current.Refresh();
+             if (current.economy != null) { current.economy.Changed += current.Refresh; current.economy.Refresh(); }
+-            EventSystem.current?.SetSelectedGameObject(current.tabs[(int)current.page].gameObject);
++            EventSystem.current?.SetSelectedGameObject(current.deploy.gameObject);
+         }
+         void Build()
+         {
+@@ -109,10 +109,9 @@ namespace SleepySailor.Economy
+         void Refresh()
+         {
+             if (loading || cards == null) return;
+-            if (account != TakedownLoadout.Scope) { account = TakedownLoadout.Scope; editedMoves = editedEquipment = false; }
+-            if (!editedMoves) { selected = TakedownLoadout.Equipped.ToList(); primary = TakedownLoadout.Primary; }
+-            if (!editedEquipment) { characterId = EquipmentLoadout.CharacterId; weaponId = EquipmentLoadout.WeaponId; }
+-            selected = TakedownLoadout.Normalize(selected, TakedownLoadout.Owns).ToList();
++            account = TakedownLoadout.Scope;
++            selected = TakedownLoadout.Equipped.ToList(); primary = TakedownLoadout.Primary;
++            characterId = EquipmentLoadout.CharacterId; weaponId = EquipmentLoadout.WeaponId;
+             if (!selected.Contains(primary)) primary = 0;
+             if (!EquipmentLoadout.CanEquip("character", characterId)) characterId = EquipmentLoadout.DefaultCharacter;
+             if (!EquipmentLoadout.CanEquip("weapon", weaponId)) weaponId = EquipmentLoadout.DefaultWeapon;
+@@ -120,18 +119,20 @@ namespace SleepySailor.Economy
+             for (int i = 0; i < tabs.Count; i++)
+             {
+                 bool active = i == (int)page;
++                tabs[i].gameObject.SetActive(page != Page.Overview);
+                 tabs[i].GetComponent<Image>().sprite = active ? catalog?.tabActive : catalog?.tabInactive;
+                 tabs[i].GetComponent<Image>().color = Color.white;
+                 tabs[i].GetComponentInChildren<TMP_Text>().color = active ? new Color(.08f, .08f, .07f) : Cream;
+             }
+-            if (page == Page.Operatives) DrawCharacters();
++            if (page == Page.Overview) DrawOverview();
++            else if (page == Page.Operatives) DrawCharacters();
+             else if (page == Page.Weapons) DrawWeapons();
+             else DrawTakedowns();
+             for (int i = 0; i < TakedownLoadout.Capacity; i++)
+             {
+                 int id = i < selected.Count ? selected[i] : -1;
+                 string label = id < 0 ? "+ EMPTY" : (id == primary ? "• " : "") + TakedownLoadout.Find(id).Name;
+-                var button = Button(label, slots, new Vector2(i / 3f + .004f, 0), new Vector2((i + 1) / 3f - .004f, 1), () => { if (id >= 0) { editedMoves = true; primary = id; Refresh(); } });
++                var button = Button(label, slots, new Vector2(i / 3f + .004f, 0), new Vector2((i + 1) / 3f - .004f, 1), () => { if (id >= 0) SaveMoves(() => primary = id); });
+                 var labelText = button.GetComponentInChildren<TMP_Text>();
+                 labelText.fontSizeMax = portrait ? 23 : 20; labelText.fontSizeMin = labelText.fontSizeMax * .8f;
+                 button.GetComponent<Image>().sprite = catalog?.card;
+@@ -141,10 +142,32 @@ namespace SleepySailor.Economy
+             }
+             var mission = CampaignProgressionManager.Catalog?.ForScene(scene);
+             missionName.text = "DEPLOY / " + (mission?.displayName ?? System.IO.Path.GetFileNameWithoutExtension(scene)).ToUpperInvariant();
+-            status.text = economy != null && !economy.IsReady ? "Sign in to sync purchases. Included gear is ready." : "Ready / Changes saved on deploy";
++            status.text = economy != null && !economy.IsReady ? "Sign in to sync purchases. Included gear is ready." : "";
+             if (catalog == null) { status.text = "Equipment presentation is unavailable. Go back and try again."; deploy.interactable = false; }
+             UpdatePreview();
+         }
++        void DrawOverview()
++        {
++            var character = catalog?.characters?.characters?.FirstOrDefault(entry => entry.id == characterId);
++            var weapon = catalog?.weapons?.FirstOrDefault(entry => entry.id == weaponId);
++            Card(character?.displayName ?? "OPERATIVE", "OPERATIVE", false, character?.portrait, null, "01", () => Open(Page.Operatives)).name = "OPERATIVE";
++            Card(weapon?.name ?? "WEAPON", "WEAPON", false, null, null, "02", () => Open(Page.Weapons)).name = "WEAPON";
++            Card(selected.Count + " TAKEDOWNS", "TAKEDOWNS", false, null, catalog?.chokeArt, "03", () => Open(Page.Takedowns)).name = "TAKEDOWNS";
++            section.text = "YOUR GEAR / TAP TO CHANGE";
++        }
++        void Open(Page target) { page = target; Refresh(); }
++        // Saves one choice at a time, so an item that has not synced yet is never written over.
++        void Change(Action save)
++        {
++            if (loading) return;
++            if (account != TakedownLoadout.Scope) { Refresh(); status.text = "Account changed. Check your gear before deploying."; return; }
++            save(); Refresh();
++        }
++        void SaveMoves(Action edit)
++        {
++            if (economy != null && !economy.IsReady && TakedownLoadout.Scope != "guest") { status.text = "Still syncing your takedowns. Try again in a moment."; return; }
++            Change(() => { edit(); TakedownLoadout.Save(selected, primary); });
++        }
+         void DrawCharacters()
+         {
+             var entries = catalog?.characters?.characters ?? Array.Empty<PlayableCharacterCatalog.Entry>();
+@@ -154,7 +177,7 @@ namespace SleepySailor.Economy
+                 if (!EquipmentLoadout.CanEquip("character", entry.id)) continue;
+                 count++;
+                 Card(entry.displayName, entry.id == characterId ? "EQUIPPED" : "SELECT OPERATIVE", entry.id == characterId,
+-                    entry.portrait, null, "C" + count.ToString("00"), () => { editedEquipment = true; characterId = entry.id; Refresh(); });
++                    entry.portrait, null, "C" + count.ToString("00"), () => Change(() => EquipmentLoadout.SelectCharacter(entry.id, Array.IndexOf(entries, entry))));
+             }
+             section.text = "OPERATIVES / " + count + " OWNED";
+         }
+@@ -166,21 +189,24 @@ namespace SleepySailor.Economy
+                 if (!EquipmentLoadout.CanEquip("weapon", entry.id)) continue;
+                 count++;
+                 Card(entry.name, entry.id == weaponId ? "EQUIPPED" : "SELECT WEAPON", entry.id == weaponId,
+-                    null, null, "W" + count.ToString("00"), () => { editedEquipment = true; weaponId = entry.id; Refresh(); });
++                    null, null, "W" + count.ToString("00"), () => Change(() => EquipmentLoadout.SelectWeapon(entry.id, Array.IndexOf(catalog.weapons, entry))));
+             }
+             section.text = "ARMORY / " + count + " OWNED";
+         }
+         void DrawTakedowns()
+         {
++            bool more = false;
+             foreach (var move in TakedownLoadout.Moves)
+             {
+-                bool owned = TakedownLoadout.Owns(move.Id), equipped = selected.Contains(move.Id);
++                if (!TakedownLoadout.Owns(move.Id)) { more = true; continue; }
++                bool equipped = selected.Contains(move.Id);
+                 var art = move.Id == 0 ? catalog?.defaultStabArt : move.Id == 7 ? catalog?.chokeArt : takedowns?.packs?.Where(pack => pack.moves != null).SelectMany(pack => pack.moves).FirstOrDefault(item => item.animatorId == move.Id)?.thumbnail;
+-                string action = equipped ? (move.Id == 0 ? "INCLUDED / EQUIPPED" : "EQUIPPED / REMOVE") : owned ? "EQUIP" : GameShop.Price("takedown:" + move.Pack);
++                string action = equipped ? (move.Id == 0 ? "INCLUDED / EQUIPPED" : "EQUIPPED / REMOVE") : "EQUIP";
+                 var button = Card(move.Name, action, equipped, null, art, move.Id.ToString("00"), () => Choose(move.Id));
+-                button.interactable = move.Id != 0 && (owned || GameShop.WebsiteLinksAllowed);
+-                if (!owned && catalog?.lockIcon != null) Image("Locked", button.transform, new Vector2(.88f, .73f), new Vector2(.96f, .94f), catalog.lockIcon, Muted).preserveAspect = true;
++                button.interactable = move.Id != 0;
+             }
++            var menu = FindFirstObjectByType<NewMenuManager>();
++            if (more && menu != null) Card("MORE TAKEDOWNS", "OPEN THE SHOP", false, null, null, "+", () => { if (loading) return; Close(); menu.OnAction("Shop"); });
+             section.text = "TAKEDOWNS / " + selected.Count + " OF 3 EQUIPPED";
+         }
+         Button Card(string name, string action, bool equipped, Texture portraitTexture, Sprite sprite, string number, Action click)
+@@ -204,17 +230,20 @@ namespace SleepySailor.Economy
+         }
+         void Choose(int id)
+         {
+-            var move = TakedownLoadout.Find(id);
+-            if (!TakedownLoadout.Owns(id))
++            string note = null;
++            SaveMoves(() =>
+             {
+-                if (GameShop.OpenWebsite("takedown:" + move.Pack)) status.text = "Finish checkout on the website. Return here to sync ownership.";
+-                return;
+-            }
+-            editedMoves = true;
+-            if (selected.Contains(id)) selected.Remove(id);
+-            else if (selected.Count < TakedownLoadout.Capacity) selected.Add(id);
+-            else { status.text = "Three moves equipped. Remove an optional takedown first."; return; }
+-            Refresh();
++                if (selected.Remove(id)) return;
++                if (selected.Count >= TakedownLoadout.Capacity)
++                {
++                    // Full: swap out the move that is neither the free stab nor the starting one.
++                    int swapped = selected.Last(other => other != 0 && other != primary);
++                    selected.Remove(swapped);
++                    note = TakedownLoadout.Find(id).Name + " replaced " + TakedownLoadout.Find(swapped).Name;
++                }
++                selected.Add(id);
++            });
++            if (note != null) status.text = note;
+         }
+         void UpdatePreview()
+         {
+@@ -265,6 +294,11 @@ namespace SleepySailor.Economy
+         void Cancel()
+         {
+             if (loading) return;
++            if (page != Page.Overview) { Open(Page.Overview); return; }
++            Close();
++        }
++        void Close()
++        {
+             Time.timeScale = previousScale;
+             var callback = cancelled; cancelled = null; Destroy(gameObject); callback?.Invoke();
+         }
+@@ -276,7 +310,6 @@ namespace SleepySailor.Economy
+             int character = Array.FindIndex(catalog.characters.characters, entry => entry.id == characterId);
+             int weapon = Array.FindIndex(catalog.weapons, entry => entry.id == weaponId);
+             if (character < 0 || weapon < 0 || !EquipmentLoadout.Save(characterId, weaponId, character, weapon)) { Refresh(); status.text = "Ownership changed. Choose available equipment before deploying."; return; }
+-            TakedownLoadout.Save(selected, primary);
+             loading = true;
+             foreach (var button in GetComponentsInChildren<Button>()) button.interactable = false;
+             StartCoroutine(Load());
+diff --git a/Assets/Scripts/Hanzo/NewMenuManager.cs b/Assets/Scripts/Hanzo/NewMenuManager.cs
+index baea87d1eec2c9f41fb588c2993f4247620f5800..9de76d4f0a62b0e66bad2041b674a1711b94636d 100644
+--- a/Assets/Scripts/Hanzo/NewMenuManager.cs
++++ b/Assets/Scripts/Hanzo/NewMenuManager.cs
+@@ -139,7 +139,9 @@ public class NewMenuManager : MonoBehaviour
+         if (IsDeparting || IsTransitioning) return;
+         switch (action)
+         {
+-            case "NewGame": Deploy(MenuCampaignProgress.FirstMission, menu.Play); break;
++            case "NewGame":
++                string first = MenuCampaignProgress.FirstMission;
++                Deploy(first, () => CampaignProgressionManager.LaunchScene(first, RecoverDeparture)); break;
+             case "Continue":
+                 string resume = MenuCampaignProgress.ResumeMission;
+                 if (resume == null && CampaignProgressionManager.Current.CampaignCompleted) Open("Missions");

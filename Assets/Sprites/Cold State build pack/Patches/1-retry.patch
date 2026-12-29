@@ -1,0 +1,184 @@
+diff --git a/Assets/Editor/ColdStatePaperTrailValidation.cs b/Assets/Editor/ColdStatePaperTrailValidation.cs
+index 484199808ac6d0bad4c5d9b39b2af916e5604c33..0d1a2d7d4413b509f91e0827a843626e7c0dd846 100644
+--- a/Assets/Editor/ColdStatePaperTrailValidation.cs
++++ b/Assets/Editor/ColdStatePaperTrailValidation.cs
+@@ -104,9 +104,9 @@ public static class ColdStatePaperTrailValidation
+         Check(manager.MissionFailed && !cine.IsBlockingGameplay && cine.RestoreCount==1,"Failure during intro cleans camera, actor and overlay ownership exactly once");
+         Check(!player.enabled && !flow.CanAct,"Failure cleanup preserves terminal input lock");
+         string failedAttempt=manager.Session.AttemptId;
+-        // Exercise Retry's existing loadout handoff, cancel without writing equipment, then reload the same scene.
+-        manager.Restart();yield return null;
+-        var loadout=Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>();Check(loadout!=null,"Retry routes through existing pre-mission loadout");
++        // Exercise Change Loadout's handoff, cancel without writing equipment, then reload the same scene.
++        manager.ChangeLoadout();yield return null;
++        var loadout=Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>();Check(loadout!=null,"Change Loadout opens the gear screen");
+         var back=loadout.GetComponentsInChildren<Button>().First(b=>b.name=="BACK");back.onClick.Invoke();yield return null;
+         EditorSceneManager.LoadSceneInPlayMode(ColdStatePaperTrailSetup.ScenePath,new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+         yield return null;yield return null;yield return null;
+diff --git a/Assets/Editor/GenesisReconstructionCampaignValidation.cs b/Assets/Editor/GenesisReconstructionCampaignValidation.cs
+index 06c5502186ae92c4b6be6e801c83f5b9182b13af..5ed3e09b18afa32cf6ceced662fc1a0a6ca1f610 100644
+--- a/Assets/Editor/GenesisReconstructionCampaignValidation.cs
++++ b/Assets/Editor/GenesisReconstructionCampaignValidation.cs
+@@ -160,7 +160,7 @@ public static partial class GenesisReconstruction
+         yield return ReloadGenesis();manager=All<GameManager>().Single();flow=manager.authoredMission;cine=manager.missionCinematic;player=flow.player;
+         string failedAttempt=manager.Session.AttemptId;Check(manager.TryFailMission("Validation: opening interruption"),"Failure during opening commits through existing terminal authority");yield return null;
+         Check(manager.MissionFailed&&!cine.IsBlockingGameplay&&cine.RestoreCount==1&&!player.CanAcceptGameplayInput,"Failure during opening restores ownership while retaining terminal lock");
+-        manager.Restart();yield return null;var loadout=Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>();Check(loadout!=null,"Retry uses existing loadout flow");loadout.GetComponentsInChildren<Button>().Single(b=>b.name=="BACK").onClick.Invoke();yield return null;
++        manager.ChangeLoadout();yield return null;var loadout=Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>();Check(loadout!=null,"Change Loadout opens the gear screen");loadout.GetComponentsInChildren<Button>().Single(b=>b.name=="BACK").onClick.Invoke();yield return null;
+         yield return ReloadGenesis();manager=All<GameManager>().Single();flow=manager.authoredMission;cine=manager.missionCinematic;player=flow.player;cine.Skip();yield return Wait(.4f);
+         Check(manager.Session.AttemptId!=failedAttempt&&!manager.MissionEnded&&flow.State("operative-log")==ObjectiveState.Inactive,"Retry creates fresh attempt with reset objectives");
+         Check(All<NPCController>().All(g=>g.enabled&&g.GetComponent<FieldOfView>().enabled),"Retry restores active AI sensors");
+diff --git a/Assets/Editor/PaperTrailReconstructionValidation.cs b/Assets/Editor/PaperTrailReconstructionValidation.cs
+index 15b293aca02acb83eb171a2bcbb480a83b6336c7..6cb9c60f1c5bc56f993f61ba3e8e40d7a9136b91 100644
+--- a/Assets/Editor/PaperTrailReconstructionValidation.cs
++++ b/Assets/Editor/PaperTrailReconstructionValidation.cs
+@@ -115,7 +115,7 @@ public static partial class PaperTrailReconstruction
+         ProductionCoordinatorLifecycleCheck(cine.guards[0]);
+         Check(cine.IsBlockingGameplay&&!player.CanAcceptGameplayInput&&!flow.CanAct,"Opening locks player input and interactions");float health=player.GetComponent<PlayerHealth>().health;player.GetComponent<PlayerHealth>().TakeDamage(999);Check(health==player.GetComponent<PlayerHealth>().health,"Opening rejects damage");
+         manager.FailMission("Validation / interrupted arrival");yield return null;Check(manager.MissionFailed&&!cine.IsBlockingGameplay&&cine.RestoreCount==1,"Failure during intro restores presentation ownership once");
+-        ProductionRuntimeCheck("failure during opening",false);manager.Restart();yield return null;var loadout=Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>();Check(loadout!=null,"Retry retains existing character/loadout handoff");loadout.GetComponentsInChildren<Button>().First(b=>b.name=="BACK").onClick.Invoke();yield return null;
++        ProductionRuntimeCheck("failure during opening",false);manager.ChangeLoadout();yield return null;var loadout=Object.FindFirstObjectByType<SleepySailor.Economy.MissionLoadoutScreen>();Check(loadout!=null,"Change Loadout opens the gear screen");loadout.GetComponentsInChildren<Button>().First(b=>b.name=="BACK").onClick.Invoke();yield return null;
+         yield return Reload();manager=Manager;flow=manager.authoredMission;cine=manager.missionCinematic;player=flow.player;
+         Check(cine.IsBlockingGameplay&&cine.opening.state==PlayState.Playing,"Reload starts the new arrival Timeline");
+         Check(cine.guards.All(g=>g.GetComponent<NavMeshAgent>().isStopped),"Opening freezes guard navigation as well as perception");
+diff --git a/Assets/LtAhmedMissionFailedUI/Runtime/MissionFailedController.cs b/Assets/LtAhmedMissionFailedUI/Runtime/MissionFailedController.cs
+index d4168b3349a5394af3e5d12685cd5a8ef179d218..17e3229491b432290f9d285a4fdc42714ce564f9 100644
+--- a/Assets/LtAhmedMissionFailedUI/Runtime/MissionFailedController.cs
++++ b/Assets/LtAhmedMissionFailedUI/Runtime/MissionFailedController.cs
+@@ -37,6 +37,27 @@ namespace LtAhmed.MissionFailedUI {
+         private Rect lastSafe;
+         private Vector2Int lastSize;
+         public bool IsShown => shown;
++        public Button Loadout { get; private set; }
++        // Main Menu gives up half its row, so the screen keeps its height.
++        public void AddLoadout(UnityAction request) {
++            if (Loadout != null) return;
++            const float gap = 12f;
++            var menu = (RectTransform)mainMenu.transform;
++            Loadout = Instantiate(mainMenu, menu.parent); Loadout.name = "Loadout";
++            var rect = (RectTransform)Loadout.transform;
++            float width = (menu.sizeDelta.x - gap) / 2f;
++            rect.sizeDelta = menu.sizeDelta = new Vector2(width, menu.sizeDelta.y);
++            menu.anchoredPosition += new Vector2(width + gap, 0);
++            var label = rect.Find("Label")?.GetComponent<TMP_Text>() ?? Loadout.GetComponentInChildren<TMP_Text>(true);
++            label.text = "CHANGE LOADOUT"; label.textWrappingMode = TextWrappingModes.NoWrap;
++            label.enableAutoSizing = true; label.fontSizeMax = label.fontSize; label.fontSizeMin = 18;
++            Loadout.onClick.AddListener(() => Request(false, request));
++            Link(retry, null, Loadout, null, null); Link(Loadout, retry, null, null, mainMenu); Link(mainMenu, retry, null, Loadout, null);
++        }
++        static void Link(Button button, Button up, Button down, Button left, Button right) {
++            button.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = up, selectOnDown = down, selectOnLeft = left, selectOnRight = right };
++        }
++        void SetButtons(bool on) { retry.interactable = mainMenu.interactable = on; if (Loadout != null) Loadout.interactable = on; }
+         void Awake() {
+             retry.onClick.AddListener(Retry); mainMenu.onClick.AddListener(MainMenu);
+             SetVisible(false); ApplySafeArea();
+@@ -64,7 +85,7 @@ namespace LtAhmed.MissionFailedUI {
+                 reportLines[i].transform.parent.gameObject.SetActive(has);
+                 if (has) reportLines[i].text = data.report[i];
+             }
+-            status.text = ""; retry.interactable = mainMenu.interactable = true;
++            status.text = ""; SetButtons(true);
+             if (gameplayHud) { hudWasActive = gameplayHud.activeSelf; gameplayHud.SetActive(false); }
+             if (failureBlur) { blurWasActive = failureBlur.activeSelf; failureBlur.SetActive(true); }
+             overlay.blocksRaycasts = true; overlay.interactable = false;
+@@ -81,11 +102,12 @@ namespace LtAhmed.MissionFailedUI {
+         void FinishShow() { SetVisible(true); if (EventSystem.current) EventSystem.current.SetSelectedGameObject(retry.gameObject); }
+         public void Retry() => Request(true);
+         public void MainMenu() => Request(false);
+-        void Request(bool isRetry) {
++        void Request(bool isRetry, UnityAction other = null) {
+             if (!shown || pending || !overlay.interactable) return;
+-            pending=true; retry.interactable=mainMenu.interactable=false; status.text="LOADING...";
++            pending=true; SetButtons(false); status.text="LOADING...";
+             try {
+-                if (useSceneManagerFallback) {
++                if (other != null) other();
++                else if (useSceneManagerFallback) {
+                     string path=isRetry ? gameObject.scene.path : mainMenuScene;
+                     if (string.IsNullOrEmpty(path) || !Application.CanStreamedLevelBeLoaded(path)) { NavigationFailed("Scene unavailable. Try again."); return; }
+                     Time.timeScale=1; if (SceneManager.LoadSceneAsync(path,LoadSceneMode.Single)==null) NavigationFailed("Unable to load scene.");
+@@ -96,7 +118,7 @@ namespace LtAhmed.MissionFailedUI {
+             } catch (Exception ex) { Debug.LogException(ex,this); NavigationFailed("Unable to continue. Try again."); }
+         }
+         public void NavigationFailed(string message) {
+-            if (!shown) return; pending=false; retry.interactable=mainMenu.interactable=true; status.text=message;
++            if (!shown) return; pending=false; SetButtons(true); status.text=message;
+         }
+         // Only call when abandoning/resetting the terminal mission state, never to resume a dead player.
+         public void ResetOverlay() {
+diff --git a/Assets/Scripts/GameManager.cs b/Assets/Scripts/GameManager.cs
+index 0aca209162c99b1aa05aea5702466d40f27b8f95..1b60097cae06e3a8b4ff298271505d640802477b 100644
+--- a/Assets/Scripts/GameManager.cs
++++ b/Assets/Scripts/GameManager.cs
+@@ -59,6 +59,12 @@ public partial class GameManager : MonoBehaviour
+     public void Restart()
+     {
+         // AdsManager.Instance.ShowInterstitial();
++        // Same gear, straight back in. Change Loadout is the way to the gear screen.
++        NavigateAfterMission(gameObject.scene.path, true);
++    }
++
++    public void ChangeLoadout()
++    {
+         NavigateAfterMission(gameObject.scene.path);
+     }
+ 
+diff --git a/Assets/Scripts/GameManagerFailure.cs b/Assets/Scripts/GameManagerFailure.cs
+index ba8659e9e9605c07f615126336071ab092febcaa..ccd00902bc57a3208649173fad3f310368a48f6f 100644
+--- a/Assets/Scripts/GameManagerFailure.cs
++++ b/Assets/Scripts/GameManagerFailure.cs
+@@ -67,6 +67,7 @@ public partial class GameManager
+         FailureView = view.GetComponent<MissionFailedController>();
+         FailureView.useSceneManagerFallback = false;
+         FailureView.onRetryRequested.AddListener(Restart);
++        FailureView.AddLoadout(ChangeLoadout);
+         FailureView.onMainMenuRequested.AddListener(MainMenu);
+         foreach (var health in FindObjectsByType<PlayerHealth>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+         {
+@@ -208,7 +209,7 @@ public partial class GameManager
+         }
+     }
+ 
+-    bool NavigateAfterMission(string scene)
++    bool NavigateAfterMission(string scene, bool skipLoadout = false)
+     {
+         if (navigationPending) return false;
+         float previousScale = Time.timeScale;
+@@ -227,7 +228,7 @@ public partial class GameManager
+             if (validationRetry) UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(scene, new LoadSceneParameters(LoadSceneMode.Single));
+             else
+ #endif
+-                if (scene == "Game_Menu") SceneManager.LoadScene(scene);
++                if (skipLoadout || scene == "Game_Menu") SceneManager.LoadScene(scene);
+                 else CampaignProgressionManager.LaunchScene(scene, () => {
+                     navigationPending = false;
+                     Time.timeScale = previousScale;
+diff --git a/Assets/Scripts/Missions/MissionCheckpoint.cs b/Assets/Scripts/Missions/MissionCheckpoint.cs
+index 9d33f88657a2d1dd2440760e12f6664e85259cb2..a079c0c43981c233ae14c8277345fd954da43b28 100644
+--- a/Assets/Scripts/Missions/MissionCheckpoint.cs
++++ b/Assets/Scripts/Missions/MissionCheckpoint.cs
+@@ -118,16 +118,21 @@ namespace LtAhmed.Missions
+             // Backing out of the loadout screen brings all three buttons back.
+             if (ContinueButton != null) { ContinueButton.interactable = view.retry.interactable; return; }
+             var retry = view.retry; var menu = view.mainMenu;
+-            var rect = (RectTransform)retry.transform; var step = ((RectTransform)menu.transform).anchoredPosition - rect.anchoredPosition;
++            var loadout = view.Loadout;
++            var rect = (RectTransform)retry.transform; var step = new Vector2(0, ((RectTransform)menu.transform).anchoredPosition.y - rect.anchoredPosition.y);
+             ContinueButton = Instantiate(retry, retry.transform.parent);
+             ContinueButton.name = "Continue"; ContinueButton.interactable = true;
+             ((RectTransform)ContinueButton.transform).anchoredPosition = rect.anchoredPosition;
+             rect.anchoredPosition += step; ((RectTransform)menu.transform).anchoredPosition += step; view.status.rectTransform.anchoredPosition += step;
++            if (loadout != null) ((RectTransform)loadout.transform).anchoredPosition += step;
+             Label(ContinueButton, continueLabel); Label(retry, restartLabel);
+             ContinueButton.onClick.AddListener(() => { if (saved == null) return; resume = leaving = true; ContinueButton.interactable = false; view.Retry(); });
+             // Restarting or leaving gives up the save. The scene changes a moment later, so this is always read in time.
+             retry.onClick.AddListener(() => resume = leaving = false); menu.onClick.AddListener(() => resume = leaving = false);
+-            Link(ContinueButton, null, retry); Link(retry, ContinueButton, menu); Link(menu, retry, null);
++            // New gear, same checkpoint. Restart Mission is the one that gives it up.
++            if (loadout != null) loadout.onClick.AddListener(() => { if (saved != null) resume = leaving = true; });
++            Link(ContinueButton, null, retry); Link(retry, ContinueButton, loadout != null ? loadout : menu); Link(menu, retry, null);
++            if (loadout != null) Link(loadout, retry, null);
+             var events = UnityEngine.EventSystems.EventSystem.current; if (events != null) events.SetSelectedGameObject(ContinueButton.gameObject);
+         }
+         static void Label(Button button, string words)

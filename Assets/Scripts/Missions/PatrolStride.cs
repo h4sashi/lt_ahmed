@@ -16,6 +16,8 @@ namespace LtAhmed.Missions
         Animator animator;
         NavMeshAgent agent;
         float wanted, shown, written, pace, normalPace;
+        // Set for a guard who is held where he is: his legs stop as well.
+        [System.NonSerialized] public bool still;
 
         void Awake()
         {
@@ -33,7 +35,7 @@ namespace LtAhmed.Missions
             if (!Mathf.Approximately(current, written)) wanted = current;
             float speed = agent.enabled ? agent.velocity.magnitude : 0f;
             bool walking = wanted > .01f && wanted <= WalkBlend + .01f;
-            float target = walking ? wanted * Mathf.InverseLerp(.1f, 1.4f, speed) : wanted;
+            float target = still ? 0f : walking ? wanted * Mathf.InverseLerp(.1f, 1.4f, speed) : wanted;
             shown = Mathf.MoveTowards(shown, target, EasePerSecond * Time.deltaTime);
             animator.SetFloat(Speed, shown);
             written = animator.GetFloat(Speed);
