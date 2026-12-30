@@ -38,6 +38,8 @@ namespace LtAhmed.Missions
         public MissionClosingSequence closing;
         public MissionClosingSequence[] interludes = Array.Empty<MissionClosingSequence>();
         public MissionComplication[] complications = Array.Empty<MissionComplication>();
+        [Tooltip("The map shows no objective, no way out and no route. For a mission in which the player has to find the way.")]
+        public bool unmarked;
         readonly Dictionary<string, ObjectiveState> state = new Dictionary<string, ObjectiveState>();
         readonly HashSet<NPCController> subscribed = new HashSet<NPCController>();
         readonly HashSet<TriggerEvent> deliveredInteractions = new HashSet<TriggerEvent>();

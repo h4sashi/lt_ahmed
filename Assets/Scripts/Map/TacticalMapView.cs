@@ -137,13 +137,14 @@ public sealed class TacticalMapView : MonoBehaviour
         if(mesh.vertices.Length>0){bounds=new Bounds(mesh.vertices[0],Vector3.zero);foreach(var v in mesh.vertices)bounds.Encapsulate(v);}
         bounds.Expand(new Vector3(4,0,4));MapGraphic.worldBounds=bounds;MapGraphic.playerPosition=player;MapGraphic.playerYaw=follow.player!=null?follow.player.eulerAngles.y:0;
         MapGraphic.routes.Clear();MapGraphic.objectives.Clear();MapGraphic.guards.Clear();MapGraphic.sights.Clear();
-        foreach(var guide in SceneObjects<ArrowTrigger>()){
+        bool unmarked=manager.authoredMission!=null&&manager.authoredMission.unmarked;
+        if(!unmarked)foreach(var guide in SceneObjects<ArrowTrigger>()){
             var gate=guide.GetComponent<LtAhmed.Missions.MissionExtractionGate>();
             bool available=guide.gameObject.activeInHierarchy&&(gate!=null?gate.Available:guide.enabled);
             if(!available)continue;guide.RefreshGuidance();var line=guide.GuidanceRenderer;
             if(line!=null&&line.enabled&&line.positionCount>1){var points=new Vector3[line.positionCount];line.GetPositions(points);MapGraphic.routes.Add(points);}
         }
-        if(manager.authoredMission!=null){
+        if(manager.authoredMission!=null&&!unmarked){
             var flow=manager.authoredMission;
             foreach(var stage in flow.stages)if(stage.destination!=null&&flow.State(stage.objectiveId)==LtAhmed.Missions.ObjectiveState.Active)MapGraphic.objectives.Add(stage.destination.position);
             if(flow.extraction!=null&&flow.extraction.Available)MapGraphic.objectives.Add(flow.extraction.transform.position);
@@ -160,6 +161,7 @@ public sealed class TacticalMapView : MonoBehaviour
         entries.Clear();
         foreach(var area in SceneObjects<TacticalMapArea>())if(area.isActiveAndEnabled&&!string.IsNullOrWhiteSpace(area.title))
             entries.Add(new Entry{title=area.title,details="",position=area.WorldAnchor,size=area.size});
+        if(manager.authoredMission!=null&&manager.authoredMission.unmarked)return;
         foreach(var sign in SceneObjects<TextMeshPro>()){
             if(!sign.isActiveAndEnabled||sign.renderer==null||!sign.renderer.enabled||sign.GetComponentInParent<Canvas>()!=null)continue;
             string text=Clean(sign.text);if(text.Length<3||text.Length>240)continue;

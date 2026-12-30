@@ -171,6 +171,15 @@ public class PlayerCameraOrbit : MonoBehaviour
             pitchLimits.x, pitchLimits.y);
     }
 
+    /// <summary>Turns the view gently towards a heading, within the look limit. The player's own finger always wins.</summary>
+    public bool Guide(float heading, float step)
+    {
+        if (pointer.HasValue || !CanLook()) return false;
+        float reference = player.CameraReferenceYaw, wanted = Mathf.Clamp(Mathf.DeltaAngle(reference, heading), -YawLimit, YawLimit);
+        targetYaw = reference + Mathf.MoveTowards(Mathf.DeltaAngle(reference, targetYaw), wanted, step);
+        return true;
+    }
+
     void EndLook(int id)
     {
         if (pointer != id) return;
