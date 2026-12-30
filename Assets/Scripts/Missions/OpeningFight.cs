@@ -44,6 +44,8 @@ namespace LtAhmed.Missions
             public SecondaryTakedowns.SoundCue[] sounds = Array.Empty<SecondaryTakedowns.SoundCue>();
             [Tooltip("Points in the move at which a blow lands before the main one.")]
             public float[] blows = Array.Empty<float>();
+            [Tooltip("Struck: the way each of those blows drives the player's head. 1 is to the player's right, -1 to the left. The guard strikes with his right fist.")]
+            public float[] drives = Array.Empty<float>();
             [Tooltip("Height of the guard over the floor through the move (0-1), measured on his own body when the level was built.")]
             public AnimationCurve guardHeight = new AnimationCurve();
             // The chance is over a moment before the blow would land, so that a missed one never looks like a hit.
@@ -117,6 +119,7 @@ namespace LtAhmed.Missions
         Action<string> failed;
         Beat[] moves;
         int missed;
+        float[] closer = Array.Empty<float>();
         float rush, heroPace, stride, span = Join;
         bool frozen;
         AudioClip step;
@@ -127,7 +130,7 @@ namespace LtAhmed.Missions
         TakedownVfxRig rig;
         int nextCue, nextBlow, waited, smooth;
         bool pressed, landed;
-        float last, held, owed, knock, usualView, wide, join, travel, fighting;
+        float last, held, owed, knock, usualView, wide, join, travel, fighting, halt;
         const float Join = .34f, Travel = .7f;
         Vector3 viewAt, viewFrom;
         Vector3 aim;
@@ -149,7 +152,7 @@ namespace LtAhmed.Missions
             var settings = SecondaryTakedowns.Load(); if (settings != null && settings.vfxRig != null) { rig = Instantiate(settings.vfxRig, stage.transform); rig.slowLook.weight = 0; rig.slowLook.enabled = false; foreach (var trail in rig.trails) trail.emitting = false; }
             arms = visual.AddComponent<TakedownContact>(); sound = gameObject.AddComponent<AudioSource>(); sound.playOnAwake = false; sound.spatialBlend = 0; SixPathStudios.SettingsUI.SettingsPreferences.RouteNewEffect(sound);
             button = FightButton.Create(guards.Length); done = whenDone; usualView = view.fieldOfView; shown = hidden.Select(r => r != null && r.enabled).ToArray(); foreach (var r in hidden) if (r != null) r.enabled = false;
-            Seconds = owed = 0; Hits = 0; waited = smooth = 0; last = Time.realtimeSinceStartup; Running = true; Enter(0); rush = runUp; if (rush > 0) { step = Footstep(); foreach (var b in them.Skip(1)) Seen(b, false); if (words != null) words.text = hint; Rush(0); } return true;
+            Landings.Clear(); halt = 0; Seconds = owed = 0; Hits = 0; waited = smooth = 0; last = Time.realtimeSinceStartup; Running = true; Enter(0); rush = runUp; if (rush > 0) { step = Footstep(); foreach (var b in them.Skip(1)) Seen(b, false); if (words != null) words.text = hint; Rush(0); } return true;
         }
         Body Ready(Animator actor, Transform root, IEnumerable<(int, AnimationClip)> clips, bool fit)
         {
@@ -189,6 +192,8 @@ namespace LtAhmed.Missions
                     if (b.kind == Kind.Grapple) { Put(i); Pair(i, (b.open + b.hit) * .5f); graph.Evaluate(0); shift = other.a.GetBoneTransform(HumanBodyBones.Neck).position - TakedownContact.ChokeNeckPoint(me.a, TakedownContact.ChokeClearance(other.a)); shift.y = 0; p.hero += shift; }
                 }
                 Put(i); Pair(i, 0); graph.Evaluate(0); p.hero.y += at.y + Skin - me.outline.Lowest(); Put(i);
+                // How much nearer his steps must bring him for each punch, so that this arm reaches this jaw.
+                if (b.drives.Length > 0) closer = b.blows.Select((blow, k) => { Pair(i, blow); graph.Evaluate(0); float metre = Reach(me.a) / .52f; var ahead = Ahead(Heading(me.a)); return Mathf.Clamp(Vector3.Distance(Jaw(metre, ahead, Vector3.Cross(Vector3.up, ahead) * -b.drives[k]), other.a.GetBoneTransform(HumanBodyBones.RightUpperArm).position) - .10f * metre - Reach(other.a) * .88f, 0, .7f); }).ToArray();
                 var sum = Vector3.zero; for (int k = 0; k < 5; k++) { Pair(i, Mathf.Lerp(b.from, b.land, k / 4f)); graph.Evaluate(0); sum += Hips(me.a) + Hips(other.a); }
                 p.middle = sum / 10; Pair(i, b.to); graph.Evaluate(0); stand = Hips(me.a); stand.y = at.y;
             }
@@ -264,6 +269,59 @@ namespace LtAhmed.Missions
             Turn(HumanBodyBones.LeftLowerArm, 9 * Mathf.Sin(t * .83f)); Turn(HumanBodyBones.RightLowerArm, 9 * Mathf.Sin(t * .83f + 1.4f));
             float under = at.y + Skin - b.outline.Lowest(); if (under > 0) b.a.transform.position += Vector3.up * under;
         }
+        // Punches on two bodies of any size: the fist meets the jaw, the head goes with it, and the player's guard comes up and is broken.
+        void Box(Beat b)
+        {
+            Transform Mine(HumanBodyBones q) => me.a.GetBoneTransform(q); var him = them[b.guard].a; var head = Mine(HumanBodyBones.Head); if (head == null) return;
+            float metre = Reach(me.a) / .52f, clip = b.mine.length / b.speed; var ahead = Ahead(Heading(me.a)); var right = Vector3.Cross(Vector3.up, ahead);
+            float near = 0; for (int i = 0; i < closer.Length; i++) near = Mathf.Lerp(near, closer[i], Mathf.SmoothStep(0, 1, Mathf.InverseLerp(i == 0 ? .05f : b.blows[i - 1] + .03f, b.blows[i] - .01f, Phase))); him.transform.position -= Ahead(places[Index].yaw) * near;
+            // The guard comes up during the last strides, opens at the first blow and is gone after the second.
+            float up = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.02f, b.blows[0] - .07f, Phase)); for (int i = 0; i < b.blows.Length; i++) up *= 1 - (i == 0 ? .55f : 1) * Mathf.SmoothStep(0, 1, (Phase - b.blows[i]) * clip / .16f);
+            foreach (var blow in b.blows.Select((at, i) => (after: (Phase - at) * clip, drive: b.drives[i])).Where(q => q.after > 0))
+            {
+                float snap = blow.after < .05f ? blow.after / .05f : Mathf.Exp((.05f - blow.after) * 7); void Turn(HumanBodyBones bone, float yaw, float tilt) { var t = Mine(bone); if (t != null) t.rotation = Quaternion.AngleAxis(yaw * snap * blow.drive, Vector3.up) * Quaternion.AngleAxis(-tilt * snap * blow.drive, ahead) * t.rotation; }
+                Turn(HumanBodyBones.Spine, 7, 4); Turn(HumanBodyBones.Chest, 7, 5); Turn(HumanBodyBones.Neck, 10, 7); Turn(HumanBodyBones.Head, 16, 9);
+            }
+            if (up > 0) foreach (int side in new[] { -1, 1 })
+            {
+                var goal = head.position + ahead * (.27f * metre) + right * (side * .12f * metre) - Vector3.up * ((side < 0 ? .20f : .26f) * metre);
+                Bend(me.a, side < 0, goal, up, -Vector3.up + right * (side * .35f)); Fist(me.a, side < 0, up);
+            }
+            Fist(him, true, 1); Fist(him, false, 1);
+            for (int i = 0; i < b.blows.Length; i++)
+            {
+                float t = (Phase - b.blows[i]) * clip, w = t < 0 ? Mathf.SmoothStep(0, 1, 1 + (t + .02f) / .12f) : Mathf.SmoothStep(0, 1, 1 - (t - .025f) / .10f); if (w <= 0) continue;
+                var jaw = Jaw(metre, ahead, right * -b.drives[i]); var shoulder = him.GetBoneTransform(HumanBodyBones.RightUpperArm).position;
+                Bend(him, false, jaw + (shoulder - jaw).normalized * (.10f * metre), w, -Vector3.up - Ahead(Heading(him)) * .3f);
+            }
+        }
+        Vector3 Jaw(float metre, Vector3 ahead, Vector3 side) => me.a.GetBoneTransform(HumanBodyBones.Head).position + Vector3.up * (.03f * metre) + ahead * (.08f * metre) + side * (.06f * metre);
+        /// <summary>How far the guard's knuckles are from the player's jaw right now, in metres for a man of normal height.</summary>
+        public float Miss { get { var b = moves[Index]; if (b.drives.Length == 0) return 0; float metre = Reach(me.a) / .52f; var ahead = Ahead(Heading(me.a)); int i = nextBlow < b.blows.Length ? nextBlow : b.blows.Length - 1; if (i > 0 && Phase - b.blows[i - 1] < b.blows[i] - Phase) i--; var jaw = Jaw(metre, ahead, Vector3.Cross(Vector3.up, ahead) * -b.drives[i]); return Mathf.Abs(Vector3.Distance(jaw, them[b.guard].a.GetBoneTransform(HumanBodyBones.RightHand).position) / metre - .10f); } }
+        // Closes a hand: every finger joint turns towards the palm.
+        static void Fist(Animator a, bool left, float weight)
+        {
+            int first = (int)(left ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal); var hand = a.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand); var index = a.GetBoneTransform((HumanBodyBones)first); var little = a.GetBoneTransform((HumanBodyBones)(first + 9)); if (hand == null || index == null || little == null) return;
+            var palm = Vector3.Cross(index.position - hand.position, little.position - hand.position).normalized * (left ? 1 : -1);
+            for (int finger = 0; finger < 4; finger++)
+            {
+                var root = a.GetBoneTransform((HumanBodyBones)(first + finger * 3)); var next = a.GetBoneTransform((HumanBodyBones)(first + finger * 3 + 1)); if (root == null || next == null) continue; var axis = Vector3.Cross(next.position - root.position, palm).normalized; if (axis.sqrMagnitude < .5f) continue;
+                // Fingers that are already bent need less.
+                float bent = Mathf.Max(0, Vector3.SignedAngle(Vector3.ProjectOnPlane(next.position - root.position, palm), next.position - root.position, axis)), more = Mathf.Max(0, 70 - bent) * weight; root.rotation = Quaternion.AngleAxis(more, axis) * root.rotation;
+                for (int joint = 1; joint < 3; joint++) { var t = a.GetBoneTransform((HumanBodyBones)(first + finger * 3 + joint)); if (t != null) t.rotation = Quaternion.AngleAxis(Mathf.Max(20, more) * weight, axis) * t.rotation; }
+            }
+        }
+        /// <summary>That distance for each punch, in the frame in which it landed.</summary>
+        public List<float> Landings { get; } = new List<float>();
+        static float Reach(Animator a) { Vector3 P(HumanBodyBones q) => a.GetBoneTransform(q).position; return Vector3.Distance(P(HumanBodyBones.RightUpperArm), P(HumanBodyBones.RightLowerArm)) + Vector3.Distance(P(HumanBodyBones.RightLowerArm), P(HumanBodyBones.RightHand)); }
+        // Upper arm and forearm reach for a point; the elbow keeps to the side it is on, drawn towards the hint. The hand keeps its angle to the forearm.
+        static void Bend(Animator a, bool left, Vector3 goal, float weight, Vector3 hint)
+        {
+            var upper = a.GetBoneTransform(left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm); var lower = a.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm); var hand = a.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand); if (upper == null || lower == null || hand == null) return;
+            goal = Vector3.Lerp(hand.position, goal, weight); float l1 = Vector3.Distance(upper.position, lower.position), l2 = Vector3.Distance(lower.position, hand.position); var way = goal - upper.position; float d = Mathf.Clamp(way.magnitude, Mathf.Abs(l1 - l2) + .01f, (l1 + l2) * .985f); way.Normalize(); goal = upper.position + way * d;
+            var out_ = Vector3.ProjectOnPlane(lower.position - upper.position, way).normalized; out_ = Vector3.ProjectOnPlane(Vector3.Lerp(out_, hint.normalized, weight * .6f), way).normalized; float along = (l1 * l1 - l2 * l2 + d * d) / (2 * d); var elbow = upper.position + way * along + out_ * Mathf.Sqrt(Mathf.Max(0, l1 * l1 - along * along));
+            upper.rotation = Quaternion.FromToRotation(lower.position - upper.position, elbow - upper.position) * upper.rotation; lower.rotation = Quaternion.FromToRotation(hand.position - lower.position, goal - lower.position) * lower.rotation;
+        }
         static void Keep(Body b) { b.hips = Hips(b.a); for (int k = 0; k < b.bones.Length; k++) b.pose[k] = k == 0 ? b.bones[0].rotation : b.bones[k].localRotation; }
         void Blend(Body b)
         {
@@ -285,14 +343,17 @@ namespace LtAhmed.Missions
             // Drawing a new level for the first time can take seconds. Nothing moves until the picture runs smoothly.
             // While the Unity Recorder is on, every saved frame is one fixed step of film, however long it took to draw.
             float now = Time.realtimeSinceStartup, real = TakedownClock.IsRecording ? TakedownClock.DeltaTime : now - last; last = now; if (waited < 90 && smooth < 3) { waited++; smooth = waited > 1 && real < .12f ? smooth + 1 : 0; real = 0; } real = Mathf.Min(real, Pace < 1 ? .1f : real) * Pace; float step = Mathf.Min(real, .1f); if (rush > 0) { Rush(step); return; } owed = Mathf.Min(owed + real - step, 2); if (owed > 0 && state != State.Window && join <= 0 && !(Index + 1 < beats.Length && beats[Index + 1].joined)) { float extra = Mathf.Min(owed, step * .6f); owed -= extra; step += extra; }
-            Seconds += real; var b = moves[Index]; float left = step; if (Index == 1 && words != null && words.text == hint) words.text = "";
+            Seconds += real; var b = moves[Index]; float left = step; if (halt > 0) { float part = Mathf.Min(halt, step); halt -= part; left -= part * .85f; } /* a fist that lands stops for an instant */ if (Index == 1 && words != null && words.text == hint) words.text = "";
             if (state == State.Window && b.kind == Kind.Grapple) { bool on = Holding || button.Down || Input.GetKey(KeyCode.Space); held = Mathf.Max(0, held + (on ? step : -step * .8f)); if (held >= hold) pressed = true; }
             for (int turns = 0; left > 0 && turns < 6; turns++)
             {
                 float goal = state == State.Approach ? b.open : state == State.After ? b.to : state == State.Window ? b.Late : b.hit, normal = b.speed / b.mine.length;
                 if (state == State.Window && pressed) { state = State.Strike; continue; }
                 float rate = state == State.Window && b.button ? (b.Late - b.open) / b.window : state == State.Strike ? normal * 1.6f : normal;
-                float need = Mathf.Max(0, goal - Phase) / rate; if (need > left) { Phase += rate * left; break; }
+                float need = Mathf.Max(0, goal - Phase) / rate;
+                // The picture in which a fist lands is always shown, however long the frames are.
+                if (b.drives.Length > 0 && nextBlow < b.blows.Length && Phase < b.blows[nextBlow] && Phase + rate * left >= b.blows[nextBlow] && goal >= b.blows[nextBlow]) { Phase = b.blows[nextBlow]; break; }
+                if (need > left) { Phase += rate * left; break; }
                 Phase = goal; left -= need;
                 if (state == State.Approach) { state = State.Window; if (b.button) button.Offer(); }
                 else if (state == State.After) { if (Losing) { Fell(); return; } if (Index + 1 < beats.Length) { Enter(Index + 1); b = beats[Index]; if (b.joined) join = Join + step - left; /* only what is left of this frame belongs to the blend */ } else { Close(true); return; } }
@@ -303,10 +364,11 @@ namespace LtAhmed.Missions
             Put(Index); Pair(Index, Phase); Others(step); graph.Evaluate(0); if (Losing) Fall(); else Rest(me, places[Index].hero.y); for (int k = 0; k < them.Length; k++) Settle(k);
             fighting = Mathf.MoveTowards(fighting, b.kind == Kind.Grapple && (state == State.Window || state == State.Strike) ? 1 : 0, step * 5); if (fighting > 0) Kick(them[b.guard]);
             if (blend) { Blend(me); Blend(them[b.guard]); if (join <= 0) frozen = false; }
+            if (b.drives.Length > 0) Box(b);
             // Close the arms round his real neck, whatever the proportions of the two bodies.
             if (b.kind == Kind.Grapple) arms.ApplyStaged(Phase);
             while (nextCue < b.sounds.Length && Phase >= b.sounds[nextCue].phase) { var c = b.sounds[nextCue++]; if (c.clip != null) sound.PlayOneShot(c.clip, c.volume); }
-            while (nextBlow < b.blows.Length && Phase >= b.blows[nextBlow]) { nextBlow++; knock = Mathf.Max(knock, .6f); var head = (b.kind == Kind.Struck ? me.a : them[b.guard].a).GetBoneTransform(HumanBodyBones.Head); Dust(head.position, 5, 1, .4f); }
+            while (nextBlow < b.blows.Length && Phase >= b.blows[nextBlow]) { if (b.drives.Length > 0) Landings.Add(Miss); nextBlow++; knock = Mathf.Max(knock, .6f); if (b.drives.Length > 0) halt = .06f; var head = (b.kind == Kind.Struck ? me.a : them[b.guard].a).GetBoneTransform(HumanBodyBones.Head); Dust(head.position, 5, 1, .4f); }
             if (state == State.Window && b.kind == Kind.Grapple) knock = Mathf.Max(knock, .32f);
             if (!landed && b.kind != Kind.Struck && Phase >= b.land) { landed = true; Dust(Hips(them[b.guard].a), 16, 2.6f, 1.1f); knock = Mathf.Max(knock, .7f); }
             if (Losing && !landed && Phase >= b.land) { landed = true; Dust(Hips(me.a), 16, 2.6f, 1.1f); knock = 1; }

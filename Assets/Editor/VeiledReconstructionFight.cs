@@ -36,7 +36,7 @@ public static partial class VeiledReconstruction
         }
         fight.guards=new[]{Man("taliban",0),Man("faceoff",11),Man("bigman",24)};fight.run=Take(Sprint);fight.runUp=4;fight.runPace=Pace(fight.guards[0].animator,Sprint);fight.words=cine.subtitle;fight.hint="Press STRIKE as soon as it lights up. Keep HOLD pressed until the ring is full.\nMiss one, and the mission fails.";
         SecondaryTakedowns.SoundCue Cue(string id,float at,float loud=1)=>new SecondaryTakedowns.SoundCue{clip=Sound(id),phase=at,volume=loud};const string Whoosh="be6fd32c",Thud="37ae4a0b",Cloth="0d7237d9";
-        var punch=new OpeningFight.Beat{name="Punches",kind=OpeningFight.Kind.Struck,guard=0,mine=Take(Folder+"/AS_AB_T_TriplePunch_React.fbx"),theirs=Take(Folder+"/AS_AB_T_TriplePunch.fbx"),distance=PunchFar,from=PunchFrom,open=PunchBlows[0],hit=PunchBlows[1],land=1,to=PunchTo,blows=PunchBlows,yaw=0,round=-78,away=6,high=1.6f,view=40,speed=1.2f,sounds=PunchBlows.SelectMany(b=>new[]{Cue(Whoosh,b-.05f),Cue(Thud,b)}).ToArray()};
+        var punch=new OpeningFight.Beat{name="Punches",kind=OpeningFight.Kind.Struck,guard=0,mine=Take(Folder+"/AS_AB_T_TriplePunch_React.fbx"),theirs=Take(Folder+"/AS_AB_T_TriplePunch.fbx"),distance=PunchFar,from=PunchFrom,open=PunchBlows[0],hit=PunchBlows[1],land=1,to=PunchTo,blows=PunchBlows,drives=new[]{1f,-1f},yaw=0,round=-78,away=6,high=1.6f,view=40,speed=1.2f,sounds=PunchBlows.SelectMany(b=>new[]{Cue(Whoosh,b-.045f),Cue(Thud,b)}).ToArray()};
         // One unbroken move: a kick spins him round, the player runs up behind, gets an arm round his neck and holds on until he goes limp.
         const string Choke="Assets/StealthFinishers_Knife_and_Hand/Animations/H2H_Stealth/Paired_H2H_Stealth_SleeperChoke_Fast_";
         var turn=new OpeningFight.Beat{name="Kick and turn",kind=OpeningFight.Kind.Strike,guard=1,mine=Take(Folder+"/AS_AB_T_LaunchSlam.fbx"),theirs=Take(Folder+"/AS_AB_T_LaunchSlam_React.fbx"),distance=2.45f,from=.06f,open=.10f,hit=.145f,land=.335f,to=.335f,yaw=180,round=98,away=7,high=1.6f,view=40,speed=1.08f,sounds=new[]{Cue(Whoosh,.10f),Cue(Thud,.145f),Cue(Cloth,.29f)}};
@@ -59,7 +59,7 @@ public static partial class VeiledReconstruction
         finally{graph.Destroy();Object.DestroyImmediate(copy);}
         var curve=new AnimationCurve(keys);for(int i=0;i<=n;i++)AnimationUtility.SetKeyLeftTangentMode(curve,i,AnimationUtility.TangentMode.Linear);for(int i=0;i<=n;i++)AnimationUtility.SetKeyRightTangentMode(curve,i,AnimationUtility.TangentMode.Linear);return curve;
     }
-    static readonly float[] PunchBlows={.20f,.40f};const float PunchFar=2.15f,PunchFrom=.0f,PunchTo=.50f;
+    static readonly float[] PunchBlows={.217f,.333f};const float PunchFar=2.84f,PunchFrom=.0f,PunchTo=.48f;
     // Everything painted or laid on the ground hung up to seven centimetres above it, and hid boots to the ankle. A third of that is enough.
     static void Flatten()
     {
@@ -98,7 +98,7 @@ public static partial class VeiledReconstruction
         {
             yield return Reload();Time.captureDeltaTime=1f/30;var fight=Now().m.missionCinematic.fight;float clock=0,most=0;int run=0,all=0;while(fight.Rushing){if(fight.Rushed>0)run++;System.Threading.Thread.Sleep(60);yield return null;}
             clock=fight.Seconds;while(fight.Running&&!fight.Losing){var b=fight.beats[fight.Index];if(fight.Open){if(b.kind==OpeningFight.Kind.Grapple)fight.Holding=fight.Phase>Mathf.Lerp(b.open,b.Late,.25f);else if(fight.Phase>Mathf.Lerp(b.open,b.Late,.6f))fight.Press();}else fight.Holding=false;System.Threading.Thread.Sleep(60);yield return null;all++;most=Mathf.Max(most,fight.Seconds-clock);clock=fight.Seconds;}
-            Check(!fight.Lost&&most<.035f&&run/30f>fight.runUp-.2f&&run/30f<fight.runUp+.4f&&Mathf.Abs(all/30f-fight.Seconds)<.2f&&fight.Seconds<9.4f,"Recorded at 30 frames a second it plays at normal speed: "+(run/30f).ToString("F1")+" s of running and "+(all/30f).ToString("F1")+" s of fight on film, longest step "+(most*1000).ToString("F0")+" ms");
+            Check(fight.Landings.Count==2&&fight.Landings.Max()<.06f,"Punches on film: "+string.Join(" and ",fight.Landings.Select(q=>q.ToString("F2")))+" m from the jaw");Check(!fight.Lost&&most<.035f&&run/30f>fight.runUp-.2f&&run/30f<fight.runUp+.4f&&Mathf.Abs(all/30f-fight.Seconds)<.2f&&fight.Seconds<9.4f,"Recorded at 30 frames a second it plays at normal speed: "+(run/30f).ToString("F1")+" s of running and "+(all/30f).ToString("F1")+" s of fight on film, longest step "+(most*1000).ToString("F0")+" ms");
         }
         finally{Time.captureDeltaTime=0;}
         foreach(string way in new[]{"played","strike missed","let go"})
@@ -108,11 +108,15 @@ public static partial class VeiledReconstruction
             // The run: nobody floats or sinks, nothing asks for a press yet, and they come closer all the time.
             {var take=new Queue<float>(new[]{.04f,.2f,.36f,.44f,.58f,.7f,.76f,.86f,.94f,.99f});float lowest=9,highest0=-9,began=-1,apart=99;bool closer=true,early=false;string near="";while(fight.Rushing){if(began<0&&fight.Rushed>0)began=Time.realtimeSinceStartup;var g0=fight.guards[0].animator;float gap=Flat(fight.Hero.transform.position,g0.transform.position);if(gap>apart+.01f)closer=false;apart=gap;early|=fight.Open;if(press&&take.Count>0&&fight.Rushed>=take.Peek()){RuntimeCapture("fight-"+id+"-0-"+(char)('a'+10-take.Count));take.Dequeue();foreach(var a in new[]{fight.Hero,g0}){float q=Gap(a,fight.at.y);lowest=Mathf.Min(lowest,q);highest0=Mathf.Max(highest0,q);}}yield return null;}
             if(press){Check(closer&&!early&&fight.runUp>=3,"Both run at each other for "+fight.runUp.ToString("F1")+" s, without a button");Check(lowest>-.03f,"Nobody runs under the ground: "+lowest.ToString("F3")+" to "+highest0.ToString("F2"));validation.AppendLine("INFO: they meet "+apart.ToString("F1")+" m apart");}}
-            int seen=-1;var wanted=new Queue<float>();float worst=9,highest=-9;string where="";int shot=0;var ends=new[]{HumanBodyBones.Hips,HumanBodyBones.Head};var before=new Vector3[4];int same=0;float clock=0,grip=0,front=9,fastest=0,sawJoin=0,first=-1;string quick="";Vector3 eye=Vector3.zero;float eyeFast=0;Animator other=null;
+            int seen=-1;var wanted=new Queue<float>();float worst=9,highest=-9;string where="";int shot=0;var ends=new[]{HumanBodyBones.Hips,HumanBodyBones.Head};var before=new Vector3[4];int same=0;float clock=0,grip=0,front=9,fastest=0,sawJoin=0,first=-1;string quick="";float chests=9;Vector3 eye=Vector3.zero;float eyeFast=0;Animator other=null;
             while(fight.Running)
             {
-                if(fight.Index!=seen){seen=fight.Index;wanted.Clear();foreach(var q in seen>4?new[]{.03f,.12f,.25f,.45f,.7f,.97f}:seen==2?new[]{.06f,.3f,.5f,.7f,.85f,.97f}:seen==3?new[]{.03f,.06f,.1f,.15f,.3f,.5f,.75f,.96f}:new[]{.06f,.38f,.66f,.96f})wanted.Enqueue(q);shot=0;}
+                if(fight.Index!=seen){seen=fight.Index;wanted.Clear();foreach(var q in seen>4?new[]{.03f,.12f,.25f,.45f,.7f,.97f}:seen==2?new[]{.06f,.3f,.5f,.7f,.85f,.97f}:seen==0?new[]{.1f,.2f,.3f,.36f,.41f,.44f,.455f,.48f,.53f,.6f,.66f,.7f,.725f,.76f,.82f,.92f}:seen==3?new[]{.03f,.06f,.1f,.15f,.3f,.5f,.75f,.96f}:new[]{.06f,.38f,.66f,.96f})wanted.Enqueue(q);shot=0;}
                 bool down=fight.Losing;var b=down?fight.lost[seen-fight.beats.Length]:fight.beats[seen];float share=Mathf.InverseLerp(b.from,b.to,fight.Phase);var him=fight.guards[b.guard].animator;if(fight.Open&&first<0)first=fight.Seconds;
+                if(seen==0)
+                {
+                    if(!fight.Joining)chests=Mathf.Min(chests,Flat(fight.Hero.GetBoneTransform(HumanBodyBones.Hips).position,him.GetBoneTransform(HumanBodyBones.Hips).position));
+                }
                 if(seen==3&&fight.Phase>.2f&&fight.Phase<.7f)
                 {
                     var neck=him.GetBoneTransform(HumanBodyBones.Neck).position;grip=Mathf.Max(grip,Vector3.Distance(neck,TakedownContact.ChokeNeckPoint(fight.Hero,TakedownContact.ChokeClearance(him))));
@@ -121,7 +125,7 @@ public static partial class VeiledReconstruction
                 // Between two frames nothing may jump where one move flows into the next. Feet are left out: a kick and a sprint are as fast as they were made.
                 if(seen==0||seen==2||seen==3||down)
                 {
-                    if(other!=him){same=0;other=him;}var now=new[]{fight.Hero,him}.SelectMany(a=>ends.Select(e=>a.GetBoneTransform(e).position)).ToArray();float dt=fight.Seconds-clock;clock=fight.Seconds;if(fight.Joining){sawJoin++;if((press&&seen==3||down)&&sawJoin%3==1)RuntimeCapture("fight-"+id+(down?"-lost-"+way[0]:"")+"-join-"+(int)(sawJoin/3));}fight.Pace=press&&(fight.Joining||seen==2&&fight.Phase>.31f)?.35f:1;
+                    if(other!=him){same=0;other=him;}var now=new[]{fight.Hero,him}.SelectMany(a=>ends.Select(e=>a.GetBoneTransform(e).position)).ToArray();float dt=fight.Seconds-clock;clock=fight.Seconds;if(fight.Joining){sawJoin++;if((press&&seen==3||down)&&sawJoin%3==1)RuntimeCapture("fight-"+id+(down?"-lost-"+way[0]:"")+"-join-"+(int)(sawJoin/3));}fight.Pace=press&&(fight.Joining||seen==0||seen==2&&fight.Phase>.31f)?.35f:1;
                     if(same++>1&&dt>.004f&&dt<.06f){for(int i=0;i<4;i++){float v=(now[i]-before[i]).magnitude/dt;if((seen!=0&&!down||fight.Joining)&&v>fastest){fastest=v;quick=(i<2?"player ":"guard ")+ends[i%2]+" in "+b.name+" at "+fight.Phase.ToString("F3")+" from "+before[i].ToString("F2")+" to "+now[i].ToString("F2")+" in "+dt.ToString("F3")+" s";}}eyeFast=Mathf.Max(eyeFast,(Camera.main.transform.position-eye).magnitude/dt);}before=now;eye=Camera.main.transform.position;
                 }
                 else{same=0;clock=fight.Seconds;}
@@ -136,6 +140,7 @@ public static partial class VeiledReconstruction
             Check(worst>-.03f,"No boot, knee or body under the ground: "+worst.ToString("F3")+", "+where);Check(highest<.06f,(press?"Fallen guards lie":"The player lies")+" on the ground, not above it: "+highest.ToString("F2"));
             if(press)
             {
+                Check(fight.Landings.Count==2&&fight.Landings.Max()<.06f,"Both punches land on the jaw, in the frame with the sound: "+string.Join(" and ",fight.Landings.Select(q=>q.ToString("F2")))+" m off");Check(chests>.85f,"The bodies stay clear of each other during the punches: hips "+chests.ToString("F2")+" m apart");
                 validation.AppendLine("INFO: choke: neck at most "+grip.ToString("F2")+" m out of the arm bend; guard "+front.ToString("F2")+" m in front of the player");Check(grip<.12f&&front>.05f,"The guard is held in front of the player with the neck in the bend of the arm");Check(first>1&&fight.runUp+first>5,"The first button comes after a build-up: "+(fight.runUp+first).ToString("F1")+" s");
                 Check(fight.Hits==3&&!fight.Lost,"Buttons in time: "+fight.Hits);validation.AppendLine("INFO: "+fight.Seconds.ToString("F1")+" s with the pictures being taken");
                 yield return null;Check(!fight.stage.activeSelf&&Object.FindObjectsByType<FightButton>(FindObjectsSortMode.None).Length==0,"The staged guards and the button are gone");Check(cine.IsBlockingGameplay&&cine.opening.state==UnityEngine.Playables.PlayState.Playing&&cine.stagedActors.activeSelf,"The airfield follows");while(cine.IsBlockingGameplay&&cine.opening.time<1)yield return null;RuntimeCapture("fight-"+id+"-airfield");

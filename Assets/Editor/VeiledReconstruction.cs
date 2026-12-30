@@ -43,7 +43,7 @@ public static partial class VeiledReconstruction
     }
     static void Dispatch(string command)
     {
-        if(command=="audit")Audit();else if(command.StartsWith("sheet"))Sheet(command);else Run(command);
+        if(command=="audit")Audit();else if(command=="lookpunch")PunchProbe();else if(command.StartsWith("sheet"))Sheet(command);else Run(command);
     }
     static partial void Run(string command);
     static void Require(bool ok,string message){if(!ok)throw new InvalidOperationException(message);}

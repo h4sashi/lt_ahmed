@@ -7,7 +7,7 @@ Built from section 14 of the Campaign Redesign Master Document. Scene: `Assets/S
 The first cutscene has no Skip button, and the space key does not leave it. It opens outside the fence:
 
 - The player and a guard run at each other for 4 seconds: seen from the front, over the shoulder, then from the side as they meet. A line at the bottom says what the button wants.
-- The guard lands two punches. The player answers with a spin kick (press STRIKE). The first STRIKE comes 5.5 seconds after the start.
+- The guard steps in and lands two punches. The fists meet the jaw in the frame with the sound (0 to 0.03 m off), the head and body answer each blow, and the player gets a guard up between them. The player answers with a spin kick (press STRIKE). The first STRIKE comes 5.5 seconds after the start.
 - The second guard runs in. A kick spins him round, the player runs up behind and gets an arm round his neck. HOLD has to stay pressed until the ring is full.
 - The third runs in for the last move (press STRIKE).
 
@@ -43,7 +43,7 @@ Guards see 10 units in the light and 5 in the dark. G2 and T1 carry torches and 
 | Shortest safe gap at any checked place | 12 s, at the tower (at least 8 s was asked for) |
 | Search team at the archive | 27 s after the refusal (25 s was asked for) |
 | Tower light | first moves after 10 s, one loop 46 s |
-| Opening | 4 s of running, then a fight of 8.8 s when the buttons are pressed in time (under 9 s was asked for) |
+| Opening | 4 s of running, then a fight of 8.9 s when the buttons are pressed in time (under 9 s was asked for) |
 | Triangles drawn | 61,000 to 145,000, at 109 to 267 draw calls |
 
 The estimate uses the same ratio between a script and a person as ALVEOLI ABYSS. That ratio is itself an estimate.
