@@ -96,6 +96,13 @@ public class Weapon : MonoBehaviour
         weaponParts = null; heldLayers = null; weaponColliders = null; heldColliderStates = null;
     }
 
+    // Glass stops people and shots, not eyes. Levels without a collider on that layer never notice.
+    public static bool GlassBetween(Vector3 from, Vector3 to)
+    {
+        int glass = LayerMask.GetMask("Glass");
+        return glass != 0 && Physics.Linecast(from + Vector3.up * 1.2f, to + Vector3.up * 1.2f, glass, QueryTriggerInteraction.Ignore);
+    }
+
     public void Shoot(Transform target)
     {
         if (droppedWeapon != null) return;
@@ -114,7 +121,7 @@ public class Weapon : MonoBehaviour
         }
 
         // Apply damage to the player
-        if (distance <= shootingRange)
+        if (distance <= shootingRange && !GlassBetween(transform.position, target.position))
         {
             target.GetComponent<PlayerHealth>().TakeDamage(damage);
         }

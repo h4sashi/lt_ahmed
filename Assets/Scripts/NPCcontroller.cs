@@ -376,7 +376,8 @@ public class NPCController : MonoBehaviour, IHear
                 alertTimer += Time.deltaTime;
                 if (alertTimer >= alertDuration)
                 {
-                    if (detectPlayer) SwitchToShooting();
+                    if (detectPlayer && Weapon.GlassBetween(transform.position, target.position)) StartChasing();
+                    else if (detectPlayer) SwitchToShooting();
                     else SearchLastObservation();
                 }
                 break;
@@ -392,7 +393,9 @@ public class NPCController : MonoBehaviour, IHear
                     SearchLastObservation();
                     break;
                 }
-                if (Vector3.Distance(transform.position, lastKnownPosition) > noiseResponseDistance)
+                // Behind glass there is nothing to shoot at: go round it.
+                if (Vector3.Distance(transform.position, lastKnownPosition) > noiseResponseDistance ||
+                    Weapon.GlassBetween(transform.position, target.position))
                 {
                     StartChasing();
                     break;
@@ -411,7 +414,8 @@ public class NPCController : MonoBehaviour, IHear
                 }
                 if (!detectPlayer)
                     SearchLastObservation();
-                else if (Vector3.Distance(transform.position, lastKnownPosition) <= shootingRange)
+                else if (Vector3.Distance(transform.position, lastKnownPosition) <= shootingRange &&
+                         !Weapon.GlassBetween(transform.position, target.position))
                     SwitchToShooting();
                 else
                 {
