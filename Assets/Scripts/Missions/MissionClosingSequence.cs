@@ -32,6 +32,8 @@ namespace LtAhmed.Missions
         [Tooltip("Guards inside this box when the scene starts are hidden and held until it ends. For vehicles. Zero size: off.")]
         public Bounds keepClear;
         readonly List<PatrolStride> strides=new List<PatrolStride>();
+        [Tooltip("Optional times at which a new part begins. Skip then goes to the next part, and ends the scene in the last one.")]
+        public float[] parts=System.Array.Empty<float>();
         public GameObject[] hideDuringSequence = System.Array.Empty<GameObject>();
         public bool PlaysOnRecovery => !string.IsNullOrEmpty(playAfterObjectiveId);
         public bool IsPlaying { get; private set; }
@@ -88,7 +90,12 @@ namespace LtAhmed.Missions
         }
         void Update(){if(IsPlaying){if(flow.manager.MissionEnded)Restore(false);else if(Input.GetKeyDown(KeyCode.Space))Skip();}}
         void LateUpdate(){if(IsPlaying)MissionCinematicController.EvaluateStaging(director,actorStaging,shotStaging);}
-        public void Skip(){if(IsPlaying)Restore(true);}
+        public void Skip()
+        {
+            if(!IsPlaying)return;
+            foreach(var part in parts)if(director.time<part){director.time=part;director.Evaluate();return;}
+            Restore(true);
+        }
         void Stopped(PlayableDirector source){if(IsPlaying)Restore(true);}
         void Restore(bool complete)
         {

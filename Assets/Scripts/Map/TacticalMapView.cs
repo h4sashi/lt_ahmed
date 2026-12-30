@@ -78,7 +78,7 @@ public sealed class TacticalMapView : MonoBehaviour
         MapGraphic=mapRect.gameObject.AddComponent<TacticalMapGraphic>();MapGraphic.raycastTarget=false;
         Text("North",card,"N",new Vector2(.75f,.92f),new Vector2(.83f,.98f),18);
         details=Text("Area and signage details",card,"",new Vector2(.025f,.045f),new Vector2(.975f,.135f),16);details.alignment=TextAlignmentOptions.TopLeft;
-        Text("Map legend",card,"YOU: CYAN   •   ENEMIES: RED   •   OBJECTIVES: AMBER   •   EXTRACTION ROUTE: GREEN",new Vector2(.025f,.005f),new Vector2(.975f,.04f),13);
+        Text("Map legend",card,"YOU: CYAN   •   ENEMIES: RED   •   WHAT THEY SEE: BLUE AREA   •   OBJECTIVES: AMBER   •   EXTRACTION ROUTE: GREEN",new Vector2(.025f,.005f),new Vector2(.975f,.04f),13);
         panel.SetActive(false);ready=true;views.Add(this);TacticalMapRendering.Configure(camera);UpdateLauncher();
     }
     void Update()
@@ -136,7 +136,7 @@ public sealed class TacticalMapView : MonoBehaviour
         var bounds=new Bounds(player,new Vector3(20,1,20));
         if(mesh.vertices.Length>0){bounds=new Bounds(mesh.vertices[0],Vector3.zero);foreach(var v in mesh.vertices)bounds.Encapsulate(v);}
         bounds.Expand(new Vector3(4,0,4));MapGraphic.worldBounds=bounds;MapGraphic.playerPosition=player;MapGraphic.playerYaw=follow.player!=null?follow.player.eulerAngles.y:0;
-        MapGraphic.routes.Clear();MapGraphic.objectives.Clear();MapGraphic.guards.Clear();
+        MapGraphic.routes.Clear();MapGraphic.objectives.Clear();MapGraphic.guards.Clear();MapGraphic.sights.Clear();
         foreach(var guide in SceneObjects<ArrowTrigger>()){
             var gate=guide.GetComponent<LtAhmed.Missions.MissionExtractionGate>();
             bool available=guide.gameObject.activeInHierarchy&&(gate!=null?gate.Available:guide.enabled);
@@ -148,7 +148,10 @@ public sealed class TacticalMapView : MonoBehaviour
             foreach(var stage in flow.stages)if(stage.destination!=null&&flow.State(stage.objectiveId)==LtAhmed.Missions.ObjectiveState.Active)MapGraphic.objectives.Add(stage.destination.position);
             if(flow.extraction!=null&&flow.extraction.Available)MapGraphic.objectives.Add(flow.extraction.transform.position);
         }
-        foreach(var guard in SceneObjects<NPCController>())if(guard.isActiveAndEnabled&&!guard.isDead&&guard.minimapIcon!=null&&guard.minimapIcon.enabled)MapGraphic.guards.Add(guard.transform.position);
+        foreach(var guard in SceneObjects<NPCController>())if(guard.isActiveAndEnabled&&!guard.isDead&&guard.minimapIcon!=null&&guard.minimapIcon.enabled){
+            MapGraphic.guards.Add(guard.transform.position);
+            if(guard.TryGetComponent(out FieldOfView sight)&&sight.OnMap)MapGraphic.sights.Add((guard.transform.position,sight.SightEdge.ToArray(),sight.MapColor));
+        }
         CollectEntries();MapGraphic.RebuildEdges();
     }
     static string Clean(string value) => Regex.Replace(Regex.Replace(value??"", "<[^>]+>", ""),@"[\t ]+"," ").Trim();

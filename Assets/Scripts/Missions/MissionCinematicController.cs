@@ -18,6 +18,10 @@ namespace LtAhmed.Missions
         public string[] withheldSpeakers=System.Array.Empty<string>();
         public NPCController[] guards;
         public PlayableDirector opening;
+        [Tooltip("Optional: a short fight the player takes part in, before the opening plays.")]
+        public OpeningFight fight;
+        [Tooltip("Off: the player cannot leave this opening early. A retry from the checkpoint still does not repeat it.")]
+        public bool skippable=true;
         public GameObject stagedActors;
         [Tooltip("The staged player role to replace with the active gameplay character. Defaults to the first staged actor in older scenes.")]
         public Animator playerActor;
@@ -94,7 +98,7 @@ namespace LtAhmed.Missions
                 var target=bone.position;shot.camera.transform.SetPositionAndRotation(target+shot.offset,Quaternion.LookRotation(-shot.offset));
             }
         }
-        void LateUpdate(){if(IsBlockingGameplay && started)EvaluateStaging();}
+        void LateUpdate(){if(IsBlockingGameplay && started && (fight==null || !fight.Running))EvaluateStaging();}
         public bool IsBlockingGameplay { get; private set; } = true;
         public int RestoreCount { get; private set; }
         readonly Dictionary<Canvas,bool> hud = new Dictionary<Canvas,bool>();
@@ -138,7 +142,18 @@ namespace LtAhmed.Missions
             PrepareCharacter();
             if(openingScenery!=null)openingScenery.SetActive(true);
             overlay.gameObject.SetActive(true);overlay.enabled=true;
-            opening.stopped+=Stopped;opening.Play();
+            opening.stopped+=Stopped;
+            if(fight!=null && fight.isActiveAndEnabled && fight.Begin(player,PlayOpening,LoseFight)){if(brain!=null)brain.enabled=false;if(stagedActors!=null)stagedActors.SetActive(false);}
+            else opening.Play();
+        }
+        // The fight has shown the player going down. Its last picture stays behind the failure screen.
+        void LoseFight(string reason){if(restored)return;manager.TryFailMission(reason,new[]{"The guards outside the fence stopped you"});if(brain!=null)brain.enabled=false;}
+        void PlayOpening()
+        {
+            if(restored)return;
+            if(brain!=null)brain.enabled=true;
+            if(stagedActors!=null)stagedActors.SetActive(true);
+            opening.Play();
         }
         bool characterPrepared;
         public void PrepareCharacter()
@@ -154,13 +169,14 @@ namespace LtAhmed.Missions
         void Update()
         {
             if(IsBlockingGameplay && started && manager.MissionEnded)Restore();
-            else if(IsBlockingGameplay && Input.GetKeyDown(KeyCode.Space))Skip();
+            else if(skippable && IsBlockingGameplay && (fight==null || !fight.Running) && Input.GetKeyDown(KeyCode.Space))Skip();
         }
         public void Skip(){if(started && IsBlockingGameplay){opening.Stop();Restore();}}
         void Stopped(PlayableDirector source){if(source==opening)Restore();}
         void Restore()
         {
             if(restored)return;restored=true;RestoreCount++;
+            if(fight!=null)fight.Cancel();
             foreach(var stride in strides)if(stride!=null){stride.enabled=false;Destroy(stride);}strides.Clear();
             if(fogDuringOpening)RenderSettings.fog=false;
             if(opening!=null){opening.stopped-=Stopped;opening.Stop();}

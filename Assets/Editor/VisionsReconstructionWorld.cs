@@ -190,7 +190,7 @@ public static partial class VisionsReconstruction
     static readonly List<VisionsSite.SiteLamp> lamps=new List<VisionsSite.SiteLamp>();static readonly Color Amber=new Color(1,.70f,.34f);static Material poolLight,beam;
     static LightZone Zone(string name,Vector3 at,float r){var g=Group("Light zone / "+name,world);g.position=at;g.gameObject.layer=2;var c=g.gameObject.AddComponent<SphereCollider>();c.radius=r;c.isTrigger=true;return g.gameObject.AddComponent<LightZone>();}
     static LightZone BoxZone(string name,Vector3 at,Vector2 size,float yaw){var g=Group("Light zone / "+name,world);g.SetPositionAndRotation(at,Quaternion.Euler(0,yaw,0));g.gameObject.layer=2;var c=g.gameObject.AddComponent<BoxCollider>();c.size=new Vector3(size.x,2,size.y);c.isTrigger=true;return g.gameObject.AddComponent<LightZone>();}
-    static Material Additive(string name,Texture2D t,Color c){var m=Material(name,c,true,true);m.SetTexture("_BaseMap",t);ArcaneReconstruction.SeeThrough(m);m.SetFloat("_DstBlend",(float)BlendMode.One);m.SetFloat("_QueueOffset",-30);m.renderQueue=(int)RenderQueue.Transparent-30;EditorUtility.SetDirty(m);return m;}
+    static Material Additive(string name,Texture2D t,Color c){var m=Material(name,c,true,true);m.SetTexture("_BaseMap",t);ArcaneReconstruction.SeeThrough(m);m.SetFloat("_Blend",2);m.SetFloat("_DstBlend",(float)BlendMode.One);m.SetFloat("_QueueOffset",-30);m.renderQueue=(int)RenderQueue.Transparent-30;EditorUtility.SetDirty(m);return m;}
     static Mesh coneMesh,cardMesh;
     static void LightPictures()
     {

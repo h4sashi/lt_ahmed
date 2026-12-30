@@ -15,6 +15,7 @@ namespace LtAhmed.Missions
         bool escorting;
         // Lends the button to something that is no objective and can be used again and again. Null or empty: nothing to offer.
         public System.Func<string> extraOffer; public System.Action extraPress; bool extra;
+        [Tooltip("Seconds the lent button must be held. Zero: one press.")] public float extraHold;
         // A held action: how far it has got, 0 to 1.
         public float Held { get; private set; }
         string heldId; bool down; RectTransform fill;
@@ -56,6 +57,12 @@ namespace LtAhmed.Missions
             Held = down && flow.CanInteract(candidate) ? Mathf.Min(1, Held + Time.deltaTime / seconds) : 0;
             if (Held >= 1) { down = false; Held = 0; flow.TryInteract(id, flow.player); nextCheck = 0; }
         }
+        void HoldExtra()
+        {
+            if (heldId != "extra") { heldId = "extra"; Held = 0; }
+            Held = down ? Mathf.Min(1, Held + Time.deltaTime / extraHold) : 0;
+            if (Held >= 1) { down = false; Held = 0; extraPress?.Invoke(); nextCheck = 0; }
+        }
         void LateUpdate()
         {
             if (PromptButton == null || flow == null) return;
@@ -66,9 +73,9 @@ namespace LtAhmed.Missions
                 string order = null; escorting = candidate == null && escort != null && escort.Offer(out order);
                 string other = candidate == null && !escorting && extraOffer != null ? extraOffer() : null; extra = !string.IsNullOrEmpty(other);
                 PromptButton.gameObject.SetActive(candidate != null || escorting || extra);
-                if (candidate != null) label.text = (candidate.holdSeconds > 0 ? "Hold: " : "") + ColdUI.Sentence(candidate.actionLabel); else if (extra) label.text = ColdUI.Sentence(other); else if (escorting) label.text = ColdUI.Sentence(order);
+                if (candidate != null) label.text = (candidate.holdSeconds > 0 ? "Hold: " : "") + ColdUI.Sentence(candidate.actionLabel); else if (extra) label.text = (extraHold > 0 ? "Hold: " : "") + ColdUI.Sentence(other); else if (escorting) label.text = ColdUI.Sentence(order);
             }
-            if (candidate != null && candidate.holdSeconds > 0) Hold(candidate.holdSeconds); else Held = 0;
+            if (candidate != null && candidate.holdSeconds > 0) Hold(candidate.holdSeconds); else if (extra && extraHold > 0) HoldExtra(); else Held = 0;
             fill.anchorMax = new Vector2(.1f + .8f * Held, .13f);
             if (PromptButton.gameObject.activeSelf) {
                 var sourceBounds = HudControlLayout.ScreenBounds(zoom);
@@ -76,7 +83,7 @@ namespace LtAhmed.Missions
                 HudControlLayout.ClampToSafeArea(rect);
             }
         }
-        void Interact() { if (candidate != null && candidate.holdSeconds > 0) return; if (extra && candidate == null) extraPress?.Invoke(); else if (candidate != null) flow.TryInteract(candidate.objectiveId, flow.player); else if (escorting) escort.Press(); nextCheck = 0; }
+        void Interact() { if (candidate != null && candidate.holdSeconds > 0) return; if (extra && candidate == null) { if (extraHold > 0) return; extraPress?.Invoke(); } else if (candidate != null) flow.TryInteract(candidate.objectiveId, flow.player); else if (escorting) escort.Press(); nextCheck = 0; }
         void OnDisable() { candidate = null; if (PromptButton != null) PromptButton.gameObject.SetActive(false); }
         void OnDestroy() { if (PromptButton != null) Destroy(PromptButton.gameObject); }
     }

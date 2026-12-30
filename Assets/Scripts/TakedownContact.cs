@@ -118,6 +118,7 @@ public sealed class TakedownContact : MonoBehaviour
     Quaternion neckPose, neckResult;
     bool seatedHead;
     int pairIndex, attackerState, victimState;
+    bool staged;
     float surface;
 
     public void Begin(Animator player, Animator enemy, PairedTakedown pair)
@@ -151,6 +152,21 @@ public sealed class TakedownContact : MonoBehaviour
         }
     }
 
+    // For cutscenes that play the sleeper choke without an Animator Controller: they say themselves where the move is.
+    public void BeginStagedChoke(Animator player, Animator enemy)
+    {
+        End();
+        attacker = player; victim = enemy; pairIndex = 6; staged = true;
+        target = enemy.GetBoneTransform(HumanBodyBones.Neck); victimHead = enemy.GetBoneTransform(HumanBodyBones.Head);
+        surface = ChokeClearance(enemy); first = Arm(player, false); second = Arm(player, true);
+        hips = player.GetBoneTransform(HumanBodyBones.Hips);
+        leftLeg = new Limb(player, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot);
+        rightLeg = new Limb(player, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot);
+    }
+    public void ApplyStaged(float phase) { if (staged && target != null && first.Valid) Solve(phase); }
+    public static float ChokeClearance(Animator enemy)
+        => Vector3.Distance(enemy.GetBoneTransform(HumanBodyBones.LeftUpperArm).position, enemy.GetBoneTransform(HumanBodyBones.RightUpperArm).position) * .22f;
+
     static Limb Arm(Animator animator, bool left) => new Limb(animator,
         left ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm,
         left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm,
@@ -164,7 +180,7 @@ public sealed class TakedownContact : MonoBehaviour
 
     void LateUpdate()
     {
-        if (owner != null && !owner.IsAttacking) return;
+        if (staged || owner != null && !owner.IsAttacking) return;
         // A paused Animator can resample its frozen pose. Reapply the same solve
         // without accumulating it, so pausing also freezes the visible contact.
         Apply();
@@ -176,10 +192,15 @@ public sealed class TakedownContact : MonoBehaviour
             target == null || first == null || !first.Valid) return;
         var state = attacker.GetCurrentAnimatorStateInfo(0);
         if (state.fullPathHash != attackerState || victim.GetCurrentAnimatorStateInfo(0).fullPathHash != victimState) return;
+        Solve(state.normalizedTime);
+    }
+
+    void Solve(float phase)
+    {
         RestorePose();
         Vector2 window = windows[pairIndex];
-        float weight = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(window.x - .08f, window.x, state.normalizedTime)) *
-            (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(window.y, window.y + .10f, state.normalizedTime)));
+        float weight = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(window.x - .08f, window.x, phase)) *
+            (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(window.y, window.y + .10f, phase)));
         Vector3 contact = pairIndex == 6 ? ChokeNeckPoint(first.upper, first.lower, first.tip, surface) : second != null && second.Valid ? (first.tip.position + second.tip.position) * .5f : first.tip.position;
         Vector3 normal = pairIndex == 1 ? Vector3.up : (contact - target.position).normalized;
         Vector3 goal = pairIndex == 6 ? target.position : target.position + normal * surface;
@@ -220,7 +241,7 @@ public sealed class TakedownContact : MonoBehaviour
         if (pairIndex == 6 && second != null && second.Valid)
             secondGoal = first.tip.position - (first.tip.position - first.lower.position).normalized * surface * .85f;
         if (second != null && second.Valid) second.Solve(secondGoal, weight);
-        if (pairIndex == 6) SeatChokeHead(state.normalizedTime);
+        if (pairIndex == 6) SeatChokeHead(phase);
     }
 
     static float Ease(float from, float to, float phase)
@@ -251,7 +272,7 @@ public sealed class TakedownContact : MonoBehaviour
 
     public void End()
     {
-        RestorePose();
+        RestorePose(); staged = false;
         attacker = victim = null; target = hips = victimHead = null; first = second = leftLeg = rightLeg = null;
     }
 

@@ -1,5 +1,5 @@
 # COLD STATE — Campaign Redesign Master
-Sleepy Sailor Interactive | Codex execution specification | 15 December 2026 | Dramatic campaign revision (20 December 2026) | LARYNX LABYRINTH story revision (22 December 2026) | MEMO MELTDOWN 15-minute revision (23 December 2026) | SINUS SECRETS level design (23 December 2026) | 17-minute standard for missions 06–21 (23 December 2026) | Voicebox Vale level design (23 December 2026) | VOCAL CORD VORTEX level design (24 December 2026) | SILENT WHIRLWIND level design (24 December 2026)
+Sleepy Sailor Interactive | Codex execution specification | 15 December 2026 | Dramatic campaign revision (20 December 2026) | LARYNX LABYRINTH story revision (22 December 2026) | MEMO MELTDOWN 15-minute revision (23 December 2026) | SINUS SECRETS level design (23 December 2026) | 17-minute standard for missions 06–21 (23 December 2026) | Voicebox Vale level design (23 December 2026) | VOCAL CORD VORTEX level design (24 December 2026) | SILENT WHIRLWIND level design (24 December 2026) | ARCANE BREEZE level design (24 December 2026) | ALVEOLI ABYSS level design (24 December 2026) | KEYBOARD KAMIKAZE 1 jungle crash design (25 December 2026) | VISIONS & VAPOUR level design (25 December 2026) | VEILED SURGE level design (25 December 2026) | VEIL OF MIST level design (25 December 2026) | PERFORMANCE REVIEW PANIC level design (25 December 2026) | VEIN VOYAGE level design (26 December 2026) | Nigerian setting rule, with 09, 13 and 14 reworked to match (26 December 2026)
 
 ## 1. Invocation contract
 
@@ -26,6 +26,14 @@ Verified scene object families from body-hiding placement data: CornerDesk1_C1, 
 
 ## 4. Campaign bible (proposed creative canon)
 
+**Setting rule (Hanzo, 26 December 2026): the game is Nigerian-inspired.** Every level must look like it could be in Nigeria.
+
+- **Land:** red earth, palms, plantain, tall green hardwoods, mangrove and lagoon in the south; dry grass, bare rock and harmattan dust in the north.
+- **Weather:** rain, heat haze, harmattan dust, dry season. No snow, no pine or fir trees, no autumn colours.
+- **Buildings and props:** zinc roofs, block walls, containers, generators, jetties, ordinary trucks. Keep them plain and used.
+- **Tone:** calm and believable. Tension comes from guards, waiting and what Ahmed learns, not from big set pieces.
+- Section 17 still describes pines and mountains and is waiting to be reworked. Do not build it as written.
+
 Ahmed investigates an intelligence leak that leads to a clandestine Directorate manipulating records, logistics and military operations. Commander initially appears credible; evidence gradually contradicts his orders. Kairo is an ambiguous source who eventually helps Ahmed establish the truth. Do not portray Kairo as a confirmed villain early. The finale exposes the network rather than requiring a global catastrophe. Check existing lore before implementation; retain established character facts and flag material contradictions. Five districts: administrative offices, industrial logistics, security corridor, outer territories and Directorate compound. Reuse fictional insignia, shipment code D-17, recurring file references and consistent signage to connect locations. No new real-world political affiliations.
 
 Act I (01–04): assignment and first discrepancies, ending when Ahmed learns that D-17 moves people, not supplies. Act II (05–08): logistics network. Act III (09–12): missing operatives and contradictory records. Act IV (13–17): betrayal and independent investigation. Act V (18–21): evidence chain and exposure. Optional intel enriches the story but mandatory beats remain understandable without it. Preserve linear campaign progression; optional choices affect local dialogue/debrief, not future mission unlocks unless explicitly specified.
@@ -50,8 +58,8 @@ Act I (01–04): assignment and first discrepancies, ending when Ahmed learns th
 | PAPYRUS / character:papyrus | Recon Operative | Preserves correspondence during purge (05); his original document later supports Yaaz's account (16). |
 | LOWTIDE / character:lowtide | Field Support | Packed the island's meals (six a day, then five); informant and escort target (06–07); forces Ahmed to prioritize a living person over blind orders; safe exit closes his arc. |
 | KENJI / character:kenji | Infiltration Specialist | Covert observation contact (09); extraction plan fails during the hunt (18), forcing Ahmed onto an alternate existing route. |
-| TAJI / character:taji | Assault Operative | The sixth detainee, who escaped the 04 holding unit; prior victim-team member (10, 13); aids Ahmed during hunt (18), sacrifices his chance to escape and is confirmed killed in a non-graphic scripted beat. |
-| YAAZ / character:yaaz | Support Specialist | Reluctant former Directorate support operative (15); risks exposing his own role by supplying personnel lead (16); owns the records thread with Papyrus. |
+| TAJI / character:taji | Assault Operative | The sixth detainee, who escaped the 04 holding unit; prior victim-team member (10, 13); aids Ahmed during hunt (18), sacrifices her chance to escape and is confirmed killed in a non-graphic scripted beat. |
+| YAAZ / character:yaaz | Support Specialist | Reluctant former Directorate support operative (15); risks exposing her own role by supplying personnel lead (16); owns the records thread with Papyrus. |
 
 **Reveal through play:** Mission 04 proves that people were held. It must not reveal who they were, who ordered it or whether they are alive. Keep Act III ambiguous: show a disputed unit seal, inconsistent dates or missing identifiers, not a definitive authorization by Ahmed's organization. The mandatory archive-copy interaction in 12 makes Ahmed's later refusal possible. In 14 the required mission-history interaction reveals his own name and a prospective scapegoat disposition; juxtapose the Commander's signed recovery directive with the altered authorization. The player sees the proof before dialogue explains it. In 16 compare records to discover Rook is alive in detention (or if established canon prevents this, show definitive evidence of his actual fate and use the same gameplay beat for a meaningful closure). 19 shows a recent detention transfer and concrete visual of Rook; 20 pays it off in person. Preserve any named missing operative established in Genesis: Rook may be a member of the same team rather than a retroactive rename.
 
@@ -791,15 +799,15 @@ Ten. The scene already contains 24 guard objects; reuse those and leave the rest
 
 **Target:** 17 minutes of gameplay for a normal first clear, plus 1:16 of cutscenes. Three saves, one after each clearing (section 6.0). | Reconnaissance.
 
-**Story in one paragraph:** The relay record was copied to a watch team at WHIRLWIND. Ahmed drives out to an autumn forest at midnight, finds them there and does nothing but watch, through binoculars. In the first clearing, files marked D-17 are loaded onto a truck. In the second, six field packs are laid out in a line, and the sixth is empty. He follows the truck on foot to a third clearing, where soldiers are burning six folded beds. He knows those beds: they were on LARYNX. Kenji, a stranger who was watching from the same trees, tells him where the truck came from: an old storage site that is supposed to be closed.
+**Story in one paragraph:** The relay record was copied to a watch team at WHIRLWIND. Ahmed drives out to a thick forest at midnight, in the dry season, finds them there and does nothing but watch, through binoculars. In the first clearing, files marked D-17 are loaded onto a truck. In the second, six field packs are laid out in a line, and the sixth is empty. He follows the truck on foot to a third clearing, where soldiers are burning six folded beds. He knows those beds: they were on LARYNX. Kenji, a stranger who was watching from the same trees, tells him where the truck came from: an old storage site that is supposed to be closed.
 
-- **World redesign:** An autumn forest at midnight (decided 24 December 2026): red, gold and orange trees under a full moon, with dark blue mist between the trunks. Three clearings work like three small stages, joined by one dirt road. The player stays in the trees around them, on narrow footpaths. It should feel quiet, open and exposed, not like another base.
+- **World redesign:** A Nigerian forest at midnight in the dry season (look changed from autumn on 26 December 2026): palms, plantain and tall green hardwoods under a full moon, red earth roads and footpaths, and dark blue haze between the trunks. Three clearings work like three small stages, joined by one dirt road. The player stays in the trees around them, on narrow footpaths. It should feel quiet, open and exposed, not like another base.
 - **Light:** cool moonlight everywhere, just bright enough that the footpaths, Ahmed and the guards can always be read on a phone in daylight. Warm light only where people are: camp lamps, a glow inside the tents, the truck's headlights and the fire. Warm light always means danger, so the player can plan a route from the light alone.
 - **Light is a look, not a rule.** Guards see the same distance in light and in shadow, because the project has no light-based detection. Keep every hide and footpath out of the warm pools, so that what the player sees and how guards behave agree.
 - **Leaf drifts at night:** keep them bright enough to notice. Add a faint moonlit edge to the drift material if they are hard to see.
 - **Performance:** one shadow-casting moonlight. Use baked or shadowless lights for the camp lamps and the fire, and glowing materials for the headlights, with one real headlight cone on the moving truck. Ahmed's car needs its own only during cutscene 1.
-- **Night levels nearby:** 04 and 05 are also set at night. This one is told apart by its autumn colours, the moon and the fire.
-- **Assets:** the project's Synty generic trees, bushes, ferns, stumps, rocks, tents, trucks, crates and camouflage nets. Tint copies of the generic tree material to autumn colours; do not change the shared material. Folded beds, field packs, logs and leaves are simple low-poly shapes.
+- **Night levels nearby:** 04 and 05 are also set at night. This one is told apart by its palms and red earth, the moon and the fire.
+- **Assets:** `Palmtree1` and `TropicalPalmPC` (Lowpoly Style), and from PolygonMilitary `SM_Env_Tree_Large_01` and `02` (palms), `SM_Env_Tree_Bush_01` and `SM_Env_Tree_01` (plantain), `SM_Generic_Tree_01`, `03` and `04`, bushes, ferns, stumps, tents, trucks, crates and camouflage nets. Do not use `SM_Generic_Tree_02`, which is a pine. Tint copies of the generic tree material to deep greens; do not change the shared material. Folded beds, field packs, logs, dry leaves and a few red termite mounds are simple low-poly shapes.
 - **Trees and the camera:** beside every footpath, use tall trees whose crowns start above the gameplay camera (about 11 units up). Low, full crowns hide the player, as the VOICEBOX VALE tests showed. Keep those for the background.
 - **What is in the scene now:** a town layout, two inactive objectives, 13 guards and five body hiding spots. There is no `MissionFlowController`; add the one used in VOICEBOX VALE. Replace the town with the forest and switch off its civilians (approved 24 December 2026). Keep the scene and its GUID.
 - **Images:** overview, gameplay view, layout map, cutscene sheet, the three watched events through the binoculars, Ahmed with the binoculars, the arrival, and Kenji in the shadows (`Silent_Whirlwind_01` to `08`). Copy them to `Docs/CampaignRedesign/Evidence/silent-whirlwind/` before starting.
@@ -822,7 +830,7 @@ Ten. The scene already contains 24 guard objects; reuse those and leave the rest
 
 The project has nothing for this yet. Add one small component, used six times (two hides for each clearing).
 
-- **Binoculars** (decided 24 December 2026): Ahmed watches through binoculars. Use the project's own model, `SM_Item_Binoculars_01` in PolygonMilitary. They are ordinary binoculars, not night vision, so the moonlight and autumn colours stay.
+- **Binoculars** (decided 24 December 2026): Ahmed watches through binoculars. Use the project's own model, `SM_Item_Binoculars_01` in PolygonMilitary. They are ordinary binoculars, not night vision, so the moonlight and the colours of the forest stay.
 - **Start:** in a hide, press “Watch”. Ahmed crouches and raises the binoculars, about half a second seen from outside. Then the view changes to what he sees: zoomed in, inside two round lenses with a dark edge. Use `SuspendForCinematic` and `ResumeFromCinematic` on the existing `PlayerCameraOrbit`.
 - **Look around:** drag to move the view, up to about 25 degrees left or right and 10 degrees up or down. Start with a field of view of about 27 degrees; the normal game view is 60. Fade out any tree or bush of the hide itself while the lenses are up.
 - **Fill the ring:** the ring fills only while the clearing's event is inside the lenses, so the player has to find it and follow it. It keeps its progress when the player looks away or stops, so watching can be done in pieces. The fill times below count only time spent on the event.
@@ -852,7 +860,7 @@ The project has nothing for this yet. Add one small component, used six times (t
 
 **Wind and leaves: what makes this level different**
 
-- **Drifts of dry leaves** lie across the footpaths. Walking or running through one is loud. Crouching through it is quieter but still heard by a guard close by.
+- **Drifts of dry brown leaves** lie across the footpaths, as in any forest in dry season. Walking or running through one is loud. Crouching through it is quieter but still heard by a guard close by.
 - **The wind** blows for 6 seconds about every 25 seconds. Leaves fly across the screen and nothing the player does can be heard. That is the moment to cross.
 - **Going round:** every drift can be avoided, but the way round is closer to a guard.
 - **Code needed:** one small script on each drift that calls the existing `Sounds.MakeSound` while the player moves through it, and one wind timer that switches those scripts off during a gust. Guards already react to sounds, so nothing changes in the guard AI. Do not use `TriggerSound` for this: it is written for sounds such as a guard's death.
@@ -895,7 +903,7 @@ The project has nothing for this yet. Add one small component, used six times (t
 | 4. The path | Follows 3 | 8 s | Ahmed on the footpath; blend to gameplay | None |
 | 5. Kenji | “Reach the edge” is completed, on entering either hide at the records camp | 12 s | Ahmed crouches into the hide and sees a man in the shadows between the trees, about 9 units away. The man points towards the camp, says one line, turns and slips off into the dark | Kenji: “Watch the records they're moving.” |
 | 6. The beds | Finish watching the burn pit | 14 s | Five beds in a row and one in the fire; close on the frames | Ahmed: “Those beds were on LARYNX.” |
-| 7. The old site | Reach the car | 10 s | Ahmed looks back through the falling leaves | Kenji (radio): “That truck came from the old storage site. It's supposed to be closed.” |
+| 7. The old site | Reach the car | 10 s | Ahmed looks back through the blowing leaves | Kenji (radio): “That truck came from the old storage site. It's supposed to be closed.” |
 
 - **Playing as someone else:** all seven cutscenes play live with the character the player chose (section 5, step 6). Three places need care:
   - **At the wheel:** use `seatedHeadHeight` on the staged driver, so that every character sits at window height with hands on the wheel.
@@ -972,208 +980,1380 @@ Eleven from the start and one who arrives for the way out, twelve in total. The 
 
 **Invocation:** `Redesign ARCANE BREEZE following the Campaign Redesign Master Document.`
 
-**Target:** 17 minutes of gameplay, plus about 1 minute of cutscenes. | Abandoned operation.
+**Target:** 17 minutes of gameplay for a normal first clear, plus 1:10 of cutscenes. One checkpoint (section 6.0). | Abandoned operation.
 
-- **World redesign:** Dead trees and containers; contrast deserted storage with occupied sector. **From 04:** dress one corner as a recent hideout: bedding, an empty meal tray and the missing roof-vent cover from the LARYNX holding unit.
-- **Gameplay sequence:** Investigate abandoned site, recover operation tag, extract; optional evidence of previous team.
+**Story in one paragraph:** Kenji named an old storage site that is supposed to be closed. Ahmed walks in through the dead side: dust, wrecks and open containers, with a working base in plain sight across a dry channel. An old photograph shows that a field unit was once stationed here. Three small signs lead him to a container already marked as searched. Inside are bedding, an empty meal tray and the roof-vent cover from the LARYNX holding unit. The sixth person got out and hid here. Ahmed takes an operation tag. Then a patrol comes to search the yard, and he has to use the same trick that hid the sixth person. The back of the tag names another store: Alveoli.
+
+- **World redesign:** Two flat rises of land in a dried-out salt lake, at midday, under a pale sky with dust in the wind. **West, the deserted storage:** bone-coloured ground, dead white trees, rust, open containers, wrecks. **East, the occupied sector:** green grass, clean concrete, bright containers, lamps, a helicopter ready to fly. A dry channel 14 units wide runs between them, with a road bridge and an old pipe. The player should be able to see the living side from the dead side almost all the time.
+- **Two helicopters:** a burnt-out one in the west and a working one in the east. They say what happened here without words.
+- **How it differs from its neighbours:** 04 is an island at night, 06 a freight yard at sunset, 09 a forest at midnight. This one is white, dry and bright. The west has no sound but the wind; radio chatter and engines begin at the bridge.
+- **Assets:** the project's Synty containers, dead trees, destroyed vehicles, destroyed tents, fallen guard tower, barracks, tents, transport helicopter, helipad and crates. Bleach copies of the dead tree material; do not change the shared one. The blue cloth, water can, meal tray, chalk crosses and vent cover are simple low-poly shapes. Use the same vent model as in 04.
+- **What is in the scene now:** two islands joined by a bridge, 20 containers, dead trees, helicopters, 20 guards, two inactive objectives (“Force your way to the bridge”, “Go back to exfil”) and an old hostage briefing. The two islands and the bridge stay as the idea of the level. Replace the objectives and the briefing, and switch off the hostage. Keep the scene and its GUID.
+- **Images:** overview, gameplay view, layout map, cutscene sheet and a sheet of the trail and the evidence (`Arcane_Breeze_01` to `05`). Copy them to `Docs/CampaignRedesign/Evidence/arcane-breeze/` before starting.
 
 **17-minute plan**
 
 | # | Stage | What the player does | Budget | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Approach | Enter the deserted storage area | 2:00 |  |
-| 2 | Search the site | Inspect the abandoned equipment and stores | 4:00 |  |
-| 3 | Follow the trail | Three small signs lead to the hideout and the missing vent cover | 3:00 | New |
-| 4 | Recover the tag | Take the operation tag | 1:30 | Saves here |
-| 5 | Slip the sweep | A patrol arrives to search the deserted sector | 3:30 | New |
-| 6 | Extract | Cross the occupied sector to the exit | 3:00 |  |
-|  | **Total** |  | **17:00** |  |
+| 1 | Approach | Enter the deserted storage area through the old west gate | 2:00 |  |
+| 2 | Search the site (0/3) | Inspect the equipment shed, the stores and the duty board, in any order | 4:00 |  |
+| 3 | Follow the trail | Three small signs lead to the hideout and the vent cover | 3:00 | New |
+| 4 | Recover the tag | Look round the hideout and take the operation tag | 1:30 | Saves here |
+| 5 | Slip the sweep | A patrol searches the deserted yard. Get past it to the channel | 3:30 | New |
+| 6 | Extract | Cross the occupied sector to the east gate | 3:00 |  |
+|  | **Gameplay total** |  | **17:00** |  |
+|  | **With the optional load list** | In the burnt-out helicopter | **17:45** |  |
+|  | **Seven cutscenes, counted separately** |  | **1:10** |  |
 
-- **Cinematic and dialogue:** Wide deserted yard; insert abandoned equipment. Ahmed: “Someone was here before us.” The operation tag includes Taji’s field-unit identifier. Show a brief dated archival image of Taji in the existing abandoned-equipment insert, or reserve the identifiable model cameo for mission 13.
-- **Replay requirements:** All clues; alternate approach; ghost.
-- **Narrative handoff:** Tag identifies hidden storage facility. The required tag links Taji and Rook’s former team to the hidden cache; it does not resolve Rook’s fate. **From 04:** this is where the sixth person hid after escaping. The tag links the escape to Taji's unit; whether he survived stays open until 18.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; preserve original scene identity; commit and stop.
+**The three places in stage 2**
+
+| Place | What is there | What it tells the player |
+| --- | --- | --- |
+| Equipment shed | A dead radio and a dated photograph | A field unit was stationed here |
+| Stores | Empty shelves, thick dust, and one clean square where a water can stood | Someone took water, and not long ago |
+| Duty board | “SEARCH ORDER: ORANGE CROSS = SEARCHED. DO NOT OPEN AGAIN.” | How the searches work. This is the rule for stage 5 |
+
+- The duty board is required, so every player knows the rule before the sweep.
+
+**Following the trail**
+
+| Sign | Where | What it looks like |
+| --- | --- | --- |
+| 1. The cloth | On the dead tree behind the north row | A strip of blue blanket, moving in the wind |
+| 2. The water can | Under the old water tank | A blue can, wet ground, and footprints going west |
+| 3. The cross | On the ground at the last container | An orange cross like the ones on the duty board, but drawn unevenly, by another hand |
+
+- Each sign can be seen from the one before it. Blue is used for nothing else in the west.
+- **The breeze:** the hideout has a hole in its roof, and the wind makes it hum. The hum gets louder as the player comes closer. It is a second help, never the only one.
+- **In the hideout:** a sleeping bag, the rest of the blue blanket, a canteen, the empty meal tray and the vent cover. The tray is stamped “6”. Ahmed may note the six; he does not explain it.
+
+**The sweep: what makes this level different**
+
+- **Trigger:** control returns after cutscene 6. Ahmed is in the hideout, in the north-west corner. A truck has parked across the west gate, so he cannot leave the way he came. Use `MissionComplication` to replace “Leave by the west gate” with “Get past the search”.
+- **Four searchers cross the yard from east to west,** one in each lane: back path, north lane, road, south lane. The north lane, the road and the south lane have three open containers each, nine in all. The searcher on the back path only looks between the rows.
+- **At each open container** the searcher stops at the door, looks inside for 6 seconds, sprays an orange cross on the ground and moves on.
+- **They never look twice.** Once a container has its cross, it is safe for the rest of the mission. An unmarked one is not: hiding in it when the searcher arrives means being seen.
+- **So there are two ways through:** slip between the rows and cross behind a searcher, or wait beside a container and step in as soon as it is marked.
+- **The hideout has its own cross,** so nobody opens it. The player may stay there as long as he likes. When the line has passed, the searchers turn round and patrol their lanes, so waiting is safe but the walk is harder.
+- **If a searcher hears something** he goes to look, then carries on where he stopped. He never skips a container.
+- **Being seen does not fail the mission** (decided 24 December 2026). Use the project's normal alert: the player can break away and hide again. Staying unseen is rewarded by the “ghost” mastery instead.
+- **Timing:** about 20 seconds for each container and 1.5 units per second between them, so the line takes about two minutes. Tune by playing.
+- **Code needed:** one small script that gives a guard an ordered list of containers to visit, with a wait and a cross at each, and one flag on each container that says it has been searched. Pause it while the guard investigates. Nothing in the shared guard AI changes.
+
+**Across the channel**
+
+| Way | Shorter | Quieter |
+| --- | --- | --- |
+| Over the channel | Road bridge, past the guard post (G1) | Old pipe in the north: narrow and loud when running, silent when crouched |
+| Through the occupied sector | South path behind the barracks, past G4: about 100 units from the bridge | North path behind the helipad, past G6: about 95 units from the pipe |
+
+- Both ways over can be combined with both paths. The east gate is the only way out.
+
+**Cutscenes (1:10 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. The deserted yard | Mission start | 10 s | Wide over the old gate, dust blowing through the containers | None |
+| 2. The other side | Follows 1 | 8 s | Across the channel: green, tidy, guarded | None |
+| 3. The gate | Follows 2 | 8 s | Ahmed walks in; blend to gameplay | None |
+| 4. The equipment | Inspect the shed | 10 s | Ahmed at the table; insert of the photograph | Ahmed: “Someone was here before us.” |
+| 5. The hideout | Enter the hideout | 14 s | From the bed towards the door: tray, vent cover, the cross outside; close on the vent cover | Ahmed: “The vent cover from LARYNX. The sixth one got out.” |
+| 6. The sweep | Take the tag | 10 s | A truck comes over the bridge; soldiers spread out | Guard (radio): “Check every container. Mark the ones you've done.” |
+| 7. The tag | Reach the east gate | 10 s | Ahmed on the road, looking back; insert of the back of the tag | Ahmed: “Another store. Alveoli.” |
+
+- **The photograph** shows Taji standing in this yard, with a date and the unit number. It is the archival image this brief asks for. Ahmed does not name the person.
+- **The tag:** front, “FIELD UNIT 4 / OPERATIVE 06”. Back, scratched by hand: “ALVEOLI”. The unit number matches the photograph.
+- **Do not go further.** Do not say who the sixth person is, whether that person is alive, or anything about Rook. All of that is for later missions.
+- **Taji is a woman** (decided 24 December 2026), as in the project's model. Use “she” in every mission from here on. In this mission Ahmed does not know who hid here, so he says “the sixth one”, never “he” or “she”.
+- **Live cutscenes:** play them with the character the player chose (section 5, step 6). If that is Taji, use a stand-in in the photograph.
+- **Optional load list:** in the burnt-out helicopter. “FIELD UNIT 4. SIX OUT. NONE BACK.” It never blocks progress, and nothing later depends on it.
+- **Interludes:** cutscenes 1 to 3 are the opening (26 s) and 7 is the ending. Cutscenes 4 to 6 are allowed in addition to section 5.
+- **Skip and evidence:** the photograph, the search order, the vent cover and both sides of the tag must appear on readable evidence cards, so that skipping a cutscene hides nothing.
+- **Voice:** timed subtitles with voice slots until recordings are supplied.
+
+**Reference layout (local X, Z)**
+
+Choose where the origin sits in the scene, then add it to every position below. X runs east and Z north. These come from an illustration, not from Unity: correct them against real colliders and the baked NavMesh.
+
+| Area | Position | Purpose |
+| --- | --- | --- |
+| Deserted storage | X 0 to 90, Z 0 to 92 | Stages 1 to 5 |
+| Dry channel | X 90 to 104 | 7 units deep; cannot be entered |
+| Occupied sector | X 104 to 168, Z 0 to 92 | Stage 6 |
+| South lane, road, north lane, back path | Z 18, 40, 60.4 and 80.6 | One searcher in each |
+
+| Objective or prop | Position |
+| --- | --- |
+| Player start | (-6, 38.4), outside the west gate |
+| Equipment shed | (37, 10.4), table at (38, 12.4) |
+| Stores | (75.5, 12.6) |
+| Duty board | (83.4, 66.4), read from the south |
+| Sign 1, cloth | (58, 82.7) |
+| Sign 2, water can | (45.8, 81.9) |
+| Sign 3, cross | (24.9, 79.4) |
+| Hideout | (15.5, 79.4), door to the east |
+| Operation tag | (12.1, 78.5), on the box beside the bed |
+| Burnt-out helicopter, load list | (60, 53.6) |
+| Open containers, north lane | doors at (74, 62), (53, 62), (32, 62) |
+| Open containers, road | doors at (71, 43), (49, 43), (27, 43) |
+| Open containers, south lane | doors at (74, 21), (52, 21), (30, 21) |
+| Road bridge | X 87 to 107, Z 40 |
+| Pipe | X 86 to 108, Z 77.3 |
+| East gate | (165, 40); exit on the road at (172, 40) |
+
+**Guards**
+
+Thirteen. The scene has 20 guard objects; reuse thirteen and leave the rest inactive. Do not create a new enemy type.
+
+| Guard | Start post | Patrol | When the sweep starts |
+| --- | --- | --- | --- |
+| G1 | (110.6, 41.6) | Bridge post; looks west, turns to look east every 12 seconds | No change |
+| G2 | (126, 56.6) | Tents and helipad, west side | No change |
+| G3 | (139, 41.4) | East road, X 120 to 156 | No change |
+| G4 | (135.4, 16) | Between the barracks, down to the south path and back | No change |
+| G5 | (152.6, 46.8) | Parked vehicles, up to the east tent | No change |
+| G6 | (146.4, 77.4) | North path, X 120 to 152 | No change |
+| G7 | (161.4, 40.4) | Inside the east gate; walks Z 34 to 46 | No change |
+| G8 | (84, 40.4) | The only guard in the west: walks the road to the west gate and back | Becomes the searcher on the road |
+| G9, G10, G11 | Arrive with the truck | None | Searchers in the south lane, north lane and back path |
+| G12, G13 | Arrive with the truck | None | Hold the west gate at (6.6, 43.6) and (7.4, 36.4) |
+
+- **The west is almost empty on purpose.** G8 is enough to keep the player careful in stages 1 to 4, and he shows the way to the bridge. Do not add more.
+- **Arrival:** the truck and its five guards come over the bridge during cutscene 6. None may see the player for the first 10 seconds.
+- **Slower loops:** each walking patrol pauses 6 to 10 seconds at each end and turns to look before moving on. Aim for a safe gap of at least 8 seconds on every required crossing.
+- **Body hiding:** seven proposed spots, at (10, 20), (56, 24), (67, 65), (36, 44), (117.6, 66), (124, 14) and (150, 13). The existing plan already lists seven for this scene. Validate every one. If a body lies in a container, a searcher finds it, unless the container already has its cross.
+- **Camera:** the containers are 5.5 units high and hide the player from the south. Put every open container, closed container and wreck in the existing `MissionOccluders`, and test the camera along each lane.
+- **Readability:** the ground is pale and the light is strong. Give Ahmed a clear dark shape against it, and keep the crosses at least 2.5 units wide so they read on a phone.
+- **Mobile performance:** one shadow-casting sun, no real-time lamps in the west, one pooled particle system for the dust.
+- **Pacing check:** the required route is about 440 units, roughly 65 seconds at the player's speed of 7 units per second. The time must come from searching, following the signs and timing the sweep. If a normal first clear is under 16 minutes, slow the searchers first. If it passes 18 without the load list, shorten their route by one container each. Record measured times; the budgets above are estimates.
+- **Replay requirements:** All clues, including the load list; pipe route; ghost (never detected); gameplay under 14:00.
+- **Narrative handoff:** The tag names ALVEOLI and sends Ahmed to mission 11. It links Taji and Rook's former team to the hidden cache; it does not resolve Rook's fate. **From 04:** this is where the sixth person hid after escaping. Whether that person survived stays open until 18.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; confirm that the three places work in any order, that each sign can be seen from the one before, that every open container gets its cross exactly once, that a marked container is never opened again, that hiding in an unmarked one is discovered, that the hideout is never opened, that a searcher continues where he stopped after a noise, that a retry from the checkpoint starts the sweep from the beginning with no crosses, that both ways over the channel and both paths work, that no guard cuts through a fence, that all seven cutscenes restore control and work with at least three characters, and that the measured time is reported; preserve original scene identity; commit and stop.
 
 ### 11. ALVEOLI ABYSS
 
 **Invocation:** `Redesign ALVEOLI ABYSS following the Campaign Redesign Master Document.`
 
-**Target:** 17 minutes of gameplay, plus about 1 minute of cutscenes. | Hidden evidence cache.
+**Target:** 17 minutes of gameplay for a normal first clear, plus 1:12 of cutscenes. One checkpoint (section 6.0). | Hidden evidence cache.
 
-- **World redesign:** Trees and container doors; create quiet entry and concealed cargo zone.
-- **Gameplay sequence:** Search facility, discover evidence implicating prior orders, recover cache and exit; optional extra file.
+**Story in one paragraph:** The tag leads Ahmed to Alveoli, an old quarry in a wet forest. Container doors are set into its rock walls, one after another, each with its own seal. A delivery book says that the belongings of Field Unit 4 were brought to the bottom. A seal slip tells him which door is the right one. Behind it is a box of papers. The unit seal on them is genuine, but two dates disagree: the official report says the team was dead at a time when someone on LARYNX was still signing for their meals. A recording by Switch says “Hold all six.” The order that was sent said the opposite. Then a horn sounds, the guards change over, and Ahmed has to get out through a pit full of new faces. The box also holds an encrypted index. To read it he needs a terminal.
+
+- **World redesign:** A deep pit in a dark green forest, in steady rain near dusk. Three levels: the forest rim, a wide ledge 6.5 units down, and the floor 13 units down. Eleven container doors sit in the north walls: A to E on the ledge, 1 to 6 on the floor. In the middle of the floor is an open shaft with no visible bottom, under a yellow crane. The doors are the air sacs and the shaft is the abyss.
+- **How it differs from its neighbours:** 09, 10 and 11 are a forest at night, a white salt lake at midday and a wet green pit at dusk. This is the first mission that goes down instead of across. From the rim the player can see the whole way in and the whole way out.
+- **Light:** cool, wet daylight, with warm lamps over the doors and along both levels. The lit yellow number over each door must be readable from the ledge above.
+- **Assets:** the project's Synty generic trees, rocks, containers, crates, pallets, barrels, truck, guard tower and fences. Rock walls, ramps, steps, crane, shaft rail and the three huts are simple low-poly shapes. The scene already has a rain effect; reuse it.
+- **What is in the scene now:** a ruined town in the rain with burning cars, 23 guards, trees, containers with doors, and two inactive objectives (“Retrieve the packages in the warehouse”, “Go back to exfil”). Replace the town with the pit. Keep the rain, the trees and the container doors, and keep the scene and its GUID. The audit reports six missing components in this scene: find and fix them first.
+- **Levels and height:** build ramps and steps at 30 degrees or less, with rails, and bake the NavMesh across them. No jumping and no climbing. The shaft is fenced off and cannot be entered; it is not a hazard.
+- **Images:** overview, gameplay view, layout map, cutscene sheet and a sheet of the seal puzzle and the evidence (`Alveoli_Abyss_01` to `05`). Copy them to `Docs/CampaignRedesign/Evidence/alveoli-abyss/` before starting.
 
 **17-minute plan**
 
 | # | Stage | What the player does | Budget | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Quiet entry | Get inside the facility | 2:00 |  |
-| 2 | Search the facility | Find where the hidden cargo is kept | 4:00 |  |
-| 3 | Match the seal | Compare seal numbers to find the right door | 3:00 | New |
-| 4 | Recover the cache | Take it and examine the two dates | 2:30 | Saves here |
-| 5 | Shift change | Cross back while a new shift takes its posts | 3:30 | New |
-| 6 | Exit | Leave by either way out | 2:00 |  |
-|  | **Total** |  | **17:00** |  |
+| 1 | Quiet entry | Through the gap in the fence and down the metal steps to the ledge | 2:00 |  |
+| 2 | Search the facility (0/2) | Read the delivery book in the office and find the seal slip in the seal hut | 4:00 |  |
+| 3 | Match the seal | Go down to the floor and compare the seals on six doors | 3:00 | New |
+| 4 | Recover the cache | Take the box and examine the two dates | 2:30 | Saves here |
+| 5 | Shift change | Get off the floor while the guards change over | 3:30 | New |
+| 6 | Exit | Leave by the main gate or the old rail tunnel | 2:00 |  |
+|  | **Gameplay total** |  | **17:00** |  |
+|  | **With the optional extra file** | In the pump house on the ledge | **17:45** |  |
+|  | **Seven cutscenes, counted separately** |  | **1:12** |  |
 
-- **Cinematic and dialogue:** Quiet establishing shot; player examines disputed unit seal, redacted operative identifiers and two conflicting dates. Ahmed: “The seal matches, but the dates don’t.” Switch appears in the existing short archived briefing: an authentic instruction differs from Dial’s altered transmission. Do not establish whose signature authorizes the counterfeit or identify Ahmed’s organization definitively yet. **From 04:** one of the conflicting dates falls inside the nineteen days counted on LARYNX. The official record says the team was already dead by then.
-- **Replay requirements:** Extra file; no alert; alternate exit.
-- **Narrative handoff:** Cache contains encrypted records reference. The mandatory cache includes Kenji’s authentic seal reference and the encrypted archive index. No optional item is a prerequisite.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; preserve original scene identity; commit and stop.
+**Stage 2: two things to find, in any order**
+
+| Place | What is there | What it tells the player |
+| --- | --- | --- |
+| Office, north-west of the ledge | Delivery book: “FIELD UNIT 4, PERSONAL EFFECTS. STORED BELOW, DOORS 1 TO 6.” | Where: on the floor |
+| Seal hut, east of the ledge | Seal slip with a number, a mark and three notches | Which: what the right seal looks like |
+
+**Stage 3: matching the seal**
+
+- Every door on the floor has a round lead seal beside it. Hold to look closer. The slip stays in the corner of the screen, so nobody has to remember it.
+- Three things must match: the number, the mark in the middle and the count of notches on the edge. Every wrong door differs from the slip in at least one.
+
+| Door | Number | Mark | Notches | Same as the slip? |
+| --- | --- | --- | --- | --- |
+| Slip | 6184 | Triangle | 3 | |
+| 1 | 6148 | Triangle | 3 | Number is different |
+| 2 | 6184 | Square | 3 | Mark is different |
+| 3 | 6184 | Triangle | 2 | Notches are different |
+| 4 | 6184 | Triangle | 3 | **Yes** |
+| 5 | 6814 | Triangle | 3 | Number is different |
+| 6 | 6184 | Circle | 4 | Mark and notches are different |
+
+- **Breaking the wrong seal** makes a loud snap. The nearest guard comes to look, and the door stays shut. The player can try again. It does not fail the mission.
+- Keep the answer the same on every play. The door number is never given in words.
+- Do not rely on colour. Numbers and shapes must be readable at phone size.
+
+**Shift change: what makes this level different**
+
+- **Trigger:** control returns after cutscene 6. A horn sounds. Use `MissionComplication` to switch the first shift off its patrols and send in the second.
+- **What the player sees:** all nine guards of the first shift stop their patrols and walk to the west ramps. Eight new guards walk down the same way and spread out to **different posts**.
+- **The quiet window:** for about 40 seconds the east half of the pit is empty, and the west ramps are full of people. After that, the new shift is in place.
+- **What it asks:** the routes the player learned on the way in no longer work. He must read the pit again. This is the reason for the whole stage.
+- **Walking guards can still see him.** A guard on his way in or out reacts as usual.
+- **Fairness:** the horn is also shown on the HUD (“Shift change”). New guards never appear from thin air: they come through the main gate. None may see the player for the first 10 seconds.
+- **No timer.** A player who waits only has to deal with the second shift.
+- **Leaving guards** are switched off at the gate, once they are out of sight. If one of them is chasing the player or investigating, he stays until he has finished.
+- **Takedowns:** a guard who was taken out does not walk to the gate, and nobody goes to look for him. A body lying on the west ramps or beside a new post is found.
+- **Code needed:** one small script that holds two lists of guards with their posts, and moves each guard to a post at a normal walk. Nothing in the shared guard AI changes.
+
+**Ways out**
+
+| Choice | Main gate | Rail tunnel |
+| --- | --- | --- |
+| Where | Up both west ramps: about 120 units from door 4 | East wall of the floor: about 55 units from door 4 |
+| Condition | None | Its barred gate must be opened first, with the red switch in the pump house |
+| Risk | Two of the new guards stand along it | Short and open, past the new guard at the steps |
+
+- The pump house also holds the optional extra file, so exploring early pays off later. If the switch has not been used, the main gate is always open.
+
+**Cutscenes (1:12 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. The pit | Mission start | 10 s | Quiet and wide from the rim: rain, lamps, the shaft | None |
+| 2. The doors | Follows 1 | 8 s | Along the numbered doors on the floor | None |
+| 3. The way down | Follows 2 | 8 s | Ahmed goes through the gap in the fence; blend to gameplay | None |
+| 4. Two dates | Take the box | 16 s | Ahmed at the table inside door 4; insert of the two papers | Ahmed: “The seal matches, but the dates don't.” |
+| 5. The recording | Follows 4 | 12 s | An old recording on a small screen | Switch (recording): “Hold all six. Nobody moves until I say so.” |
+| 6. The horn | Follows 5, when the player leaves the store | 8 s | New guards come down the ramp in the rain | Guard (radio): “Shift change. New posts.” |
+| 7. The index | Reach either way out | 10 s | Ahmed looks back; insert of the index | Ahmed: “It's locked. I need a terminal.” |
+
+**What is in the box**
+
+| Paper | Says | Meaning |
+| --- | --- | --- |
+| Unit seal | A genuine seal, with the names of six operatives blacked out | The papers are real. Someone hid the names |
+| Official report | “FIELD UNIT 4. ALL SIX LOST IN ACTION. 3 OCT.” | The team was declared dead |
+| Meal receipt, LARYNX | “SIX MEALS. 9 OCT. DAY 11 OF 19.” | Six days later, six people were still being fed |
+| Recording | “Hold all six. Nobody moves until I say so.” | Marked “REC 0398, 21:04”, six minutes before the order in 08 went out under Switch's name. The two disagree |
+| Seal reference | “AUTHENTIC SEAL. REFERENCE: KENJI.” | Needed again in 18 |
+| Archive index | Encrypted. “OPEN AT RECORDS STATION KEYBOARD.” | Leads to mission 12 |
+
+- **Do not name Dial.** The transmission that was changed is Dial's, but 08 keeps that name secret until 12. Show only that the recording and the sent order disagree. Ahmed does not say who changed it.
+- **Do not go further.** Do not show whose signature approved the false order, and do not say which organisation the seal belongs to. Do not put names to the six.
+- **Switch must sound calm and honest.** He is protecting them here.
+- **Taji** is a woman; nothing in this mission refers to her by name.
+- **Live cutscenes:** play them with the character the player chose (section 5, step 6). If that is Switch, keep the recording as sound only, with a dark screen. If it is Kenji, nothing changes: he is only a name on a card.
+- **Optional extra file:** in the pump house. “FIELD UNIT 4, EFFECTS RECEIVED 1 OCT.” Their belongings were put into store two days before they were declared dead. It never blocks progress, and nothing later depends on it.
+- **Interludes:** cutscenes 1 to 3 are the opening (26 s) and 7 is the ending. Cutscenes 4 to 6 are allowed in addition to section 5. Cutscenes 4 and 5 can be skipped separately.
+- **Skip and evidence:** all six papers must appear on readable evidence cards, so that skipping a cutscene hides nothing.
+- **Voice:** timed subtitles with voice slots until recordings are supplied.
+
+**Reference layout (local X, Z, and height)**
+
+Choose where the origin sits in the scene, then add it to every position below. X runs east and Z north. These come from an illustration, not from Unity: correct them against real colliders and the baked NavMesh.
+
+| Area | Position | Height |
+| --- | --- | --- |
+| Forest rim | Outside X 4 to 156, Z -2 to 94 | 0 |
+| Ledge | Between the rim and the floor | -6.5 |
+| Floor | X 38 to 130, Z 17 to 71 | -13 |
+| Shaft | Centre (86, 38), radius 8.5, rail at 9.4 | No bottom |
+
+| Way between levels | From | To |
+| --- | --- | --- |
+| Metal steps (quiet entry) | (47, -3.5), rim | (47, 10.5), ledge |
+| Main ramp | (4.5, 48), rim | (27, 48), ledge |
+| Floor ramp | (37, 36), ledge | (60, 36), floor |
+| East steps | (131.5, 53), ledge | (115, 53), floor |
+
+| Objective or prop | Position |
+| --- | --- |
+| Player start | (-30, 12), on the forest path |
+| Gap in the fence | (47, -7) |
+| Delivery book | (22.6, 77.8), in the office |
+| Seal slip | (139.8, 43.8), in the seal hut; door to the south |
+| Pump house: extra file and red switch | (132.6, 81.7) and (137, 82.4) |
+| Doors 1 to 6 | X 56, 66.6, 77.2, 87.8, 98.4 and 109, on the north wall of the floor |
+| The box | (89, 77.2), inside door 4 |
+| Main gate | (-3, 48) |
+| Rail tunnel | (129, 35.3) |
+
+**Guards**
+
+Nine in the first shift and eight in the second, never more than seventeen in the scene. It has 23 guard objects; reuse seventeen and leave the rest inactive. Do not create a new enemy type.
+
+| First shift | Start post | Patrol |
+| --- | --- | --- |
+| A1 | (29, 49) | Ledge, west side, Z 26 to 64 |
+| A2 | (40, 74) | Ledge, north-west, X 38 to 64 |
+| A3 | (74, 74.4) | Ledge, north, X 68 to 98 |
+| A4 | (127, 72) | Ledge, north-east, X 108 to 128 |
+| A5 | (133, 33) | Ledge, east side, Z 22 to 50. Passes the seal hut |
+| A6 | (66, 14.4) | Ledge, south side, X 52 to 104 |
+| A7 | (54, 55) | Floor, west, Z 46 to 62 |
+| A8 | (92, 55) | Floor, in front of doors 3 to 5 |
+| A9 | (118, 42) | Floor, between the east steps and the tunnel |
+
+| Second shift | New post | Patrol |
+| --- | --- | --- |
+| B1 | (31, 44) | Stands at the foot of the main ramp; turns every 8 seconds |
+| B2 | (58, 78) | Ledge, north, X 46 to 84 |
+| B3 | (110, 80) | Ledge, north-east, Z 72 to 84 |
+| B4 | (136, 62) | Ledge, top of the east steps |
+| B5 | (100, 9) | Ledge, south side |
+| B6 | (63, 42) | Foot of the floor ramp, Z 30 to 50 |
+| B7 | (78, 62) | Floor, in front of doors 1 to 4 |
+| B8 | (108, 50) | Foot of the east steps, towards the tunnel |
+
+- **Slower loops:** each walking patrol pauses 6 to 10 seconds at each end and turns to look before moving on. Aim for a safe gap of at least 8 seconds on every required crossing, in both shifts.
+- **Seeing down:** `FieldOfView` checks a sphere and a straight line in 3D, so a guard near the edge of the ledge can see a player on the floor below. The cone drawn on the ground does not show that, which would feel unfair. Put an invisible collider on the obstacle layer along the edge of the ledge and the rim, so that a guard sees only his own level, plus the ramp or steps he stands on. Leave the ramps open. Do not change `FieldOfView`.
+- **Hearing** works across levels as it does now. Loud sounds on the floor can bring a guard from the ledge.
+- **Body hiding:** eight proposed spots, at (33, 87), (14, 33), (60, 11), (126, 14), (147, 57), (102, 81), (62, 65) and (113, 25). The existing plan already lists eight for this scene. Validate every one.
+- **Camera:** all doors face south, towards the camera, and there are none in the south walls. When the player stands close to a south wall, the wall comes between him and the camera: add those walls to `MissionOccluders`, and test every ramp in both directions.
+- **Mobile performance:** many small lamps are expensive. Use glowing panels for the door lamps and bake their light. One shadow-casting light for the sky. Rain only near the camera, using the existing effect.
+- **Pacing check:** the required route is about 520 units, roughly 75 seconds at the player's speed of 7 units per second. The rest must come from patrols, comparing the seals and reading the new shift. If a normal first clear is under 16 minutes, lengthen patrol loops and guard pauses first. If it passes 18 without the extra file, move the seal hut closer to the east steps first. Record measured times; the budgets above are estimates.
+- **Replay requirements:** Extra file; no alert; alternate exit (rail tunnel); right door at the first try; gameplay under 14:00.
+- **Narrative handoff:** The mandatory box holds Kenji's authentic seal reference, used in 18, and the encrypted archive index, which sends Ahmed to the records station in 12. No optional item is needed.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; confirm that the book and the slip can be found in either order, that only door 4 opens, that a wrong seal is recoverable, that the seals are readable on a phone, that every guard of the first shift leaves and every guard of the second reaches his post without cutting through a wall or rail, that a retry from the checkpoint starts before the horn with the first shift in place, that both ways out work and the tunnel stays shut until its switch is used, that nobody can fall into the shaft, that all seven cutscenes restore control and work with at least three characters, including Switch, and that the measured time is reported; preserve original scene identity; commit and stop.
 
 ### 12. KEYBOARD KAMIKAZE 1
 
 **Invocation:** `Redesign KEYBOARD KAMIKAZE 1 following the Campaign Redesign Master Document.`
 
-**Target:** 17 minutes of gameplay, plus about 1 minute of cutscenes. | Encrypted records.
+**Target:** 17 minutes of gameplay for a normal first clear, plus 1:06 of cutscenes. One checkpoint (section 6.0). | Encrypted records.
 
-- **World redesign:** Crates, barrel stacks, desk and palm assets; stage a temporary records station.
-- **Gameplay sequence:** Retrieve encrypted archive through existing interaction. At the same terminal, player explicitly selects or confirms a local COPY before surrendering the transmitted report; this is a mandatory beat of the existing retrieval, not an extra roaming objective. Optional second dataset remains separate. Copy persists in narrative state without requiring an optional mastery item.
+**Story in one paragraph:** The locked index points to a records station called KEYBOARD. It turns out to be a cargo plane that carried records from every site, and it is lying in the jungle in four pieces. The body has come down across a river. Guards have set up desks on the far bank and are sorting what is left. The terminal inside the plane still works, but it has no power. Ahmed crosses the river, starts the generator and gets back to the plane while the guards look for whoever did it. At the terminal, Kairo tells him on the radio to read the archive before he hands it over, and then to keep a copy. The Commander had said no copies. “That's why,” says Kairo. The archive names Dial and an operation called VISIONS that somebody erased. Ahmed sends the report as ordered, and leaves with a copy that the Commander does not know about.
+
+- **This replaces the signals campus version** of 25 December 2026. Hanzo chose this design.
+- **Protect the campus first.** The current scene was rebuilt recently (`Docs/KeyboardCampus.md`, `Assets/Editor/CampusLevelBuilder.cs`). Save a copy of it as `KEYBOARD KAMIKAZE 1 (Campus)`, outside the build list, before changing anything. The mission keeps its name, its place in the campaign, its unlocks and its player and manager objects.
+- **World redesign:** Thick jungle, late in the day, with low golden light through the palms. Cliffs and a waterfall close the north. A river runs from the waterfall to the south and cuts the map in two. The plane came down from west to east and left a long scar of snapped trees.
+- **Required props from the brief:** crates, barrel stacks, desks and palms are all used, and the desks are staged as a temporary records station.
+- **How it differs from its neighbours:** 11 is a wet pit with levels. 13 is an indoor investigation. This one is warm, open jungle on flat ground, split by water.
+- **Size:** about 200 by 110 units.
+- **New in this design, not in the original brief:** the crash, the river, the waterfall and the loose papers.
+- **Do not explain the crash.** Nobody says why the plane came down or who was on it. There are no bodies.
+- **Images:** overview, gameplay view, layout map, cutscene sheet and a sheet of the power and the archive (`Keyboard_Kamikaze_1_01` to `05`). Copy them to `Docs/CampaignRedesign/Evidence/keyboard-kamikaze-1/` before starting. The older campus images with the same names are out of date.
+
+**The places, from west to east**
+
+| Place | Centre (X, Z) | What it is |
+| --- | --- | --- |
+| Start | (2, 24) | A path through the trees |
+| Broken tail | (37, 62) | Tail section and a small fire, on the scar |
+| Engine | (71, 34) | A torn-off engine, burning, with smoke that can be seen from most of the map |
+| River | X 95 to 112 | About 17 units wide. Cannot be swum |
+| Plane | (103, 57) | The body, about 42 units long, open at both ends. The terminal is inside |
+| Records camp | (142, 36) | Five desks, nets, crates and lamps |
+| Generator | (158, 30) | South-east edge of the camp |
+| North glade | (126, 78) | One desk with the second dataset |
+| Cockpit | (161, 51) | Nose of the plane, at the end of the scar |
+| Truck | (176, 69) | A parked truck, near the road out |
 
 **17-minute plan**
 
 | # | Stage | What the player does | Budget | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Reach the station | Get to the edge of the records station | 2:00 |  |
-| 2 | Restore the power | The terminal is dead. Start the generator, then move before guards come to look | 3:30 | New |
-| 3 | Reach the terminal | Cross the desks | 3:00 |  |
-| 4 | Archive and copy | Retrieve the archive and make the private copy | 2:00 | Saves here |
-| 5 | Wait out the inspection | A guard checks the terminal. Stay hidden close by until he leaves | 2:30 | New |
-| 6 | Exit | Leave by the far side | 4:00 |  |
-|  | **Total** |  | **17:00** |  |
+| 1 | Reach the station | From the trees, past the tail, to the back ramp of the plane | 2:00 |  |
+| 2 | Restore the power | Cross the river, go round the camp and start the generator, then get away before guards arrive | 3:30 | New |
+| 3 | Reach the terminal | Cross between the desks and enter the plane from the east | 3:00 |  |
+| 4 | Archive and copy | Open the archive, make the private copy, send the report | 2:00 | Saves here |
+| 5 | Wait out the inspection | A guard walks through the plane. Stay hidden close by until he leaves | 2:30 | New |
+| 6 | Exit | Leave by the far side, past the cockpit and the truck, to the road | 4:00 |  |
+|  | **Gameplay total** |  | **17:00** |  |
+|  | **With the optional second dataset** | On the desk in the north glade | **17:45** |  |
+|  | **Seven cutscenes, counted separately** |  | **1:06** |  |
 
-- **Cinematic and dialogue:** Medium Ahmed approaching terminal; insert screen. Kairo (radio): “Read the archive before you hand it over.” Player opens archive and makes the private copy using existing interaction. Kairo: “Keep one for yourself.” Ahmed hesitates, then complies. Do not reveal his name in the altered authorizations until 14. **From 04:** Kairo's request directly opposes the Commander's order on LARYNX. When Ahmed hesitates, he says: “He told me no copies.” Kairo: “That’s why.”
-- **Replay requirements:** Both datasets; ghost; alternate approach.
-- **Narrative handoff:** The privately retained archive identifies Dial and an earlier erased operation; Ahmed now possesses a backup the Commander does not know about. It leads to the scene investigation in 13.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; preserve original scene identity; commit and stop.
+- **Teach it early:** at the back ramp the player sees the dead terminal through the plane, and the objective says “The terminal has no power. Find the generator.” An orange cable runs from the plane through the camp to the generator, so the player can follow it.
+
+**The river: what makes this level different**
+
+There are three ways over it, and the player uses the river twice or more.
+
+| Crossing | Where | Risk |
+| --- | --- | --- |
+| South stones | Z 31, under the wing | Quiet. Comes out beside the camp. The normal way in stage 2 |
+| Through the plane | Z 57 | Shortest, but G5 watches the far door until the power is back |
+| North stones | Z 83, below the waterfall | Longest. Comes out at the north glade and the second dataset |
+
+- **The river is a break.** Guards see 9 units here and the river is about 17 wide, so nobody can see across it. Each bank can be planned separately.
+- **Guards use the same three crossings.** Build the NavMesh so that nothing else joins the banks. A guard who is chasing can follow the player over.
+- **Block the water** with invisible walls that stop walking but not sight. Do not add swimming, drowning or a slippery-stone rule.
+- **Stones** are at least 2 units wide with no gaps a player can fall through.
+- **Fire, smoke and papers are only looks.** Fire has a small collider and does no damage. Smoke and papers hide nobody.
+
+**The generator**
+
+- **Start it:** hold for 3 seconds. It coughs for 8 seconds, then catches. The power comes on in three steps: camp lamps, camp screens, then the plane.
+- **Who comes:** G5, G6 and G7 walk to it, search for about 25 seconds and go back. G7 stays beside it for the rest of the mission.
+- **What it gives the player:** the east door of the plane and most of the camp are empty while they are away.
+- **Two ways to use it:** go straight between the desks as they arrive, or wait behind the crates at (152, 30) until they have passed.
+- **It cannot be switched off,** by the player or by the guards.
+- **The terminal needs 20 seconds to start** after the power is back. That is shown on its screen, so arriving early is not a mistake.
+- **Code needed:** the noise uses the existing `Sounds.MakeSound`. One small script switches a list of lights and glowing materials in three steps. Nothing in the guard AI changes.
+
+**At the terminal**
+
+| Button | When it can be used | What happens |
+| --- | --- | --- |
+| Open archive | When the terminal has started | Shows the archive, page by page. Cutscene 5 plays before it |
+| Keep a copy | After the last page | Hold for 4 seconds. Cutscene 6 plays, then the copy is made |
+| Send to the Commander | After the copy | Sends the report and finishes the stage |
+
+- **The copy is required.** It is part of the same use of the terminal, not a new objective. If the player presses “Send” first, Kairo says “Keep one for yourself.” and the copy button lights up. Nothing is lost.
+- **Save the copy as a story fact** that later missions can read (14 and 21), not as a collectable or a reward.
+- **While the screen is open** the game is not paused. Guards keep walking and can see the player. Closing the screen keeps the page.
+
+**What the archive says**
+
+| Page | Text | Meaning |
+| --- | --- | --- |
+| 1 | “RECORD 0417. WRITTEN 21:04, SWITCH: HOLD ALL SIX. SENT 21:10: MOVE FIVE FROM LARYNX.” | The order was changed on its way out |
+| 2 | “CHANGED AT DESK: DIAL. WARNING SENT LATER, SAME DESK.” | The unknown voice in 08 was Dial |
+| 3 | “APPROVED BY: NAME WITHHELD.” | Someone approved the change |
+| 4 | “OPERATION VISIONS. FIELD UNIT 4. STATUS: ERASED.” | An earlier operation was removed from the records. Leads to 13 |
+
+- **Dial may be named from here on.** Credit the voice from 08 as DIAL in the evidence list once page 2 has been read.
+- **Do not accuse Dial.** The record says which desk, not whose hand.
+- **Do not reveal the withheld name.** It is Ahmed's own, and it stays hidden until 14. Do not hint at it.
+- **Do not make Kairo look like a villain or a saint.** Kairo gives a reason, not an explanation.
+
+**The inspection**
+
+- **Trigger:** the report is sent. G11 comes along the scar to see why the terminal is on.
+- **What he does:** he enters by the east door, reads the screen for 12 seconds with his back to the boxes on the north wall, looks round for 10, then walks out by the back ramp and stays on the west bank. Allow about 75 seconds.
+- **Warning:** his footsteps and radio are heard at least 6 seconds before he enters.
+- **What the player does:** hides within 20 units of the terminal until he has gone. The objective reads “Stay out of sight until he leaves.”
+- **Three places to hide:** behind the boxes across from the terminal, (110, 60.6); behind the boxes near the ramp on the south side, (96, 53.6), moving round them as he passes; behind the boxes near the ramp on the north side, (97, 59.6).
+- **He leaves to the west, so the way out to the east is open.** This is why the exit starts here.
+- **Leaving early is allowed.** If the player gets away without being seen, the stage completes. Nobody is forced to wait.
+
+**Two ways out**
+
+| | By the scar | By the north glade |
+| --- | --- | --- |
+| Way | East door, scar, past the cockpit, truck, road | East door, north glade, forest path, road |
+| Risk | G8 at the cockpit | G9 in the glade and a longer walk |
+| Gives | Shortest | The second dataset |
+
+Both meet G10 at the truck.
+
+**Cutscenes (1:06 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. The crash site | Mission start | 10 s | Over the palms: the smoke, the plane across the river, the waterfall | None |
+| 2. Through the trees | Follows 1 | 8 s | Ahmed runs low between the palms; blend to gameplay | None |
+| 3. No power | Reach the back ramp | 8 s | From behind Ahmed, through the dark plane to the light at the other end; the dead screen | None |
+| 4. The lights | The generator catches | 8 s | The camp lamps and screens come on; two guards turn towards the generator | Guard (radio): “Who started the generator?” |
+| 5. Read it first | Use the terminal | 8 s | Ahmed at the terminal; insert of the screen | Kairo (radio): “Read the archive before you hand it over.” |
+| 6. No copies | Press “Keep a copy” | 14 s | Ahmed's face in the light of the screen; Kairo in a small picture | Kairo: “Keep one for yourself.” Ahmed: “He told me no copies.” Kairo: “That's why.” |
+| 7. The road out | Reach the road | 10 s | Ahmed by the truck, the wreck behind him; insert of the last page | Ahmed: “Visions. Somebody erased it.” |
+
+- **The pause** in cutscene 6, before Ahmed answers, matters more than the lines. Hold it for 2 seconds.
+- **Kairo's picture** is Kairo's appearance in this mission. Use the project's own model with the existing phone animation.
+- **All seven play live in the game, not as video,** with the character the player chose (section 5, step 6). If that is Kairo, the voice becomes a stand-in with the name `SOURCE`, and the small picture is left out.
+- **Optional second dataset:** on the desk in the north glade, (133, 80). “VISIONS, SITE PICTURES: 4 FILES. DELETED.” It never blocks progress, and nothing later depends on it. It needs the power, so it opens after stage 2.
+- **Interludes:** cutscenes 1 and 2 are the opening (18 s) and 7 is the ending. Cutscenes 3 to 6 are allowed in addition to section 5.
+- **Skip and evidence:** all four pages must appear on readable evidence cards, and Kairo's last answer must appear in the mission log, so that skipping a cutscene hides nothing.
+- **Voice:** timed subtitles with voice slots until recordings are supplied.
+
+**Positions (X, Z)**
+
+| Objective or prop | Position |
+| --- | --- |
+| Player start | (2, 24), facing east |
+| Edge of the station | (81, 56), the foot of the back ramp |
+| South stones | from (97, 31) to (119, 31) |
+| North stones | from (85, 84) to (105, 82) |
+| Generator | (158, 30.4), used from (154.6, 30) |
+| East door of the plane | (125, 57) |
+| Records terminal | (108.7, 54.7), used from (108.5, 56.4) |
+| Second dataset | (133, 80), used from (131.6, 77.6) |
+| End of the mission | (206, 80) |
+
+**Guards**
+
+Eleven: the seven from the scene and four more of the same type, because the map is larger. Do not create a new enemy type.
+
+| Guard | Patrol | In this mission |
+| --- | --- | --- |
+| G1 | (46, 47.4), (60, 50), (72, 53.4) | Scar by the tail. First guard the player meets |
+| G2 | (30.6, 27), (36, 33), (38, 44) | Path from the start |
+| G3 | (64, 82), (70, 88), (80, 83) | North-west glade |
+| G4 | (78, 48), (88, 46), (86, 38) | West bank, below the ramp |
+| G5 | (129.4, 58), (131, 53), (136, 50) | East door. Goes to the generator and back |
+| G6 | (128, 37.6), (137, 38), (145, 38) | Between the desks. Goes to the generator and back |
+| G7 | (146, 34), (152, 35.4), (154, 39) | East side of the camp. Goes to the generator and stays there |
+| G8 | (152, 44), (152, 53), (150, 58) | Cockpit |
+| G9 | (122, 76), (130, 76.6), (140, 79.6) | North glade |
+| G10 | (172, 80.6), (184, 80.6), (189, 75) | Truck |
+| G11 | (134, 52), (142, 54), (148, 52) | Scar, then the inspection, then the west bank |
+
+- **Fairness at the start:** no guard may see the player for the first 10 seconds. Keep G2 at (38, 44), facing east, for the first 15 seconds.
+- **Numbers in this scene differ from the others:** the player walks at 5.2 units per second here, not 7, and guards see 9 units at 80 degrees. Keep these values.
+- **Slower loops:** each guard pauses 6 to 10 seconds at each end and turns to look before moving on. Aim for a safe gap of at least 8 seconds on every required crossing. G6 needs the longest gap, because he crosses the aisle between the desks.
+- **Body hiding:** five proposed spots, at (24, 36), (90, 43), (136, 24.6), (116, 72) and (164, 41.6). Validate every one. A body left inside the plane is found by G11.
+- **Camera:** keep the scene's own settings (distance 18.5, pitch 55, field of view 58). Three things can hide the player from it: palm crowns, the wing and the roof of the plane. Fade all three with `MissionOccluders`. Inside the plane, hide the roof completely.
+- **Keep paths clear of trunks:** palms stay at least 4 units from every route on the map.
+- **Mobile performance:** use one or two palm meshes with instancing, no collider on palms away from the paths, and far palms without shadows. Keep to one smoke effect and three small fires. Use glowing materials for screens and lamps and at most four real lights in view.
+- **Pacing check:** the required route is about 355 units, roughly 68 seconds at 5.2 units per second. The rest comes from watching patrols, the generator and the inspection. If a normal first clear is under 16 minutes, lengthen guard pauses first. If it passes 18 without the second dataset, shorten the inspection first. Do not add guards. Record measured times; the budgets above are estimates.
+- **Replay requirements:** Both datasets; ghost; alternate approach (over the north stones); gameplay under 14:00.
+- **Narrative handoff:** The copied archive identifies Dial and names the erased operation VISIONS, which sends Ahmed to mission 13. The copy itself is used in 14 and 21.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; confirm that the campus copy opens and is unchanged, that the mission can be finished without a takedown, that all three crossings work for the player and for guards and that nothing else joins the banks, that the generator can only be started once and its three light steps work, that G5, G6 and G7 return or stay as listed, that “Send” can never happen before the copy, that the copy is stored and survives leaving the mission, that the inspection completes both by waiting and by slipping away, that a retry from the checkpoint restores the power, the sent report and the copy, that the player is never hidden by palms, wing or roof, that all seven cutscenes restore control and work with at least three characters, including Kairo, that the frame rate holds on a mid-range phone, and that the measured time is reported; preserve original scene identity; commit and stop.
+
 
 ### 13. VISIONS & VAPOUR
 
 **Invocation:** `Redesign VISIONS & VAPOUR following the Campaign Redesign Master Document.`
 
-**Target:** 17 minutes of gameplay, plus about 1 minute of cutscenes. | Reconstruct earlier incident.
+**Target:** 17 minutes of gameplay for a normal first clear, plus 1:04 of cutscenes. One checkpoint (section 6.0). | Reconstruct earlier incident.
 
-- **World redesign:** Barrels and trees; arrange three evidence locations into a readable environmental sequence.
-- **Gameplay sequence:** Inspect three clues, assemble incident report, exit; optional fourth clue.
+**Story in one paragraph:** The archive from KEYBOARD names an operation that somebody erased: VISIONS. Its last known site is a fuel plant, closed for years, in palm bush. Ahmed gets there at night, in the rain, and he is late. A team is already clearing the place. Six beds are still made in the hangar. The records are burning in the yard. In the control building he finds a photograph of the people who worked here, with a tower on their patch. He has seen that tower before, scratched into a wall on LARYNX. He puts the three pieces in order and sees what the official report did: it left out an entire team. The last page names the next site to be cleared, and the Commander's name is on the order. Ahmed gets out before they finish.
+
+- **World redesign:** An abandoned fuel plant at night, in steady rain. Wet concrete, a few hard lamps, deep shadow, steam from leaking pipes. Dark palms and thick green bush outside the fence, on red earth. It is rainy season (pines removed 26 December 2026).
+- **Tone:** grounded and tense, like a modern stealth thriller. No bright colours, no strange landscape, nothing magical. “Visions” is only the name of the operation.
+- **Required props from the brief:** barrels and trees are both used. The burning barrels hold the second clue.
+- **Assets:** the refinery pieces are already in the project (Synty POLYGON Military: storage tanks, pipelines, smokestacks, open hangar). No new purchase is needed.
+- **How it differs from its neighbours:** 12 is warm, open jungle in low sun. 14 is a cargo perimeter. This one is about light and shadow.
+- **Size:** about 200 by 110 units.
+- **New in this design, not in the original brief:** the fuel plant; the clearing team is on site from the start, not only at the exit; steam that blocks sight; darkness that shortens how far guards see. Hanzo approved the look and the darkness.
+- **Protect the current scene:** save a copy as `VISIONS & VAPOUR (Original)`, outside the build list, before changing anything. The mission keeps its name, its place in the campaign, its unlocks and its player and manager objects.
+- **Images:** overview, gameplay view, layout map, cutscene sheet, evidence sheet and a sheet of light and dark (`Visions_And_Vapour_01` to `06`). Copy them to `Docs/CampaignRedesign/Evidence/visions-and-vapour/` before starting.
+
+**The places**
+
+| Place | Centre (X, Z) | What it is |
+| --- | --- | --- |
+| Start | (5, 8) | A gap in the fence, south-west corner. Dark |
+| Tanks | (48, 48) and (61, 88) | Two small storage tanks and two large ones |
+| Pipes | Z 66, X 18 to 198 | Overhead pipes across the whole site. The player can walk under them |
+| Sleeping quarters | (158, 88) | An open hangar with six beds. First clue |
+| Burn yard | (160, 27) | Barrels, a truck with its headlights on, papers. Second clue |
+| Control building | (104, 37) | Two rooms, three doors. Third clue and the board |
+| East gate | (204, 57) | The way out |
 
 **17-minute plan**
 
 | # | Stage | What the player does | Budget | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Enter the site | Reach the aftermath area | 1:30 |  |
-| 2 | First clue | Reach and inspect it | 3:30 |  |
-| 3 | Second clue | Reach and inspect it | 3:30 |  |
-| 4 | Third clue | Reach and inspect it, including the team photograph | 3:30 | Saves here |
-| 5 | Rebuild the incident | Put the three clues in the right order. A wrong order can be tried again | 2:00 | New |
-| 6 | Exit | Leave past a team sent to clear the site | 3:00 | New |
-|  | **Total** |  | **17:00** |  |
+| 1 | Enter the site | From the fence, along the south side, to the pipes | 1:30 | Teaches the dark |
+| 2 | First clue | Follow the pipes to the hangar and find the duty sheet | 3:30 |  |
+| 3 | Second clue | Get into the burn yard and take the half-burned order | 3:30 |  |
+| 4 | Third clue | Reach the control building and find the photograph | 3:30 | Saves here |
+| 5 | Rebuild the incident | Put the three clues in the right order on the board | 2:00 | New |
+| 6 | Exit | Leave past the clearing team by the east gate | 3:00 | New |
+|  | **Gameplay total** |  | **17:00** |  |
+|  | **With the optional torn patch** | On the small tanks | **18:00** |  |
+|  | **Seven cutscenes, counted separately** |  | **1:04** |  |
 
-- **Cinematic and dialogue:** Wide aftermath; three short clue inserts during gameplay. Ahmed: “The report left out an entire team.” Use one existing required clue insert as a dated archival visual of Rook with his team before the disappearance (existing model, simple pose or existing animation). This is historical evidence, not a new live encounter or additional cinematic. Include Taji alongside Rook in the same existing dated archival visual; contextualize Rook’s operation without inventing his fate. **From 04:** the team's patch in the archival visual carries the tower scratched on the LARYNX wall. Ahmed now connects the mark to Rook: “The tower. He was on the island.” Six people appear in the picture.
-- **Replay requirements:** All evidence; no eliminations; alternate clue order.
-- **Narrative handoff:** Report connects Commander to next operation.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; preserve original scene identity; commit and stop.
+- **Any order.** The three clues can be found in any order. The game saves when the third one is found, whichever it is, and the objective then sends the player to the board. The order above is the normal one.
+- **Objective text:** “Find out what happened here (0 of 3)”, then “Put it in order”, then “Get out by the east gate”.
+
+**Light and dark: what makes this level different**
+
+- **The rule:** while the player is in the dark, guards see half as far. In this mission that is 5 units, down from 10. The angle stays at 90 degrees.
+- **The player can see it.** Every guard's drawn sight cone shrinks at the same moment. A small eye icon on the screen closes. No tutorial text is needed beyond one line at the first lamp: “Guards see less far in the dark.”
+- **Dark is not safe.** Inside 5 units the player is seen as usual. Running, takedowns and noise work exactly as now.
+- **Guards with torches ignore the dark.** G3 and G9 carry torches and always see 10 units. A torch is a visible beam, so the player can tell them apart.
+- **Always lit:** the truck's headlights, the burning barrels, the hangar work light, the control building and every lamp without a switch. These cannot be switched off.
+
+| Switch | Position | Lamp it controls |
+| --- | --- | --- |
+| L1 | (32, 33) | Road |
+| L2 | (84.4, 56) | Under the pipes |
+| L3 | (133.6, 16) | West side of the burn yard |
+| L4 | (183.4, 72.6) | East of the hangar |
+
+- **Using a switch:** hold for 1 second. The lamp goes out and stays out. The click makes a small noise (`Sounds.MakeSound`, range 8), so a guard nearby comes to look.
+- **Never required.** Every route can be finished with all four lamps on.
+
+**How to build the dark (new code, small)**
+
+- **`PlayerVisibility`** on the player. It holds `SightFactor`, which is 0.5 in the dark and 1 in the light. With no light zones in a scene it always returns 1, so the other missions do not change.
+- **`LightZone`** on each lamp: a trigger the size of the pool of light. The player is lit when inside at least one zone that is switched on. Outside all of them the player is in the dark. Do not read real light levels. That is slow on a phone and hard to predict.
+- **`MissionLightRules`** once in the scene, to turn the system on. Missions without it behave as they do today.
+- **In `FieldOfView`:** add `public bool ignoresDark;` and one property, `EffectiveRadius`, equal to `viewRadius` multiplied by the player's `SightFactor`, or `viewRadius` alone when `ignoresDark` is true.
+  - `FindPlayer()`: use `EffectiveRadius` in the `OverlapSphere`, and skip the player when `dstToTarget` is greater than it.
+  - `ViewCast()`: use `EffectiveRadius` for the ray and for the end point, so the drawn cone always matches what the guard can see.
+  - Change over 0.25 seconds, so the cone does not jump.
+- **Do not change** `viewRadius` itself. Other scripts and the editor tool read it.
+- **A guard who has already seen the player** uses the full 10 units until he gives up. Stepping into the dark must not end a chase at once.
+- **Reuse:** the system can later be switched on in other night missions. Do not do that as part of this mission.
+
+**Steam**
+
+- **Three leaking pipes,** at (98, 62), (134, 62) and (150, 62). Each hisses for 1 second, blows for 5 and rests for 11. The three are not in step.
+- **What it does:** a box on the obstacle layer turns on while the steam blows, so the existing sight check is blocked. The player and guards walk through it freely. Put it on a layer that does not collide with either.
+- **It does no damage.** Steam rising from the stacks is only a look.
+- **Never required,** like the switches.
+
+**The clues**
+
+| Clue | Where | What it shows |
+| --- | --- | --- |
+| Duty sheet | (156, 91), beside the beds | “FIELD UNIT 4.” Six beds, six names blacked out. Last entry 14 SEPT, 21:00 |
+| Burned order | (159.4, 30.4), used from (161, 33.4) | “CLEARANCE ORDER, 15 SEPT. MOVE ALL SIX. BURN THE RECORDS. REPORT AS: NO TEAM PRESENT. MOVE TO: LAR…” The rest is burned |
+| Photograph | On the board, (112, 27.4), used from (112, 31) | “FIELD UNIT 4, 2 SEPT.” Six people in front of the hangar, with the patch |
+| Torn patch (optional) | (46.6, 67), caught on the tank's ladder | The same tower patch |
+
+- **The photograph** is the dated archival picture the brief asks for. Rook and Taji can be recognised. The other four faces are burned away, so no new characters are created. Use the existing models of Rook and Taji in simple standing poses.
+- **Do not name Rook or Taji** on screen or in dialogue. Ahmed recognises the tower, and says “he” about the person who scratched it.
+- **Do not go further.** Do not say whether anyone in the picture is alive. Taji's fate stays open until 18 and Rook's until 19.
+- **The dates fit 10:** the photograph in the ARCANE yard is dated 12 SEPT, between the arrival and the clearance.
+- **Safe inspection:** guards keep moving while a clue is open. Each one takes a 2 second hold, then the clue insert plays.
+
+**Rebuild the incident**
+
+- **Where:** the board in the control building, (112, 31), after all three clues.
+- **How:** the three clues lie under three empty places. Drag or tap each one into place: “1 They arrive”, “2 They live here”, “3 They are taken”.
+- **Right order:** photograph, duty sheet, burned order. All three carry a date, so the answer can always be read.
+- **Wrong order:** the wrong cards slide back and the player tries again. Nothing is lost, and there is no noise and no timer. The number of tries is saved for the mastery record.
+- **The game is not paused.** G11 passes the south windows, so the board can be closed and opened again, and it keeps its cards.
+- **The finished report** adds the last line of the order: “NEXT SITE TO CLEAR: VEILED SURGE. ORDERED BY: THE COMMANDER.”
+- **Do not explain it.** Ahmed does not accuse the Commander here. That is for 14.
+
+**The exit**
+
+- **What changes:** the clearing team moves to the control building, which is next on their list. G6, G7 and G8 leave the burn yard and walk to it by the south road, then search it. G9 comes out of the hangar and stands at (150, 60).
+- **Warning:** the truck's horn sounds twice and a guard says on the radio: “Yard's done. Control building next.” They arrive about 25 seconds later.
+- **Fairness:** never move a guard into the building while the player can be seen there in the first 10 seconds. After a retry from the checkpoint, the board is ready to use and the team has not started to move.
+- Use `MissionComplication` for the change of posts and of the objective.
+
+| | South side | North door |
+| --- | --- | --- |
+| Way | West door, south wall, along the fence, past the water tank | North door, under the pipes, past the hangar |
+| Light | Dark most of the way | Lamps and steam |
+| Risk | Meets the team if the player waits too long | G5, then G9 with his torch |
+| Length | Longer | Shorter |
+
+Both meet G10 at the gate.
+
+**Cutscenes (1:04 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. The fuel plant | Mission start | 10 s | Wide, from above the trees: the tanks, the stacks, the lamps in the rain | None |
+| 2. Through the fence | Follows 1 | 7 s | Ahmed low inside the fence, in the dark; blend to gameplay | None |
+| 3. Six beds | Find the duty sheet | 8 s | Ahmed at the beds; insert of the sheet | None |
+| 4. The burned order | Take the order | 8 s | Ahmed at the barrel in the firelight; insert of the order | None |
+| 5. The photograph | Find the photograph | 13 s | Ahmed at the board; insert of the photograph; push in on the patch | Ahmed: “The tower. He was on the island.” |
+| 6. The missing team | The order is right | 10 s | Ahmed's face; insert of the finished report | Ahmed: “The report left out an entire team.” |
+| 7. Out of the gate | Reach the exit | 8 s | Ahmed walks away from the gate; the plant and its lights behind him | None |
+
+- **All seven play live in the game, not as video,** with the character the player chose (section 5, step 6). If that is Rook or Taji, use a stand-in for that person in the photograph.
+- **Clue inserts in any order:** cutscenes 3, 4 and 5 play when their own clue is found.
+- **Interludes:** 1 and 2 are the opening (17 s) and 7 is the ending. 3, 4 and 5 are the three short clue inserts from the brief. 6 is allowed in addition to section 5.
+- **Skip and evidence:** the four documents must appear on readable evidence cards, and both of Ahmed's lines in the mission log, so that skipping a cutscene hides nothing.
+- **Voice:** timed subtitles with voice slots until recordings are supplied.
+
+**Guards**
+
+Eleven, of the types already used in the game. Move and reuse the ones in the scene first, and add only what is missing. Do not create a new enemy type.
+
+| Guard | Patrol | In this mission |
+| --- | --- | --- |
+| G1 | (24, 24), (40, 25), (56, 24) | Road. First guard the player meets |
+| G2 | (50, 62), (40, 63.4), (30, 63) | Tanks, near the optional patch |
+| G3 | (72, 61.6), (84, 62), (92, 60) | Under the pipes. Torch |
+| G4 | (98, 53), (109, 52.6), (120, 51.6) | North side of the control building |
+| G5 | (124, 61), (134, 63.4), (146, 64) | Under the pipes, east |
+| G6 | (138.4, 56), (138.4, 43), (138.4, 33) | Between the pipes and the yard. Moves at the exit |
+| G7 | (153.6, 30), (153.6, 23.4), (160, 20.6) | Burn yard, west. Moves at the exit |
+| G8 | (166, 24.6), (171, 23.6), (178, 26) | Burn yard, east. Moves at the exit |
+| G9 | (150, 75.6), (158, 79), (165, 77) | Hangar. Torch. Moves at the exit |
+| G10 | (186, 60), (192, 58), (192, 46) | East gate |
+| G11 | (112, 21), (126, 20.6), (139, 24) | South of the control building |
+
+- **Fairness at the start:** no guard may see the player for the first 10 seconds.
+- **Slower loops:** each guard pauses 6 to 10 seconds at each end and turns to look before moving on. Aim for a safe gap of at least 8 seconds on every required crossing, measured with all lamps on.
+- **Leave G9 a blind side.** He searches the beds one by one and turns his back on the east row for at least 10 seconds.
+- **Body hiding:** five proposed spots, at (48, 12), (90, 78), (142, 10), (176, 88) and (186, 26). Validate every one. A body found in the dark still raises the alarm.
+- **Camera:** the pipes, the hangar roof and the roof of the control building can hide the player. Fade all three with `MissionOccluders`. Inside the hangar and the building, hide the roof completely.
+- **Dark must stay readable.** Keep a faint cool light on the player and an outline on guards at all times. Test on a phone at half brightness, in daylight.
+- **Mobile performance:** at most four real lights in view. Use baked light, glowing lamp heads and simple light-cone meshes for the rest. Rain is one particle system that follows the camera. Do not use real fog volumes.
+- **Pacing check:** the required route is about 480 units. The rest comes from watching patrols, reading clues and the board. If a normal first clear is under 16 minutes, lengthen guard pauses first. If it passes 18 without the patch, shorten the walk of the clearing team first. Do not add guards. Record measured times; the budgets above are estimates.
+- **Replay requirements:** All evidence, including the torn patch; no eliminations; alternate clue order (control building first).
+- **Narrative handoff:** The finished report connects the Commander to the next operation, VEILED SURGE, which sends Ahmed to mission 14.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; confirm that the copy of the original scene opens and is unchanged, that the mission can be finished in all six clue orders, without a takedown, without a switch and without steam, that every drawn cone matches what the guard can really see in light and in dark, that torch guards ignore the dark, that stepping into the dark does not end a chase, that two other missions behave exactly as before with the changed `FieldOfView`, that a wrong order on the board can always be tried again, that a retry from the checkpoint keeps the clues and the state of the lamps, that both ways out stay open after the team moves, that all seven cutscenes restore control and work with at least three characters, including Rook and Taji, that the frame rate holds on a mid-range phone, and that the measured time is reported; preserve original scene identity; commit and stop.
 
 ### 14. VEILED SURGE
 
 **Invocation:** `Redesign VEILED SURGE following the Campaign Redesign Master Document.`
 
-**Target:** 17 minutes of gameplay, plus about 1 minute of cutscenes. | Conflicting orders.
+**Target:** 17 minutes of gameplay for a normal first clear, plus 1:07 of cutscenes. One checkpoint (section 6.0). | Conflicting orders.
 
-- **World redesign:** Trees, bushes and container doors; create two routes from evidence area to exit.
-- **Gameplay sequence:** Recover mission history and open the existing authorization record. The player sees their own operative name attached to falsified orders and the planned scapegoat disposition. Commander orders destruction; the player refuses as a fixed narrative beat and extracts with the mandatory history. Optional second preserved copy remains for mastery only. No branching unlocks. **From 04:** the falsified authorization is for the LARYNX transfer. Ahmed's name appears as the officer who approved moving the five people he was sent to find.
+**Story in one paragraph:** The report from the fuel plant named the next site to be cleared, a military airfield that ships cargo. Ahmed gets there at dusk, in thick harmattan dust, before the clearing team. Two signs lead him to one cooled container among eighteen. Inside is an archive: every order from every mission. He opens the record for LARYNX and finds three pages. Switch ordered that all six people stay. Six minutes later somebody sent a different order, to move five, and it carries Ahmed's own name. The third page explains it. He was sent to collect the proof, and then to take the blame. The Commander comes on the radio and tells him to destroy the file. Ahmed refuses. The light on the control tower turns towards the containers, three guards come to look for him, and the man who trained him is no longer on his side.
+
+- **World redesign:** A military airfield in the north, at dusk, in harmattan (changed from snow on 26 December 2026). A cargo yard with two rows of numbered containers, a runway with a transport plane, hangars, a control tower, and thick dry-season bush inside the fence. Red-brown ground, dry grass, scattered savanna trees, bare granite hills far off, and dust in the light of the floodlights.
+- **Tone:** grounded and tense, like 13. Dusty and quiet outside. The archive is the only room the player enters.
+- **Required props from the brief:** trees, bushes and container doors are all used.
+- **Assets:** `SM_Generic_Tree_01` and `04` tinted dry green, `SM_Env_Tree_Round_01`, `SM_Generic_TreeDead_01`, `SM_Env_Bush_Large_01` and `SM_Env_Grass_01`. No pines and no snow. The granite hills are simple shapes outside the fence, with no colliders.
+- **Two routes** lead from the evidence to the exit, as the brief asks.
+- **How it differs from its neighbours:** 13 is a dark industrial site in rain. 15 is open country in mist. The freight yard in 06 is a daytime puzzle of labels; this one is a single lane under floodlights, followed by an escape.
+- **Size:** about 205 by 105 units.
+- **New in this design, not in the original brief:** the airfield, the tower light, and the use of the dark from 13. Hanzo approved the airfield and the dark on 25 December 2026, and the harmattan setting with the tower light instead of a helicopter on 26 December 2026.
+- **Protect the current scene:** save a copy as `VEILED SURGE (Original)`, outside the build list, before changing anything. The mission keeps its name, its place in the campaign, its unlocks and its player and manager objects.
+- **Order of work:** build 13 first. This mission reuses its `PlayerVisibility`, `LightZone` and `EffectiveRadius`.
+- **Images:** overview, gameplay view, layout map, cutscene sheet, evidence sheet and tower light sheet (`Veiled_Surge_01` to `06`). Copy them to `Docs/CampaignRedesign/Evidence/veiled-surge/` before starting.
+
+**The places**
+
+| Place | Centre (X, Z) | What it is |
+| --- | --- | --- |
+| Start | (6, 9) | Inside the fence, south-west corner |
+| Lane | X 46 to 154, Z 34 to 48 | Dusty tarmac between the two rows of doors. Floodlit |
+| North row | Z 60 | Containers 11 to 19, from west to east |
+| South row | Z 22 | Containers 21 to 29, from west to east |
+| Archive | Container 16, (110, 60) | The evidence |
+| Bush | X 158 to 204, Z 6 to 32 | Trees and thick bushes. Dark |
+| Control tower | (16, 64) | The light stands on its balcony, at (20.5, 61), 33.5 units up |
+| Fence path | Z 11, X 50 to 165 | A narrow way behind the south row. Dark |
+| Warehouse and hangars | (178, 56), (188, 98) | Cover on the north-east side |
+| Runway | Z 84 to 108 | Wide and lit at the edges |
+| Exit | (30, 113) | The trees north-west of the runway |
 
 **17-minute plan**
 
 | # | Stage | What the player does | Budget | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Enter | Cross the cargo perimeter | 2:00 |  |
-| 2 | Find the evidence door | Use two signs to pick the right container door | 3:30 | New |
-| 3 | Recover and read | Open the history and the authorization record | 3:00 | Saves here |
-| 4 | Lose the retrieval team | After the refusal, a team comes for the file. Stay hidden and move on | 3:30 | New |
-| 5 | Exit | Take one of the two routes out | 5:00 |  |
-|  | **Total** |  | **17:00** |  |
+| 1 | Enter | Cross the cargo perimeter, past the barracks, to the lane | 2:00 |  |
+| 2 | Find the evidence door | Read two signs and pick the right container door | 3:30 | New |
+| 3 | Recover and read | Open the archive, read the record, refuse the order | 3:00 | Saves here |
+| 4 | Lose the search team | Leave the lane under the tower light and reach its east end | 3:30 | New |
+| 5 | Exit | Take one of the two routes round to the north-west trees | 5:00 |  |
+|  | **Gameplay total** |  | **17:00** |  |
+|  | **With the optional second copy** | At the scanner by the warehouse | **17:45** |  |
+|  | **Seven cutscenes, counted separately** |  | **1:07** |  |
 
-- **Cinematic and dialogue:** Wide cargo perimeter; player opens the existing document: authentic Switch order, counterfeited authorization with AHMED as approving operative, and separate internal instruction assigning Ahmed to recover evidence and accept sole responsibility. Show this clearly before dialogue. Commander: “Destroy that file.” Ahmed: “Why is my name on it?” Commander: “I can still protect you. Do as I say.” The former mentor is trying to preserve his scapegoat plan; Ahmed refuses. His private copy from 12 prevents a clean cover-up. **From 04:** before refusing, Ahmed says: “Every page. No copies. You already knew what I’d find.” The Commander does not deny it.
+- **Objective text:** “Find the container with the records”, “Read the record”, “Get away from the team”, “Reach the trees north of the runway”.
+
+**Find the evidence door**
+
+| Sign | Position | What it says | Leaves |
+| --- | --- | --- | --- |
+| A. Loading list | (48.8, 36.8), west end of the lane | “RECORDS: NORTH ROW, EVEN NUMBER” | 12, 14, 16, 18 |
+| B. Power board | (149, 38), east end of the lane | “COOLED UNITS: 13, 16, 17, 24” | 13, 16, 17, 24 |
+
+- **Only 16 fits both signs.** One sign alone always leaves four doors.
+- **Why cooled:** the list adds a small line, “Keep cool and dry.” Old paper does not last in heat and dust. That is the link between the two signs.
+- **Either order.** The signs can be read in any order. Both stay in the mission log as pictures.
+- **Power cables** run along the lane from the board to all four cooled containers. A player who follows them sees the same answer in the world.
+- **Doors:** hold for 3 seconds. A wrong door shows ordinary cargo and bangs shut (`Sounds.MakeSound`, range 12), so guards nearby come to look. Nothing is lost and it can be tried again.
+- **Door 16 works at any time.** A returning player may go straight to it.
+
+**The archive**
+
+- **Inside:** shelves of files, one lamp, a desk. No guard can see in unless the player stands in the doorway.
+- **Reading:** the mission history opens on the desk as a list of mission names the player has already finished. Only LARYNX LABYRINTH can be opened. It shows three pages, one at a time.
+
+| Page | Text | Meaning |
+| --- | --- | --- |
+| 1. The real order | “SENT 21:04. LARYNX. HOLD ALL SIX. FROM: SWITCH” | Switch did not order the transfer |
+| 2. The false order | “SENT 21:10. LARYNX. MOVE FIVE. APPROVED BY: AHMED” | Somebody used Ahmed's name |
+| 3. Internal | “OFFICER: AHMED. STEP 1: Collect every record. STEP 2: Destroy the records. STEP 3: Takes the blame. Alone. SIGNED: THE COMMANDER” | The plan from the start |
+
+- **The times match 12.** The archive in KEYBOARD KAMIKAZE 1 already gave 21:04, 21:10 and “NAME WITHHELD”. This is the withheld name.
+- **Show the pages before any dialogue,** as the brief asks. The player must understand it before Ahmed does.
+- **The name on pages 2 and 3 is the name of the character being played,** and the wording never uses “he” or “she”. If that is Switch, page 1 reads “FROM: SIGNALS”.
+- **The refusal is fixed.** There is no choice on screen and nothing to press. The file goes into Ahmed's bag.
+- **Checkpoint:** saves when cutscene 6 ends, with the player at the archive door and the team not yet in the lane.
+- **Do not go further.** Do not say who typed the false order, or whether the five are alive.
+
+**The search team and the tower light**
+
+- **Who comes:** three guards of the type already used (T1 to T3). They walk in from the west gate and head east. Use `MissionComplication`. No helicopter and no vehicles.
+- **Before the refusal** the tower light is off.
+- **Warning:** cutscene 6 shows the light coming on. After it, the player has 10 seconds before the light moves and 25 before the team reaches the archive.
+- **The light** is a round patch 9.4 units wide on the ground. It follows one fixed loop: (100, 42), (130, 42), (150, 40), (166, 37), (158, 75), (128, 78), (76, 79). One loop takes about 45 seconds, with a pause of 3 seconds at each point.
+- **It comes from one fixed place,** so every container, building and thick tree throws a real shadow. All seven points were checked against the layout and can be reached from the tower. The gaps between containers, the fence path and the inside of the bush are never lit.
+- **If it touches the player** for 0.6 seconds, the patch turns red and stays on that place for 6 seconds. The two nearest guards walk to it. This is not yet “seen”; the player can still slip away.
+- **What blocks it:** a ray from the lamp to the player decides it.
+- **Stage 4 ends** when the player reaches the east end of the lane, (160, 39), or passes Z 70 behind the north row, and has not been seen for 5 seconds.
+- **The light keeps moving** until the exit. The tower cannot be entered and the light cannot be switched off or broken.
+- **Code needed:** one small component, `SearchlightSweep`, with a list of points. It reuses `Sounds.MakeSound` to call guards. On a phone, draw the beam as a simple cone mesh, and the patch as a round decal with one real spot light. Do not rely on the true beam shape: from this far it would stretch into a long oval.
+
+**Light and dark**
+
+- The dark works exactly as in 13: guards see 5 units instead of 10 while the player is in the dark, and every cone shrinks to match.
+- **Light zones:** six floodlights, the runway lights, the archive door and the moving patch of light.
+- **Dark places:** the bush, the fence path, the gaps between containers and the apron under the wing.
+- **There are no switches here.** The floodlights stay on.
+- **G2 and T1 carry torches** and ignore the dark.
+- **Dust is only a look.** It does not shorten sight here. Only the dark does.
+
+**Two routes out**
+
+| | Through the bush | By the hangars |
+| --- | --- | --- |
+| Way | Bush, fence path behind the south row, barracks, tower, west end of the runway | Behind the north row, hangars, across the runway, along the north trees |
+| Length | About 260 units | About 210 units |
+| Light | Dark, and the tower light never reaches it | Bright, with two open crossings, and three stops of the tower light |
+| Risk | G8 in the bush, T2, then G1 near the barracks | G6, G7, T3, and the runway |
+| Gives | Safer | Shorter, and passes the scanner |
+
+- Both end at the same place. Neither route closes, and the player may change route.
+- **Replay “alternate route”** is recorded the first time the player finishes by the other one.
+
+**The optional second copy**
+
+- The scanner is at (165, 70), beside the warehouse, used from (163, 70.4). Hold for 5 seconds.
+- It makes a second preserved copy. This counts for mastery only. The file itself is always kept, and no later mission depends on the second copy.
+
+**Cutscenes (1:07 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. The airfield | Mission start | 9 s | Wide cargo perimeter in the dust: tower, lane, floodlights, the hills behind | None |
+| 2. Inside the fence | Follows 1 | 6 s | Ahmed low in the dry grass; blend to gameplay | None |
+| 3. Door 16 | Open the right door | 7 s | The doors swing out; warm light falls on the ground and on Ahmed | None |
+| 4. The file | Open the record | 10 s | Ahmed at the desk; the three pages, one after another | None |
+| 5. The refusal | Follows 4 | 20 s | Ahmed's face in the lamplight. He does not move. At the end he switches off the radio | See below |
+| 6. They come for him | Follows 5 | 7 s | Outside: the light on the tower comes on, turns, and stops on the lane | None |
+| 7. On his own | Reach the trees | 8 s | Ahmed looks back across the runway; the light still searching; insert of page 2 | None |
+
+- **Cutscene 5 dialogue:** Commander (radio): “Destroy that file.” Ahmed: “Why is my name on it?” Commander: “I can still protect you. Do as I say.” Ahmed: “Every page. No copies. You already knew what I'd find.” The Commander does not answer. Hold the silence for 3 seconds, then Ahmed switches off the radio.
+- **The Commander is only a voice here.** Do not show him.
+- **He is not a cartoon villain.** Read both lines quietly. He believes he is helping.
+- **From here the Commander gives no more radio help.** The objective text no longer uses his voice. This prepares 15.
+- **All seven play live in the game, not as video,** with the character the player chose (section 5, step 6).
+- **Interludes:** 1 and 2 are the opening (15 s) and 7 is the ending. Cutscenes 3 to 6 are allowed in addition to section 5.
+- **Skip and evidence:** all three pages must appear on readable evidence cards, and the full exchange from 5 in the mission log, so that skipping a cutscene hides nothing.
+- **Voice:** timed subtitles with voice slots until recordings are supplied.
+
+**Guards**
+
+Eleven, of the types already in the scene: eight on patrol, and three who come after the refusal. The scene has more than enough. Move and reuse them, and leave the rest out.
+
+| Guard | Patrol | In this mission |
+| --- | --- | --- |
+| G1 | (33, 31), (33, 41), (33, 52) | West gate and barracks |
+| G2 | (60, 41), (72, 44), (84, 40) | Lane, west. Torch |
+| G3 | (92, 40), (104, 44.6), (114, 40) | Lane, middle. Passes the archive |
+| G4 | (124, 41), (136, 44), (146, 41) | Lane, east |
+| G5 | (54, 79), (70, 79.6), (84, 79) | Apron, west |
+| G6 | (112, 79), (128, 80), (146, 78) | Apron, east |
+| G7 | (153.4, 68), (152.6, 56), (154, 48) | East side, by the truck |
+| G8 | (182, 22), (190, 16), (178, 11) | Bush |
+| T1 | (104, 37.6), (126, 46), (144, 37) | Search team, lane. Torch |
+| T2 | (160, 36), (166, 33), (161, 30) | Search team, edge of the bush |
+| T3 | (154, 78), (164, 79), (172, 79) | Search team, hangar side |
+
+- **When the team arrives,** G3 and G4 leave the lane and search the south row, so the lane never holds more than three guards.
+- **Fairness at the start:** no guard may see the player for the first 10 seconds.
+- **Slower loops:** each guard pauses 6 to 10 seconds at each end and turns to look before moving on. Aim for a safe gap of at least 8 seconds on every required crossing, measured without the dark helping.
+- **Body hiding:** five proposed spots, at (34, 8.6), (100, 72), (149, 24), (186, 19) and (168, 74). The scene has eight `BodyHidingSpot` objects to move and reuse. Validate every one.
+- **Camera:** container roofs, tree crowns, the wing and the archive roof can hide the player. Fade them with `MissionOccluders`. Inside the archive, hide the roof completely.
+- **Mobile performance:** dust is one light particle system that follows the camera, plus simple distance fog. Use baked light for the floodlights and at most four real lights in view, counting the searchlight. Use two or three tree meshes with instancing.
+- **Pacing check:** the required route is about 535 units through the bush and 490 by the hangars. The rest comes from watching patrols, the two signs, the pages and the tower light. If a normal first clear is under 16 minutes, lengthen guard pauses first. If it passes 18 without the second copy, shorten the tower light's loop first. Do not add guards. Record measured times; the budgets above are estimates.
 - **Replay requirements:** Preserve copy; unseen exit; alternate route.
 - **Narrative handoff:** Ahmed has tangible proof he was chosen to recover incriminating evidence and take the fall. The Commander revokes his trust; the independent investigation begins. Retain personal ownership of the evidence regardless of optional copy.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; preserve original scene identity; commit and stop.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; confirm that the copy of the original scene opens and is unchanged, that the signs work in either order, that a wrong door never blocks progress, that the pages show the name of the character being played with at least three characters, including Switch, that the file is always kept, that the tower light follows its path, is blocked by containers and thick trees, and is off before the refusal, that being touched by it alone never fails the mission, that both routes can be finished without a takedown and without being seen, that a retry from the checkpoint restores the read file and the refusal, that all seven cutscenes restore control, that the frame rate holds on a mid-range phone, and that the measured time is reported; preserve original scene identity; commit and stop.
 
 ### 15. VEIL OF MIST
 
 **Invocation:** `Redesign VEIL OF MIST following the Campaign Redesign Master Document.`
 
-**Target:** 17 minutes of gameplay, plus about 1 minute of cutscenes. | Loss of guidance.
+**Target:** 17 minutes of gameplay for a normal first clear, plus 1:01 of cutscenes. One checkpoint (section 6.0). | Loss of guidance.
 
-- **World redesign:** Audit existing geometry; use modest fog only if mobile profiling permits; landmarks and readable routes.
-- **Gameplay sequence:** Locate three navigation landmarks, recover independent contact coordinates, exit; optional signal log.
+**Story in one paragraph:** Ahmed has refused the Commander and kept the file. He turns the radio back on once, and nobody answers. For the first time nobody tells him where to go. He is in a town that was evacuated long ago, at dawn, in heavy fog. Three lights still work, so he walks from one to the next: the red lamp on the water tower, the amber lamps on the broken bridge, the green sign of a petrol station. Under the green sign waits Yaaz, who used to work for the same people. Yaaz signed for five people who came from LARYNX. The official file says none arrived. Yaaz gives Ahmed the place where the personnel records are kept, and is gone.
+
+- **World redesign:** An evacuated town at dawn, in fog. Low houses, ruined shops, parked cars, dead street lamps, and a raised road that has collapsed over the main street.
+- **Tone:** grounded and tense, like 13 and 14. Grey and quiet, so that three coloured lights carry the whole level.
+- **Audit result:** the current scene has a long road bridge (36 pieces), 40 power poles with lines, and Unity fog already switched on. All three are kept as ideas and reused in the new layout.
+- **How it differs from its neighbours:** 14 is a floodlit airfield in harmattan dust and 16 is an office interior. This is the campaign's first town.
+- **Size:** about 210 by 120 units.
+- **New in this design, not in the original brief:** the town, the three coloured lights, the armoured car on the road, and fog that shortens how far guards see. Hanzo approved these on 25 December 2026.
+- **Protect the current scene:** save a copy as `VEIL OF MIST (Original)`, outside the build list, before changing anything. The mission keeps its name, its place in the campaign, its unlocks and its player and manager objects.
+- **Order of work:** build 13 first. This mission reuses its `PlayerVisibility`, `LightZone` and `EffectiveRadius`.
+- **Images:** overview, gameplay view, layout map, cutscene sheet, evidence sheet and a sheet of fog and headlights (`Veil_Of_Mist_01` to `06`). Copy them to `Docs/CampaignRedesign/Evidence/veil-of-mist/` before starting.
+
+**The places**
+
+| Place | Position (X, Z) | What it is |
+| --- | --- | --- |
+| Start | (-14, 23.5) | West end of the south street |
+| Red light | (56, 13) | Water tower. First landmark |
+| Amber light | (110, 45) | Broken end of the raised road. Second landmark |
+| Main road | Z 50 to 62 | The patrolled road. Runs across the whole map |
+| Green light | (152, 71) | Petrol station. Third landmark, and Yaaz |
+| Signal log | (145.6, 32.4) | A radio on a desk by a ruin, 3rd Street. Optional |
+| Way out | (30, 112) | North end of 1st Street |
+
+Four streets run north to south at X 30, 80, 140 and 190, and are named 1st to 4th Street. Two more run west to east at Z 23.5 and Z 87.5.
 
 **17-minute plan**
 
 | # | Stage | What the player does | Budget | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Enter | Radio fades; set off without guidance | 1:30 |  |
-| 2 | First landmark | Find it | 3:00 |  |
-| 3 | Second landmark | Find it | 3:30 | Saves here |
-| 4 | Cross the road | A patrolled road, with no radio warnings | 2:30 | New |
-| 5 | Third landmark | Find it and receive the coordinates from Yaaz | 3:30 |  |
+| 1 | Enter | The radio is dead. Set off without guidance | 1:30 |  |
+| 2 | First landmark | Find the red light | 3:00 |  |
+| 3 | Second landmark | Find the amber light | 3:30 | Saves here |
+| 4 | Cross the road | Get over the main road past the armoured car, with no radio warnings | 2:30 | New |
+| 5 | Third landmark | Find the green light and get the coordinates from Yaaz | 3:30 |  |
 | 6 | Exit | Follow the coordinates out | 3:00 |  |
-|  | **Total** |  | **17:00** |  |
+|  | **Gameplay total** |  | **17:00** |  |
+|  | **With the optional signal log** |  | **18:00** |  |
+|  | **Seven cutscenes, counted separately** |  | **1:01** |  |
 
-- **Cinematic and dialogue:** Wide obscured landscape; radio fades. Ahmed: “Commander? ... I’ll find my own way.” During the existing third-landmark/contact-coordinate beat, Yaaz appears briefly as the independent contact, identifies the personnel-record lead and departs: “The records don’t match what happened.” Use an existing compatible character model and short subtitle/gesture; no escort, additional objective or new encounter system. **From 04:** Yaaz also says: “I signed for five from the island. The file says none arrived.”
+**Finding the way without help**
+
+- **No arrow, no distance and no marker on the map** in this mission. The objective text says only what Ahmed can see: “Find the red light”, “Find the amber light”, “Cross the road”, “Find the green light”, “1st Street, north end”.
+- **The lights do the work.** Each one glows above the roofs and can be seen from at least 60 units away. From each landmark the next light can be seen, and cutscenes 3 and 4 turn the camera to show it.
+- **Sound helps too.** The water tower drips and creaks, the bridge lamps click, and the petrol station sign buzzes. Each can be heard from about 30 units, louder on the correct side. Never rely on sound alone.
+- **For players who cannot tell the colours apart:** the red lamp blinks slowly, the amber lamps blink in pairs, and the green sign stays on and reads FUEL.
+- **Street signs** stand at the corners. The player needs them only for the way out.
+- **If the player is lost for 90 seconds,** the camera turns gently towards the next light once. No text appears.
+- **Every guard and vehicle warning by radio is off,** as the brief asks.
+
+**Fog**
+
+- **The rule:** guards see 7 units instead of 10 everywhere in this mission, and every drawn cone shrinks to match. The angle does not change.
+- **How:** in `MissionLightRules`, set the dark factor to 0.7 and treat the whole map as unlit. No other new code is needed for sight.
+- **What cancels it:** the armoured car's headlights, and torches. In either, guards see the full 10 units.
+- **G1 and G11 carry torches.**
+- **The coloured lights do not cancel the fog.** They are safe places to stand, so the player is never punished for following them.
+- **Fog on a phone:** use Unity's built-in distance fog, a little thicker than the scene has now, and a few flat, soft sheets of mist low in the streets. No real fog volumes. Profile this first. If a mid-range phone drops below 30 frames per second, remove the sheets and keep the distance fog.
+- **The next street corner must always be readable.** Fog may hide the far end of a street, never the ground near the player.
+
+**The patrolled road**
+
+- **The armoured car** drives between X -10 and X 200 on the main road, at 6 units per second, and turns round at each end. One full trip takes about 70 seconds.
+- **It gives its own warning:** its headlights glow in the fog from about 60 units, and its engine is heard from about 50.
+- **In the headlights:** a zone 24 units long in front of the car. If the player is inside it for 0.8 seconds with nothing in between, the car stops and calls the two nearest guards to that spot. Getting out of the light before then has no effect. The car does not shoot and cannot be attacked.
+- **Cover on the road:** parked cars, the fallen bridge slabs and the barriers all block the light.
+- **Safe gap:** at least 12 seconds each time the car has passed the crossing.
+- **Keep it on the road.** It never enters the side streets.
+- **Code needed:** one small component that moves the car between two points, and one `LightZone` fixed to its front. The slabs at X 104 to 116 leave a clear lane at least 6 units wide down the middle of the road. Move them if they do not.
+
+**Meeting Yaaz**
+
+- Yaaz stands under the petrol station roof, at (155, 68.8). Three empty streets meet there and no guard patrols nearer than 8 units.
+- The meeting is one cutscene. After it, Yaaz walks behind the station and is gone. No escort, no extra objective and no fight, as the brief says.
+- **Yaaz gives two things:** the arrivals sheet and the coordinates.
+
+| Paper | Text | Meaning |
+| --- | --- | --- |
+| Arrivals | “FROM: LARYNX. PEOPLE: 5. SIGNED BY: YAAZ” | Five people came in alive |
+| Personnel file | “FROM: LARYNX. PEOPLE: 0. NOTE: NONE ARRIVED” | The official file is false |
+| Coordinates | “PERSONNEL RECORDS OFFICE. GRID 16-04. WAY OUT: 1st Street, north end” | Where to go next, and how to leave |
+
+- **Do not name Rook or anyone else** among the five. That belongs to 16.
+- **Yaaz is a woman.** Use “she” and “her” in all text, subtitles and voice casting (confirmed by Hanzo, 25 December 2026).
+
+**The optional signal log**
+
+- On a radio at (145.6, 32.4), used from (143.4, 31). “SIGNAL LOG. TO: ALL STATIONS. ORDER: DO NOT ANSWER AHMED. FROM: THE COMMANDER.”
+- It explains the silence. It never blocks progress, and nothing later depends on it.
+- The name is the name of the character being played.
+
+**Two ways at each step**
+
+| Step | Quiet way | Short way |
+| --- | --- | --- |
+| To the red light | Down 1st Street and along the back lane, past G2 | Straight along the south street, past G1 and his torch |
+| To the green light | Behind the houses, along the north street | Along the main road, with the armoured car |
+| Way out | North street | Main road, then 1st Street |
+
+**Cutscenes (1:01 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. The town | Mission start | 8 s | Wide: roofs in the fog, the three lights far apart | Radio static, fading out |
+| 2. No answer | Follows 1 | 9 s | Ahmed in the empty street, hand at his radio; blend to gameplay | Ahmed: “Commander? ... I'll find my own way.” |
+| 3. The red light | Reach the water tower | 5 s | Up the tower to the lamp; then the amber glow in the distance | None |
+| 4. The amber light | Reach the bridge | 6 s | The broken road above Ahmed; then the green glow beyond the road | None |
+| 5. The armoured car | Follows 4 | 6 s | Headlights come out of the fog on the main road | None |
+| 6. Yaaz | Reach the green light | 20 s | Two people under the green light; insert of the arrivals sheet; Yaaz walks away | See below |
+| 7. His own way | Reach the way out | 7 s | Ahmed walks past the 1st Street sign and into the fog | None |
+
+- **Cutscene 6 dialogue:** Yaaz: “I signed for five from the island. The file says none arrived.” Yaaz: “The records don't match what happened.” Ahmed does not answer. Yaaz hands over the papers.
+- **The pause** in cutscene 2, after “Commander?”, is 3 seconds of static. It is the point of the mission.
+- **The Commander's voice is not heard** anywhere in this mission.
+- **All seven play live in the game, not as video,** with the character the player chose (section 5, step 6). If that is Yaaz, the contact becomes a stand-in with the name `SOURCE`, and the arrivals sheet reads “SIGNED BY: SOURCE”.
+- **Interludes:** 1 and 2 are the opening (17 s) and 7 is the ending. Cutscenes 3 to 6 are allowed in addition to section 5.
+- **Checkpoint:** saves when cutscene 5 ends, with the player under the bridge and the armoured car driving away.
+- **Skip and evidence:** the three papers must appear on readable evidence cards, and all lines in the mission log, so that skipping a cutscene hides nothing.
+- **Voice:** timed subtitles with voice slots until recordings are supplied.
+
+**Guards**
+
+Eleven on foot, of the types already in the scene. The scene has more than enough. Move and reuse them, and leave the rest out. The armoured car is extra and has no crew outside it.
+
+| Guard | Patrol | In this mission |
+| --- | --- | --- |
+| G1 | (36, 24.4), (46, 23.6), (54, 20.6) | South street. Torch |
+| G2 | (68, -6.6), (56, -7.4), (40, -6.4) | Back lane |
+| G3 | (81, 14), (83.4, 27), (83.4, 43) | 2nd Street |
+| G4 | (71, 26), (76.6, 12), (76.6, 0) | Between the tower and 2nd Street |
+| G5 | (103, 21.4), (118, 22.6), (134, 21) | South street, east. Guards the way to the log |
+| G6 | (101, 28), (100.6, 34), (101, 41) | Under the raised road, by the amber light |
+| G7 | (70, 61), (82, 61), (95, 61) | North side of the main road |
+| G8 | (114, 90.8), (128, 90), (138, 87) | North street, east |
+| G9 | (140, 68), (140.4, 78), (147, 85) | 3rd Street, near the station |
+| G10 | (74, 88), (62, 91.6), (46, 87) | North street, west |
+| G11 | (29, 82), (30.6, 92), (29, 104) | 1st Street, by the way out. Torch |
+
+- **During the meeting,** G9 waits at (147, 85) with his back to the station.
+- **Fairness at the start:** no guard may see the player for the first 10 seconds.
+- **Slower loops:** each guard pauses 6 to 10 seconds at each end and turns to look before moving on. Aim for a safe gap of at least 8 seconds on every required crossing.
+- **Body hiding:** five proposed spots, at (34, -9), (74, -9), (120, 17), (106, 95) and (54, 95). The scene has `BodyHidingSpot` objects to move and reuse. Validate every one.
+- **Camera:** houses, the raised road and the station roof can hide the player. Fade them with `MissionOccluders`. Keep buildings of more than one floor at least 6 units from the south side of every required route.
+- **No walk-in houses.** Doors and windows are closed. This keeps the level readable and saves work.
+- **Mobile performance:** at most four real lights in view, counting the headlights. The three coloured lights are glowing shapes with a soft sprite around them. Use a small set of house meshes with instancing.
+- **Pacing check:** the required route is about 430 units. The rest comes from watching patrols, looking for the lights and waiting for the car. If a normal first clear is under 16 minutes, lengthen guard pauses first. If it passes 18 without the log, make the lights brighter first. Do not add guards. Record measured times; the budgets above are estimates.
 - **Replay requirements:** All landmarks; optional log; ghost.
-- **Narrative handoff:** Coordinates point to personnel records.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; preserve original scene identity; commit and stop.
+- **Narrative handoff:** Coordinates point to personnel records, which sends Ahmed to mission 16.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; confirm that the copy of the original scene opens and is unchanged, that three people who have not seen the level find all three lights without an arrow, that each light can be recognised without its colour, that guards see 7 units in the fog and 10 in the headlights and that the drawn cones match, that the armoured car always leaves the safe gap and never blocks the crossing, that the mission can be finished without a takedown and without being seen, that a retry from the checkpoint restores the first two landmarks, that all seven cutscenes restore control and work with at least three characters, including Yaaz, that the fog passes the phone test above, and that the measured time is reported; preserve original scene identity; commit and stop.
 
 ### 16. PERFORMANCE REVIEW PANIC
 
 **Invocation:** `Redesign PERFORMANCE REVIEW PANIC following the Campaign Redesign Master Document.`
 
-**Target:** 17 minutes of gameplay, plus about 1 minute of cutscenes. | Falsified personnel reports.
+**Target:** 17 minutes of gameplay for a normal first clear, plus 1:00 of cutscenes. One checkpoint (section 6.0). | Falsified personnel reports.
 
-- **World redesign:** Shelves, corner desks and storage boxes; distinguish administrative and restricted records rooms.
-- **Gameplay sequence:** Compare two personnel records and recover signed authorization; optional unaltered roster.
+**Story in one paragraph:** Yaaz told Ahmed where the personnel records are kept. She did not say that they are on the top floor of a government tower. He goes up at night in the elevator, past the cleaners' hours, while a small guard shift walks the floor. The public file, which anyone in the building can read, says that Rook is dead and that no body was found. In the restricted room he finds a second record. It says that five people came from LARYNX after nineteen days, and that Rook was one of them, alive. The sixth had escaped. Somebody rewrote the first file to hide the second. Then the elevator bell rings, two more guards step out, and the elevators go dark. The order that allowed all this is waiting in the print room to be shredded. Ahmed takes it, and leaves down the outside of the building.
+
+- **World redesign:** the top floor of a government tower at night, in rain. An open office, a glass bridge over a deep atrium, a supervisor's office, a restricted records room, and a city of lit windows on every side.
+- **Two kinds of records room, as the brief asks.** The administrative shelves are warm brown, in an open office anyone can enter. The restricted shelves are grey steel, behind a red light and a pass.
+- **Tone:** grounded and tense, like 13 to 15. A clean, expensive place that is hiding something.
+- **How it differs from its neighbours:** 15 is a town in fog and 17 is a rail yard and a moving train. This is the campaign's first tower.
+- **Size:** about 150 by 90 units, one floor.
+- **New in this design, not in the original brief:** the tower, the elevator, the glass bridge, the light switches, the two extra guards, the signed authorization being in the print room, and leaving by the window cleaners' cradle. Hanzo approved the elevator and the light switches on 25 December 2026.
+- **Protect the current scene:** save a copy as `PERFORMANCE REVIEW PANIC (Original)`, outside the build list, before changing anything. The mission keeps its name, its place in the campaign, its unlocks and its player and manager objects.
+- **Order of work:** build 13 first. This mission reuses its `PlayerVisibility`, `LightZone` and `EffectiveRadius`.
+- **Images:** overview, gameplay view, layout map, cutscene sheet, evidence sheet and a sheet of the light switches (`Performance_Review_Panic_05` to `10`). Copy them to `Docs/CampaignRedesign/Evidence/performance-review-panic/` before starting.
+
+**The places**
+
+| Place | Position (X, Z) | What it is |
+| --- | --- | --- |
+| Start | (3, 49) | The elevator doors, in the lobby |
+| Public record | (64.6, 22.8) | Brown shelves at the east end of the open office |
+| Glass bridge | X 63 to 69, Z 38 to 56 | Crosses the atrium. The short way to the north side |
+| Pass | (77.4, 76.4) | On the supervisor's corner desk |
+| Custody record | (112, 60.5) | Grey shelves in the restricted room |
+| Reading tables | (138, 67) | Where the two records are compared |
+| Signed authorization | (96, 28) | Out tray of a copier in the print room |
+| Old roster | (17, 71.6) | A desk in the old files room. Optional |
+| Way out | (153, 18.5) | Window cleaners' cradle, outside the plant room |
 
 **17-minute plan**
 
 | # | Stage | What the player does | Budget | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Enter the office | Get past reception | 2:00 |  |
-| 2 | Public record | Find Rook’s entry in the administrative room | 3:30 |  |
-| 3 | Get the pass | Take the restricted-room pass from the supervisor’s office | 3:00 | New |
-| 4 | Custody record | Enter the restricted room and compare the two records | 3:30 | Saves here |
-| 5 | Signed authorization | Recover it | 2:00 |  |
-| 6 | Exit | Leave by a different way | 3:00 |  |
-|  | **Total** |  | **17:00** |  |
+| 1 | Enter the office | Leave the elevator and get past reception | 2:00 |  |
+| 2 | Public record | Find Rook's entry on the administrative shelves | 3:30 |  |
+| 3 | Get the pass | Take the restricted-room pass from the supervisor's desk | 3:00 | New |
+| 4 | Custody record | Enter the restricted room, take the second record, compare the two | 3:30 | Saves here |
+| 5 | Signed authorization | Get to the print room and take it, with two more guards on the floor | 2:00 |  |
+| 6 | Exit | Through the plant room to the cradle | 3:00 |  |
+|  | **Gameplay total** |  | **17:00** |  |
+|  | **With the optional roster** |  | **18:00** |  |
+|  | **Seven cutscenes, counted separately** |  | **1:00** |  |
 
-- **Cinematic and dialogue:** Office establishing shot; insert conflicting reports. Ahmed: “They rewrote the casualty report.”
+- **Objective text:** “Find Rook's file”, “Get a pass for the restricted room”, “Find the custody record”, “Compare the two records”, “Find who signed it: print room”, “Find another way down”.
+
+**The elevator**
+
+- **It is only for arriving.** The player starts inside the opening cutscene and gets control in front of the open doors. The elevator is never a button the player can use.
+- **It comes back.** When the player has compared the two records, the bell rings and two guards step out into the lobby.
+- **Then it goes dark.** The buttons turn off and stay off. If the player walks up to the doors, a short line reads “No power. Find another way down.”
+- **What it needs:** two sliding door panels, a small cab with one light, a floor number, and a bell sound. The project has no elevator, so build it from simple shapes. No moving floor and no other storey to load.
+- **The second elevator,** at (0, 41), stays closed. It is only scenery.
+
+**Light switches**
+
+- **The rule is the one from 13:** in the dark, guards see 5 units instead of 10. The angle stays at 90 degrees.
+- **What is different here:** a switch turns off a whole room, and a guard can turn it back on.
+
+| Switch | Position | Room it controls |
+| --- | --- | --- |
+| S1 | (29.4, 31) | Open office and the public shelves |
+| S2 | (95.6, 46.6) | Restricted records |
+| S3 | (90.4, 62.6) | Supervisor's office |
+| S4 | (91.6, 32.4) | Print room |
+
+- **Using a switch:** hold for 1 second. The click makes a small noise (`Sounds.MakeSound`, range 8).
+- **A guard comes to look.** The nearest guard whose patrol crosses that room walks to the switch, looks round for 3 seconds, and turns the lights back on. This takes about 20 seconds from the click. The player can use it to pull a guard away from a door.
+- **Always lit:** the lobby, the corridors and the bridge. They have no switch.
+- **Always dark:** the staff room, the old files room and the meeting room. Guards there see 5 units.
+- **Guards with torches ignore the dark.** G2 and G8 carry torches.
+- **Never required.** Every route can be finished with all four rooms lit.
+- **Code needed:** one `LightZone` for each room, covering its whole floor, and a small `RoomLightSwitch` that turns the zone and the room's glowing panels off and on and sends the guard. Nothing else in the light system changes.
+
+**Glass**
+
+- **Glass walls stop people, not eyes.** The lobby, the open office, the meeting room and the supervisor's office have glass fronts, so guards can see through them and so can the player.
+- **How:** put glass on a layer that blocks movement and shots but is not in the obstacle mask of `FieldOfView`.
+- **Doors stand open.** The only locked one is the west door of the restricted room, at (94, 50). It opens with the pass. The south door, at (140, 40), opens from inside without it.
+- **The atrium cannot be fallen into.** The rail is solid on every side, with openings only at the two ends of the bridge.
+
+**The papers**
+
+| Paper | Text | Meaning |
+| --- | --- | --- |
+| Public file | “NAME: ROOK. STATUS: DEAD. BODY: NOT FOUND” | The version anyone can read |
+| Custody record | “FROM: LARYNX, AFTER 19 DAYS. ARRIVED: 5, FILED AS EQUIPMENT. ROOK: ALIVE. SIXTH PERSON: ESCAPED. HELD NOW AT:” and a black bar | The true version. The words match Papyrus's letters from 05 and what Yaaz signed in 15 |
+| Signed authorization | “MOVE: 5, AS SUPPLIES. ROUTE: VEIN. SIGNED FOR: THE DIRECTORATE” | The supply route that is still open. Leads to 17 |
+| Old roster (optional) | “FIELD UNIT 4. PEOPLE: 6. ROOK: ON DUTY” | The list before anyone changed it |
+
+- **Comparing:** at the tables the two papers lie side by side, and the player taps the line that does not match, “DEAD” and “ALIVE”. A wrong tap does nothing. There is no time limit and nothing can be lost.
+- **Rook was alive when he arrived.** Do not say where he is now or that he is alive today. The black bar keeps that for 19.
+- **Do not name the sixth person.** Taji's part stays open until 18.
+- **Do not name a person as the signer.** The people at the top belong to 19.
+
+**The optional roster**
+
+- In the old files room, on a dark side of the floor. The way through this room also leads to the supervisor's office, so looking for it is not a detour for a careful player.
+- It never blocks progress, and nothing later depends on it.
+
+**Two ways at each step**
+
+| Step | Quiet way | Short way |
+| --- | --- | --- |
+| To the public record | Through the dark staff room and along the south desks | Along the corridor and in by the glass door |
+| To the pass, from the record | Through the print room and round the east corridor | Over the glass bridge, in full light |
+| To the pass, from the lobby | Old files room, then the meeting room | North corridor |
+| To the print room | Out by the restricted room's south door and along the service corridor | Back out by the west door and down the east corridor |
+
+**Cutscenes (1:00 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. The elevator | Mission start | 8 s | Ahmed alone in the cab; the floor number climbs from 38 to 44 | None |
+| 2. The top floor | Follows 1 | 9 s | The doors open; the lobby, the glass, the city beyond; blend to gameplay | None |
+| 3. The public file | Take the public record | 5 s | Ahmed between the brown shelves; insert of the file | None |
+| 4. Two records | Finish comparing | 15 s | Ahmed between the tables, the city behind him; insert of both papers | Ahmed: “They rewrote the casualty report.” |
+| 5. The bell | Follows 4 | 8 s | The lobby; the bell; two guards step out; the buttons go dark | None |
+| 6. The signature | Take the authorization | 6 s | Ahmed at the copier; insert of the paper | None |
+| 7. Another way down | Reach the cradle | 9 s | The cradle goes down the wet face of the tower, with the city below | None |
+
+- **One line in the whole mission.** It is the line from the original brief. After 15, Ahmed has nobody to talk to on the radio, and the silence should be felt.
+- **All seven play live in the game, not as video,** with the character the player chose (section 5, step 6). If that is Rook, the name on the papers becomes `OPERATIVE 02`, so that nobody reads their own death.
+- **Interludes:** 1 and 2 are the opening (17 s) and 7 is the ending. Cutscenes 3 to 6 are allowed in addition to section 5.
+- **Checkpoint:** saves when cutscene 5 ends, with the player at the reading tables, both records in hand and the two new guards in the lobby. A retry keeps the pass, both records and the roster if it was found. All rooms are lit again.
+- **Skip and evidence:** the three required papers must appear on readable evidence cards, and the line in the mission log, so that skipping a cutscene hides nothing.
+- **Voice:** timed subtitles with voice slots until recordings are supplied.
+
+**Guards**
+
+Nine on the floor at the start and two from the elevator, eleven in all. The scene has 28. Move and reuse them, and leave the rest out.
+
+| Guard | Patrol | In this mission |
+| --- | --- | --- |
+| G1 | (24.4, 36.4), (12, 36.4), (5, 38.4) | Lobby, south side |
+| G2 | (37, 31.2), (54, 31.2), (56.2, 23) | Open office. Torch |
+| G3 | (56.6, 9.6), (74, 9.6), (74.4, 20) | Public shelves |
+| G4 | (32.4, 56.8), (31.6, 40), (44, 36.2) | West and south corridor |
+| G5 | (47, 57.6), (62, 57.6), (76, 57.6) | North corridor, past the bridge |
+| G6 | (90.4, 55), (90.4, 36.6), (79, 36.2) | East corridor, by the restricted door |
+| G7 | (73, 69.6), (64.6, 72.4), (74, 85.4) | Supervisor's office |
+| G8 | (98.6, 80), (98.6, 67.4), (126.6, 67.4), (128, 80), (144, 78) | Restricted records. Torch |
+| G9 | (121, 12), (140, 12), (143, 24) | Plant room |
+| G10 | (92, 38.4), (108, 38.4), (128, 38) | From the elevator. Service corridor |
+| G11 | (81, 28), (82, 20), (104, 21.4) | From the elevator. Print room |
+
+- **G10 and G11 are switched off until cutscene 5.** They then start in the lobby and walk to their patrols, so the player has at least 20 seconds before either is near.
+- **G1 looks away** from the elevator when the player gets control. No guard may see the player for the first 10 seconds.
+- **Slower loops:** each guard pauses 6 to 10 seconds at each end and turns to look before moving on. Aim for a safe gap of at least 8 seconds on every required crossing, measured with all rooms lit and counting what guards see through the glass.
+- **The bridge** needs its own check: G4, G5 and G6 must leave a gap of at least 8 seconds in which none of them faces it.
+- **Body hiding:** five proposed spots, at (24.6, 4), (25.6, 64), (75.6, 3.4), (147, 43.4) and (146.6, 32.6). The scene already has 10 `BodyHidingSpot` objects and 10 `BodyHideOfficeCabinet` objects to move and reuse. Validate every one.
+- **Camera:** no ceiling in gameplay. Walls on the camera's side of the player fade with `MissionOccluders`. Cutscenes 2 to 6 may show a ceiling, switched on for that shot only.
+- **The city is scenery.** Use a few flat blocks with a window texture and one flat sky, with no colliders and no shadows. No real reflections on the glass.
+- **Mobile performance:** at most four real lights in view. The ceiling panels, the corridor strips and the windows are glowing shapes, not lights. Rain falls only outside and at the cradle.
+- **Pacing check:** the required route is about 449 units. The rest comes from watching patrols, searching the shelves and comparing the papers. If a normal first clear is under 16 minutes, lengthen guard pauses first. If it passes 18 without the roster, shorten them. Do not add guards. Record measured times; the budgets above are estimates.
 - **Replay requirements:** Both records; roster; no unnecessary eliminations.
-- **Narrative handoff:** Required personnel comparison connects Papyrus’s preserved correspondence with Yaaz’s account: Rook is listed dead/disappeared in the public roster, but the internal custody record documents a live detainee. If verified lore explicitly contradicts survival, use definitive fate evidence instead and adapt the 19–20 closure without changing objective count. Signed authorization identifies remaining supply route. **From 04:** the custody record lists five arrivals from LARYNX after nineteen days, and Rook is one of them. The sixth entry reads “escaped”.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; preserve original scene identity; commit and stop.
+- **Narrative handoff:** Rook is dead in the public file and alive in the custody record, which connects Papyrus's letters with Yaaz's account. The signed authorization names the supply route that is still open, VEIN, and sends Ahmed to mission 17.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; confirm that the copy of the original scene opens and is unchanged, that the elevator can never be used as an exit, that guards see through glass but cannot walk or shoot through it, that each switch darkens only its own room and that a guard always turns it back on, that every drawn cone matches what the guard can really see, that torch guards ignore the dark, that the restricted door opens only with the pass and the south door never traps the player, that the two late guards appear once and also after a retry, that the mission can be finished without a takedown, without a switch and without being seen, that a retry from the checkpoint restores the pass and both records, that all seven cutscenes restore control and work with at least three characters, including Rook, and that the measured time is reported; preserve original scene identity; commit and stop.
 
 ### 17. VEIN VOYAGE
 
 **Invocation:** `Redesign VEIN VOYAGE following the Campaign Redesign Master Document.`
 
-**Target:** 17 minutes of gameplay, plus about 1 minute of cutscenes. | Supply network.
+**Target:** 17 minutes of gameplay for a normal first clear, plus 1:00 of cutscenes. One checkpoint (section 6.0). | Supply network.
 
-- **World redesign:** Barrels and sheltered edges; build distinct staging zones using local geometry.
-- **Gameplay sequence:** Trace three shipment points, recover route ledger and exit; optional extra cargo record.
+**Story in one paragraph:** The signed authorization named one route that is still open: VEIN. It is a railway line. Ahmed reaches a rail yard in the mountains at night, where a long freight train is about to leave. On the last wagon, under a cover, is Octane's launch, the boat reported missing from LARYNX. His record and a second one in the goods shed show the same D-17 cargo going from the boat to the train. Ahmed climbs on as it pulls out. In a wagon marked D-17 he finds food and beds for five. In the office carriage he finds the ledger that joins the whole route together, and a recorded call. The Commander has offered to spare what is left of Switch's team in return for Ahmed. Switch gives him up. Every guard on the train is now looking for him, and there is nowhere to go but back along the wagons. He uncouples the last one, and the train leaves without him.
+
+- **World redesign:** two areas. A rail yard in the mountains at night, and then the train itself, moving through pine forest and over a high bridge.
+- **Tone:** grounded and tense, like 13 to 16. Cold moonlight, a few warm lamps, and a train that never stops.
+- **How it differs from its neighbours:** 16 is one floor of a tower and 18 is a restricted yard. This is the only mission that moves.
+- **Size:** the yard is about 230 by 100 units. The train is ten vehicles, about 220 units long.
+- **New in this design, not in the original brief:** the rail yard, the train, the bridge, the goods shed, the three ways past each wagon, uncoupling the last wagon, two extra guards for the hunt, and the exact words of the call. Hanzo chose the train on 26 December 2026.
+- **Kept from the brief:** three shipment points, the route ledger, the extra cargo record, the tracking shot, the repeated D-17 code, both given lines, and the betrayal at the ledger.
+- **Protect the current scene:** save a copy as `VEIN VOYAGE (Original)`, outside the build list, before changing anything. The mission keeps its name, its place in the campaign, its unlocks and its player and manager objects.
+- **Train models:** made for this mission, because the project had none. Import the `Cold_State_Train_Kit` folder (see The train kit below).
+- **Images:** overview, gameplay view, layout map, cutscene sheet, evidence sheet, the three ways past a wagon and the train models (`Vein_Voyage_05` to `11`). Copy them to `Docs/CampaignRedesign/Evidence/vein-voyage/` before starting. The earlier port pictures (`Vein_Voyage_Concept_01` to `04`) are not used.
+
+**The places**
+
+Area 1, the yard. X runs along the tracks. The four tracks are at Z 38, 52, 66 and 80. The train stands on the one at Z 52.
+
+| Place | Position (X, Z) | What it is |
+| --- | --- | --- |
+| Start | (-22, 16) | The yard gate, south-west |
+| First record | (15, 45.6) | Beside the last wagon, which carries Octane's launch |
+| Second record | (84, 99.4) | A desk in the goods shed. Its platform is 1.9 units high, with a ramp at the west end |
+| Extra cargo record | (150, 27) | A box beside the door of the signal box. Optional |
+| Climb on | (27.4, 58.4) | North side, behind the launch wagon |
+
+Area 2, the train. The floor of every wagon is 2.2 units above the ground. Wagon centres are 22 units apart, the first at X 16.
+
+| # | Wagon | Centre X | In this mission |
+| --- | --- | --- | --- |
+| 1 | Flat wagon with the launch | 16 | The player starts here, and ends here |
+| 2 | Container | 38 |  |
+| 3 | Boxcar, side doors open | 60 | Hiding spot |
+| 4 | Tank | 82 |  |
+| 5 | Boxcar marked D-17 | 104 | Third record, at (106.4, 52). Hiding spot |
+| 6 | Container | 126 |  |
+| 7 | Office carriage | 148 | Ledger and recorded call, at (150.2, 52) |
+| 8 | Flat wagon with crates | 170 | Closed until the hunt |
+| 9 | Boxcar | 192 | The two hunters wait inside |
+| 10 | Engine | 216 | Scenery |
 
 **17-minute plan**
 
 | # | Stage | What the player does | Budget | Notes |
 | --- | --- | --- | --- | --- |
-| 1 | Enter | Reach the staging area | 1:00 |  |
-| 2 | First shipment point | Octane’s missing launch | 3:00 |  |
-| 3 | Second shipment point | Trace the next record | 3:00 |  |
-| 4 | Third shipment point | Trace the last record | 3:00 |  |
-| 5 | Route ledger | Recover it and hear the call from Switch | 3:00 | Saves here |
-| 6 | Hunted | A search order goes out. Leave while the patrols close in | 4:00 | New |
-|  | **Total** |  | **17:00** |  |
+| 1 | Enter | Reach the tracks from the gate | 1:00 |  |
+| 2 | First shipment point | Find Octane's missing launch and its record | 3:00 |  |
+| 3 | Second shipment point | Cross the tracks to the goods shed, take the record, get back and climb on | 3:00 |  |
+| 4 | Third shipment point | Move up the train to wagon D-17 | 3:00 |  |
+| 5 | Route ledger | Reach the office carriage, take the ledger, hear the call | 3:00 | Saves here |
+| 6 | Hunted | Get back to the last wagon while the train is searched, and uncouple it | 4:00 | New |
+|  | **Gameplay total** |  | **17:00** |  |
+|  | **With the extra cargo record** |  | **18:30** |  |
+|  | **Seven cutscenes, counted separately** |  | **1:00** |  |
 
-- **Cinematic and dialogue:** Tracking shot across staging area; repeated D-17 code. Kairo: “Follow the records, not the orders.” A recorded call from Switch indicates that the Commander offered safety for Switch’s remaining team in return for Ahmed’s whereabouts. Switch reluctantly gives up Ahmed’s location. Do not add an exposition encounter; reveal the betrayal at the route-ledger or debrief beat. **From 04:** the first shipment record is Octane's launch, reported missing from LARYNX. His recorded note says: “I should have opened the box.”
+- **Objective text:** “Find the first shipment”, “Find the second shipment”, “Get on the train”, “Find the third shipment”, “Find the route ledger”, “Uncouple the last wagon”.
+
+**How the train moves**
+
+- **The train stands still and the world moves.** Wagons, guards, colliders and navigation never move. The track, ground, trees and rock slide past from east to west, in pieces that jump back to the front when they are out of sight. Nothing else in the game code needs to know that this is a train.
+- **Speed:** about 18 units per second. Lower it if it makes players feel sick, and test that on a real phone.
+- **Two sets of scenery:** forest during stages 4 and 5, and the bridge during stage 6. Change from one to the other during cutscene 5, when nobody can see outside.
+- **Small signs of movement:** a slight camera sway of no more than 0.05 units, a hanging lamp that swings, and wheel sounds. Give the sway an off switch in the settings.
+- **Sound covers noise.** On the train, the player's footsteps carry half as far as normal. Taps on metal ladders do not.
+- **Nobody can fall off.** Invisible walls follow the edges of every roof, step and platform. They must not block shots or guard sight.
+
+**Three ways past a wagon**
+
+| Way | Where | Good for | Bad for |
+| --- | --- | --- | --- |
+| Inside | Through the end doors | Out of sight of the other wagons | A guard may be in there, with no room to pass |
+| Outside step | 1.6 units wide, along both sides, with a rail | Fast | Anyone on the same side sees along the whole wagon |
+| Over the roof | Ladder at each end | Hidden from guards below | Climbing takes 2 seconds, and roof guards search here in stage 6 |
+
+- **Which wagons have which:** boxcars and the office have all three. Containers and the tank have the step and the roof. Flat wagons are open.
+- **Tightest spot:** beside an open boxcar door the outside step narrows to about 1.1 units. Keep the player's collider under 0.45 in radius there, and test it first.
+- **Between wagons** there is a yellow plate at floor height, so the player only walks. There is no jumping.
+- **The ladders need a climb action.** I found no ladder script in the project. If it is not ready in time, leave the roofs to the guards: every route in the mission can be finished with the inside and the steps alone.
+
+**The end: uncoupling the wagon**
+
+- At (28.6, 52), on the end of the first container wagon, hold for 2 seconds to pull the pin. It cannot be done while a guard sees the player.
+- Cutscene 7 then takes over. The launch wagon slows and stops just past the bridge. The train goes on into the dark with every guard still on it.
+- **Why it works for the story:** Ahmed leaves with the boat that started the trail, and nobody has to believe in a jump from a high bridge.
+
+**The papers**
+
+| Paper | Text | Meaning |
+| --- | --- | --- |
+| Shipment 1, launch | “CARGO: D-17. FROM: LARYNX. STATUS: REPORTED MISSING”, with a note by hand: “I should have opened the box.” | Octane's transfer in 03 and 04 was the first step |
+| Shipment 2, goods shed | “CARGO: D-17. MOVED: LAUNCH TO TRAIN. COUNT: 5” | The same five as in 04, 15 and 16 |
+| Shipment 3, wagon | “CARGO: D-17. CONTENTS: FOOD AND BEDS FOR 5. TO: END OF THE LINE” | The cargo is people, and they are still being fed |
+| Route ledger | “1 LARYNX. 2 LAUNCH. 3 VEIN. 4 THE CACHE” | Joins the route together and points to 18 |
+| Extra cargo record (optional) | “BEDS SENT: 6. SENT BACK: 1. REASON: NOT NEEDED” | The sixth person got away |
+
+- **Do not say where Rook is.** “End of the line” is all Ahmed learns. The place belongs to 19.
+- **Do not name the sixth person.** Taji's part stays open until 18.
+- **The three records must be taken in order.** The markers appear one at a time. The extra record can be taken at any time in the yard, and not after climbing on.
+
+**The call**
+
+- It is a recording on the office radio, not a meeting. It plays when the player takes the ledger.
+- Switch: “You said my people go home.” Commander: “When I have Ahmed.” Switch: “He follows the records. The next one is VEIN.”
+- **Switch is not a traitor for money.** The pause before the last line should be the longest in the scene.
+- These three lines are new, written to fit the brief. Change them freely, but keep the offer and the answer.
+
+**Two ways at each step**
+
+| Step | Quiet way | Short way |
+| --- | --- | --- |
+| To the goods shed | West, round the end of the standing container at X 8, away from the lamps | Through the gap in the standing wagons at X 36 |
+| Past the open boxcar | South step | Through the wagon, past its guard |
+| Into wagon D-17 | North step and the far end door | The near end door |
+| Past the office, when leaving | South step, under the lit windows | The west door |
+| Back along the train | Swap sides at each plate as the hunters pass | Straight through the boxcars |
+
+**Cutscenes (1:00 in total)**
+
+| # | Trigger | Length | Shots | Dialogue |
+| --- | --- | --- | --- | --- |
+| 1. The yard | Mission start | 9 s | Tracking shot along the train, past the D-17 marks, ending on Ahmed at the gate; blend to gameplay | Kairo (recorded): “Follow the records, not the orders.” |
+| 2. Octane's launch | Take the first record | 9 s | Ahmed beside the wagon; the boat under its cover; insert of the record and the note | Octane (recorded): “I should have opened the box.” |
+| 3. The train leaves | Climb on | 8 s | The wagons jerk and roll; the yard lamps slide away behind Ahmed | None |
+| 4. Wagon D-17 | Open the third record | 5 s | Inside the wagon, trees going past the open door; insert of the label | None |
+| 5. The call | Take the ledger | 15 s | Ahmed at the desk; the red light on the radio; his face as he hears his own name | The call, three lines |
+| 6. Hunted | Follows 5 | 5 s | Outside, on the bridge; two torches come on along the roofs | Guard (radio): “He's on the train. Search every wagon.” |
+| 7. Left behind | Uncouple the wagon | 9 s | Ahmed on the last wagon beside the boat; the red tail lights shrink and go | None |
+
+- **Kairo's line is a saved message,** because Ahmed has had no radio help since 14.
+- **All seven play live in the game, not as video,** with the character the player chose (section 5, step 6). If that is Switch, Octane or Kairo, the recorded voice becomes a stand-in with the name `SOURCE`. The Commander still says “Ahmed”, because that is who he is hunting.
+- **Interludes:** 1 is the opening (9 s) and 7 is the ending. Cutscenes 2 to 6 are allowed in addition to section 5.
+- **Checkpoint:** saves when cutscene 6 ends, with the player in the office carriage, all three records and the ledger in hand, and the hunt running. A retry starts from the same place, with the extra record if it was found.
+- **Skip and evidence:** the three records and the ledger must appear on readable evidence cards, and the three lines of the call in the mission log, so that skipping a cutscene hides nothing.
+- **Voice:** timed subtitles with voice slots until recordings are supplied.
+
+**Guards**
+
+Six in the yard, five on the train and two more for the hunt, thirteen in all. That is the number already in the scene. Move and reuse them.
+
+| Guard | Patrol | In this mission |
+| --- | --- | --- |
+| G1 | (8, 31), (28, 29.6), (44, 31) | Open ground south of the tracks |
+| G2 | (28, 45.4), (74, 45.4) | South side of the train |
+| G3 | (54, 60), (20, 60) | North side of the train |
+| G4 | (32, 73), (76, 73) | Between the standing wagons |
+| G5 | (98, 96), (56, 96) | Goods shed platform |
+| G6 | (138, 28), (166, 28) | Signal box |
+| G7 | (30, 56), (46, 56) | Container, north step |
+| G8 | (54, 52), (66, 52) | Inside the open boxcar |
+| G9 | Round the tank: (73, 48), (91, 48), (91, 56), (73, 56) | Tank, both steps |
+| G10 | (133, 48), (119, 48) | Container, south step |
+| G11 | (157, 48.6), (157, 55.4) | East end of the office |
+| G12 | From (190, 52) west through the crates and the office | Hunt only |
+| G13 | From (182, 52) west, then the north step of the office | Hunt only |
+
+- **Two areas, two groups.** G7 to G13 are switched off until the player climbs on, and G1 to G6 are switched off after that.
+- **How the hunt works:** G12 and G13 search one wagon at a time, moving west. Each looks into a wagon for 6 seconds before going on. G7 to G10 turn and search towards the east. The player slips between the two groups, and changes sides or goes inside as they pass.
+- **It is a search, not an alarm.** Nobody knows where the player is. Being hunted does not count as being seen, and the mission can still be finished as a ghost.
+- **Hunters never camp.** No guard may stand still within 12 units of the uncoupling point for more than 8 seconds.
+- **Safe gaps:** aim for at least 8 seconds on every required crossing in the yard, and at least 6 seconds at every plate on the train.
+- **Head start:** after cutscene 6, no guard enters the office for 12 seconds.
+- **Light:** normal sight, 10 units and 90 degrees, in both areas. This mission does not use the dark rule from 13, so that the hunt is easy to read.
+- **Body hiding:** five proposed spots, at (20, 20), (98, 103) and (118, 30) in the yard, and (54.6, 50.2) and (100.2, 50.2) on the train. Validate every one.
+- **Camera:** use `MissionOccluders`. The roofs of the boxcars and the office are separate objects, so list them first. Standing wagons in the yard are up to 8 units high and hide the player from the south: add them all.
+- **Pacing check:** the required route is about 617 units, roughly 90 seconds at the player's speed of 7 units per second. The rest comes from watching patrols, reading and waiting for gaps. If a normal first clear is under 16 minutes, lengthen guard pauses first. If it passes 18 without the extra record, shorten them. Do not add guards. Record measured times; the budgets above are estimates.
+
+**The train kit**
+
+| File | Triangles | Notes |
+| --- | --- | --- |
+| `Train_Engine` | 9,088 | 26 units long |
+| `Train_Boxcar` | 7,564 | Roof and two sliding doors are separate. A door opens by moving 6.15 units along the wagon |
+| `Train_Office_Carriage` | 9,020 | Roof is separate. Furnish it with project props |
+| `Train_Tank_Wagon` | 4,984 |  |
+| `Train_Container_Wagon` | 3,792 | Holds the project's own container at scale 1.0 |
+| `Train_Flat_Wagon` | 4,872 |  |
+| `Train_Gangway` | 140 | The plate between two wagons |
+| `Train_Track_8m` | 476 | Repeats every 8 units |
+| `Train_Bridge_36m` | 3,492 | Repeats every 36 units |
+| `Train_Signal` | 512 |  |
+
+- **One texture for everything:** `Train_Palette.png`. Two materials, `Train_Palette` and `Train_Glow`. Windows and headlights use the second.
+- **Size:** built to the scale of this project's characters, about 3 units tall. Import with scale factor 1. The pivot is the centre of the wagon, at ground level.
+- **Whole train:** about 64,000 triangles without the containers and props. Mark nothing as static in the scrolling scenery.
+- **Colliders are not included.** Use simple boxes for the floor, the four walls and the rails. Do not use mesh colliders.
+- **Mobile performance:** at most four real lights in view. Windows and lamps are glowing shapes. Hide wagons more than 60 units from the player. Trees in the scenery need no shadows.
+
 - **Replay requirements:** All shipment points; extra record; alternate route.
-- **Narrative handoff:** Required route ledger ties Octane’s initial transfer to the final cache. Switch’s disclosure gives the Directorate Ahmed’s location; an immediate search order is issued. Ahmed enters Act V hunted rather than merely following another lead.
-- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; preserve original scene identity; commit and stop.
+- **Narrative handoff:** The route ledger ties Octane's first transfer to the final cache, and sends Ahmed to mission 18. Switch's answer gives the Directorate his trail, and a search order goes out. He enters Act V hunted, not following another lead.
+- **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; confirm that the copy of the original scene opens and is unchanged, that the scenery loops with no visible jump, that no guard, collider or navigation surface moves with it, that the player cannot leave the train or get stuck between wagons, that every wagon can be passed in at least two ways without the ladders, that the two hunters appear once and also after a retry, that the pin cannot be pulled while the player is seen, that the mission can be finished without a takedown and without being seen, that a retry from the checkpoint restores all records and the ledger, that all seven cutscenes restore control and work with at least three characters, including Switch, and that the measured time is reported; preserve original scene identity; commit and stop.
 
 ### 18. CRYPTIC AIRFLOW
 
@@ -1196,7 +2376,7 @@ Eleven from the start and one who arrives for the way out, twelve in total. The 
 | 6 | Escape | Get out while Taji holds the way | 3:00 |  |
 |  | **Total** |  | **17:00** |  |
 
-- **Cinematic and dialogue:** Wide restricted yard; close-up authentic seal. Ahmed: “This is enough to name them.” Kenji (radio): “The pickup is gone. They knew.” Taji, visible near the blocked exit: “Go. Get it out.” Taji’s fixed sacrifice occurs after the player completes the escape trigger, not because of player failure. A short credited report confirms he was killed; no mandatory combat or gore. **From 04:** before the final obstruction, Taji confirms who he is in one line: “Six beds. I was the one who got out.” His existing line and sacrifice then follow unchanged.
+- **Cinematic and dialogue:** Wide restricted yard; close-up authentic seal. Ahmed: “This is enough to name them.” Kenji (radio): “The pickup is gone. They knew.” Taji, visible near the blocked exit: “Go. Get it out.” Taji’s fixed sacrifice occurs after the player completes the escape trigger, not because of player failure. A short credited report confirms she was killed; no mandatory combat or gore. **From 04:** before the final obstruction, Taji confirms who she is in one line: “Six beds. I was the one who got out.” Her existing line and sacrifice then follow unchanged.
 - **Replay requirements:** Correct cache first; optional corroboration; escape the hunt without individual detection. Scripted general search is not a stealth failure.
 - **Narrative handoff:** Cache identifies leadership meeting. Taji’s death and Kenji’s failed extraction turn the investigation personal; the Directorate knows Ahmed is carrying evidence.
 - **Acceptance:** implement and verify the above plus all ten steps in section 5; confirm the 17-minute plan and checkpoint in section 6.0; preserve original scene identity; commit and stop.

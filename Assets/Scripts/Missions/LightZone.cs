@@ -7,10 +7,12 @@ namespace LtAhmed.Missions
     public sealed class LightZone : MonoBehaviour
     {
         [Tooltip("Off: the lamp of this pool has been switched off.")] public bool on = true;
+        [Tooltip("Optional: the light comes from here, and whatever stands between is a shadow. Empty: the whole pool is lit.")] public Transform lamp; public LayerMask blocks;
         Collider shape;
         void Awake() { shape = GetComponent<Collider>(); shape.isTrigger = true; }
+        public bool Lights(Vector3 at) => Covers(at) && (lamp == null || !Physics.Linecast(lamp.position, new Vector3(at.x, transform.position.y + 1.2f, at.z), blocks, QueryTriggerInteraction.Ignore));
         // Height does not matter: a pool lies on the ground and everybody walks on it.
-        public bool Lights(Vector3 at)
+        bool Covers(Vector3 at)
         {
             if (!on || !isActiveAndEnabled) return false; if (shape == null) shape = GetComponent<Collider>();
             var p = transform.InverseTransformPoint(new Vector3(at.x, transform.position.y, at.z));

@@ -10,6 +10,7 @@ public sealed class TacticalMapGraphic : MaskableGraphic
     public readonly List<Vector3[]> routes = new List<Vector3[]>();
     public readonly List<Vector3> objectives = new List<Vector3>();
     public readonly List<Vector3> guards = new List<Vector3>();
+    public readonly List<(Vector3 from, Vector3[] edge, Color color)> sights = new List<(Vector3, Vector3[], Color)>();
     public Bounds worldBounds;
     public Vector3 playerPosition;
     public float playerYaw;
@@ -44,6 +45,10 @@ public sealed class TacticalMapGraphic : MaskableGraphic
         foreach(var edge in edges)if(edge.Value==1&&mesh.currentVertCount<62000){
             int a=(int)(edge.Key>>32),b=(int)(edge.Key&uint.MaxValue);
             if(a<count&&b<count)Line(mesh,Project(vertices[a]),Project(vertices[b]),1.2f,new Color(.72f,.79f,.72f,.8f));
+        }
+        foreach(var (from,edge,color) in sights)if(mesh.currentVertCount+edge.Length<63000){
+            int n=mesh.currentVertCount;var near=color;near.a=.55f;var far=color;far.a=.25f;mesh.AddVert(Project(from),near,Vector2.zero);
+            for(int i=0;i<edge.Length;i++){mesh.AddVert(Project(edge[i]),far,Vector2.zero);if(i>0)mesh.AddTriangle(n,n+i,n+i+1);}
         }
         foreach(var route in routes)for(int i=1;i<route.Length;i++)if(mesh.currentVertCount<64000)
             Line(mesh,Project(route[i-1]),Project(route[i]),3,new Color(.3f,1,.12f,1));

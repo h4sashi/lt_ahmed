@@ -5,7 +5,12 @@ public class MinimapFollow : MonoBehaviour
     public Transform player; // Reference to the player's transform
     public float yOffset = 10f; // The height of the minimap camera above the player
 
-    void Start() { TacticalMapRendering.Configure(GetComponent<Camera>()); TacticalMapView.Install(this); }
+    // Metres from the middle of the small map to its edge: near enough to read what each guard sees, and the same in every level.
+    public const float Reach = 27f;
+
+    void Start() {
+        var view = GetComponent<Camera>(); if (view != null) { view.orthographicSize = view.orthographic ? Mathf.Min(view.orthographicSize, Reach) : Reach; view.orthographic = true; }
+        TacticalMapRendering.Configure(view); TacticalMapView.Install(this); }
 
     private void Update()
     {

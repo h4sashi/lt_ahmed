@@ -44,8 +44,6 @@ public class FieldOfView : MonoBehaviour
     public float MeshResolution = 1f;
     public int edgeResolveIterations = 4;
     public float edgeDstThreshold = 0.5f;
-    [Min(0.01f)]
-    public float outlineWidth = 0.12f;
 
     [Header("References")]
     public LayerMask targetMask;
@@ -55,10 +53,16 @@ public class FieldOfView : MonoBehaviour
     private Mesh viewMesh;
     [SerializeField]public List<Transform> visibleTargets = new List<Transform>();
     private List<Vector3> viewPoints = new List<Vector3>(256); // pre-allocated for reuse
-    private readonly List<Vector3> outlinePoints = new List<Vector3>(258);
-    private Vector3[] outlineVertices;
-    private Vector3[] outlineNormals;
-    private int[] outlineTriangles;
+    static Material mapMaterial;
+    private readonly List<Vector3> mapVertices = new List<Vector3>(258);
+    private readonly List<Color> mapColors = new List<Color>(258);
+    private readonly List<int> mapTriangles = new List<int>(768);
+    /// <summary>What he sees now, as a line on the ground from one side of his sight to the other.</summary>
+    public IReadOnlyList<Vector3> SightEdge => viewPoints;
+    public bool OnMap => isActiveAndEnabled && fovMesh != null && fovMesh.gameObject.activeInHierarchy && viewPoints.Count > 1;
+    /// <summary>Blue while he is calm, yellow while he works out what he sees, red once he has seen the player.</summary>
+    public Color MapColor { get; private set; } = Calm;
+    static readonly Color Calm = new Color(.35f, .9f, 1f), Unsure = new Color(1f, .75f, .2f), Seen = new Color(1f, .22f, .12f);
 
     private void Awake()
     {
@@ -72,6 +76,7 @@ public class FieldOfView : MonoBehaviour
             name = "View Mesh"
         };
         fovMesh.mesh = viewMesh;
+        MoveToMap();
 
         StartCoroutine(FindPlayerWithDelay(0.2f));
         StartCoroutine(CleanupMemory());
@@ -120,65 +125,41 @@ public class FieldOfView : MonoBehaviour
             return;
         }
 
-        outlinePoints.Clear();
-        outlinePoints.Add(transform.position);
-        outlinePoints.AddRange(viewPoints);
-        outlinePoints.Add(transform.position);
-
-        int pointCount = outlinePoints.Count;
-        int vertexCount = pointCount * 2;
-        int segmentCount = pointCount - 1;
-        int triangleIndexCount = segmentCount * 6;
-
-        if (outlineVertices == null || outlineVertices.Length != vertexCount)
-            outlineVertices = new Vector3[vertexCount];
-        if (outlineNormals == null || outlineNormals.Length != vertexCount)
-            outlineNormals = new Vector3[vertexCount];
-        if (outlineTriangles == null || outlineTriangles.Length != triangleIndexCount)
-            outlineTriangles = new int[triangleIndexCount];
-
-        float halfWidth = Mathf.Max(0.005f, outlineWidth) * 0.5f;
-        for (int i = 0; i < pointCount; i++)
+        // Drawn only on the map, just under the guard's own marker: fading towards the end of his sight.
+        float height = npc != null && npc.minimapIcon != null ? npc.minimapIcon.transform.position.y - .2f : transform.position.y;
+        Color near = MapColor, far = MapColor; near.a = .95f; far.a = .6f;
+        mapVertices.Clear(); mapColors.Clear(); mapTriangles.Clear();
+        AddMapPoint(transform.position, height, near);
+        for (int i = 0; i < viewPoints.Count; i++)
         {
-            Vector3 previous = outlinePoints[Mathf.Max(0, i - 1)];
-            Vector3 next = outlinePoints[Mathf.Min(pointCount - 1, i + 1)];
-            Vector3 previousDirection = (outlinePoints[i] - previous).normalized;
-            Vector3 nextDirection = (next - outlinePoints[i]).normalized;
-
-            Vector3 previousNormal = new Vector3(-previousDirection.z, 0f, previousDirection.x);
-            Vector3 nextNormal = new Vector3(-nextDirection.z, 0f, nextDirection.x);
-            Vector3 miter = (previousNormal + nextNormal).normalized;
-
-            if (miter.sqrMagnitude < 0.001f)
-                miter = nextNormal.sqrMagnitude > 0f ? nextNormal : previousNormal;
-
-            float miterScale = halfWidth / Mathf.Max(0.25f, Mathf.Abs(Vector3.Dot(miter, nextNormal)));
-            Vector3 offset = miter * Mathf.Min(miterScale, halfWidth * 4f);
-            Vector3 localPoint = transform.InverseTransformPoint(outlinePoints[i]);
-
-            outlineVertices[i * 2] = localPoint + transform.InverseTransformVector(offset);
-            outlineVertices[i * 2 + 1] = localPoint - transform.InverseTransformVector(offset);
-            outlineNormals[i * 2] = Vector3.up;
-            outlineNormals[i * 2 + 1] = Vector3.up;
-
-            if (i < segmentCount)
-            {
-                int vertex = i * 2;
-                int triangle = i * 6;
-                outlineTriangles[triangle] = vertex;
-                outlineTriangles[triangle + 1] = vertex + 2;
-                outlineTriangles[triangle + 2] = vertex + 1;
-                outlineTriangles[triangle + 3] = vertex + 1;
-                outlineTriangles[triangle + 4] = vertex + 2;
-                outlineTriangles[triangle + 5] = vertex + 3;
-            }
+            AddMapPoint(viewPoints[i], height, far);
+            if (i > 0) { mapTriangles.Add(0); mapTriangles.Add(i); mapTriangles.Add(i + 1); }
         }
 
         viewMesh.Clear();
-        viewMesh.vertices = outlineVertices;
-        viewMesh.normals = outlineNormals;
-        viewMesh.triangles = outlineTriangles;
-        viewMesh.RecalculateBounds();
+        viewMesh.SetVertices(mapVertices);
+        viewMesh.SetColors(mapColors);
+        viewMesh.SetTriangles(mapTriangles, 0);
+    }
+
+    void AddMapPoint(Vector3 point, float height, Color color)
+    {
+        point.y = height;
+        mapVertices.Add(transform.InverseTransformPoint(point));
+        mapColors.Add(color);
+    }
+
+    // The area he can see is shown on the map and no longer on the ground around him.
+    void MoveToMap()
+    {
+        foreach (Transform part in fovMesh.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = TacticalMapRendering.Layer;
+        var look = fovMesh.GetComponent<MeshRenderer>();
+        if (look == null) return;
+        var icon = npc != null ? npc.minimapIcon : null;
+        if (mapMaterial == null) mapMaterial = new Material(Shader.Find("Sprites/Default")) { name = "Guard sight on the map", hideFlags = HideFlags.DontSave };
+        look.sharedMaterial = mapMaterial;
+        look.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; look.receiveShadows = false;
+        if (icon != null) { look.sortingLayerID = icon.sortingLayerID; look.sortingOrder = icon.sortingOrder - 1; icon.transform.localScale *= .55f; } // A smaller marker leaves his sight readable.
     }
 
     EdgeInfo FindEdge(ViewCastInfo minViewCast, ViewCastInfo maxViewCast)
@@ -218,7 +199,7 @@ public class FieldOfView : MonoBehaviour
 
         if (Physics.Raycast(transform.position + Vector3.up * sightHeight, dir, out hit, sight, obstacleMask, QueryTriggerInteraction.Ignore))
         {
-            // Keep the visible cone on the ground while testing obstacles at perception height.
+            // Keep the drawn area flat while testing obstacles at perception height.
             return new ViewCastInfo(true, transform.position + dir * hit.distance, hit.distance, globalAngle);
         }
 
@@ -233,23 +214,6 @@ public class FieldOfView : MonoBehaviour
             angleInDegrees += transform.eulerAngles.y;
         }
         return new Vector3(Mathf.Sin(angleInDegrees * Mathf.Deg2Rad), 0, Mathf.Cos(angleInDegrees * Mathf.Deg2Rad));
-    }
-
-    void ChangeFovMeshColor(Color color)
-    {
-        MeshRenderer renderer = fovMesh.GetComponent<MeshRenderer>();
-        if (renderer != null)
-        {
-            Material material = renderer.material;
-            color.a = 1f;
-            material.color = color;
-
-            if (material.HasProperty("_EmissionColor"))
-            {
-                material.EnableKeyword("_EMISSION");
-                material.SetColor("_EmissionColor", color * 1.5f);
-            }
-        }
     }
 
     void FindPlayer()
@@ -275,13 +239,13 @@ public class FieldOfView : MonoBehaviour
                             GuardAlertBar.Warn(npc, this);
                             if (clearSight < recognitionDelay)
                             {
-                                ChangeFovMeshColor(new Color(1f, 0.75f, 0.2f));
+                                MapColor = Unsure;
                                 npc.DetectedPlayer(false);
                                 return;
                             }
                         }
                         detectPlayer = true;
-                        ChangeFovMeshColor(new Color(1f, 0.12f, 0.04f));
+                        MapColor = Seen;
                         npc.DetectedPlayer(detectPlayer);
                         return;
                     }
@@ -291,7 +255,7 @@ public class FieldOfView : MonoBehaviour
 
         detectPlayer = false;
         clearSight = Mathf.Max(0f, clearSight - .1f);
-        ChangeFovMeshColor(new Color(0.35f, 0.9f, 1f));
+        MapColor = Calm;
         npc.DetectedPlayer(detectPlayer);
     }
 
