@@ -15,8 +15,9 @@ namespace LtAhmed.Missions
             public CinemachineVirtualCamera shot; [Tooltip("Camera place seen from the walker: X right, Z ahead.")] public Vector3 from, to; public float look = 1f;
         }
         public MissionCinematicController cinematic;
+        [Tooltip("Instead of the opening: a scene that plays later in the mission.")] public MissionClosingSequence closing;
         [Tooltip("Ground covered per second by the walk clip, for a human scale of 1.")] public float clipSpeed = 1f;
-        public Leg[] legs = System.Array.Empty<Leg>();
+        [Tooltip("Lowers the whole walk, for a clip whose first step stands higher than the rest. Zero in every earlier mission.")] public float lower; public Leg[] legs = System.Array.Empty<Leg>();
         public float Slip { get; private set; }
         public float Pace { get; private set; }
         public float Speed { get; private set; }
@@ -32,14 +33,14 @@ namespace LtAhmed.Missions
         }
         void LateUpdate()
         {
-            if (cinematic == null || !cinematic.IsBlockingGameplay || cinematic.opening == null || cinematic.playerActor == null) return;
-            var a = cinematic.playerActor; float t = (float)cinematic.opening.time; Leg leg = null; foreach (var l in legs) if (t >= l.start && t < l.until) leg = l;
+            bool later = closing != null; if (later ? !closing.IsPlaying || closing.director == null || closing.playerActor == null : cinematic == null || !cinematic.IsBlockingGameplay || cinematic.opening == null || cinematic.playerActor == null) return;
+            var a = later ? closing.playerActor : cinematic.playerActor; float t = (float)(later ? closing.director : cinematic.opening).time; Leg leg = null; foreach (var l in legs) if (t >= l.start && t < l.until) leg = l;
             if (leg != current) { current = leg; Slip = 0; fresh = true; foreach (var f in feet) { f.planted = f.known = false; f.offset = Vector3.zero; } }
             if (leg == null) return;
             Pace = clipSpeed * a.humanScale * a.transform.lossyScale.y; var turn = Quaternion.Euler(0, leg.yaw, 0); var ahead = turn * Vector3.forward;
             var at = leg.end - ahead * (Travelled(leg, leg.until, Pace) - Travelled(leg, t, Pace)); // The controller lifts or lowers the body every frame until the lowest point touches the floor, which makes it bob.
             // Here the body keeps the height it has with both feet flat, and only the foot that carries the weight reaches for the floor.
-            float touching = a.transform.position.y; if (fresh) height = touching; at.y = height; Speed = Vector3.Distance(at, was) / Mathf.Max(.0001f, Time.deltaTime); was = at; a.transform.SetPositionAndRotation(at, turn);
+            float touching = a.transform.position.y; if (fresh) height = touching - lower; at.y = height; Speed = Vector3.Distance(at, was) / Mathf.Max(.0001f, Time.deltaTime); was = at; a.transform.SetPositionAndRotation(at, turn);
             Plant(a);
             if (leg.shot == null) return;
             float k = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(leg.start, leg.until, t)); var root = new Vector3(at.x, 0, at.z); var eye = root + turn * Vector3.Lerp(leg.from, leg.to, k);

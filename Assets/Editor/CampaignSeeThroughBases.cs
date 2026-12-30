@@ -20,7 +20,7 @@ using Object=UnityEngine.Object;
 public static partial class CampaignSeeThroughSetup
 {
     public const string BasesRoot="See-through bases";
-    static readonly string[] Based={"GENESIS OF BREATH","WINDPIPE SURREAL","LARYNX LABYRINTH","MEMO MELTDOWN","SINUS SECRETS","Voicebox Vale","VOCAL CORD VORTEX","SILENT WHIRLWIND","ARCANE BREEZE","KEYBOARD KAMIKAZE 1","ALVEOLI ABYSS"};
+    static readonly string[] Based={"GENESIS OF BREATH","WINDPIPE SURREAL","LARYNX LABYRINTH","MEMO MELTDOWN","SINUS SECRETS","Voicebox Vale","VOCAL CORD VORTEX","SILENT WHIRLWIND","ARCANE BREEZE","KEYBOARD KAMIKAZE 1","ALVEOLI ABYSS","VISIONS & VAPOUR"};
     static readonly System.Text.RegularExpressions.Regex Plant=new System.Text.RegularExpressions.Regex("bush|fern|plant|grass|flower",System.Text.RegularExpressions.RegexOptions.IgnoreCase),
         // Thin or natural things, or parts of a building whose walls have bases: a stump, a stub or a neighbour is enough.
         Slim=new System.Text.RegularExpressions.Regex("tree|palm|baobab|rock|cliff|pole|lamp|light|wall|window|ceiling|beam|frame|door|fence|gate|roof|post|pipe",System.Text.RegularExpressions.RegexOptions.IgnoreCase),

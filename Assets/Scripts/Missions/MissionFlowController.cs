@@ -22,6 +22,7 @@ namespace LtAhmed.Missions
         public NPCController[] actors = Array.Empty<NPCController>();
         public GameObject marker;
         public string actionLabel = "RECOVER";
+        [Tooltip("Seconds the action button must be held. Zero: one press, as in every earlier mission."), Min(0)] public float holdSeconds;
         public TriggerEvent[] interactionCallbacks = Array.Empty<TriggerEvent>();
     }
 

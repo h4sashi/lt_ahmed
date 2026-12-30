@@ -7,7 +7,10 @@ namespace LtAhmed.Missions
     [DisallowMultipleComponent]
     public sealed class PitStorm : MonoBehaviour
     {
-        public AlveoliPit pit;
+        public AlveoliPit pit; [Tooltip("Instead of the pit, for the fuel plant.")] public VisionsSite site;
+        MissionFlowController Flow => site != null ? site.flow : pit != null ? pit.flow : null;
+        Vector3 Eye => site != null ? site.Eye : pit.Eye;
+        bool Dry => site != null ? site.Dry : pit.Dry;
         [Header("Water on the ground")]
         [Tooltip("The rings and the little crowns a drop makes. Both are fed from here and never emit by themselves.")]
         public ParticleSystem rings, crowns;
@@ -50,10 +53,10 @@ namespace LtAhmed.Missions
 
         void Update()
         {
-            float dt = Time.deltaTime; if (dt <= 0 || pit == null || pit.flow == null || pit.flow.manager == null) return;
-            Sky(dt); Lamp(dt); if (pit.Dry) return;
+            float dt = Time.deltaTime; if (dt <= 0 || Flow == null || Flow.manager == null) return;
+            Sky(dt); Lamp(dt); if (Dry) return;
             due = Mathf.Min(due + drops * dt, 40); ripple = Mathf.Min(ripple + puddleRings * dt, 6);
-            var at = pit.Eye;
+            var at = Eye;
             for (; due >= 1; due--) Land(at + new Vector3(Random.Range(-reach.x, reach.x), 0, Random.Range(-reach.y, reach.y) + 4), false);
             for (; ripple >= 1; ripple--)
             {
@@ -72,17 +75,17 @@ namespace LtAhmed.Missions
         void Sky(float dt)
         {
             if (sky == null) return; next -= dt;
-            if (next <= 0 && !pit.Dry) { next = Random.Range(pause.x, pause.y); bolt = 0; thunderAt = Random.Range(1.3f, 2.6f); Flashes++; }
+            if (next <= 0 && !Dry) { next = Random.Range(pause.x, pause.y); bolt = 0; thunderAt = Random.Range(1.3f, 2.6f); Flashes++; }
             float add = 0; if (bolt >= 0) { bolt += dt; add = flash * Mathf.Clamp01(bolt / .12f) * Mathf.Exp(-Mathf.Max(0, bolt - .12f) * 3.4f); if (bolt > 2.4f) bolt = -1; }
             sky.intensity = calm + add;
             if (thunderAt > 0) { thunderAt -= dt; if (thunderAt <= 0) sound.PlayOneShot(thunder, .5f); }
         }
         void Lamp(float dt)
         {
-            if (lamp == null || lamps.Length == 0) return; var at = pit.Eye; float best = float.MaxValue; int near = 0;
+            if (lamp == null || lamps.Length == 0) return; var at = Eye; float best = float.MaxValue; int near = 0;
             for (int i = 0; i < lamps.Length; i++) { float d = (lamps[i].x - at.x) * (lamps[i].x - at.x) + (lamps[i].z - at.z) * (lamps[i].z - at.z); if (d < best) { best = d; near = i; } }
             // It moves only while it is dark, so the change is never seen.
-            bool here = (lamp.transform.position - lamps[near]).sqrMagnitude < .01f; float want = here && !pit.Dry ? lampPower * Mathf.Clamp01((lampReach - Mathf.Sqrt(best)) / 3.5f) : 0;
+            bool here = (lamp.transform.position - lamps[near]).sqrMagnitude < .01f; float want = here && !Dry ? lampPower * Mathf.Clamp01((lampReach - Mathf.Sqrt(best)) / 3.5f) : 0;
             lamp.intensity = Mathf.MoveTowards(lamp.intensity, want, lampPower * 3 * dt); if (!here && lamp.intensity <= .01f) lamp.transform.position = lamps[near];
         }
     }

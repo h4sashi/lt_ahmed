@@ -16,6 +16,26 @@ public class FieldOfView : MonoBehaviour
     [Tooltip("Seconds of clear sight before this guard recognises the player. Zero recognises at once, as in every earlier mission.")]
     [Min(0f)] public float recognitionDelay;
     float clearSight;
+    [Tooltip("Carries a torch: sees his full distance even while the player stands in the dark. Only matters in missions with light rules.")]
+    public bool ignoresDark;
+    float hunting;
+    bool huntingNow;
+    // How far he sees just now. Without light rules in the scene this is always viewRadius.
+    // Whoever has seen the player keeps his full sight until he gives up, so one step into the dark ends no chase.
+    public float EffectiveRadius
+    {
+        get
+        {
+            float share = LtAhmed.Missions.PlayerVisibility.Factor;
+            return ignoresDark || share >= 1f ? viewRadius : viewRadius * Mathf.Lerp(share, 1f, hunting);
+        }
+    }
+    void UpdateHunting()
+    {
+        if (detectPlayer) huntingNow = true;
+        else if (huntingNow && (npc == null || npc.isDead || npc.enemyState == EnemyState.Patrol || npc.enemyState == EnemyState.Idle || npc.enemyState == EnemyState.ReturningToPatrol)) huntingNow = false;
+        hunting = Mathf.MoveTowards(hunting, huntingNow ? 1f : 0f, Time.deltaTime / Mathf.Max(.01f, LtAhmed.Missions.PlayerVisibility.ChangeSeconds));
+    }
     // 0 to 1 while the guard is still working out what he sees.
     public float Suspicion => recognitionDelay > 0f && !detectPlayer ? Mathf.Clamp01(clearSight / recognitionDelay) : 0f;
 
@@ -59,6 +79,7 @@ public class FieldOfView : MonoBehaviour
 
     private void LateUpdate()
     {
+        UpdateHunting();
         DrawFieldOfView();
     }
 
@@ -193,14 +214,15 @@ public class FieldOfView : MonoBehaviour
     {
         Vector3 dir = DirFromAngle(globalAngle, true);
         RaycastHit hit;
+        float sight = EffectiveRadius;
 
-        if (Physics.Raycast(transform.position + Vector3.up * sightHeight, dir, out hit, viewRadius, obstacleMask, QueryTriggerInteraction.Ignore))
+        if (Physics.Raycast(transform.position + Vector3.up * sightHeight, dir, out hit, sight, obstacleMask, QueryTriggerInteraction.Ignore))
         {
             // Keep the visible cone on the ground while testing obstacles at perception height.
             return new ViewCastInfo(true, transform.position + dir * hit.distance, hit.distance, globalAngle);
         }
 
-        return new ViewCastInfo(false, transform.position + dir * viewRadius, viewRadius, globalAngle);
+        return new ViewCastInfo(false, transform.position + dir * sight, sight, globalAngle);
     }
 
     public Vector3 DirFromAngle(float angleInDegrees, bool angleIsGlobal)
@@ -232,7 +254,10 @@ public class FieldOfView : MonoBehaviour
 
     void FindPlayer()
     {
-        Collider[] targetsInViewRadius = Physics.OverlapSphere(transform.position, viewRadius, targetMask);
+        float sight = EffectiveRadius;
+        // The edge of the player's body counts, as it always did. With light rules in the scene the drawn cone is the exact limit.
+        bool exact = LtAhmed.Missions.PlayerVisibility.Ruled;
+        Collider[] targetsInViewRadius = Physics.OverlapSphere(transform.position, sight, targetMask);
         foreach (var target in targetsInViewRadius)
         {
             if (target.gameObject.layer == LayerMask.NameToLayer("Player"))
@@ -241,6 +266,7 @@ public class FieldOfView : MonoBehaviour
                 if (Vector3.Angle(transform.forward, dirToTarget) < viewAngle / 2f)
                 {
                     float dstToTarget = Vector3.Distance(transform.position, target.transform.position);
+                    if (exact && dstToTarget > sight) continue;
                     if (!Physics.Raycast(transform.position + Vector3.up * sightHeight, dirToTarget, dstToTarget, obstacleMask, QueryTriggerInteraction.Ignore))
                     {
                         if (recognitionDelay > 0f && !detectPlayer)
