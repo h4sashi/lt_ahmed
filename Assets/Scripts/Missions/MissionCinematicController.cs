@@ -126,7 +126,8 @@ namespace LtAhmed.Missions
             if(orbit!=null)orbit.SuspendForCinematic(this);
             if(brain!=null){brainEnabled=brain.enabled;brain.enabled=true;}
             foreach(var canvas in gameObject.scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<Canvas>(true)))
-                if(canvas!=overlay && !canvas.transform.IsChildOf(overlay.transform)){hud[canvas]=canvas.enabled;canvas.enabled=false;}
+                // The failure screen is already made and see-through. Switched off here, it could not appear when the fight is lost.
+                if(canvas!=overlay && !canvas.transform.IsChildOf(overlay.transform) && (manager.FailureView==null || !canvas.transform.IsChildOf(manager.FailureView.transform))){hud[canvas]=canvas.enabled;canvas.enabled=false;}
             foreach(var pause in gameObject.scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<PauseScript>(true))){drivers[pause]=pause.enabled;pause.enabled=false;}
             playerEnabled=player.enabled;player.SetCombatPaused(true);
             agent=player.GetComponent<NavMeshAgent>();

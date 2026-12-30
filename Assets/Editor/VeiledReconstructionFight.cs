@@ -93,6 +93,14 @@ public static partial class VeiledReconstruction
             string Times(List<float> l){l.Sort();return l[l.Count/2].ToString("F1")+" ms, slowest "+l[^1].ToString("F0")+" ms";}validation.AppendLine("INFO: frames while running "+Times(ran)+"; while fighting "+Times(fought));
             Check(fight.Hits==3&&!fight.Lost&&fight.Seconds<9.4f,"The fight itself takes "+fight.Seconds.ToString("F1")+" s after "+fight.runUp.ToString("F1")+" s of running");
         }
+        // As the Unity Recorder films it: a fixed step for every frame, and frames that take far longer to draw than they last.
+        try
+        {
+            yield return Reload();Time.captureDeltaTime=1f/30;var fight=Now().m.missionCinematic.fight;float clock=0,most=0;int run=0,all=0;while(fight.Rushing){if(fight.Rushed>0)run++;System.Threading.Thread.Sleep(60);yield return null;}
+            clock=fight.Seconds;while(fight.Running&&!fight.Losing){var b=fight.beats[fight.Index];if(fight.Open){if(b.kind==OpeningFight.Kind.Grapple)fight.Holding=fight.Phase>Mathf.Lerp(b.open,b.Late,.25f);else if(fight.Phase>Mathf.Lerp(b.open,b.Late,.6f))fight.Press();}else fight.Holding=false;System.Threading.Thread.Sleep(60);yield return null;all++;most=Mathf.Max(most,fight.Seconds-clock);clock=fight.Seconds;}
+            Check(!fight.Lost&&most<.035f&&run/30f>fight.runUp-.2f&&run/30f<fight.runUp+.4f&&Mathf.Abs(all/30f-fight.Seconds)<.2f&&fight.Seconds<9.4f,"Recorded at 30 frames a second it plays at normal speed: "+(run/30f).ToString("F1")+" s of running and "+(all/30f).ToString("F1")+" s of fight on film, longest step "+(most*1000).ToString("F0")+" ms");
+        }
+        finally{Time.captureDeltaTime=0;}
         foreach(string way in new[]{"played","strike missed","let go"})
         {
             bool press=way=="played";yield return Reload();var (m,f,w,p,c)=Now();var cine=m.missionCinematic;var fight=cine.fight;Check(fight!=null&&fight.Running&&fight.Rushing,"The run opens the mission: "+way);Check(p.GetComponent<CharacterActivator>().ActiveCharacter.id==id,"Playing as "+id);Check(!cine.stagedActors.activeSelf&&cine.opening.time<.01,"The opening waits");
@@ -133,7 +141,12 @@ public static partial class VeiledReconstruction
                 yield return null;Check(!fight.stage.activeSelf&&Object.FindObjectsByType<FightButton>(FindObjectsSortMode.None).Length==0,"The staged guards and the button are gone");Check(cine.IsBlockingGameplay&&cine.opening.state==UnityEngine.Playables.PlayState.Playing&&cine.stagedActors.activeSelf,"The airfield follows");while(cine.IsBlockingGameplay&&cine.opening.time<1)yield return null;RuntimeCapture("fight-"+id+"-airfield");
                 cine.Skip();yield return Wait(.5f);Check(f.CanAct,"Control is given");var counts=All<TMPro.TMP_Text>().Where(t=>t.isActiveAndEnabled&&System.Text.RegularExpressions.Regex.IsMatch(t.text,@"^\d{1,2} ?/ ?\d{1,2}$")).Select(t=>t.text).ToArray();Check(counts.Length>0&&counts.All(t=>t.StartsWith("0")),"They do not count as kills: "+string.Join(", ",counts));continue;
             }
-            Check(fastest<32&&eyeFast<16&&sawJoin>5,"No body and no camera jumps");Check(fight.Lost&&m.MissionFailed&&!m.MissionSucceeded,"The mission has failed: "+way);Check(fight.Hits==(way=="let go"?1:0),"Buttons in time before that: "+fight.Hits);yield return Wait(1.2f);string all=string.Join(" | ",m.FailureView!=null?m.FailureView.GetComponentsInChildren<TMPro.TMP_Text>().Select(t=>t.text):new string[0]);Check(all.Contains(way=="let go"?"let go of the guard":"missed the strike"),"The screen tells why: "+all.Replace("\n"," "));RuntimeCapture("fight-"+id+"-failed-"+way[0]);Check(fight.stage.activeSelf&&!cine.IsBlockingGameplay,"The last picture stays behind it");
+            Check(fastest<32&&eyeFast<16&&sawJoin>5,"No body and no camera jumps");Check(fight.Lost&&m.MissionFailed&&!m.MissionSucceeded,"The mission has failed: "+way);Check(fight.Hits==(way=="let go"?1:0),"Buttons in time before that: "+fight.Hits);yield return Wait(1.2f);string all=string.Join(" | ",m.FailureView!=null?m.FailureView.GetComponentsInChildren<TMPro.TMP_Text>().Select(t=>t.text):new string[0]);Check(all.Contains(way=="let go"?"let go of the guard":"missed the strike"),"The screen tells why: "+all.Replace("\n"," "));RuntimeCapture("fight-"+id+"-failed-"+way[0]);
+            {
+                // Really on the screen: drawn, not see-through, and a finger on RETRY reaches RETRY.
+                var view=m.FailureView;var canvas=view.GetComponentInChildren<Canvas>(true);var hits=new List<UnityEngine.EventSystems.RaycastResult>();var events=UnityEngine.EventSystems.EventSystem.current;if(events!=null)events.RaycastAll(new UnityEngine.EventSystems.PointerEventData(events){position=RectTransformUtility.WorldToScreenPoint(null,((RectTransform)view.retry.transform).TransformPoint(((RectTransform)view.retry.transform).rect.center))},hits);
+                Check(canvas.isActiveAndEnabled&&view.IsShown&&view.overlay.alpha>.99f&&hits.Count>0&&hits[0].gameObject.transform.IsChildOf(view.retry.transform),"The failure screen is visible and RETRY can be pressed: canvas "+canvas.isActiveAndEnabled+", strength "+view.overlay.alpha.ToString("F2")+", under the finger "+(hits.Count>0?hits[0].gameObject.name:"nothing"));
+            }Check(fight.stage.activeSelf&&!cine.IsBlockingGameplay,"The last picture stays behind it");
             if(way=="let go"){var old=f;m.Restart();float t=Time.realtimeSinceStartup+20;while(Time.realtimeSinceStartup<t&&(old!=null||All<MissionFlowController>().Length==0))yield return null;yield return Wait(.8f);var n=Now().m.missionCinematic.fight;Check(n.Running&&n.Rushing&&!n.Lost,"A retry starts with the run again");}
         }
         }finally{VeiledSite.RoutesTaken=routes;}
