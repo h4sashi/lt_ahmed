@@ -66,7 +66,7 @@ namespace LtAhmed.Missions
             if (!Resumed || placed) return;
             placed = true; Restoring = true;
             // First, because leaving the opening switches every guard back on.
-            if (flow.manager.missionCinematic != null) flow.manager.missionCinematic.Skip();
+            if (flow.manager.missionCinematic != null) flow.manager.missionCinematic.SkipAll();
             var agent = flow.player.GetComponent<NavMeshAgent>();
             if (agent != null && agent.enabled) agent.Warp(saved.position); else flow.player.transform.position = saved.position;
             flow.player.transform.rotation = saved.rotation;

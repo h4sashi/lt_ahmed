@@ -11,10 +11,11 @@ namespace LtAhmed.Missions
     [DefaultExecutionOrder(80)]
     public sealed class PanicSite : MonoBehaviour
     {
-        public const string File = "public-file", Pass = "room-pass", Custody = "custody-record", Compare = "compare-records", Order = "authorization", Roster = "old-roster";
+        public const string File = "public-file", Pass = "room-pass", Custody = "custody-record", Compare = "compare-records", Order = "authorization", Roster = "old-roster", Key = "drawer-key", Alarm = "shelf-alarm", Send = "send-records", Motor = "cradle-motor", Minutes = "meeting-notes";
         [System.Serializable] public sealed class Paper { public string stageId; public GameObject page; }
         public MissionFlowController flow; public GuardLookouts lookouts; public MissionLightRules rules; public MissionMasteryTracker mastery; public MissionInteractionPrompt prompt; public MissionCheckpoint save; public RoomLightSwitch[] switches = System.Array.Empty<RoomLightSwitch>();
-        public float grace = 10f;
+        public float grace = 7f;
+        [Header("More work")] public Transform drawerAt, shelvesAt, alarmAt, motorAt; public GameObject key, notes, alarmLamp, motorLamp, screen; public float alarmNoise = 13, motorNoise = 20; bool alarmHeard, motorHeard;
         [Header("Looks")] public Canvas eyeCanvas; public RawImage eye; public Texture eyeOpen, eyeShut; public Light glow; public GameObject ceilings; public GameObject[] torches = System.Array.Empty<GameObject>(); public NPCController[] torchBearers = System.Array.Empty<NPCController>(); public Material rim;
         [Header("The elevator")] public SlidingDoor elevator; public TMP_Text[] floorNumbers = System.Array.Empty<TMP_Text>(); public GameObject[] power = System.Array.Empty<GameObject>(); public Transform[] elevatorFronts = System.Array.Empty<Transform>();
         [Header("The restricted room")] public SlidingDoor passDoor, insideDoor; public Transform passDoorAt, insideDoorAt; public GameObject lockedLamp, openLamp;
@@ -55,7 +56,7 @@ namespace LtAhmed.Missions
             foreach (var l in named) if (l != null) l.text = Fill(l.text); foreach (var s in flow.stages) if (s.presentation != null) s.presentation.Objectives = Fill(s.presentation.Objectives); if (TryGetComponent(out EnvironmentalIntel intel)) foreach (var c in intel.cues) { c.text = Fill(c.text); c.then = c.then.Select(Fill).ToArray(); } if (mastery != null) { mastery.narrativeHandoff = Fill(mastery.narrativeHandoff); mastery.completionObjective = Fill(mastery.completionObjective); }
             logOpen.onClick.AddListener(() => ShowLog(!logPanel.activeSelf)); logClose.onClick.AddListener(() => ShowLog(false)); dead.onClick.AddListener(() => Tap(true)); alive.onClick.AddListener(() => Tap(false)); later.onClick.AddListener(CloseCompare);
             if (rim != null) foreach (var g in lookouts.guards) foreach (var s in g.GetComponentsInChildren<SkinnedMeshRenderer>(true)) s.sharedMaterials = s.sharedMaterials.Append(rim).ToArray();
-            prompt.extraOffer = Offer; prompt.extraPress = Press; if (save != null && save.Resumed) { Dark = true; Come(); } Power();
+            prompt.extraOffer = Offer; prompt.extraPress = Press; if (save != null && save.Resumed) { Dark = true; Come(); alarmHeard = Done(Alarm); motorHeard = Done(Motor); } Power();
         }
         void OnDestroy() { if (Comparing) Time.timeScale = scale; }
         public void Say(string words, float seconds) { Said = words; bannerWords.text = words; sayUntil = Time.time + seconds; }
@@ -84,13 +85,25 @@ namespace LtAhmed.Missions
             bool playing = flow.Initialized && flow.CanAct; Panels(playing); if (!playing) return;
             if (!began) { began = true; lookouts.Blind(grace); } control += Time.deltaTime;
             if (Done(Compare) && records.ReadyToComplete && !LateHere) { Dark = true; Power(); Come(); }
-            Doors(); foreach (var g in onTable) if (g.activeSelf != Done(Custody)) g.SetActive(Done(Custody));
+            Work(); Doors(); foreach (var g in onTable) if (g.activeSelf != Done(Custody)) g.SetActive(Done(Custody));
         }
         void Come()
         {
             if (LateHere) return; LateHere = true; Arrivals++;
             for (int i = 0; i < late.Length; i++) { var g = late[i]; if (g == null || g.isDead) continue; g.transform.position = lateAt[i]; g.gameObject.SetActive(true); var a = g.GetComponent<NavMeshAgent>(); a.enabled = true; a.Warp(lateAt[i]); g.StartRoute(g.waypoints); }
         }
+
+        // ---- What is locked says so and names the room, and what is loud brings somebody.
+        static void Turn(GameObject g, bool on) { if (g != null && g.activeSelf != on) g.SetActive(on); }
+        void Work()
+        {
+            Turn(key, !Done(Key)); Turn(notes, !Done(Minutes)); Turn(alarmLamp, !Done(Alarm)); Turn(motorLamp, Done(Motor)); Turn(screen, Done(Order) && !Done(Send));
+            if (!alarmHeard && Done(Alarm)) { alarmHeard = true; Loud(alarmAt, alarmNoise, "The alarm is off. Somebody heard it."); }
+            if (!motorHeard && Done(Motor)) { motorHeard = true; Loud(motorAt, motorNoise, "The motor is loud. Get out."); }
+            if (!Done(Key) && Flat(Here, drawerAt.position) < 3) Tell("The drawer is locked. The key is in the staff room.");
+            if (Done(Pass) && !Done(Alarm) && Flat(Here, shelvesAt.position) < 3) Tell("These shelves have an alarm. Cut its power in the plant room.");
+        }
+        void Loud(Transform at, float far, string words) { Say(words, 4); nextSay = Time.time + 4; Sounds.MakeSound(new Sound(at.position, far, Sound.SoundType.Interesting, 0, 4)); }
 
         // ---- Doors
         void Doors()

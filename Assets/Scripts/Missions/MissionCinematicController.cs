@@ -20,6 +20,10 @@ namespace LtAhmed.Missions
         public PlayableDirector opening;
         [Tooltip("Optional: a short fight the player takes part in, before the opening plays.")]
         public OpeningFight fight;
+        [Tooltip("Zero: the fight comes before the opening. Otherwise the opening halts at this second for the fight, and goes on from Resume At.")]
+        public float fightAt, resumeAt;
+        [Tooltip("The line under MISSION FAILED when the fight is lost.")]
+        public string lostLine="The guards outside the fence stopped you";
         [Tooltip("Off: the player cannot leave this opening early. A retry from the checkpoint still does not repeat it.")]
         public bool skippable=true;
         public GameObject stagedActors;
@@ -144,16 +148,25 @@ namespace LtAhmed.Missions
             if(openingScenery!=null)openingScenery.SetActive(true);
             overlay.gameObject.SetActive(true);overlay.enabled=true;
             opening.stopped+=Stopped;
-            if(fight!=null && fight.isActiveAndEnabled && fight.Begin(player,PlayOpening,LoseFight)){if(brain!=null)brain.enabled=false;if(stagedActors!=null)stagedActors.SetActive(false);}
-            else opening.Play();
+            awaiting=fight!=null && fight.isActiveAndEnabled && fightAt>0;
+            if(awaiting || !StartFight())opening.Play();
         }
+        // The opening still has a fight ahead of it.
+        bool awaiting;
+        bool StartFight()
+        {
+            if(fight==null || !fight.isActiveAndEnabled || !fight.Begin(player,PlayOpening,LoseFight))return false;
+            if(brain!=null)brain.enabled=false;if(stagedActors!=null)stagedActors.SetActive(false);SkipButton(false);return true;
+        }
+        void SkipButton(bool on){foreach(var b in overlay.GetComponentsInChildren<UnityEngine.UI.Button>(true))b.gameObject.SetActive(on);}
         // The fight has shown the player going down. Its last picture stays behind the failure screen.
-        void LoseFight(string reason){if(restored)return;manager.TryFailMission(reason,new[]{"The guards outside the fence stopped you"});if(brain!=null)brain.enabled=false;}
+        void LoseFight(string reason){if(restored)return;manager.TryFailMission(reason,new[]{lostLine});if(brain!=null)brain.enabled=false;}
         void PlayOpening()
         {
             if(restored)return;
             if(brain!=null)brain.enabled=true;
             if(stagedActors!=null)stagedActors.SetActive(true);
+            SkipButton(true);if(resumeAt>opening.time)opening.time=resumeAt;
             opening.Play();
         }
         bool characterPrepared;
@@ -170,9 +183,13 @@ namespace LtAhmed.Missions
         void Update()
         {
             if(IsBlockingGameplay && started && manager.MissionEnded)Restore();
+            else if(awaiting && IsBlockingGameplay && opening.time>=fightAt){awaiting=false;opening.Pause();if(!StartFight())PlayOpening();}
             else if(skippable && IsBlockingGameplay && (fight==null || !fight.Running) && Input.GetKeyDown(KeyCode.Space))Skip();
         }
-        public void Skip(){if(started && IsBlockingGameplay){opening.Stop();Restore();}}
+        // Skipping leads to the fight, not past it.
+        public void Skip(){if(awaiting && started && IsBlockingGameplay){opening.time=Mathf.Max((float)opening.time,fightAt);return;}SkipAll();}
+        /// <summary>Ends the opening at once, with everything still in it. For a retry from the checkpoint.</summary>
+        public void SkipAll(){if(started && IsBlockingGameplay){awaiting=false;opening.Stop();Restore();}}
         void Stopped(PlayableDirector source){if(source==opening)Restore();}
         void Restore()
         {

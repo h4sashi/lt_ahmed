@@ -38,6 +38,9 @@ namespace LtAhmed.Missions
             [Tooltip("The guard stands this far ahead; behind: with the back to the player.")]
             public float distance = 2.45f;
             public bool behind;
+            [Tooltip("Strike: the button must be held until the ring is full. The blow gathers as long as it is held.")]
+            public bool pressure;
+            public bool Held => kind == Kind.Grapple || pressure;
             public float speed = 1.15f, window = .6f;
             [Tooltip("Camera: degrees round the pair from the player's own heading, metres away, height, field of view.")]
             public float round = 90, away = 6.4f, high = 1.5f, view = 42;
@@ -152,7 +155,7 @@ namespace LtAhmed.Missions
             var settings = SecondaryTakedowns.Load(); if (settings != null && settings.vfxRig != null) { rig = Instantiate(settings.vfxRig, stage.transform); rig.slowLook.weight = 0; rig.slowLook.enabled = false; foreach (var trail in rig.trails) trail.emitting = false; }
             arms = visual.AddComponent<TakedownContact>(); sound = gameObject.AddComponent<AudioSource>(); sound.playOnAwake = false; sound.spatialBlend = 0; SixPathStudios.SettingsUI.SettingsPreferences.RouteNewEffect(sound);
             button = FightButton.Create(guards.Length); done = whenDone; usualView = view.fieldOfView; shown = hidden.Select(r => r != null && r.enabled).ToArray(); foreach (var r in hidden) if (r != null) r.enabled = false;
-            Landings.Clear(); halt = 0; Seconds = owed = 0; Hits = 0; waited = smooth = 0; last = Time.realtimeSinceStartup; Running = true; Enter(0); rush = runUp; if (rush > 0) { step = Footstep(); foreach (var b in them.Skip(1)) Seen(b, false); if (words != null) words.text = hint; Rush(0); } return true;
+            Landings.Clear(); halt = 0; Seconds = owed = 0; Hits = 0; waited = smooth = 0; last = Time.realtimeSinceStartup; Running = true; Enter(0); rush = runUp; if (rush > 0) { step = Footstep(); foreach (var b in them.Skip(1)) Seen(b, false); if (words != null) words.text = hint; Rush(0); } else if (words != null && hint.Length > 0) words.text = hint; return true;
         }
         Body Ready(Animator actor, Transform root, IEnumerable<(int, AnimationClip)> clips, bool fit)
         {
@@ -210,7 +213,7 @@ namespace LtAhmed.Missions
         {
             var b = moves[i]; Index = i; span = Join; state = State.Approach; Phase = b.from; pressed = landed = false; held = 0; nextCue = nextBlow = 0; arms.End(); if (b.kind == Kind.Grapple) arms.BeginStagedChoke(me.a, them[b.guard].a); join = b.joined ? Join : 0; if (b.joined) { viewFrom = viewAt; travel = 0; } else { wide = 0; travel = Travel; }
             while (nextCue < b.sounds.Length && b.sounds[nextCue].phase < Phase) nextCue++;
-            Put(i); button.Wait(b.kind == Kind.Grapple);
+            Put(i); button.Wait(b.kind == Kind.Grapple, b.pressure);
             if (!b.joined) foreach (var hair in visual.GetComponentsInChildren<LtAhmed.SecondaryMotion.SpringBoneRig>(true)) hair.Rebuild();
         }
         // Both run at each other, and meet where the first move begins. Three pictures: his face, over his shoulder, from the side.
@@ -330,7 +333,7 @@ namespace LtAhmed.Missions
             float under = at.y + Skin - b.outline.Lowest(); if (under > 0) hips.position += Vector3.up * under;
         }
 
-        public void Press() { if (!Running || Rushing || Losing || pressed || !beats[Index].button || state > State.Window || beats[Index].kind == Kind.Grapple || state == State.Approach && !Soon) return; pressed = true; }
+        public void Press() { if (!Running || Rushing || Losing || pressed || !beats[Index].button || state > State.Window || beats[Index].Held || state == State.Approach && !Soon) return; pressed = true; }
         // A thumb that comes a moment early still counts.
         bool Soon => (beats[Index].open - Phase) * beats[Index].mine.length / beats[Index].speed < .15f;
 
@@ -338,13 +341,13 @@ namespace LtAhmed.Missions
         void LateUpdate()
         {
             if (!Running) return;
-            if (Input.GetKeyDown(KeyCode.Space) || button.Taken()) { Press(); if (Open && moves[Index].kind == Kind.Grapple) held += .12f; }
+            if (Input.GetKeyDown(KeyCode.Space) || button.Taken()) { Press(); if (Open && moves[Index].Held) held += .12f; }
             // A stalled frame must not skip a move, and still the fight may not last longer: what was lost is made up in the quiet parts.
             // Drawing a new level for the first time can take seconds. Nothing moves until the picture runs smoothly.
             // While the Unity Recorder is on, every saved frame is one fixed step of film, however long it took to draw.
             float now = Time.realtimeSinceStartup, real = TakedownClock.IsRecording ? TakedownClock.DeltaTime : now - last; last = now; if (waited < 90 && smooth < 3) { waited++; smooth = waited > 1 && real < .12f ? smooth + 1 : 0; real = 0; } real = Mathf.Min(real, Pace < 1 ? .1f : real) * Pace; float step = Mathf.Min(real, .1f); if (rush > 0) { Rush(step); return; } owed = Mathf.Min(owed + real - step, 2); if (owed > 0 && state != State.Window && join <= 0 && !(Index + 1 < beats.Length && beats[Index + 1].joined)) { float extra = Mathf.Min(owed, step * .6f); owed -= extra; step += extra; }
             Seconds += real; var b = moves[Index]; float left = step; if (halt > 0) { float part = Mathf.Min(halt, step); halt -= part; left -= part * .85f; } /* a fist that lands stops for an instant */ if (Index == 1 && words != null && words.text == hint) words.text = "";
-            if (state == State.Window && b.kind == Kind.Grapple) { bool on = Holding || button.Down || Input.GetKey(KeyCode.Space); held = Mathf.Max(0, held + (on ? step : -step * .8f)); if (held >= hold) pressed = true; }
+            if (state == State.Window && b.Held) { bool on = Holding || button.Down || Input.GetKey(KeyCode.Space); held = Mathf.Max(0, held + (on ? step : -step * .8f)); if (held >= hold) pressed = true; }
             for (int turns = 0; left > 0 && turns < 6; turns++)
             {
                 float goal = state == State.Approach ? b.open : state == State.After ? b.to : state == State.Window ? b.Late : b.hit, normal = b.speed / b.mine.length;
@@ -369,10 +372,10 @@ namespace LtAhmed.Missions
             if (b.kind == Kind.Grapple) arms.ApplyStaged(Phase);
             while (nextCue < b.sounds.Length && Phase >= b.sounds[nextCue].phase) { var c = b.sounds[nextCue++]; if (c.clip != null) sound.PlayOneShot(c.clip, c.volume); }
             while (nextBlow < b.blows.Length && Phase >= b.blows[nextBlow]) { if (b.drives.Length > 0) Landings.Add(Miss); nextBlow++; knock = Mathf.Max(knock, .6f); if (b.drives.Length > 0) halt = .06f; var head = (b.kind == Kind.Struck ? me.a : them[b.guard].a).GetBoneTransform(HumanBodyBones.Head); Dust(head.position, 5, 1, .4f); }
-            if (state == State.Window && b.kind == Kind.Grapple) knock = Mathf.Max(knock, .32f);
+            if (state == State.Window && b.Held) knock = Mathf.Max(knock, .32f);
             if (!landed && b.kind != Kind.Struck && Phase >= b.land) { landed = true; Dust(Hips(them[b.guard].a), 16, 2.6f, 1.1f); knock = Mathf.Max(knock, .7f); }
             if (Losing && !landed && Phase >= b.land) { landed = true; Dust(Hips(me.a), 16, 2.6f, 1.1f); knock = 1; }
-            bool open = Open; button.Show(!open ? 0 : b.kind == Kind.Grapple ? Mathf.Clamp01(held / hold) : 1 - Mathf.InverseLerp(b.open, b.Late, Phase), open, b.button && state != State.After, step);
+            bool open = Open; button.Show(!open ? 0 : b.Held ? Mathf.Clamp01(held / hold) : 1 - Mathf.InverseLerp(b.open, b.Late, Phase), open, b.button && state != State.After, step);
             if (rig != null) { rig.slowLook.weight = Mathf.MoveTowards(rig.slowLook.weight, open && b.kind == Kind.Strike ? 1 : 0, step / .12f); rig.slowLook.enabled = rig.slowLook.weight > 0; }
             Look(step);
         }
@@ -445,7 +448,7 @@ namespace LtAhmed.Missions
         void Fell()
         {
             Running = false; Lost = true; if (graph.IsValid()) graph.Destroy(); if (button != null) Destroy(button.gameObject); if (rig != null) { rig.slowLook.weight = 0; rig.slowLook.enabled = false; } if (words != null) words.text = "";
-            done = null; var tell = failed; failed = null; tell?.Invoke(beats[missed].kind == Kind.Grapple ? "You let go of the guard. Keep HOLD pressed until the ring is full." : "You missed the strike. Press STRIKE before the ring runs out.");
+            done = null; var tell = failed; failed = null; tell?.Invoke(beats[missed].kind == Kind.Grapple ? "You let go of the guard. Keep HOLD pressed until the ring is full." : beats[missed].pressure ? "You let go of the strike. Keep STRIKE pressed until the ring is full." : "You missed the strike. Press STRIKE before the ring runs out.");
         }
         public void Cancel() { if (Running) Close(false); }
         void Close(bool finished)
@@ -491,7 +494,7 @@ namespace LtAhmed.Missions
     public sealed class FightButton : MonoBehaviour
     {
         sealed class Pad : MonoBehaviour, IPointerDownHandler, IPointerUpHandler { public bool taken; readonly HashSet<int> on = new HashSet<int>(); public bool Down => on.Count > 0; public void OnPointerDown(PointerEventData data) { taken = true; on.Add(data.pointerId); } public void OnPointerUp(PointerEventData data) => on.Remove(data.pointerId); void OnApplicationFocus(bool focus) { if (!focus) on.Clear(); } }
-        Pad pad; ColdShape ring, plate, flash; ColdShape[] marks; TMP_Text word; RectTransform button; CanvasGroup group; bool offered; float shine;
+        Pad pad; ColdShape ring, plate, flash; ColdShape[] marks; TMP_Text word, under; bool fills; RectTransform button; CanvasGroup group; bool offered; float shine;
         public RectTransform Button => button;
         public bool Offered => offered;
         public bool Down => pad.Down;
@@ -511,6 +514,7 @@ namespace LtAhmed.Missions
             button = Box("Strike", inside, new Vector2(-270, 290), Vector2.one * 172); button.anchorMin = button.anchorMax = new Vector2(1, 0); group = button.gameObject.AddComponent<CanvasGroup>(); group.blocksRaycasts = false; group.alpha = 0;
             plate = ColdUI.Shape(button, ColdShape.Kind.Circle, 0, Dark(.94f)); var track = ColdTheme.Text; track.a = .16f; Ring("Track", 206, track); ring = Ring("Time left", 206, ColdTheme.Yellow);
             word = ColdUI.Text(button, "Word", "STRIKE", 0, 0, 164, 56, 42, 800, ColdTheme.Text, true, TextAlignmentOptions.Midline); Middle(word.rectTransform, Vector2.zero);
+            under = ColdUI.Text(button, "Under", "", 0, 0, 164, 34, 26, 700, ColdTheme.Text, true, TextAlignmentOptions.Midline); Middle(under.rectTransform, new Vector2(0, -26));
             marks = new ColdShape[count]; for (int i = 0; i < count; i++) marks[i] = ColdUI.Shape(Box("Guard " + (i + 1), button, new Vector2((i - (count - 1) * .5f) * 36, 134), Vector2.one * 19), ColdShape.Kind.Circle, 0, track);
         }
         static Color Dark(float a) { var c = ColdTheme.Ink; c.a = a; return c; }
@@ -518,13 +522,13 @@ namespace LtAhmed.Missions
         static RectTransform Fill(string name, Transform parent, Vector2 min, Vector2 max) { var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(parent, false); r.anchorMin = min; r.anchorMax = max; r.offsetMin = r.offsetMax = Vector2.zero; return r; }
         static RectTransform Box(string name, Transform parent, Vector2 at, Vector2 size) { var r = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); r.SetParent(parent, false); Middle(r, at); r.sizeDelta = size; return r; }
         static void Middle(RectTransform r, Vector2 at) { r.anchorMin = r.anchorMax = r.pivot = Vector2.one * .5f; r.anchoredPosition = at; }
-        public void Wait(bool hold) { word.text = hold ? "HOLD" : "STRIKE"; offered = false; plate.color = Dark(.94f); word.color = ColdTheme.Text; pad.taken = false; }
+        public void Wait(bool hold, bool pressure = false) { word.text = hold ? "HOLD" : "STRIKE"; fills = hold || pressure; under.text = pressure ? "HOLD" : ""; Middle(word.rectTransform, new Vector2(0, pressure ? 12 : 0)); offered = false; plate.color = Dark(.94f); word.color = ColdTheme.Text; pad.taken = false; }
         public void Offer() { offered = true; button.localScale = Vector3.one * 1.18f; }
         public void Landed(int index) { marks[index].color = ColdTheme.Yellow; plate.color = ColdTheme.Yellow; word.color = ColdTheme.Ink; button.localScale = Vector3.one * .9f; shine = 1; offered = false; }
         public void Missed(bool hold) { word.text = hold ? "HOLD" : "STRIKE"; offered = false; plate.color = Dark(.94f); word.color = ColdTheme.Alert; ring.Amount = 0; }
         public void Show(float amount, bool open, bool ready, float step)
         {
-            if (!open) offered = false; ring.Amount = amount; ring.color = word.text == "HOLD" ? ColdTheme.Yellow : Color.Lerp(ColdTheme.Alert, ColdTheme.Yellow, Mathf.Clamp01(amount * 2)); shine = Mathf.MoveTowards(shine, 0, step * 5);
+            if (!open) offered = false; ring.Amount = amount; ring.color = fills ? ColdTheme.Yellow : Color.Lerp(ColdTheme.Alert, ColdTheme.Yellow, Mathf.Clamp01(amount * 2)); shine = Mathf.MoveTowards(shine, 0, step * 5);
             group.alpha = Mathf.MoveTowards(group.alpha, offered || shine > 0 ? 1 : ready ? .4f : 0, step * 9); button.localScale = Vector3.Lerp(button.localScale, Vector3.one, 1 - Mathf.Exp(-12 * step)); flash.color = new Color(1, .93f, .8f, shine * .16f);
         }
     }

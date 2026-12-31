@@ -19,6 +19,11 @@ PASS: Reached: print room / True PathComplete to (88.0, 0.0, 28.0), wanted (88.0
 PASS: Reached: authorization / True PathComplete to (96.0, 0.0, 28.0), wanted (96.0, 0.0, 28.0)
 PASS: Reached: old roster / True PathComplete to (17.0, 0.0, 71.6), wanted (17.0, 0.0, 71.6)
 PASS: Reached: plant room / True PathComplete to (130.0, 0.0, 14.0), wanted (130.0, 0.0, 14.0)
+PASS: Reached: drawer key / True PathComplete to (16.8, 0.0, 16.8), wanted (16.8, 0.0, 16.8)
+PASS: Reached: alarm cabinet / True PathComplete to (115.0, 0.0, 19.5), wanted (115.0, 0.0, 19.5)
+PASS: Reached: supervisor's computer / True PathComplete to (77.0, 0.0, 81.0), wanted (77.0, 0.0, 81.0)
+PASS: Reached: cradle motor / True PathComplete to (147.6, 0.0, 27.6), wanted (147.6, 0.0, 27.6)
+PASS: Reached: meeting notes / True PathComplete to (52.4, 0.0, 75.0), wanted (52.4, 0.0, 75.0)
 PASS: Reached: cradle / True PathComplete to (153.0, 0.0, 18.5), wanted (153.0, 0.0, 18.5)
 PASS: Body spot 1 can be reached and used True PathComplete to (24.6, 0.0, 6.8), wanted (24.6, 0.0, 6.8)
 PASS: Body spot 2 can be reached and used True PathComplete to (25.6, 0.0, 66.8), wanted (25.6, 0.0, 66.8)
@@ -32,11 +37,18 @@ PASS: Taken: public-file
 PASS: Cutscene plays: file
 PASS: Skipped in 1
 PASS: The public file is on a card
+PASS: Then: Find the supervisor’s key: staff room
+PASS: The desk names the key: The drawer is locked. The key is in the staff room.
+PASS: Taken: drawer-key
 PASS: Then: Get a pass for the restricted room
 PASS: Taken: room-pass
-PASS: Then: Find the custody record
+PASS: Then: Cut the shelf alarm: plant room
+PASS: Taken: meeting-notes
 PASS: Taken: old-roster
 PASS: The pass opens the west door True PathComplete to (112.0, 0.0, 60.5), wanted (112.0, 0.0, 60.5)
+PASS: The shelves name the alarm: These shelves have an alarm. Cut its power in the plant room.
+PASS: Taken: shelf-alarm
+PASS: Then: Find the custody record
 PASS: Taken: custody-record
 PASS: Then: Compare the two records
 PASS: A wrong tap does nothing
@@ -55,9 +67,13 @@ PASS: The elevator is no way out
 PASS: Taken: authorization
 PASS: Cutscene plays: signature
 PASS: Skipped in 1
+PASS: Then: Send the records out: supervisor’s computer
+PASS: Taken: send-records
+PASS: Saved again: Start the window cradle: plant room
+PASS: Taken: cradle-motor
 PASS: Last: Find another way down
 PASS: All papers and the line can be read again
 PASS: The ending plays at the cradle
-PASS: Complete, unseen, without a takedown and without a switch
-INFO: Editor frame time median 26.2 ms, 95th percentile 345.3 ms; not a device measurement
-PASS: 61 Play Mode checks; temporary save profile.
+PASS: Complete, unseen, without a takedown and without a switch: True True True 0,0,0,0; seen by 
+INFO: Editor frame time median 100.1 ms, 95th percentile 501.4 ms; not a device measurement
+PASS: 77 Play Mode checks; temporary save profile.

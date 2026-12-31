@@ -233,7 +233,7 @@ public static partial class PanicReconstruction
     static string scenarioName="";
     // What the player has really finished is put back after every test, however it ends.
 
-    static IEnumerator Fresh(){yield return Reload();All<GameManager>().Single().missionCinematic.Skip();yield return Wait(.4f);SuspendGuards();}
+    static IEnumerator Fresh(){yield return Reload();All<GameManager>().Single().missionCinematic.SkipAll();yield return Wait(.4f);SuspendGuards();}
     static void Begin(string name,IEnumerator scenario)
     {
         Open();scenarioName=name;font=All<TMPro.TMP_Text>().First(t=>t.font!=null).font;validation.Clear();checks=0;runtimeErrors.Clear();frameTimes.Clear();finished=false;File.Delete(Evidence+"/playtest.result");CampaignProgressionManager.UseValidationProfile(Path.Combine(Path.GetTempPath(),"panic-"+Guid.NewGuid().ToString("N")),"Performance Review Panic");oldOptionsEnabled=EditorSettings.enterPlayModeOptionsEnabled;oldOptions=EditorSettings.enterPlayModeOptions;EditorSettings.enterPlayModeOptionsEnabled=true;EditorSettings.enterPlayModeOptions=EnterPlayModeOptions.DisableDomainReload;stack.Clear();stack.Push(scenario);deadline=(name.StartsWith("fight")?240:0)+EditorApplication.timeSinceStartup+(name=="length"?1700:300);EditorApplication.playModeStateChanged+=PlayChanged;EditorApplication.update+=PlayTick;Application.logMessageReceived+=RuntimeLog;EditorApplication.isPlaying=true;
