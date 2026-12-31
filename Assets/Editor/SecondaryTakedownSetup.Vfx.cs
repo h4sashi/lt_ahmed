@@ -56,7 +56,13 @@ public static partial class SecondaryTakedownSetup
         // Double Knee
         {28,(new[]{Fx(Kind.TakeOff,.12f),Fx(Kind.Strike,.17f,Limb.RightFoot),Fx(Kind.Strike,.455f,Limb.Knees),Fx(Kind.Landing,.645f),Fx(Kind.GroundImpact,.68f)},Line(Limb.Knees,new Vector2(.14f,.45f)))},
         // Roll Climb
-        {29,(new[]{Fx(Kind.TakeOff,.09f),Fx(Kind.Strike,.12f,Limb.RightFoot),Fx(Kind.Landing,.255f),Fx(Kind.TakeOff,.35f),Fx(Kind.Strike,.66f,Limb.Feet),Fx(Kind.GroundImpact,.755f),Fx(Kind.Landing,.81f)},Line(Limb.Feet,new Vector2(.38f,.47f),new Vector2(.66f,.76f)))}};
+        {29,(new[]{Fx(Kind.TakeOff,.09f),Fx(Kind.Strike,.12f,Limb.RightFoot),Fx(Kind.Landing,.255f),Fx(Kind.TakeOff,.35f),Fx(Kind.Strike,.66f,Limb.Feet),Fx(Kind.GroundImpact,.755f),Fx(Kind.Landing,.81f)},Line(Limb.Feet,new Vector2(.38f,.47f),new Vector2(.66f,.76f)))},
+        // Bounce Jump
+        {30,(new[]{Fx(Kind.TakeOff,.125f),Fx(Kind.Strike,.24f,Limb.Feet),Fx(Kind.Strike,.58f,Limb.Feet),Fx(Kind.GroundImpact,.625f)},Line(Limb.Feet,new Vector2(.40f,.58f)))},
+        // Launch Slam
+        {31,(new[]{Fx(Kind.Strike,.14f,Limb.RightFoot),Fx(Kind.TakeOff,.32f),Fx(Kind.Strike,.345f,Limb.LeftHand),Fx(Kind.GroundImpact,.495f),Fx(Kind.Landing,.52f)},Line(Limb.LeftHand,new Vector2(.36f,.48f)))},
+        // Slide Spin
+        {32,(new[]{Fx(Kind.Strike,.185f,Limb.RightFoot),Fx(Kind.Landing,.51f),Fx(Kind.Strike,.63f,Limb.LeftFoot),Fx(Kind.GroundImpact,.82f)},Line(Limb.LeftFoot,new Vector2(.58f,.70f)))}};
 
     // Fills in only what is missing; anything already set on the asset or the rig stays.
     [MenuItem("Tools/Takedowns/Fill Missing Takedown Effects")]

@@ -51,11 +51,11 @@ public static partial class VeiledReconstruction
         File_Fight(fight.Longest);foreach(var b in fight.beats)System.IO.File.AppendAllText(Evidence+"/fight.txt",b.name+": "+b.mine.length.ToString("F2")+" / "+b.theirs.length.ToString("F2")+" s of clip, takes "+(b.Before+b.Middle+b.After).ToString("F2")+"\n");System.IO.File.AppendAllText(Evidence+"/fight.txt","The run before it: "+fight.runUp.ToString("F1")+" s\n");Require(fight.Longest<9.8f,"The fight stays short: "+fight.Longest.ToString("F2"));
     }
     // How high this guard has to be carried through a move, so that his real body just touches the floor: standing, falling and lying.
-    internal static AnimationCurve HeightThrough(Animator who,AnimationClip clip)
+    internal static AnimationCurve HeightThrough(Animator who,AnimationClip clip,bool thrown=false)
     {
         const int n=120;var copy=Object.Instantiate(who.gameObject);copy.SetActive(true);var a=copy.GetComponent<Animator>();a.applyRootMotion=false;a.cullingMode=AnimatorCullingMode.AlwaysAnimate;copy.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
         var graph=UnityEngine.Playables.PlayableGraph.Create("Height");graph.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);var play=UnityEngine.Animations.AnimationClipPlayable.Create(graph,clip);play.SetApplyFootIK(false);play.SetApplyPlayableIK(false);UnityEngine.Animations.AnimationPlayableOutput.Create(graph,"Height",a).SetSourcePlayable(play);
-        var keys=new Keyframe[n+1];float stand=0;try{for(int i=0;i<=n;i++){float at=i/(float)n;UnityEngine.Playables.PlayableExtensions.SetTime(play,Mathf.Min(at,.999f)*clip.length);graph.Evaluate();float low=OpeningFight.Skin-Gap(a,0);if(i==0)stand=low;float lies=Mathf.InverseLerp(1.0f,.6f,a.GetBoneTransform(HumanBodyBones.Hips).position.y+low);keys[i]=new Keyframe(at,Mathf.Lerp(Mathf.Max(stand,low),low,lies));}}
+        var keys=new Keyframe[n+1];float stand=0;try{for(int i=0;i<=n;i++){float at=i/(float)n;UnityEngine.Playables.PlayableExtensions.SetTime(play,Mathf.Min(at,.999f)*clip.length);graph.Evaluate();float low=OpeningFight.Skin-Gap(a,0);if(i==0)stand=low;float lies=Mathf.InverseLerp(1.0f,.6f,a.GetBoneTransform(HumanBodyBones.Hips).position.y+low);/* a body high in the air is not lying */if(thrown)lies*=Mathf.InverseLerp(stand-.6f,stand-.2f,low);keys[i]=new Keyframe(at,Mathf.Lerp(Mathf.Max(stand,low),low,lies));}}
         finally{graph.Destroy();Object.DestroyImmediate(copy);}
         var curve=new AnimationCurve(keys);for(int i=0;i<=n;i++)AnimationUtility.SetKeyLeftTangentMode(curve,i,AnimationUtility.TangentMode.Linear);for(int i=0;i<=n;i++)AnimationUtility.SetKeyRightTangentMode(curve,i,AnimationUtility.TangentMode.Linear);return curve;
     }

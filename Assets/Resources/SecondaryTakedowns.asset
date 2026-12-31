@@ -1086,6 +1086,356 @@ MonoBehaviour:
       windows:
       - {x: 0.38, y: 0.47}
       - {x: 0.66, y: 0.76}
+  - enabled: 1
+    pair:
+      displayName: Bounce Jump
+      animatorId: 30
+      enabled: 1
+      attackerState: AS_AB_T_BounceJump
+      victimState: AS_AB_T_BounceJump_React
+      overrideAlignment: 1
+      attackerOffset: {x: 0, y: 0, z: 2.45}
+      sound: {fileID: 0}
+      hitText: Bounce Jump!
+      cameraAngle: 0
+    choose: {x: 0, y: 1}
+    icon: {fileID: 21300000, guid: d82977a9c7e1c4dcc9159a4186d0b60a, type: 3}
+    attackerYaw: 180
+    airStart: 0
+    airEnd: 0
+    airTimeScale: 0.35
+    timing:
+    - {x: 0, y: 0}
+    - {x: 1.254, y: 0.38}
+    - {x: 1.36, y: 0.4}
+    - {x: 3.26, y: 0.545}
+    - {x: 3.38, y: 0.565}
+    - {x: 4.8155, y: 1}
+    sideShot: 1
+    followPlayer: {x: 0, y: 0, z: 0, w: 0}
+    swing: {x: 0, y: 0, z: 0}
+    framesBodies: 1
+    path:
+    - m_Center: {x: 0.0011641383, y: 1.5210867, z: 1.2774138}
+      m_Extent: {x: 0.71192855, y: 1.3704282, z: 1.4227028}
+    - m_Center: {x: -0.013584554, y: 1.5237767, z: 1.2856756}
+      m_Extent: {x: 0.7121383, y: 1.371383, z: 1.4116081}
+    - m_Center: {x: 0.16829419, y: 3.0724864, z: 0.42578614}
+      m_Extent: {x: 0.94302404, y: 2.9173238, z: 0.56131965}
+    - m_Center: {x: 0.04169178, y: 2.2718985, z: -0.16911149}
+      m_Extent: {x: 0.8138137, y: 2.2400596, z: 0.6796534}
+    - m_Center: {x: -0.0974012, y: 2.1769826, z: -0.329355}
+      m_Extent: {x: 0.8825446, y: 2.2013516, z: 0.896101}
+    - m_Center: {x: -0.018252969, y: 4.123064, z: -0.31531346}
+      m_Extent: {x: 0.9200836, y: 3.0305076, z: 0.64481175}
+    - m_Center: {x: 0.07572371, y: 4.566586, z: -1.5545783}
+      m_Extent: {x: 1.0159297, y: 2.7458253, z: 0.6480653}
+    - m_Center: {x: 0.066491485, y: 2.0826776, z: -2.386442}
+      m_Extent: {x: 1.0707369, y: 1.8086016, z: 1.2532341}
+    - m_Center: {x: 0.036233306, y: 1.159091, z: -2.5252953}
+      m_Extent: {x: 1.1389774, y: 1.4609748, z: 1.6964569}
+    - m_Center: {x: 0.03679478, y: 1.2596532, z: -2.472608}
+      m_Extent: {x: 1.1699803, y: 1.60114, z: 1.6764808}
+    - m_Center: {x: 0.08516264, y: 1.2403712, z: -2.5875466}
+      m_Extent: {x: 1.174634, y: 1.582231, z: 1.7900388}
+    - m_Center: {x: 0.09249711, y: 1.2591982, z: -2.6480486}
+      m_Extent: {x: 1.1689622, y: 1.6070322, z: 1.8432462}
+    headroom: 8
+    clearBeyond: 5.2
+    clearFloor:
+    - {x: 0, y: 3.2}
+    sounds:
+    - clip: {fileID: 8300000, guid: 0a994048b06f647b69dc4dac9be89fc2, type: 3}
+      phase: 0
+      volume: 0.6
+    - clip: {fileID: 8300000, guid: be6fd32cd66184de8bd6dd973f0c3d01, type: 3}
+      phase: 0.115
+      volume: 1
+    - clip: {fileID: 8300000, guid: a58c4467c6e604c9681513f473dd6480, type: 3}
+      phase: 0.215
+      volume: 1
+    - clip: {fileID: 8300000, guid: 0cd08a60520e748cfaaa1b3dca0e9363, type: 3}
+      phase: 0.25
+      volume: 0.8
+    - clip: {fileID: 8300000, guid: be6fd32cd66184de8bd6dd973f0c3d01, type: 3}
+      phase: 0.385
+      volume: 1
+    - clip: {fileID: 8300000, guid: 0d7237d998f9f43eeb3da807255ccb35, type: 3}
+      phase: 0.47
+      volume: 1
+    - clip: {fileID: 8300000, guid: d0f2939e99de4453d888df32540ef7c7, type: 3}
+      phase: 0.558
+      volume: 0.7
+    - clip: {fileID: 8300000, guid: 37ae4a0ba477e4c1ba8a39aacfa908a2, type: 3}
+      phase: 0.565
+      volume: 1
+    - clip: {fileID: 8300000, guid: ddfd2fc440bc145fe9b4f5d9efa4c3d8, type: 3}
+      phase: 0.605
+      volume: 1
+    - clip: {fileID: 8300000, guid: f9713a2853cf2452187e12e4159b142b, type: 3}
+      phase: 0.625
+      volume: 0.5
+    - clip: {fileID: 8300000, guid: 0a994048b06f647b69dc4dac9be89fc2, type: 3}
+      phase: 0.86
+      volume: 0.4
+    vfx:
+    - kind: 0
+      phase: 0.125
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.24
+      limb: 3
+      size: 1
+    - kind: 1
+      phase: 0.58
+      limb: 3
+      size: 1
+    - kind: 2
+      phase: 0.625
+      limb: 0
+      size: 1
+    trail:
+      limb: 3
+      windows:
+      - {x: 0.4, y: 0.58}
+  - enabled: 1
+    pair:
+      displayName: Launch Slam
+      animatorId: 31
+      enabled: 1
+      attackerState: AS_AB_T_LaunchSlam
+      victimState: AS_AB_T_LaunchSlam_React
+      overrideAlignment: 1
+      attackerOffset: {x: 0, y: 0, z: 2.45}
+      sound: {fileID: 0}
+      hitText: Launch Slam!
+      cameraAngle: 0
+    choose: {x: -1, y: 0}
+    icon: {fileID: 21300000, guid: 45a2f19889aca4e1b9d41e7bb82ed93a, type: 3}
+    attackerYaw: 180
+    airStart: 0
+    airEnd: 0
+    airTimeScale: 0.35
+    timing:
+    - {x: 0, y: 0}
+    - {x: 1.4583, y: 0.35}
+    - {x: 1.57, y: 0.37}
+    - {x: 3.3, y: 0.465}
+    - {x: 3.4, y: 0.485}
+    - {x: 3.6875, y: 0.554}
+    - {x: 4.5, y: 0.82}
+    - {x: 5.25, y: 1}
+    sideShot: 1
+    followPlayer: {x: 0, y: 0, z: 0, w: 0}
+    swing: {x: 0, y: 0, z: 0}
+    framesBodies: 1
+    path:
+    - m_Center: {x: -0.0046408772, y: 1.5206507, z: 1.1666242}
+      m_Extent: {x: 0.70122707, y: 1.3707402, z: 1.3331805}
+    - m_Center: {x: -0.03714007, y: 1.5908539, z: 1.2411193}
+      m_Extent: {x: 0.67652, y: 1.4440681, z: 1.4779077}
+    - m_Center: {x: 0.22689873, y: 1.2908268, z: 0.5917909}
+      m_Extent: {x: 1.0090209, y: 1.1736553, z: 2.4937367}
+    - m_Center: {x: -0.048882484, y: 1.3476155, z: -0.41363192}
+      m_Extent: {x: 1.0516837, y: 1.2383295, z: 3.1434774}
+    - m_Center: {x: -0.32555914, y: 1.9562958, z: -3.4672163}
+      m_Extent: {x: 1.5187471, y: 1.2285092, z: 0.9729135}
+    - m_Center: {x: -0.36626196, y: 2.3740635, z: -6.483776}
+      m_Extent: {x: 1.1581662, y: 1.1834215, z: 1.3729382}
+    - m_Center: {x: -0.100887656, y: 1.0049777, z: -7.7492895}
+      m_Extent: {x: 1.2510126, y: 0.90972733, z: 1.4515991}
+    - m_Center: {x: -0.11929476, y: 0.9925275, z: -7.748084}
+      m_Extent: {x: 1.2497516, y: 0.9089062, z: 1.4587526}
+    - m_Center: {x: -0.12472522, y: 0.89943856, z: -7.7429757}
+      m_Extent: {x: 1.2624402, y: 0.87872016, z: 1.4602647}
+    - m_Center: {x: -0.12416875, y: 0.9008479, z: -7.753864}
+      m_Extent: {x: 1.2636874, y: 0.89512587, z: 1.4516301}
+    - m_Center: {x: -0.1603384, y: 1.2253666, z: -7.7594957}
+      m_Extent: {x: 1.3003151, y: 1.2221832, z: 1.445977}
+    - m_Center: {x: -0.2431432, y: 1.4049348, z: -7.7597313}
+      m_Extent: {x: 1.3826599, y: 1.3997427, z: 1.4459906}
+    headroom: 4.8
+    clearBeyond: 8.4
+    clearFloor:
+    - {x: 0, y: 3.4}
+    - {x: 1, y: 2.8}
+    sounds:
+    - clip: {fileID: 8300000, guid: 0a994048b06f647b69dc4dac9be89fc2, type: 3}
+      phase: 0
+      volume: 0.6
+    - clip: {fileID: 8300000, guid: be6fd32cd66184de8bd6dd973f0c3d01, type: 3}
+      phase: 0.11
+      volume: 1
+    - clip: {fileID: 8300000, guid: a58c4467c6e604c9681513f473dd6480, type: 3}
+      phase: 0.125
+      volume: 1
+    - clip: {fileID: 8300000, guid: 0cd08a60520e748cfaaa1b3dca0e9363, type: 3}
+      phase: 0.15
+      volume: 0.8
+    - clip: {fileID: 8300000, guid: be6fd32cd66184de8bd6dd973f0c3d01, type: 3}
+      phase: 0.3
+      volume: 1
+    - clip: {fileID: 8300000, guid: e8638cb3b8901409bb97c2a963228123, type: 3}
+      phase: 0.335
+      volume: 1
+    - clip: {fileID: 8300000, guid: 0d7237d998f9f43eeb3da807255ccb35, type: 3}
+      phase: 0.42
+      volume: 1
+    - clip: {fileID: 8300000, guid: 37ae4a0ba477e4c1ba8a39aacfa908a2, type: 3}
+      phase: 0.478
+      volume: 1
+    - clip: {fileID: 8300000, guid: ddfd2fc440bc145fe9b4f5d9efa4c3d8, type: 3}
+      phase: 0.485
+      volume: 1
+    - clip: {fileID: 8300000, guid: d0f2939e99de4453d888df32540ef7c7, type: 3}
+      phase: 0.492
+      volume: 0.7
+    - clip: {fileID: 8300000, guid: 0a994048b06f647b69dc4dac9be89fc2, type: 3}
+      phase: 0.83
+      volume: 0.4
+    vfx:
+    - kind: 1
+      phase: 0.14
+      limb: 2
+      size: 1
+    - kind: 0
+      phase: 0.32
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.345
+      limb: 5
+      size: 1
+    - kind: 2
+      phase: 0.495
+      limb: 0
+      size: 1
+    - kind: 3
+      phase: 0.52
+      limb: 0
+      size: 1
+    trail:
+      limb: 5
+      windows:
+      - {x: 0.36, y: 0.48}
+  - enabled: 1
+    pair:
+      displayName: Slide Spin
+      animatorId: 32
+      enabled: 1
+      attackerState: AS_AB_T_SlideSpin
+      victimState: AS_AB_T_SlideSpin_React
+      overrideAlignment: 1
+      attackerOffset: {x: 0, y: 0, z: 2.45}
+      sound: {fileID: 0}
+      hitText: Slide Spin!
+      cameraAngle: 0
+    choose: {x: 1, y: 0}
+    icon: {fileID: 21300000, guid: 3ecab776c99cb405f97a587a2df51cf8, type: 3}
+    attackerYaw: 180
+    airStart: 0
+    airEnd: 0
+    airTimeScale: 0.35
+    timing:
+    - {x: 0, y: 0}
+    - {x: 1.96, y: 0.56}
+    - {x: 2.07, y: 0.58}
+    - {x: 3.86, y: 0.7}
+    - {x: 3.98, y: 0.72}
+    - {x: 4.96, y: 1}
+    sideShot: 1
+    followPlayer: {x: 0, y: 0, z: 0, w: 0}
+    swing: {x: 0, y: 0, z: 0}
+    framesBodies: 1
+    path:
+    - m_Center: {x: 0.20126384, y: 1.52063, z: 0.9796034}
+      m_Extent: {x: 0.9070859, y: 1.3703383, z: 1.1315216}
+    - m_Center: {x: 1.1361458, y: 1.5205511, z: 0.587303}
+      m_Extent: {x: 1.8408582, y: 1.3703424, z: 0.7521231}
+    - m_Center: {x: 0.31705654, y: 1.4410648, z: 0.11718559}
+      m_Extent: {x: 1.5618783, y: 1.2143588, z: 1.579412}
+    - m_Center: {x: -0.5488603, y: 1.9246763, z: 1.854459}
+      m_Extent: {x: 2.3332224, y: 1.6229594, z: 2.589871}
+    - m_Center: {x: -1.1089313, y: 1.1836964, z: 3.1682525}
+      m_Extent: {x: 3.6830313, y: 1.0355351, z: 3.2965398}
+    - m_Center: {x: -1.7488298, y: 1.0207913, z: 3.5933955}
+      m_Extent: {x: 4.2041388, y: 0.85106695, z: 3.6321363}
+    - m_Center: {x: -4.0936813, y: 0.93789786, z: 5.0455246}
+      m_Extent: {x: 3.1532373, y: 0.7681447, z: 2.5529366}
+    - m_Center: {x: -4.4543667, y: 1.1351967, z: 5.846115}
+      m_Extent: {x: 2.8357553, y: 0.76739836, z: 1.6345425}
+    - m_Center: {x: -4.86481, y: 2.4731872, z: 6.8698325}
+      m_Extent: {x: 2.8553257, y: 1.9918573, z: 2.8459373}
+    - m_Center: {x: -4.8680854, y: 1.0334144, z: 9.229818}
+      m_Extent: {x: 4.2616286, y: 0.96283126, z: 3.2373657}
+    - m_Center: {x: -5.194122, y: 1.424533, z: 9.771849}
+      m_Extent: {x: 4.528682, y: 1.2199014, z: 3.7973118}
+    - m_Center: {x: -5.370384, y: 1.2260095, z: 9.781523}
+      m_Extent: {x: 4.2993336, y: 1.5929826, z: 3.9338179}
+    headroom: 5.2
+    clearBeyond: 1
+    clearFloor:
+    - {x: 1.9, y: 0.2}
+    - {x: -4.7, y: 5.6}
+    - {x: -6.2, y: 7.4}
+    - {x: -8.4, y: 12.5}
+    - {x: -1.7, y: 6.6}
+    sounds:
+    - clip: {fileID: 8300000, guid: 0a994048b06f647b69dc4dac9be89fc2, type: 3}
+      phase: 0
+      volume: 0.6
+    - clip: {fileID: 8300000, guid: be6fd32cd66184de8bd6dd973f0c3d01, type: 3}
+      phase: 0.15
+      volume: 1
+    - clip: {fileID: 8300000, guid: a58c4467c6e604c9681513f473dd6480, type: 3}
+      phase: 0.17
+      volume: 1
+    - clip: {fileID: 8300000, guid: 0cd08a60520e748cfaaa1b3dca0e9363, type: 3}
+      phase: 0.19
+      volume: 0.8
+    - clip: {fileID: 8300000, guid: ddfd2fc440bc145fe9b4f5d9efa4c3d8, type: 3}
+      phase: 0.36
+      volume: 0.7
+    - clip: {fileID: 8300000, guid: 0d7237d998f9f43eeb3da807255ccb35, type: 3}
+      phase: 0.48
+      volume: 1
+    - clip: {fileID: 8300000, guid: be6fd32cd66184de8bd6dd973f0c3d01, type: 3}
+      phase: 0.605
+      volume: 1
+    - clip: {fileID: 8300000, guid: 37ae4a0ba477e4c1ba8a39aacfa908a2, type: 3}
+      phase: 0.622
+      volume: 1
+    - clip: {fileID: 8300000, guid: d0f2939e99de4453d888df32540ef7c7, type: 3}
+      phase: 0.627
+      volume: 0.7
+    - clip: {fileID: 8300000, guid: ddfd2fc440bc145fe9b4f5d9efa4c3d8, type: 3}
+      phase: 0.8
+      volume: 1
+    - clip: {fileID: 8300000, guid: f9713a2853cf2452187e12e4159b142b, type: 3}
+      phase: 0.82
+      volume: 0.5
+    vfx:
+    - kind: 1
+      phase: 0.185
+      limb: 2
+      size: 1
+    - kind: 3
+      phase: 0.51
+      limb: 0
+      size: 1
+    - kind: 1
+      phase: 0.63
+      limb: 1
+      size: 1
+    - kind: 2
+      phase: 0.82
+      limb: 0
+      size: 1
+    trail:
+      limb: 1
+      windows:
+      - {x: 0.58, y: 0.7}
   vfxEnabled: 1
   vfxIntensity: 1
   trailIntensity: 1

@@ -11,7 +11,7 @@ using Object=UnityEngine.Object;
 // The fight in front of the elevator that belongs to the opening of PERFORMANCE REVIEW PANIC, its play test, and the things the added tasks need.
 public static partial class PanicReconstruction
 {
-    static readonly Vector3 FightAt=new Vector3(5.2f,0,49);static readonly string[] FightMen={"taliban","faceoff"};
+    static readonly Vector3 FightAt=new Vector3(4.6f,0,49);static readonly string[] FightMen={"taliban","faceoff"};
     static int ModelOf(string id)=>Array.FindIndex(Resources.Load<EnemyModelCatalog>(EnemyModelCatalog.ResourcePath).models.Where(m=>m!=null&&m.model!=null).ToArray(),m=>m.id==id);
     static void BuildFight(Transform root,MissionCinematicController cine)
     {
@@ -33,10 +33,14 @@ public static partial class PanicReconstruction
         }
         fight.guards=new[]{Man(FightMen[0],0),Man(FightMen[1],8)};fight.run=Take(Sprint);fight.runUp=0;fight.runPace=Pace(fight.guards[0].animator,Sprint);fight.hold=.55f;fight.words=cine.subtitle;fight.hint="Keep STRIKE pressed until the ring is full. Once for each guard.\nLet go, and the mission fails.";
         // The first guard is quicker and hits twice; then both are taken down, one after the other.
-        var blows=VeiledReconstruction.PunchBlows;var punch=new OpeningFight.Beat{name="Punches",kind=OpeningFight.Kind.Struck,guard=0,mine=Take(Moves+"AS_AB_T_TriplePunch_React.fbx"),theirs=Take(Moves+"AS_AB_T_TriplePunch.fbx"),distance=2.84f,from=0,open=blows[0],hit=blows[1],land=1,to=.48f,blows=blows,drives=new[]{1f,-1f},yaw=90,round=90,away=6,high=1.6f,view=40,speed=1.2f,sounds=blows.SelectMany(b=>new[]{Cue("be6fd32c",b-.045f),Cue("37ae4a0b",b)}).ToArray()};
-        fight.beats=new[]{punch,Strike("Spin Kick",0,.27f,.43f,.49f,.66f,.78f,90,1.25f,9.4f),Strike("Double Knee",1,.04f,.38f,.455f,.68f,.98f,55,1.15f,7.2f)};
+        var blows=VeiledReconstruction.PunchBlows;var punch=new OpeningFight.Beat{name="Punches",kind=OpeningFight.Kind.Struck,guard=0,mine=Take(Moves+"AS_AB_T_TriplePunch_React.fbx"),theirs=Take(Moves+"AS_AB_T_TriplePunch.fbx"),distance=2.84f,from=0,open=blows[0],hit=blows[1],land=1,to=.48f,blocks=true,blows=blows,drives=new[]{1f,-1f},yaw=90,round=90,away=6,high=1.6f,view=40,speed=1.2f,sounds=blows.SelectMany(b=>new[]{Cue("be6fd32c",b-.045f),Cue("37ae4a0b",b)}).ToArray()};
+        // STRIKE gathers the leap: held, the player springs onto the first guard's shoulders, off them, and down on them again.
+        var bounce=Strike("Bounce Jump",0,0,.07f,.135f,.62f,.93f,90,1.2f,9.6f);bounce.joined=bounce.squared=true;bounce.blows=new[]{.24f,.58f};
+        fight.beats=new[]{punch,bounce,Strike("Double Knee",1,.04f,.38f,.455f,.68f,.98f,50,1.15f,7.2f)};
         {var m=Move("Spin Kick");fight.lost=Enumerable.Range(0,2).Select(k=>new OpeningFight.Beat{name="Struck down",kind=OpeningFight.Kind.Struck,guard=k,joined=true,mine=VeiledReconstruction.MotionOf(theirs,m.pair.victimState),theirs=VeiledReconstruction.MotionOf(mine,m.pair.attackerState),distance=m.pair.attackerOffset.z,sounds=m.sounds,from=.36f,open=.44f,hit=.49f,land=.66f,to=.94f,speed=1.2f}).ToArray();}
-        foreach(var b in fight.beats.Concat(fight.lost))b.guardHeight=VeiledReconstruction.HeightThrough(fight.guards[b.guard].animator,b.theirs);
+        foreach(var b in fight.beats.Concat(fight.lost))b.guardHeight=VeiledReconstruction.HeightThrough(fight.guards[b.guard].animator,b.theirs,b.name=="Bounce Jump");
+        // The camera follows the two past the reception desk, which would stand in front of them.
+        fight.hidden=world.GetComponentsInChildren<Renderer>(true).Where(r=>{var b=r.bounds;return b.center.x>13.5f&&b.center.x<21.8f&&b.center.z>40.5f&&b.center.z<49.5f&&b.max.y>.3f&&b.max.y<3.6f&&b.size.x<9&&b.size.z<9;}).ToArray();Require(fight.hidden.Length>0&&fight.hidden.Length<12,"The reception desk: "+string.Join(", ",fight.hidden.Select(r=>r.name)));
         var fill=Lamp("Fill light / only in this scene",FightAt+new Vector3(3,4.4f,-3),new Color(1,.90f,.74f),20,14);fill.transform.SetParent(stage,true);stage.gameObject.SetActive(false);
         cine.fight=fight;cine.fightAt=9.22f;cine.resumeAt=9.32f;cine.lostLine="The guards at the elevator stopped you";File.WriteAllText(Evidence+"/fight.txt","Longest opening fight: "+fight.Longest.ToString("F2")+" s\n");Require(fight.Longest<11,"The fight stays short: "+fight.Longest.ToString("F2"));
     }
@@ -63,7 +67,7 @@ public static partial class PanicReconstruction
             Check(fight.Running&&w.elevator.open&&cine.opening.state!=UnityEngine.Playables.PlayState.Playing&&!cine.overlay.GetComponentsInChildren<UnityEngine.UI.Button>().Any(),"The doors are open, the opening halts, no Skip button: "+way);
             var last=-1;var take=new Queue<float>();int shot=0;float worst=9;string where="";while(fight.Running)
             {
-                if(last!=fight.Index){last=fight.Index;take=new Queue<float>(new[]{.1f,.45f,.75f,.97f});}var b=fight.Losing?fight.lost[last-fight.beats.Length]:fight.beats[last];
+                if(last!=fight.Index){last=fight.Index;take=new Queue<float>(fight.Index==0?new[]{.12f,.3f,.45f,.6f,.72f,.95f}:fight.Index==1?new[]{.02f,.08f,.15f,.21f,.27f,.36f,.44f,.52f,.6f,.63f,.68f,.8f,.97f}:new[]{.1f,.45f,.75f,.97f});}var b=fight.Losing?fight.lost[last-fight.beats.Length]:fight.beats[last];
                 // A slow person: the button is pressed a third of the way through its time.
                 fight.Holding=fight.Open&&fight.Index<until&&fight.Phase>Mathf.Lerp(b.open,b.Late,.3f);if(fight.Index>=until&&fight.Open)fight.Press();
                 if(take.Count>0&&Mathf.InverseLerp(b.from,b.to,fight.Phase)>=take.Peek()){take.Dequeue();RuntimeCapture("fight-"+(until==9?"":"lost"+until+"-")+(char)('a'+shot++));foreach(var a in fight.guards.Select(g=>g.animator).Append(fight.Hero)){float g=Gap(a,fight.at.y);if(g<worst){worst=g;where=a.name+" in "+b.name;}}}

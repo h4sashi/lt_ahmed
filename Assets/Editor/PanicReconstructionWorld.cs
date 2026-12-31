@@ -328,8 +328,10 @@ public static partial class PanicReconstruction
     static GameObject ceilings;
     static void Ceilings()
     {
-        var root=Group("Ceilings / only in cutscenes",world);var p=new Pile();var slab=Material("Ceiling",new Color(.20f,.21f,.23f));var line=Material("Ceiling line",new Color(.13f,.14f,.16f));foreach(var a in Areas)foreach(var r in a.Value)p.Box(slab,(r.x0+r.x1)/2,Tall+.32f,(r.z0+r.z1)/2,r.x1-r.x0,.1f,r.z1-r.z0);foreach(var r in new[]{Areas[Lobby][0],Areas[Office][0],Areas[Print][0],Areas[Vault][0]}){for(float x=r.x0+4;x<r.x1;x+=4)p.Box(line,x,Tall+.26f,(r.z0+r.z1)/2,.05f,.04f,r.z1-r.z0);for(float z=r.z0+4;z<r.z1;z+=4)p.Box(line,(r.x0+r.x1)/2,Tall+.26f,z,r.x1-r.x0,.04f,.05f);}
-        var panel=Glow("Ceiling panel",new Color(.93f,.97f,1),1.5f);var warm=Glow("Ceiling panel warm",new Color(1,.95f,.84f),1.5f);foreach(var (room,m) in new[]{(Lobby,warm),(Office,panel),(Print,panel),(Vault,panel)}){var r=Areas[room][0];for(float x=r.x0+6;x<r.x1-2;x+=8)for(float z=r.z0+6;z<r.z1-2;z+=8)p.Box(m,x,Tall+.25f,z,2.6f,.05f,1.1f);}
+        var root=Group("Ceilings / only in cutscenes",world);var p=new Pile();var slab=Material("Ceiling",new Color(.20f,.21f,.23f));var line=Material("Ceiling line",new Color(.13f,.14f,.16f));// The lobby is two floors high: a leap in front of the elevator needs the room.
+        float Up(string room)=>room==Lobby?3.6f:0;foreach(var a in Areas)foreach(var r in a.Value)p.Box(slab,(r.x0+r.x1)/2,Tall+.32f+Up(a.Key),(r.z0+r.z1)/2,r.x1-r.x0,.1f,r.z1-r.z0);{var r=Areas[Lobby][0];var band=Material("Lobby upper wall",new Color(.30f,.28f,.24f));float y=Tall+1.95f,h=3.7f;foreach(float z in new[]{r.z0,r.z1})p.Box(band,(r.x0+r.x1)/2,y,z,r.x1-r.x0,h,.3f);foreach(float x in new[]{r.x0,r.x1})p.Box(band,x,y,(r.z0+r.z1)/2,.3f,h,r.z1-r.z0);}
+        foreach(var (room,r) in new[]{Lobby,Office,Print,Vault}.Select(q=>(q,Areas[q][0]))){float up=Up(room);for(float x=r.x0+4;x<r.x1;x+=4)p.Box(line,x,Tall+.26f+up,(r.z0+r.z1)/2,.05f,.04f,r.z1-r.z0);for(float z=r.z0+4;z<r.z1;z+=4)p.Box(line,(r.x0+r.x1)/2,Tall+.26f+up,z,r.x1-r.x0,.04f,.05f);}
+        var panel=Glow("Ceiling panel",new Color(.93f,.97f,1),1.5f);var warm=Glow("Ceiling panel warm",new Color(1,.95f,.84f),1.5f);foreach(var (room,m) in new[]{(Lobby,warm),(Office,panel),(Print,panel),(Vault,panel)}){var r=Areas[room][0];for(float x=r.x0+6;x<r.x1-2;x+=8)for(float z=r.z0+6;z<r.z1-2;z+=8)p.Box(m,x,Tall+.25f+Up(room),z,2.6f,.05f,1.1f);}
         p.Make("Ceilings",root,false);ceilings=root.gameObject;ceilings.SetActive(false);
     }
 

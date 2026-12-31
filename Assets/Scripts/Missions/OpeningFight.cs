@@ -40,6 +40,10 @@ namespace LtAhmed.Missions
             public bool behind;
             [Tooltip("Strike: the button must be held until the ring is full. The blow gathers as long as it is held.")]
             public bool pressure;
+            [Tooltip("Struck: the player covers up. Both fists stay in front of the face, and the blows land on the forearms.")]
+            public bool blocks;
+            [Tooltip("Joined: the two keep facing each other, even if the last move left the guard turned aside.")]
+            public bool squared;
             public bool Held => kind == Kind.Grapple || pressure;
             public float speed = 1.15f, window = .6f;
             [Tooltip("Camera: degrees round the pair from the player's own heading, metres away, height, field of view.")]
@@ -189,14 +193,14 @@ namespace LtAhmed.Missions
                 {
                     // The guard is where the last move left him, turned as it left him.
                     Put(i - 1); Pair(i - 1, beats[i - 1].to); graph.Evaluate(0); Vector3 was = Hips(other.a); float way = Heading(other.a);
-                    Put(i); Pair(i, b.from); graph.Evaluate(0); float more = Mathf.DeltaAngle(Heading(other.a), way); p.yaw += more; p.turn += more; p.guard = stand + Ahead(p.yaw + (b.distance < 0 ? 180 : 0)) * Mathf.Abs(b.distance);
+                    Put(i); Pair(i, b.from); graph.Evaluate(0); float more = b.squared ? 0 : Mathf.DeltaAngle(Heading(other.a), way); p.yaw += more; p.turn += more; p.guard = stand + Ahead(p.yaw + (b.distance < 0 ? 180 : 0)) * Mathf.Abs(b.distance);
                     Put(i); graph.Evaluate(0); var shift = was - Hips(other.a); shift.y = 0; p.hero += shift; p.guard += shift;
                     // Fitted at the middle of the hold, on these two bodies: his neck in the bend of the player's arm.
                     if (b.kind == Kind.Grapple) { Put(i); Pair(i, (b.open + b.hit) * .5f); graph.Evaluate(0); shift = other.a.GetBoneTransform(HumanBodyBones.Neck).position - TakedownContact.ChokeNeckPoint(me.a, TakedownContact.ChokeClearance(other.a)); shift.y = 0; p.hero += shift; }
                 }
                 Put(i); Pair(i, 0); graph.Evaluate(0); p.hero.y += at.y + Skin - me.outline.Lowest(); Put(i);
                 // How much nearer his steps must bring him for each punch, so that this arm reaches this jaw.
-                if (b.drives.Length > 0) closer = b.blows.Select((blow, k) => { Pair(i, blow); graph.Evaluate(0); float metre = Reach(me.a) / .52f; var ahead = Ahead(Heading(me.a)); return Mathf.Clamp(Vector3.Distance(Jaw(metre, ahead, Vector3.Cross(Vector3.up, ahead) * -b.drives[k]), other.a.GetBoneTransform(HumanBodyBones.RightUpperArm).position) - .10f * metre - Reach(other.a) * .88f, 0, .7f); }).ToArray();
+                if (b.drives.Length > 0) closer = b.blows.Select((blow, k) => { Pair(i, blow); graph.Evaluate(0); float metre = Reach(me.a) / .52f; var ahead = Ahead(Heading(me.a)); shield = b.blocks ? Cover : 0; return Mathf.Clamp(Vector3.Distance(Jaw(metre, ahead, Vector3.Cross(Vector3.up, ahead) * -b.drives[k]), other.a.GetBoneTransform(HumanBodyBones.RightUpperArm).position) - .10f * metre - Reach(other.a) * .88f, 0, .7f); }).ToArray();
                 var sum = Vector3.zero; for (int k = 0; k < 5; k++) { Pair(i, Mathf.Lerp(b.from, b.land, k / 4f)); graph.Evaluate(0); sum += Hips(me.a) + Hips(other.a); }
                 p.middle = sum / 10; Pair(i, b.to); graph.Evaluate(0); stand = Hips(me.a); stand.y = at.y;
             }
@@ -260,7 +264,7 @@ namespace LtAhmed.Missions
             join = Mathf.Max(0, join - step); if (frozen) return;
             if (Index == 0) { Charge(runUp, 0, Join - join); Keep(me); Keep(them[beats[0].guard]); return; }
             int i = Index - 1; var b = beats[i]; var him = them[b.guard]; float t = Join - join, phase = Mathf.Min(.999f, b.to + (t - t * t / (2 * Join)) * b.speed / b.mine.length);
-            Put(i); Pair(i, phase); graph.Evaluate(0); Rest(me, places[i].hero.y); var p = him.a.transform.position; p.y = at.y + b.guardHeight.Evaluate(phase); him.a.transform.position = p; Keep(me); Keep(him);
+            Put(i); Pair(i, phase); graph.Evaluate(0); Rest(me, places[i].hero.y); if (b.blocks) Block(1); var p = him.a.transform.position; p.y = at.y + b.guardHeight.Evaluate(phase); him.a.transform.position = p; Keep(me); Keep(him);
         }
         // Held by the neck he kicks and claws until the air runs out. Head and trunk stay in the player's arms.
         void Kick(Body b)
@@ -276,16 +280,17 @@ namespace LtAhmed.Missions
         void Box(Beat b)
         {
             Transform Mine(HumanBodyBones q) => me.a.GetBoneTransform(q); var him = them[b.guard].a; var head = Mine(HumanBodyBones.Head); if (head == null) return;
-            float metre = Reach(me.a) / .52f, clip = b.mine.length / b.speed; var ahead = Ahead(Heading(me.a)); var right = Vector3.Cross(Vector3.up, ahead);
+            shield = b.blocks ? Cover : 0; float metre = Reach(me.a) / .52f, clip = b.mine.length / b.speed; var ahead = Ahead(Heading(me.a)); var right = Vector3.Cross(Vector3.up, ahead);
             float near = 0; for (int i = 0; i < closer.Length; i++) near = Mathf.Lerp(near, closer[i], Mathf.SmoothStep(0, 1, Mathf.InverseLerp(i == 0 ? .05f : b.blows[i - 1] + .03f, b.blows[i] - .01f, Phase))); him.transform.position -= Ahead(places[Index].yaw) * near;
             // The guard comes up during the last strides, opens at the first blow and is gone after the second.
-            float up = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.02f, b.blows[0] - .07f, Phase)); for (int i = 0; i < b.blows.Length; i++) up *= 1 - (i == 0 ? .55f : 1) * Mathf.SmoothStep(0, 1, (Phase - b.blows[i]) * clip / .16f);
+            float up = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(b.blocks ? 0 : .02f, b.blows[0] - .07f, Phase)); if (!b.blocks) for (int i = 0; i < b.blows.Length; i++) up *= 1 - (i == 0 ? .55f : 1) * Mathf.SmoothStep(0, 1, (Phase - b.blows[i]) * clip / .16f);
             foreach (var blow in b.blows.Select((at, i) => (after: (Phase - at) * clip, drive: b.drives[i])).Where(q => q.after > 0))
             {
-                float snap = blow.after < .05f ? blow.after / .05f : Mathf.Exp((.05f - blow.after) * 7); void Turn(HumanBodyBones bone, float yaw, float tilt) { var t = Mine(bone); if (t != null) t.rotation = Quaternion.AngleAxis(yaw * snap * blow.drive, Vector3.up) * Quaternion.AngleAxis(-tilt * snap * blow.drive, ahead) * t.rotation; }
+                float snap = blow.after < .05f ? blow.after / .05f : Mathf.Exp((.05f - blow.after) * 7); if (b.blocks) snap *= .4f; void Turn(HumanBodyBones bone, float yaw, float tilt) { var t = Mine(bone); if (t != null) t.rotation = Quaternion.AngleAxis(yaw * snap * blow.drive, Vector3.up) * Quaternion.AngleAxis(-tilt * snap * blow.drive, ahead) * t.rotation; }
                 Turn(HumanBodyBones.Spine, 7, 4); Turn(HumanBodyBones.Chest, 7, 5); Turn(HumanBodyBones.Neck, 10, 7); Turn(HumanBodyBones.Head, 16, 9);
             }
-            if (up > 0) foreach (int side in new[] { -1, 1 })
+            if (b.blocks) Block(up);
+            else if (up > 0) foreach (int side in new[] { -1, 1 })
             {
                 var goal = head.position + ahead * (.27f * metre) + right * (side * .12f * metre) - Vector3.up * ((side < 0 ? .20f : .26f) * metre);
                 Bend(me.a, side < 0, goal, up, -Vector3.up + right * (side * .35f)); Fist(me.a, side < 0, up);
@@ -298,7 +303,14 @@ namespace LtAhmed.Missions
                 Bend(him, false, jaw + (shoulder - jaw).normalized * (.10f * metre), w, -Vector3.up - Ahead(Heading(him)) * .3f);
             }
         }
-        Vector3 Jaw(float metre, Vector3 ahead, Vector3 side) => me.a.GetBoneTransform(HumanBodyBones.Head).position + Vector3.up * (.03f * metre) + ahead * (.08f * metre) + side * (.06f * metre);
+        const float Cover = .2f; float shield;
+        // Both fists before the face, elbows in: a boxer's cover. It gives a little under each blow.
+        void Block(float up)
+        {
+            var head = me.a.GetBoneTransform(HumanBodyBones.Head); if (head == null || up <= 0) return; float metre = Reach(me.a) / .52f; var ahead = Ahead(Heading(me.a)); var right = Vector3.Cross(Vector3.up, ahead);
+            foreach (int side in new[] { -1, 1 }) { var goal = head.position + ahead * (.27f * metre) + right * (side * .10f * metre) + Vector3.up * ((side < 0 ? .06f : .01f) * metre); Bend(me.a, side < 0, goal, up, -Vector3.up + right * (side * .15f)); Fist(me.a, side < 0, up); }
+        }
+        Vector3 Jaw(float metre, Vector3 ahead, Vector3 side) => me.a.GetBoneTransform(HumanBodyBones.Head).position + Vector3.up * (.03f * metre) + ahead * ((.08f + shield) * metre) + side * (.06f * metre);
         /// <summary>How far the guard's knuckles are from the player's jaw right now, in metres for a man of normal height.</summary>
         public float Miss { get { var b = moves[Index]; if (b.drives.Length == 0) return 0; float metre = Reach(me.a) / .52f; var ahead = Ahead(Heading(me.a)); int i = nextBlow < b.blows.Length ? nextBlow : b.blows.Length - 1; if (i > 0 && Phase - b.blows[i - 1] < b.blows[i] - Phase) i--; var jaw = Jaw(metre, ahead, Vector3.Cross(Vector3.up, ahead) * -b.drives[i]); return Mathf.Abs(Vector3.Distance(jaw, them[b.guard].a.GetBoneTransform(HumanBodyBones.RightHand).position) / metre - .10f); } }
         // Closes a hand: every finger joint turns towards the palm.
@@ -382,7 +394,7 @@ namespace LtAhmed.Missions
         void Struck()
         {
             var b = moves[Index]; if (b.button && pressed) { Hits++; knock = 1; button.Landed(b.guard); } else knock = Mathf.Max(knock, b.button ? .25f : .6f);
-            var chest = them[b.guard].a.GetBoneTransform(HumanBodyBones.Chest); if (chest != null && b.kind == Kind.Strike) Dust(chest.position, pressed ? 9 : 5, 1.1f, .55f);
+            var chest = them[b.guard].a.GetBoneTransform(HumanBodyBones.Chest); if (chest != null && b.kind == Kind.Strike && !(b.pressure && b.blows.Length > 0)) Dust(chest.position, pressed ? 9 : 5, 1.1f, .55f);
         }
         // Whoever is not in this move: still running in, or already down.
         void Others(float step)

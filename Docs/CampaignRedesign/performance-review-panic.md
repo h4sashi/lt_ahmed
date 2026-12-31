@@ -6,7 +6,7 @@ Built from section 16 of the Campaign Redesign Master Document. Scene: `Assets/S
 
 The top floor of a government tower at night, in rain.
 
-The opening halts when the elevator doors open: two guards attack. The first lands two punches, then the player keeps STRIKE pressed until the ring is full, once for each guard. Letting go fails the mission. SKIP leads to the fight, not past it. A retry from a save does not repeat it.
+The opening halts when the elevator doors open: two guards attack. The first lands two punches on the player's raised forearms. The player then keeps STRIKE pressed until the ring is full, once for each guard: a Bounce Jump for the first, a Double Knee for the second. In cutscenes the lobby is two floors high, to leave room for the leap, and the reception desk is left out of the picture during the fight. Letting go fails the mission. SKIP leads to the fight, not past it. A retry from a save does not repeat it.
 
 1. Take Rook's public file from the brown shelves in the open office.
 2. Take the drawer key from the table in the dark staff room.

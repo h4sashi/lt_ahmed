@@ -12,7 +12,7 @@ public static partial class SecondaryTakedownSetup
     const string PlayerController="Assets/Animation/playerAnim.controller",EnemyController="Assets/Animation/enemyAnim.controller";
     static partial void RunMore(string command)
     {
-        if(command=="build")Build();else if(command=="icons")Icons();else if(command=="reference")Reference();else if(command=="vfx")Vfx();else if(command=="vfx-measure")VfxMeasure();else if(command.EndsWith("playtest"))BeginPlay(command);else throw new ArgumentException(command);
+        if(command=="build")Build();else if(command=="new-measure")MeasureNew();else if(command=="new-build")BuildNew();else if(command=="icons")Icons();else if(command=="reference")Reference();else if(command=="vfx")Vfx();else if(command=="vfx-measure")VfxMeasure();else if(command.EndsWith("playtest"))BeginPlay(command);else throw new ArgumentException(command);
     }
     static AudioClip Sound(string folder,string start)
     {
