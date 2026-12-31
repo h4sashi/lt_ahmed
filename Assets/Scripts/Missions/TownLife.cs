@@ -67,9 +67,16 @@ namespace LtAhmed.Missions
         void Tasks()
         {
             for (int i = 0; i < changes.Length; i++) { var c = changes[i]; if (shown[i] || !Done(c.stageId)) continue; shown[i] = true; foreach (var g in c.off) g.SetActive(false); foreach (var g in c.on) g.SetActive(true); if (c.stageId == Generator && c.on.Length > 0) Run(c.on[0]); if (c.stageId == AlarmBox && patrol != null) patrol.callers = 1; if (!first && c.words != "") Say(c.who, c.words); }
-            first = false;
+            first = false; Missing();
         }
         void Run(GameObject g) { var s = g.AddComponent<AudioSource>(); s.clip = hum; s.loop = true; s.spatialBlend = 1; s.rolloffMode = AudioRolloffMode.Linear; s.minDistance = 3; s.maxDistance = 24; s.volume = .4f; s.pitch = 1.25f; s.Play(); }
+        // At a place whose turn has not come yet, the player is told what to do first instead of finding nothing to press.
+        string told = "";
+        void Missing()
+        {
+            if (!flow.CanAct) return; var here = flow.player.transform.position; var s = flow.stages.FirstOrDefault(q => q.required && q.condition == MissionCondition.Interact && flow.State(q.objectiveId) == ObjectiveState.Inactive && Flat(q.destination.position, here) < 3.6f);
+            if (s == null) { told = ""; return; } if (told == s.objectiveId) return; var now = flow.stages.FirstOrDefault(q => q.required && flow.State(q.objectiveId) == ObjectiveState.Active); if (now == null) return; told = s.objectiveId; string text = now.presentation.Objectives; Say("NOT YET", "Do this first: " + text.Substring(text.IndexOf('\n') + 1) + ".");
+        }
         public void Say(string who, string what) { if (speech == null) return; words.text = "<color=#FFD98A>" + who + "</color>\n" + what; until = Time.time + 4 + what.Length * .055f; }
 
         // ---- Cars

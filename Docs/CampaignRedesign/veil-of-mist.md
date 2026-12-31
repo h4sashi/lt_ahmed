@@ -4,11 +4,11 @@ Built from section 15 of the Campaign Redesign Master Document. Scene: `Assets/S
 
 ## How it plays
 
-The radio is dead. There is no arrow, no distance and no marker on the map. The player finds the way through a dark, empty town in the fog by three lights, and restores its power on the way. Nobody is left there except the soldiers. The heading names the street of the next task.
+The radio is dead. The player finds the way through a dark, empty town in the fog by three lights, and restores its power on the way. Nobody is left there except the soldiers. The heading names the street of the next task. The document asks for no arrow and no marker; on the user's request the level now shows the way (see `MissionGuide` below).
 
 1. Red, on the water tower at (56, 13). It blinks slowly.
 2. Shut the valve on the east side of the tower (hold 4 seconds). The water stops running into the fuse box.
-3. Take the tool box at the tap and repair the fuse box where South street meets 2nd Street (hold 5 seconds).
+3. Take the tool box at the tap and repair the fuse box where South street meets 2nd Street (hold 5 seconds). The valve and the tool box can be done in either order. A player who comes to a task too early is told what to do first.
 4. Amber, on the broken end of the raised road at (110, 45). It blinks in pairs. The game saves after the armoured car has passed.
 5. Cut the wires of the alarm box beside the main road (hold 5 seconds). From then on the armoured car calls one guard, not two.
 6. Across the main road, where the armoured car drives.
@@ -67,7 +67,8 @@ The parked cars are burnt-out wrecks.
 ## Shared parts that changed
 
 - `PlayerCameraOrbit` can turn the camera gently towards a point (`Guide`).
-- `MissionFlowController` has an `unmarked` setting that hides the arrow, the route and the map markers. `TacticalMapView` follows it. Other levels do not use either.
+- `MissionFlowController` has an `unmarked` setting that hides the arrow, the route and the map markers. `TacticalMapView` follows it. No level uses it now.
+- `MissionGuide` shows the way to the next step: a gold mark with the distance, which waits at the edge of the screen while the step is out of view, and arrows on the ground that follow the streets. Every task and the way out also have a gold ring and a beacon, and the map marks the next step.
 
 ## Where it is made
 

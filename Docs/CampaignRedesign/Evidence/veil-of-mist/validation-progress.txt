@@ -1,19 +1,16 @@
-PASS: Playing as KAIRO
-PASS: What is said: KAIRO: Commander? / KAIRO: I'll find my own way.
-PASS: Control is back after the opening
-PASS: The papers carry KAIRO and YAAZ
-PASS: Cutscene 3 plays
-PASS: What is said in 3: 
-PASS: Control is back after cutscene 3
-PASS: Cutscene 4 plays
-PASS: What is said in 4: 
-PASS: Control is back after cutscene 4
-PASS: Cutscene 6 plays
-PASS: What is said in 6: YAAZ: I signed for five from the island. The file says none arrived. / YAAZ: The records don't match what happened.
-PASS: Control is back after cutscene 6
-PASS: The last cutscene plays
-PASS: Cutscene 7 plays
-PASS: What is said in 7: 
-PASS: The mission is complete
-INFO: feet above the ground: 1: 0.000; 1: 0.000; 1: -0.001; 3: 0.000; 3: 0.000; 4: 0.000; 4: 0.000; 4: 0.000; 4: 0.000; 4: 0.000; 6: 0.000; 6: -0.002; 6: 0.000; 6: 0.001; 6: 0.000; 6: -0.001; 6: 0.000; 6: 0.001; 6: 0.000; 6: 0.001; 6: 0.000; 6: -0.001; 7: 0.005; 7: 0.004; 7: 0.040; 
-PASS: Nobody floats or sinks: 0.040
+PASS: The red light does not cancel the fog
+PASS: The amber light does not cancel the fog
+PASS: The green light does not cancel the fog
+PASS: The rule agrees: no torch, player in the fog
+PASS: Sight no torch, player in the fog at 7.35: False
+PASS: The cone is drawn to 7.00, sight is 7
+PASS: Sight no torch, player in the fog at 6.65: True
+PASS: The rule agrees: no torch, player in the headlights
+PASS: Sight no torch, player in the headlights at 10.35: False
+PASS: The cone is drawn to 10.00, sight is 10
+PASS: Sight no torch, player in the headlights at 9.65: True
+PASS: The rule agrees: torch, player in the fog
+PASS: Sight torch, player in the fog at 10.35: False
+PASS: The cone is drawn to 10.00, sight is 10
+PASS: Sight torch, player in the fog at 9.65: True
+PASS: At most four real lights: Headlight / real light, Dawn behind the fog, Light on the player
