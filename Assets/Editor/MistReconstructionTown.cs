@@ -32,7 +32,7 @@ public static partial class MistReconstruction
     // ---- After the ground is baked
     static void Town()
     {
-        town=Group("Town life",world);life=town.gameObject.AddComponent<TownLife>();blocked.Clear();Traffic();TaskThings();foreach(var t in town.GetComponentsInChildren<Transform>(true))t.gameObject.isStatic=false;File.WriteAllText(Evidence+"/town.txt",life.cars.Length+" cars\n"+string.Join("\n",blocked));Require(blocked.Count==0,"Something is in the way:\n"+string.Join("\n",blocked));
+        town=Group("Town life",world);life=town.gameObject.AddComponent<TownLife>();blocked.Clear();Traffic();TaskThings();Civilians();foreach(var t in town.GetComponentsInChildren<Transform>(true))t.gameObject.isStatic=false;File.WriteAllText(Evidence+"/town.txt",life.cars.Length+" cars\n"+string.Join("\n",blocked));Require(blocked.Count==0,"Something is in the way:\n"+string.Join("\n",blocked));
     }
     static readonly List<string> blocked=new List<string>();
     static void Traffic()
@@ -55,8 +55,8 @@ public static partial class MistReconstruction
             }
         }
         // Army vehicles search four streets, one way each. Nobody drives on the main road: that is where the armoured car is.
-        Lane(new Vector3(-60,0,20.9f),new Vector3(245,0,20.9f),("SM_Veh_Truck_01_Canopy",84,5.4f),("SM_Veh_Light_Armored_Car_01",235,5.6f));
-        Lane(new Vector3(245,0,89.8f),new Vector3(-60,0,89.8f),("SM_Veh_Pickup_Technical_01",70,5.8f),("SM_Veh_Truck_01_Canopy",220,5.4f));
+        Lane(new Vector3(-60,0,20.9f),new Vector3(245,0,20.9f),("SM_Veh_Light_Armored_Car_01",235,5.6f));
+        Lane(new Vector3(245,0,89.8f),new Vector3(-60,0,89.8f),("SM_Veh_Pickup_Technical_01",70,5.8f));
         Lane(new Vector3(142.6f,0,-70),new Vector3(142.6f,0,165),("SM_Veh_Light_Armored_Car_01",60,5.6f),("SM_Veh_Pickup_Technical_01",175,5.8f));
         Lane(new Vector3(82.5f,0,165),new Vector3(82.5f,0,-70),("SM_Veh_Pickup_Technical_01",40,5.8f),("SM_Veh_Light_Armored_Car_01",155,5.6f));
         life.cars=cars.ToArray();life.glows=glows.ToArray();
@@ -74,7 +74,7 @@ public static partial class MistReconstruction
     }
     static void Townspeople(Transform root,MissionFlowController flow,GuardLookouts lookouts)
     {
-        life.flow=flow;life.lookouts=lookouts;life.patrol=car;TownLife.Change Then(string id,string who,string words,GameObject[] on=null,GameObject[] off=null)=>new TownLife.Change{stageId=id,who=who,words=words,on=on??new GameObject[0],off=off??new GameObject[0]};
+        life.flow=flow;life.folk.flow=flow;life.lookouts=lookouts;life.patrol=car;TownLife.Change Then(string id,string who,string words,GameObject[] on=null,GameObject[] off=null)=>new TownLife.Change{stageId=id,who=who,words=words,on=on??new GameObject[0],off=off??new GameObject[0]};
         life.changes=new[]{
             Then(TownLife.Valve,"WATER TOWER","The water stops. The fuse box can dry. Now it needs new wires.",null,new[]{water}),
             Then(TownLife.ToolBox,"","",null,new[]{toolsStanding}),

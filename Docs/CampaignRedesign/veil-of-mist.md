@@ -4,7 +4,7 @@ Built from section 15 of the Campaign Redesign Master Document. Scene: `Assets/S
 
 ## How it plays
 
-The radio is dead. The player finds the way through a dark, empty town in the fog by three lights, and restores its power on the way. Nobody is left there except the soldiers. The heading names the street of the next task. There is no arrow, no distance and no marker on the map: the player explores. A task has a gold ring and a beacon that show only once the player is near enough to see the place.
+The radio is dead. The player finds the way through a dark town in the fog by three lights, and restores its power on the way. Only a few civilians are still in the streets, besides the soldiers. The heading names the street of the next task. There is no arrow, no distance and no marker on the map: the player explores. A task has a gold ring and a beacon that show only once the player is near enough to see the place.
 
 1. Red, on the water tower at (56, 13). It blinks slowly.
 2. Shut the valve on the east side of the tower (hold 4 seconds). The water stops running into the fuse box.
@@ -26,12 +26,18 @@ The signal log on 3rd Street is optional.
 
 There are 11 guards. Five patrols keep to one side of their street, so that they do not stand in front of the traffic.
 
-Eight army vehicles (light armoured cars, canopy trucks and pickups with a gun) search four streets, one way each: South street, 2nd Street, 3rd Street and North street. They look for the player:
+Six army vehicles (light armoured cars and pickups with a gun) search four streets, one way each: South street, 2nd Street, 3rd Street and North street. They look for the player:
 
 - Standing in their headlights for one second gives the player away. The vehicle stops for 5 seconds and the nearest guard comes to look. Guards also see their full 10 units in that light. It reaches exactly as far as it is drawn, and walls and wrecks give cover.
 - For 15 seconds after that, or while a guard sees the player, all of them drive 35 percent faster.
 - They do not shoot, do not leave their street, and stop before the player, soldiers and each other. They cross the main road only when the big armoured car is far away.
 - They find nobody in the first 10 seconds.
+
+Fifteen civilians stand, talk or walk slowly on the pavements (six models from `Assets/Model/Ahmed New Models/Civilian`, `StreetPeople`):
+
+- When a guard fires at the player, every civilian within 28 units of the guard or the player runs away from the shots.
+- They are gone once they have run 10 units and are off the screen, and stay away until the mission is started again or continued from a save.
+- They cannot be attacked, they do not call guards, and they never fail the mission. Vehicles stop for them.
 
 The parked cars are burnt-out wrecks.
 
@@ -51,7 +57,7 @@ The parked cars are burnt-out wrecks.
 
 ## Different from the document
 
-- The document has five steps. The eight tasks, the army vehicles and the much darker light were asked for on 31 December 2026. Townspeople were tried and taken out again the same day. The fog keeps its set colour, but the picture is darkened as a whole, so it looks darker too.
+- The document has five steps. The eight tasks, the army vehicles and the much darker light were asked for on 31 December 2026. Townspeople were tried and taken out again the same day, and came back later with the project's own civilian models. The fog keeps its set colour, but the picture is darkened as a whole, so it looks darker too.
 - What guards see is drawn on the minimap and the large map, not on the ground. That was asked for in all levels on 30 December 2026.
 - The gameplay camera sees only about 31 units ahead, so a light 60 units away is off the screen. A soft glow in its colour at the edge of the screen shows its direction instead.
 - The fog keeps the grey `#4B4E55` set for all levels.

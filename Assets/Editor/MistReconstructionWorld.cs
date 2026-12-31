@@ -20,7 +20,7 @@ public static partial class MistReconstruction
     static readonly (string,Vector3)[] Checks={("start",Start),("south street",new Vector3(20,0,23.5f)),("back lane",new Vector3(48,0,-7)),("water tower",new Vector3(56,0,8.6f)),("2nd street",new Vector3(80,0,40)),("amber light",new Vector3(106.6f,0,45)),("crossing",Crossing),("north side",new Vector3(99,0,66)),("north street",new Vector3(110,0,87.5f)),("3rd street",new Vector3(140,0,78)),("green light",GreenAt),("signal log",LogAt),("1st street",new Vector3(30,0,80)),("way out",ExitAt)};
     static float H(float x,float z)=>0;
 
-    static partial void Run(string command){if(command=="build")Build();else if(command=="look"){Open();CaptureLook();}else RunMission(command);}
+    static partial void Run(string command){if(command=="build")Build();else if(command=="look"){Open();CaptureLook();}else if(command=="look-walks")Walks();else if(command=="look-ending")Ending();else RunMission(command);}
     static partial void RunMission(string command);
     static partial void PopulateMission();static void Populate()=>PopulateMission();
     static void Build()

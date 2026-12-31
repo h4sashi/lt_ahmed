@@ -10,6 +10,8 @@ public class Weapon : MonoBehaviour
     public GameObject impactFX;
 
     public bool isFiring;
+    /// <summary>A guard opens fire: from where, and at whom.</summary>
+    public static event System.Action<Vector3, Vector3> Fired;
 
     GameObject droppedWeapon;
     Transform heldModel, heldParent;
@@ -106,6 +108,7 @@ public class Weapon : MonoBehaviour
     public void Shoot(Transform target)
     {
         if (droppedWeapon != null) return;
+        Fired?.Invoke(transform.position, target.position);
         // Calculate the direction to the target
         Vector3 direction = target.position - origin.position;
         float distance = direction.magnitude;

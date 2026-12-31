@@ -13,11 +13,12 @@ namespace LtAhmed.Missions
             [Tooltip("Opening time. The last seconds before Stop slow down to a stand.")] public float start, stop, slow, until;
             [Tooltip("Where the walk ends, exactly.")] public Vector3 end; public float yaw;
             public CinemachineVirtualCamera shot; [Tooltip("Camera place seen from the walker: X right, Z ahead.")] public Vector3 from, to; public float look = 1f;
+            [Tooltip("The camera looks straight ahead at its own height, and has reached To after this many seconds. Zero in every earlier mission.")] public float level;
         }
         public MissionCinematicController cinematic;
         [Tooltip("Instead of the opening: a scene that plays later in the mission.")] public MissionClosingSequence closing;
         [Tooltip("Ground covered per second by the walk clip, for a human scale of 1.")] public float clipSpeed = 1f;
-        [Tooltip("Lowers the whole walk, for a clip whose first step stands higher than the rest. Zero in every earlier mission.")] public float lower; public Leg[] legs = System.Array.Empty<Leg>();
+        [Tooltip("Lowers the whole walk, for a clip whose first step stands higher than the rest. Zero in every earlier mission.")] public float lower; [Tooltip("Shows the clip exactly as it was made: the body only moves ahead, at the height of the leg's end, and no leg is bent.")] public bool asMade; public Leg[] legs = System.Array.Empty<Leg>();
         public float Slip { get; private set; }
         public float Pace { get; private set; }
         public float Speed { get; private set; }
@@ -40,11 +41,17 @@ namespace LtAhmed.Missions
             Pace = clipSpeed * a.humanScale * a.transform.lossyScale.y; var turn = Quaternion.Euler(0, leg.yaw, 0); var ahead = turn * Vector3.forward;
             var at = leg.end - ahead * (Travelled(leg, leg.until, Pace) - Travelled(leg, t, Pace)); // The controller lifts or lowers the body every frame until the lowest point touches the floor, which makes it bob.
             // Here the body keeps the height it has with both feet flat, and only the foot that carries the weight reaches for the floor.
+            if (asMade) { at.y = leg.end.y - lower * a.humanScale * a.transform.lossyScale.y; Speed = Vector3.Distance(at, was) / Mathf.Max(.0001f, Time.deltaTime); was = at; a.transform.SetPositionAndRotation(at, turn); if (leg.shot != null && leg.level > 0) Follow(leg, new Vector3(at.x, leg.end.y, at.z), turn, t); return; }
             float touching = a.transform.position.y; if (fresh) height = touching - lower; at.y = height; Speed = Vector3.Distance(at, was) / Mathf.Max(.0001f, Time.deltaTime); was = at; a.transform.SetPositionAndRotation(at, turn);
             Plant(a);
             if (leg.shot == null) return;
             float k = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(leg.start, leg.until, t)); var root = new Vector3(at.x, 0, at.z); var eye = root + turn * Vector3.Lerp(leg.from, leg.to, k);
             leg.shot.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(root + Vector3.up * leg.look - eye));
+        }
+        static void Follow(Leg leg, Vector3 root, Quaternion turn, float t)
+        {
+            var place = Vector3.Lerp(leg.from, leg.to, Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - leg.start) / leg.level))); var ahead = turn * new Vector3(-place.x, 0, -place.z);
+            leg.shot.transform.SetPositionAndRotation(root + turn * place, Quaternion.LookRotation(ahead));
         }
         // The lower foot carries the weight. It stays where it landed until it lifts; then the correction fades out.
         void Plant(Animator a)

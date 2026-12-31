@@ -24,7 +24,7 @@ namespace LtAhmed.Missions
         [Serializable] public sealed class Change { public string stageId; public GameObject[] on = Array.Empty<GameObject>(), off = Array.Empty<GameObject>(); public string who = ""; [TextArea] public string words = ""; }
         [Serializable] public sealed class Load { [Tooltip("In the left hand from the end of the first task to the end of the second.")] public Transform thing; public string from, to; public float drop = .4f; }
 
-        public MissionFlowController flow; public GuardLookouts lookouts; public ArmouredCar patrol;
+        public MissionFlowController flow; public GuardLookouts lookouts; public ArmouredCar patrol; public StreetPeople folk;
         public Car[] cars = Array.Empty<Car>(); public Change[] changes = Array.Empty<Change>(); public Load[] loads = Array.Empty<Load>(); public Transform[] glows = Array.Empty<Transform>();
         [Header("What the player finds")] public Canvas speech; public TMP_Text words;
         [Header("The search")] public float touchSeconds = 1f, stay = 5f, quietSeconds = 6f, hunt = 1.35f, huntSeconds = 15f, grace = 10f;
@@ -93,6 +93,7 @@ namespace LtAhmed.Missions
         void Traffic(float dt)
         {
             bool sound = !flow.manager.MissionEnded; inWay.Clear(); inWay.Add((flow.player.transform.position, .5f, flow.CanAct)); foreach (var g in lookouts.guards) if (g != null && g.gameObject.activeInHierarchy) { var at = g.transform.position; inWay.Add((at, .5f, false)); if (!g.isDead && g.TryGetComponent(out NavMeshAgent walk) && walk.enabled) { inWay.Add((at + walk.velocity * .6f, .5f, false)); inWay.Add((at + walk.velocity * 1.2f, .5f, false)); } }
+            if (folk != null) foreach (var p in folk.people) if (!p.gone) { var at = p.body.transform.position; inWay.Add((at, .5f, false)); inWay.Add((at + p.agent.velocity * .5f, .5f, false)); inWay.Add((at + p.agent.velocity, .5f, false)); }
             if (!flow.CanAct) { if (Camera.main != null) inWay.Add((Camera.main.transform.position, 1.6f, false)); var cine = flow.manager.missionCinematic; if (cine != null && cine.IsBlockingGameplay && cine.playerActor != null) inWay.Add((cine.playerActor.transform.position, 1, false)); }
             foreach (var c in cars)
             {
@@ -133,6 +134,7 @@ namespace LtAhmed.Missions
             }
             // Nobody walks through a car: whoever does is put back beside them.
             foreach (var g in lookouts.guards) if (g != null && !g.isDead && g.gameObject.activeInHierarchy && g.TryGetComponent(out NavMeshAgent walk) && walk.enabled && walk.isOnNavMesh) foreach (var c in cars) Beside(c, walk);
+            if (folk != null) foreach (var p in folk.people) if (!p.gone && p.agent.isOnNavMesh) foreach (var c in cars) Beside(c, p.agent);
             if (!act || !flow.player.TryGetComponent(out NavMeshAgent feet) || !feet.enabled || !feet.isOnNavMesh) return; var here = flow.player.transform.position;
             foreach (var c in cars) Beside(c, feet);
         }
