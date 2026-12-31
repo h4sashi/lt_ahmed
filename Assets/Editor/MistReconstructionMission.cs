@@ -55,7 +55,7 @@ public static partial class MistReconstruction
         foreach(var o in All<MissionObjective>()){o.onStart=new UnityEvent();o.onComplete=new UnityEvent();o.gameObject.SetActive(false);}
         foreach(var a in All<ArrowTrigger>()){a.onTrigger=new UnityEvent();a.enabled=false;}
         foreach(var q in All<PlayableDirector>()){q.playOnAwake=false;q.enabled=false;}
-        var root=missionRoot;var flow=root.gameObject.AddComponent<MissionFlowController>();flow.manager=manager;flow.player=player;manager.authoredMission=flow;manager.missionDisplayName="VEIL OF MIST";
+        var root=missionRoot;var flow=root.gameObject.AddComponent<MissionFlowController>();flow.manager=manager;flow.player=player;flow.unmarked=true;manager.authoredMission=flow;manager.missionDisplayName="VEIL OF MIST";
         var zoom=All<Button>().First(b=>Enumerable.Range(0,b.onClick.GetPersistentEventCount()).Any(i=>b.onClick.GetPersistentTarget(i) is CameraZoom&&b.onClick.GetPersistentMethodName(i)=="ExecuteZoom"));
         foreach(var ui in new[]{zoom.gameObject,original.objectiveText.gameObject,manager.topContainer,manager.minimapCanvas,player.GetComponent<PlayerHealth>().abilityUI})if(ui!=null)for(var t=ui.transform;t!=null;t=t.parent){t.gameObject.SetActive(true);var c=t.GetComponent<Canvas>();if(c!=null)c.enabled=true;}
         for(var t=player.transform;t!=null;t=t.parent)t.gameObject.SetActive(true);
@@ -110,20 +110,9 @@ public static partial class MistReconstruction
         // The stall stands between the player and the papers at its two back corners.
         flow.stages.First(s=>s.objectiveId==TownLife.Tickets).alternativeDestinations=new[]{-1.55f,1.55f}.Select(x=>Point("Task / "+TownLife.Tickets+" / corner "+(x<0?"west":"east"),StallAt+new Vector3(x,0,1.55f))).ToArray();
         var steps=Group("Area cues / every task",root);foreach(var s in flow.stages.Where(q=>q.required&&q.condition==MissionCondition.Interact))CampaignReadabilityAuthoring.AddCue(steps,flow,s.destination,new[]{s.objectiveId},false,true,CampaignReadabilityAuthoring.CueMaterial());CampaignReadabilityAuthoring.AddCue(steps,flow,gate,Array.Empty<string>(),true,true,CampaignReadabilityAuthoring.CueMaterial());foreach(var cue in steps.GetComponentsInChildren<MissionAreaCue>(true)){cue.color=new Color(1,.80f,.25f);if(cue.localLight!=null){Object.DestroyImmediate(cue.localLight.gameObject);cue.localLight=null;}}
-        BuildGuide(root,flow,over);flow.ValidatePlan();ConfigureGameplayCamera();var main=Camera.main;main.clearFlags=CameraClearFlags.SolidColor;main.backgroundColor=RenderSettings.fogColor;
+        flow.ValidatePlan();ConfigureGameplayCamera();var main=Camera.main;main.clearFlags=CameraClearFlags.SolidColor;main.backgroundColor=RenderSettings.fogColor;
         foreach(var o in All<PlayerCameraOrbit>()){var so=new SerializedObject(o);foreach(var (n,q) in new[]{("distance",18.5f),("initialPitch",55f),("initialFieldOfView",58f)})so.FindProperty(n).floatValue=q;so.ApplyModifiedPropertiesWithoutUndo();}
         foreach(var t in dressing.GetComponentsInChildren<Transform>(true))foreach(var c in t.GetComponents<Collider>())if(c.gameObject.layer!=2)c.enabled=false;
-    }
-
-    // The way to the next step, on the screen and on the ground.
-    static void BuildGuide(Transform root,MissionFlowController flow,Transform over)
-    {
-        var guide=root.gameObject.AddComponent<MissionGuide>();guide.flow=flow;var c=Overlay("Way to the next step",root,out var unused,null);Object.DestroyImmediate(unused.transform.parent.gameObject);c.sortingOrder=-2;guide.canvas=c;guide.crossingId=MistSite.Cross;var north=Group("North side of the crossing",root);north.position=Crossing+Vector3.forward*10;guide.crossing=north;var gold=new Color(1,.82f,.30f,1);
-        var mark=Card(c.transform,"Next step",new Vector2(.5f,.5f),new Vector2(.5f,.5f),Color.clear);mark.GetComponent<Image>().enabled=false;mark.sizeDelta=new Vector2(120,120);guide.mark=mark;var tip=Painted("Way pointer",128,128,(x,y)=>Mathf.Clamp01(Mathf.Min((.92f-y)*1.0f-Mathf.Abs(x-.5f)*1.25f,y-.30f+Mathf.Abs(x-.5f)*.35f)*30));
-        var shade=Picture(mark,"Shade",tip,new Vector2(.5f,.5f),new Vector2(.5f,.5f));shade.rectTransform.sizeDelta=new Vector2(86,86);shade.color=new Color(.02f,.03f,.05f,.85f);var top=Picture(shade.transform,"Pointer",tip,new Vector2(.5f,.5f),new Vector2(.5f,.5f));top.rectTransform.sizeDelta=new Vector2(62,62);top.rectTransform.anchoredPosition=new Vector2(0,1);top.color=gold;guide.pointer=shade.rectTransform;
-        var box=Card(mark,"Distance",new Vector2(.5f,0),new Vector2(.5f,0),new Color(.02f,.03f,.05f,.72f));box.sizeDelta=new Vector2(92,34);box.anchoredPosition=new Vector2(0,-6);guide.distance=Line(box,"0 m",Vector2.zero,Vector2.one,24,gold,TextAlignmentOptions.Center);
-        var chevron=Painted("Way arrow",128,128,(x,y)=>{float line=.86f-Mathf.Abs(x-.5f)*1.1f-y;return Mathf.Clamp01(Mathf.Min(line,.30f-line)*24)*Mathf.Clamp01((.46f-Mathf.Abs(x-.5f))*30);});var m=Halo("Way arrow",new Color(1,.80f,.28f,.85f),-10);m.mainTexture=chevron;EditorUtility.SetDirty(m);var hold=Group("Arrows on the ground",root);
-        guide.arrows=Enumerable.Range(0,7).Select(i=>{var g=MeshObject("Way arrow",hold,cardMesh,m);g.isStatic=false;var r=g.GetComponent<Renderer>();r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;g.SetActive(false);return g.transform;}).ToArray();c.gameObject.SetActive(false);
     }
 
     // ---- Papers, laid out with ordinary UI because of the names on them
