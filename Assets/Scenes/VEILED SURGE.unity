@@ -16,8 +16,8 @@ RenderSettings:
   serializedVersion: 10
   m_Fog: 1
   m_FogColor: {r: 0.29411766, g: 0.30588236, b: 0.33333334, a: 1}
-  m_FogMode: 1
-  m_FogDensity: 0.014
+  m_FogMode: 3
+  m_FogDensity: 0.01
   m_LinearFogStart: 70
   m_LinearFogEnd: 760
   m_AmbientSkyColor: {r: 0.5, g: 0.44, b: 0.39, a: 1}
@@ -44985,7 +44985,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.29411766, g: 0.30588236, b: 0.33333334, a: 1}
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -45006,7 +45006,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.1
+  near clip plane: 0.15
   far clip plane: 1000
   field of view: 58
   orthographic: 0
@@ -155149,6 +155149,7 @@ MonoBehaviour:
   - {fileID: 1764008388}
   complications:
   - {fileID: 1085309782}
+  unmarked: 0
 --- !u!114 &1085309782
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -325077,6 +325078,11 @@ PrefabInstance:
     - target: {fileID: 8288784076733918163, guid: 66ad2e3c519ef4af1a1e9b674e92b4c4,
         type: 3}
       propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8288784076733918166, guid: 66ad2e3c519ef4af1a1e9b674e92b4c4,
+        type: 3}
+      propertyPath: m_Enabled
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8288784076733918167, guid: 66ad2e3c519ef4af1a1e9b674e92b4c4,
