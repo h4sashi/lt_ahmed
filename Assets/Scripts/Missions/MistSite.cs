@@ -39,8 +39,10 @@ namespace LtAhmed.Missions
         bool Done(string id) => flow.State(id) == ObjectiveState.Satisfied;
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0; return (a - b).magnitude; }
         Vector3 Here => flow.player.transform.position;
+        // The task that is open now. A light or the way out has none.
+        MissionStage Task => flow.stages.FirstOrDefault(s => s.required && s.condition == MissionCondition.Interact && flow.State(s.objectiveId) == ObjectiveState.Active);
         /// <summary>Where the player should be looking just now.</summary>
-        public Vector3 Next => !Done(Red) ? lights[0].lamp.position : !Done(Amber) ? lights[1].lamp.position : !Done(Green) ? lights[2].lamp.position : wayOut;
+        public Vector3 Next => Task != null ? Task.destination.position : !Done(Red) ? lights[0].lamp.position : !Done(Amber) ? lights[1].lamp.position : !Done(Green) ? lights[2].lamp.position : wayOut;
 
         static AudioClip Clip(string name, float seconds, System.Func<float, float> wave, int blend = 0)
         {
@@ -90,7 +92,7 @@ namespace LtAhmed.Missions
         // Ninety seconds without coming nearer: the camera looks once towards the next light, and back.
         void Lost()
         {
-            string now = !Done(Red) ? Red : !Done(Amber) ? Amber : !Done(Green) ? Green : "out"; if (now != wanted) { wanted = now; lost = 0; best = 9999; turnTime = -1; }
+            string now = Task != null ? Task.objectiveId : !Done(Red) ? Red : !Done(Amber) ? Amber : !Done(Green) ? Green : "out"; if (now != wanted) { wanted = now; lost = 0; best = 9999; turnTime = -1; }
             float d = Flat(Here, Next); if (d < best - 6) { best = d; lost = 0; } if (lost >= 0) lost += Time.deltaTime; if (lost > lostSeconds) { lost = -1; turnTime = 0; Turns++; }
             if (turnTime < 0 || orbit == null) return; var to = Next - Here; if (!orbit.Guide(Quaternion.LookRotation(new Vector3(to.x, 0, to.z)).eulerAngles.y, Time.deltaTime * 28)) { turnTime = -1; return; } turnTime += Time.deltaTime; if (turnTime > 5) turnTime = -1;
         }

@@ -12,6 +12,7 @@ namespace LtAhmed.Missions
         [Tooltip("The two ends of the road.")] public Vector3 from, to;
         public float speed = 6f, turnSeconds = 3.5f, touchSeconds = .8f, stay = 6f, rest = 3f;
         public Transform[] wheels = System.Array.Empty<Transform>(); public float wheelRadius = .9f;
+        [Tooltip("How many guards come to look when it calls.")] public int callers = 2;
         public Light spot; public Transform[] glows = System.Array.Empty<Transform>();
         [Header("Sound")] public float heardFrom = 50f, volume = .75f;
         public int Calls { get; private set; }
@@ -38,7 +39,7 @@ namespace LtAhmed.Missions
         bool SomebodyAhead()
         {
             int n = Physics.OverlapBoxNonAlloc(transform.position + transform.forward * 7.2f + Vector3.up * 1.4f, new Vector3(2, 1.2f, 1.7f), near, transform.rotation, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++) if (near[i].GetComponentInParent<PlayerScript>() != null || near[i].GetComponentInParent<NPCController>() is NPCController g && !g.isDead) return true; return false;
+            for (int i = 0; i < n; i++) if (near[i].GetComponentInParent<PlayerScript>() != null || near[i].GetComponentInParent<NPCController>() is NPCController g && !g.isDead || near[i].GetComponentInParent<TownLife>() != null) return true; return false;
         }
         void Update()
         {
@@ -57,7 +58,7 @@ namespace LtAhmed.Missions
         void Call(Vector3 player)
         {
             Calls++; touched = 0; halt = stay; player.y = 0; var d = lookouts.guards.Where(g => g != null && !g.isDead && g.gameObject.activeInHierarchy).Select(g => Vector3.Distance(g.transform.position, player)).OrderBy(q => q).ToArray();
-            if (d.Length > 0) Sounds.MakeSound(new Sound(player, d[Mathf.Min(1, d.Length - 1)] + .3f, Sound.SoundType.Interesting, 0, 4f));
+            if (d.Length > 0) Sounds.MakeSound(new Sound(player, d[Mathf.Min(callers - 1, d.Length - 1)] + .3f, Sound.SoundType.Interesting, 0, 4f));
         }
         void LateUpdate() { var cam = Camera.main; if (cam != null) foreach (var g in glows) if (g != null) g.rotation = Quaternion.LookRotation(g.position - cam.transform.position); }
     }

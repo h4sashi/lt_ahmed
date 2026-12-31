@@ -4,13 +4,18 @@ Built from section 15 of the Campaign Redesign Master Document. Scene: `Assets/S
 
 ## How it plays
 
-The radio is dead. There is no arrow, no distance and no marker on the map. The player finds the way through an empty town in the fog by three lights:
+The radio is dead. There is no arrow, no distance and no marker on the map. The player finds the way through a dark, empty town in the fog by three lights, and restores its power on the way. Nobody is left there except the soldiers. The heading names the street of the next task.
 
 1. Red, on the water tower at (56, 13). It blinks slowly.
-2. Amber, on the broken end of the raised road at (110, 45). It blinks in pairs. The game saves after the armoured car has passed.
-3. Across the main road, where the armoured car drives.
-4. Green, at the petrol station at (152, 71). It stays on. Yaaz gives the arrivals sheet and the coordinates.
-5. Out by the north end of 1st Street.
+2. Shut the valve on the east side of the tower (hold 4 seconds). The water stops running into the fuse box.
+3. Take the tool box at the tap and repair the fuse box where South street meets 2nd Street (hold 5 seconds).
+4. Amber, on the broken end of the raised road at (110, 45). It blinks in pairs. The game saves after the armoured car has passed.
+5. Cut the wires of the alarm box beside the main road (hold 5 seconds). From then on the armoured car calls one guard, not two.
+6. Across the main road, where the armoured car drives.
+7. Take the fuel can behind the van in North street and fill the generator at the station (hold 6 seconds).
+8. Green, at the petrol station at (152, 71). It stays on. Yaaz gives the arrivals sheet and the coordinates. The game saves again.
+9. Look for signs of the five: food tickets at the empty stall in North street (hold 4 seconds), then the register at the school (hold 3 seconds).
+10. Out by the north end of 1st Street.
 
 The signal log on 3rd Street is optional.
 
@@ -19,13 +24,22 @@ The signal log on 3rd Street is optional.
 - A player who is lost for 90 seconds gets one gentle turn of the camera, without words.
 - When the player is Yaaz, a stand-in called SOURCE takes that part in the meeting, and the papers say so.
 
-There are 11 guards.
+There are 11 guards. Five patrols keep to one side of their street, so that they do not stand in front of the traffic.
+
+Eight army vehicles (light armoured cars, canopy trucks and pickups with a gun) search four streets, one way each: South street, 2nd Street, 3rd Street and North street. They look for the player:
+
+- Standing in their headlights for one second gives the player away. The vehicle stops for 5 seconds and the nearest guard comes to look. Guards also see their full 10 units in that light. It reaches exactly as far as it is drawn, and walls and wrecks give cover.
+- For 15 seconds after that, or while a guard sees the player, all of them drive 35 percent faster.
+- They do not shoot, do not leave their street, and stop before the player, soldiers and each other. They cross the main road only when the big armoured car is far away.
+- They find nobody in the first 10 seconds.
+
+The parked cars are burnt-out wrecks.
 
 ## Measured on 30 December 2026, in the Unity editor
 
 | What | Result |
 |---|---|
-| One clean pass by a script that knows the way, with the log | 2:13 (508 units: 98 s walking, 36 s waiting), plus 1:01 of cutscenes |
+| One clean pass by a script that knows the way, with the log and all tasks (31 December) | 2:33 (602 units: 117 s walking, 13 s waiting, 24 s of tasks), plus 1:01 of cutscenes |
 | Target in the document | 17:00, or 18:00 with the log |
 | First clear by a person | not timed |
 | Safe gap at the crossing after the car has passed | 31 to 34 s (at least 12 s was asked for) |
@@ -37,6 +51,7 @@ There are 11 guards.
 
 ## Different from the document
 
+- The document has five steps. The eight tasks, the army vehicles and the much darker light were asked for on 31 December 2026. Townspeople were tried and taken out again the same day. The fog keeps its set colour, but the picture is darkened as a whole, so it looks darker too.
 - What guards see is drawn on the minimap and the large map, not on the ground. That was asked for in all levels on 30 December 2026.
 - The gameplay camera sees only about 31 units ahead, so a light 60 units away is off the screen. A soft glow in its colour at the edge of the screen shows its direction instead.
 - The fog keeps the grey `#4B4E55` set for all levels.
@@ -57,5 +72,5 @@ There are 11 guards.
 ## Where it is made
 
 - Level and mission: `Assets/Editor/MistReconstruction*.cs`
-- Rules in the game: `ArmouredCar` and `MistSite` in `Assets/Scripts/Missions`
+- Rules in the game: `ArmouredCar`, `MistSite` and `TownLife` in `Assets/Scripts/Missions`
 - Test results and pictures: `Docs/CampaignRedesign/Evidence/veil-of-mist`
