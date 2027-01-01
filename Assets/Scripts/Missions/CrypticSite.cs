@@ -21,7 +21,7 @@ namespace LtAhmed.Missions
         [Header("Guards")] public NPCController[] yardGuards = System.Array.Empty<NPCController>(), late = System.Array.Empty<NPCController>(), streetGuards = System.Array.Empty<NPCController>(); public NewRoute[] search = System.Array.Empty<NewRoute>(); public NewRoute afterJetty;
         [Header("Work")] public GameObject cutters, cachePapers, message, chain, signalLight, jettyBlock; public Transform mainGate, smallGate; public Transform[] leaves = System.Array.Empty<Transform>(); public Transform sealAt, chainAt, gateAt, rattleAt; public Transform[] sealSpots = System.Array.Empty<Transform>(); public float mainSlide = 8.2f;
         [Header("Ending")] public GameObject parkedBus; public Transform movingBus; public float busFrom = 20, busSpeed = 10;
-        [Header("Taji")] public Animator taji, standIn;
+        [Header("Taji")] public Animator[] friends = System.Array.Empty<Animator>(), standIns = System.Array.Empty<Animator>(); public float[] blows = System.Array.Empty<float>(); public float grief = 22;
         [Header("Looks")] public Renderer water; public Transform[] afloat = System.Array.Empty<Transform>(); public Material rim; public Transform sunDisc; public Light glow; public Transform canoe; public float canoeFrom = -43.4f, canoeTo = -31.4f, canoeLands = 3.8f;
         [Header("Papers")] public TMP_Text[] named = System.Array.Empty<TMP_Text>(); public Canvas log; public Button logOpen, logClose; public GameObject logPanel; public Paper[] papers = System.Array.Empty<Paper>(); public Canvas banner; public TMP_Text bannerWords;
 
@@ -33,7 +33,7 @@ namespace LtAhmed.Missions
         public string Said { get; private set; } = "";
         public string Voice { get; private set; } = "";
         public bool DoorsOpen => open > .9f;
-        bool began, heardSiren; float sayUntil, nextSay, open, slide, swing, streetTime; AudioSource lap, motor, once; AudioClip snap, rattle, creak, click; TMP_Text[] lines; float[] rest; Vector3 mainShut; MaterialPropertyBlock block; 
+        bool began, heardSiren; float sayUntil, nextSay, open, slide, swing, streetTime; AudioSource lap, motor, once; AudioClip snap, rattle, creak, click, thud, low; TMP_Text[] lines; float[] rest; Vector3 mainShut; MaterialPropertyBlock block; 
 
         bool AlarmOff => Done(Alarm + "1") && Done(Alarm + "2") && Done(Alarm + "3");
         bool Done(string id) => flow.State(id) == ObjectiveState.Satisfied;
@@ -53,6 +53,9 @@ namespace LtAhmed.Missions
             once = gameObject.AddComponent<AudioSource>(); once.playOnAwake = false;
             snap = Clip("Seal", .5f, t => (N() * .6f + Mathf.Sin(t * 2 * Mathf.PI * 1700) * .4f) * Mathf.Exp(-t * 24)); click = Clip("Switch", .2f, t => N() * Mathf.Exp(-t * 60) * .7f);
             creak = Clip("Steel doors", 1.9f, t => (Mathf.Sin(t * 2 * Mathf.PI * (190 + 60 * Mathf.Sin(t * 7))) * .25f + N() * .1f) * Mathf.Sin(t / 1.9f * Mathf.PI)); rattle = Clip("Gate", 1.1f, t => { float q = t % .13f; return (N() * .5f + Mathf.Sin(q * 2 * Mathf.PI * 640) * .5f) * Mathf.Exp(-q * 45) * Mathf.Exp(-t * 1.5f); });
+            // A dull blow; and, when she falls, one low chord that swells and goes.
+            thud = Clip("Blow", .28f, t => (Mathf.Sin(t * 2 * Mathf.PI * (95 - 130 * t)) * .8f + N() * .25f * Mathf.Exp(-t * 60)) * Mathf.Exp(-t * 17));
+            low = Clip("Low chord", 11, t => { float v = 0; foreach (float hz in new[] { 110f, 130.8f, 164.8f, 220f }) v += Mathf.Sin(t * 2 * Mathf.PI * hz) + .5f * Mathf.Sin(t * 2 * Mathf.PI * hz * 1.003f); return v * .07f * Mathf.Sin(Mathf.Clamp01(t / 11) * Mathf.PI); });
             foreach (var s in flow.interludes.Append(flow.closing)) if (s != null) Boots(s);
         }
         // Other people in a cutscene stand on their own boots, as the player does.
@@ -61,7 +64,7 @@ namespace LtAhmed.Missions
         {
             // Nobody hears or meets themselves: that voice becomes SOURCE, and somebody else stands at the gate.
             var who = flow.player.GetComponent<CharacterActivator>()?.ActiveCharacter; string id = who != null ? who.id.ToLowerInvariant() : ""; foreach (var n in new[] { "kenji", "taji" }) if (id == n) Voice = n.ToUpperInvariant();
-            if (taji != null && standIn != null) { taji.gameObject.SetActive(Voice != "TAJI"); standIn.gameObject.SetActive(Voice == "TAJI"); }
+            foreach (var a in friends) a.gameObject.SetActive(Voice != "TAJI"); foreach (var a in standIns) a.gameObject.SetActive(Voice == "TAJI"); for (int i = 0; i < calls.Length; i++) told[i] = save != null && save.Resumed && Done(calls[i].after);
             foreach (var l in named) if (l != null) l.text = Fill(l.text); lines = flow.interludes.Append(flow.closing).Select(s => s.overlay).Append(flow.manager.missionCinematic.overlay).Select(o => o.transform.Find("Subtitle")?.GetComponentInChildren<TMP_Text>(true)).Where(t => t != null).ToArray();
             logOpen.onClick.AddListener(() => ShowLog(!logPanel.activeSelf)); logClose.onClick.AddListener(() => ShowLog(false));
             if (rim != null) foreach (var g in lookouts.guards) foreach (var s in g.GetComponentsInChildren<SkinnedMeshRenderer>(true)) s.sharedMaterials = s.sharedMaterials.Append(rim).ToArray();
@@ -69,6 +72,22 @@ namespace LtAhmed.Missions
         }
         void OnDestroy() { if (flow != null) flow.Changed -= Changed; }
         string Fill(string t) => Voice == "" ? t : t.Replace(Voice + " (radio)", "SOURCE (radio)").Replace(Voice + ":", "SOURCE:");
+        // In a cutscene two spaces after the name mark somebody else than the player.
+        string Heard(string t) => t.Replace(Voice + " (radio)", "SOURCE (radio)").Replace(Voice + ":  ", "SOURCE:  ");
+        // She stays on the radio until the gate.
+        readonly (string after, string words)[] calls = { (Register, "TAJI (radio): I’m at the small gate. Nobody has looked my way yet."), (Alarm + "1", "TAJI (radio): It went quiet. Was that you? Rook would laugh."), (Cache, "TAJI (radio): You have their names? Then it was worth nineteen days."), (Chain, "TAJI (radio): They are closer now. I’m not leaving without you.") };
+        readonly bool[] told = new bool[4]; float callAt; int struck;
+        public int Calls { get; private set; }
+        void Radio()
+        {
+            int i = 0; while (i < calls.Length && (told[i] || (i == 1 ? !AlarmOff : !Done(calls[i].after)))) i++; if (i == calls.Length || InStreet) { callAt = Time.time + 4; return; }
+            if (Time.time < callAt || Time.time < sayUntil || Time.time < nextSay) return; told[i] = true; Calls++; callAt = Time.time + 8; once.PlayOneShot(click); Say(Fill(calls[i].words), 5);
+        }
+        void Blows()
+        {
+            if (!gateScene.IsPlaying) { struck = 0; return; } float t = (float)gateScene.director.time; lap.volume = t > grief - 5 ? .12f : .5f; while (struck < blows.Length && t >= blows[struck]) { if (t - blows[struck] < .25f) once.PlayOneShot(thud); struck++; } if (struck <= blows.Length && t >= grief && !mourned) { mourned = true; if (t < grief + 2) once.PlayOneShot(low, .8f); }
+        }
+        bool mourned;
         public void Say(string words, float seconds) { Said = words; bannerWords.text = words; sayUntil = Time.time + seconds; }
         void Tell(string words) { if (Time.time < nextSay && words == Said) return; nextSay = Time.time + 6; Say(words, 4); }
         public void ShowLog(bool on) { logPanel.SetActive(on); foreach (var p in papers) p.page.SetActive(p.stageId == "" || Done(p.stageId)); }
@@ -98,10 +117,10 @@ namespace LtAhmed.Missions
 
         void Update()
         {
-            if (flow == null || flow.manager == null) return; Water(); Staging(); Props(); bool playing = flow.Initialized && flow.CanAct; Panels(playing); if (!playing) return;
+            if (flow == null || flow.manager == null) return; Water(); Staging(); Blows(); Props(); bool playing = flow.Initialized && flow.CanAct; Panels(playing); if (!playing) return;
             if (!began) { began = true; lookouts.Blind(grace); }
-            if (Done(Cache) && cacheScene.ReadyToComplete) StartSearch(); if (Done(Gate) && gateScene.ReadyToComplete) Street(); Hints();
-            if (!InStreet) return; streetTime += Time.deltaTime; if (Rattles < 2 && streetTime > (Rattles == 0 ? 6 : 15)) { Rattles++; AudioSource.PlayClipAtPoint(rattle, Vector3.Lerp(rattleAt.position, Here, .55f) + Vector3.up * 2, 1); Say("Behind you, the gate rattles.", 3); }
+            if (Done(Cache) && cacheScene.ReadyToComplete) StartSearch(); if (Done(Gate) && gateScene.ReadyToComplete) Street(); Hints(); Radio();
+            if (!InStreet) return; streetTime += Time.deltaTime; if (Rattles < 2 && streetTime > (Rattles == 0 ? 6 : 15)) { Rattles++; AudioSource.PlayClipAtPoint(rattle, Vector3.Lerp(rattleAt.position, Here, .55f) + Vector3.up * 2, 1); Say(Rattles == 1 ? "Behind you, they are shaking the gate." : "She never let go of it.", 3); }
         }
         void Props()
         {
@@ -136,8 +155,7 @@ namespace LtAhmed.Missions
         void LateUpdate()
         {
             var view = Camera.main; if (view == null || flow == null) return; if (sunDisc != null) sunDisc.rotation = Quaternion.LookRotation(sunDisc.position - view.transform.position);
-            // At the cache the player speaks, under their own name.
-            if (lines != null && Voice != "" && !cacheScene.IsPlaying) foreach (var l in lines) if (l.isActiveAndEnabled && l.text.StartsWith(Voice)) l.text = Fill(l.text);
+            if (lines != null && Voice != "") foreach (var l in lines) if (l.isActiveAndEnabled && l.text.StartsWith(Voice)) l.text = Heard(l.text);
             // Outside, the player's character turns back to the gate.
             if (gateScene.IsPlaying && gateScene.playerActor != null) { float k = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(3.4f, 4.4f, (float)gateScene.director.time)); gateScene.playerActor.transform.rotation = Quaternion.Euler(0, Mathf.Lerp(94, 285, k), 0); }
         }
