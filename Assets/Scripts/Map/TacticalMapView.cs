@@ -129,12 +129,14 @@ public sealed class TacticalMapView : MonoBehaviour
     {
         foreach(var state in hiddenHud)if(state.group!=null){state.group.alpha=state.alpha;state.group.blocksRaycasts=state.raycasts;if(state.created)Destroy(state.group);}hiddenHud.Clear();
     }
+    // A mission with two areas can show one of them alone. Empty in every other mission.
+    public static Mesh Only;
     void Snapshot()
     {
-        var mesh=NavMesh.CalculateTriangulation();MapGraphic.vertices=mesh.vertices;MapGraphic.triangles=mesh.indices;
+        var mesh=NavMesh.CalculateTriangulation();if(Only!=null){mesh.vertices=Only.vertices;mesh.indices=Only.triangles;}MapGraphic.vertices=mesh.vertices;MapGraphic.triangles=mesh.indices;
         var player=follow.player!=null?follow.player.position:Vector3.zero;
         var bounds=new Bounds(player,new Vector3(20,1,20));
-        if(mesh.vertices.Length>0){bounds=new Bounds(mesh.vertices[0],Vector3.zero);foreach(var v in mesh.vertices)bounds.Encapsulate(v);}
+        if(mesh.vertices.Length>0){bounds=new Bounds(mesh.vertices[0],Vector3.zero);foreach(var v in mesh.vertices)bounds.Encapsulate(v);if(Only!=null){bounds=new Bounds(mesh.vertices[mesh.indices[0]],Vector3.zero);foreach(int i in mesh.indices)bounds.Encapsulate(mesh.vertices[i]);}}
         bounds.Expand(new Vector3(4,0,4));MapGraphic.worldBounds=bounds;MapGraphic.playerPosition=player;MapGraphic.playerYaw=follow.player!=null?follow.player.eulerAngles.y:0;
         MapGraphic.routes.Clear();MapGraphic.objectives.Clear();MapGraphic.guards.Clear();MapGraphic.sights.Clear();
         bool unmarked=manager.authoredMission!=null&&manager.authoredMission.unmarked;
